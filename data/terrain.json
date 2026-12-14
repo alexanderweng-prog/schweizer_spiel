@@ -1,0 +1,8 @@
+[
+  { "id": "sea", "name": "Meer", "water": true, "color": "#2f6690" },
+  { "id": "lake", "name": "See", "water": true, "color": "#4a86b5" },
+  { "id": "coast", "name": "Küste", "water": false, "color": "#d9c58b" },
+  { "id": "plains", "name": "Flachland", "water": false, "color": "#8fb35a" },
+  { "id": "hill", "name": "Hang", "water": false, "color": "#7a8f4a" },
+  { "id": "mountain", "name": "Gebirge", "water": false, "color": "#8a8580" }
+]

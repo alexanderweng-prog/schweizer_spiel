@@ -1,0 +1,48 @@
+{
+  "id": "home",
+  "name": "Heimatregion",
+  "climate": "gemässigt",
+  "resources": [
+    "fish",
+    "stone",
+    "clay",
+    "forest",
+    "farmland"
+  ],
+  "world": {
+    "width": 160,
+    "height": 160
+  },
+  "terrainGeneration": {
+    "noiseScale": 0.06,
+    "octaves": 4,
+    "contrast": 2.0,
+    "shapeWeight": 0.5,
+    "seaLevel": 0.4,
+    "hillLevel": 0.7,
+    "mountainLevel": 0.82,
+    "seaMargin": 4
+  },
+  "fairness": {
+    "maxAttempts": 50,
+    "startRadius": 12,
+    "nearStart": {
+      "forest": 20,
+      "farmland": 15,
+      "fish": 4
+    },
+    "wholeTerritory": {
+      "clay": 4
+    }
+  },
+  "territories": [
+    {
+      "id": "start",
+      "name": "Startinsel",
+      "x": 40,
+      "y": 40,
+      "width": 80,
+      "height": 80
+    }
+  ]
+}
