@@ -2,6 +2,7 @@
 import { storageCapacity } from './game.js';
 import { updateHouses } from './population.js';
 import { checkUnlocks } from './progress.js';
+import { updateTransports } from './transport.js';
 
 const hasAll = (stock, goods) => Object.entries(goods).every(([id, n]) => stock[id] >= n);
 
@@ -47,5 +48,6 @@ export function simulate(game, dt) {
     if (type.production && !b.paused) runProduction(game, b, type.production, dt);
   }
   updateHouses(game, dt);
-  return { unlocked: checkUnlocks(game) };
+  const discovered = updateTransports(game, dt);
+  return { unlocked: checkUnlocks(game), discovered };
 }

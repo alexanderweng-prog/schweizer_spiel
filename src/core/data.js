@@ -8,6 +8,7 @@ export const DATA_FILES = {
   buildings: 'buildings.json',
   tiers: 'tiers.json',
   rules: 'rules.json',
+  transports: 'transports.json',
   mode: 'modes/free.json',
   region: 'regions/home.json',
 };
@@ -22,5 +23,6 @@ export function indexData(raw) {
     goodById: byId(raw.goods),
     buildingById: byId(raw.buildings),
     tierById: byId(raw.tiers),
+    transportById: byId(raw.transports),
   };
 }

@@ -3,6 +3,7 @@ import { createWorld, homeTerritory, tileAt } from './world.js';
 import { efficiencyAt, refresh, tileKey } from './network.js';
 import { sizeOf, tilesOf } from './footprint.js';
 import { isUnlocked } from './progress.js';
+import { addTransport } from './transport.js';
 
 export function createGame(seed, data) {
   return startGame(createWorld(seed, data.region, data), data);
@@ -20,6 +21,8 @@ export function createState(world, data) {
     buildings: [],
     nextId: 1,
     unlocked: [],
+    discovered: [],
+    transports: [],
     occupancy: new Map(),
     tileAt: (x, y) => tileAt(world, x, y),
   };
@@ -37,6 +40,8 @@ export function startGame(world, data) {
   const spot = findFreeSpot(game, data.mode.startBuilding, home.x + home.start.x, home.y + home.start.y);
   if (!spot) throw new Error('Kein Platz für das Startlager');
   addBuilding(game, data.mode.startBuilding, spot.x, spot.y, spot.rotated);
+  game.discovered.push(home.id);
+  for (const typeId of data.mode.startTransports || []) addTransport(game, typeId, spot.x, spot.y);
   refresh(game);
   return game;
 }

@@ -1,0 +1,77 @@
+// Transportmittel (vorerst Schiffe): fahren, Inseln entdecken.
+import { findPath, nearestPassable } from './pathfinding.js';
+import { distanceToRect } from './footprint.js';
+
+const PASSABLE_TERRAIN = { ship: ['sea'] };
+
+export function passableFor(game, kind) {
+  const allowed = PASSABLE_TERRAIN[kind];
+  return (x, y) => allowed.includes(game.tileAt(x, y)?.terrain);
+}
+
+const typeOf = (game, t) => game.data.transportById[t.type];
+const tileOf = (t) => ({ x: Math.floor(t.x), y: Math.floor(t.y) });
+
+// Neues Transportmittel auf der nächsten befahrbaren Kachel bei (x, y).
+export function addTransport(game, typeId, x, y) {
+  const type = game.data.transportById[typeId];
+  const spot = nearestPassable(passableFor(game, type.kind), x, y);
+  if (!spot) throw new Error(`Kein Platz für ${type.name}`);
+  const transport = { id: game.nextId++, type: typeId, x: spot.x + 0.5, y: spot.y + 0.5, path: [], cargo: {} };
+  game.transports.push(transport);
+  return transport;
+}
+
+// Fahrbefehl zur Kachel (x, y). Liegt das Ziel an Land, fährt das Schiff an die nächste Wasserkachel.
+export function sendTransport(game, transport, x, y) {
+  const passable = passableFor(game, typeOf(game, transport).kind);
+  const goal = nearestPassable(passable, x, y, 15);
+  if (!goal) return { ok: false, reason: 'Dort kann das Schiff nicht hinfahren' };
+  const path = findPath(game.world.width, game.world.height, passable, tileOf(transport), goal);
+  if (!path) return { ok: false, reason: 'Kein Seeweg dorthin' };
+  transport.path = path;
+  return { ok: true };
+}
+
+export const isMoving = (transport) => transport.path.length > 0;
+
+function move(transport, distance) {
+  let left = distance;
+  while (left > 0 && transport.path.length) {
+    const target = { x: transport.path[0].x + 0.5, y: transport.path[0].y + 0.5 };
+    const dx = target.x - transport.x;
+    const dy = target.y - transport.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist <= left) {
+      transport.x = target.x;
+      transport.y = target.y;
+      transport.path.shift();
+      left -= dist;
+    } else {
+      transport.x += (dx / dist) * left;
+      transport.y += (dy / dist) * left;
+      left = 0;
+    }
+  }
+}
+
+// Gebiete in Sichtweite eines Transportmittels werden entdeckt. Gibt die neu entdeckten zurück.
+function discover(game) {
+  const found = [];
+  for (const territory of game.world.territories) {
+    if (game.discovered.includes(territory.id)) continue;
+    const seen = game.transports.some(
+      (t) => distanceToRect(t.x, t.y, territory.x, territory.y, territory.width, territory.height) <= typeOf(game, t).sight,
+    );
+    if (seen) {
+      game.discovered.push(territory.id);
+      found.push(territory);
+    }
+  }
+  return found;
+}
+
+export function updateTransports(game, dt) {
+  for (const t of game.transports) move(t, typeOf(game, t).speed * dt);
+  return discover(game);
+}
