@@ -18,7 +18,7 @@ const build = (game, type, x, y) => {
 const plenty = (tier) => Object.fromEntries(data.tierById[tier].needs.map((n) => [n.good, 49]));
 
 test('Stufennamen und Bedürfnisse der Handwerker', () => {
-  assert.deepEqual(data.tiers.map((t) => t.name), ['Bauern', 'Bürger', 'Handwerker']);
+  assert.deepEqual(data.tiers.slice(0, 3).map((t) => t.name), ['Bauern', 'Bürger', 'Handwerker']);
   assert.deepEqual(
     data.tierById.tier3.needs.map((n) => n.good),
     ['fish', 'schnapps', 'bread', 'beer', 'sausage', 'tools'],
@@ -38,7 +38,6 @@ test('Aufstieg zu den Handwerkern: braucht Bergbau, kostet Werkzeug und Ziegel',
   assert.ok(upgradeHouse(game, house).ok);
   assert.equal(house.tier, 'tier3');
   assert.equal(game.stock.test.tools, 0);
-  assert.equal(upgradeHouse(game, house).reason, 'Höchste Stufe erreicht');
 });
 
 test('Handwerker-Haus wächst nur mit allen sechs Waren auf 30 Bewohner', () => {

@@ -80,5 +80,55 @@
     "residents": 150,
     "points": 6,
     "requires": []
+  },
+  {
+    "id": "industrial",
+    "name": "Aufbruch in die Industrialisierung",
+    "era": "early_modern",
+    "residents": 300,
+    "points": 20,
+    "requires": [
+      "mining",
+      "coinage",
+      "brewing",
+      "husbandry"
+    ],
+    "advanceEra": "industrial"
+  },
+  {
+    "id": "steam_power",
+    "name": "Dampfkraft",
+    "era": "industrial",
+    "residents": 300,
+    "points": 10,
+    "requires": []
+  },
+  {
+    "id": "glassmaking",
+    "name": "Glasherstellung",
+    "era": "industrial",
+    "residents": 300,
+    "points": 10,
+    "requires": []
+  },
+  {
+    "id": "textiles",
+    "name": "Textilherstellung",
+    "era": "industrial",
+    "residents": 300,
+    "points": 10,
+    "requires": [
+      "steam_power"
+    ]
+  },
+  {
+    "id": "soapmaking",
+    "name": "Seifensieden",
+    "era": "industrial",
+    "residents": 300,
+    "points": 10,
+    "requires": [
+      "steam_power"
+    ]
   }
 ]

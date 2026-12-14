@@ -73,8 +73,8 @@
       "owner": "trader",
       "trader": {
         "name": "Händler",
-        "sells": { "wood": 6, "fish": 10, "schnapps": 25, "clay": 8, "bricks": 20, "boards": 15, "wheat": 6, "flour": 10, "bread": 20, "coal": 10, "iron_ore": 10, "steel": 30, "tools": 50, "beer": 30, "sausage": 30 },
-        "buys": { "wood": 2, "fish": 4, "potatoes": 2, "schnapps": 10, "clay": 3, "bricks": 8, "boards": 6, "wheat": 2, "flour": 4, "bread": 8, "coal": 4, "iron_ore": 4, "gold_ore": 40, "steel": 12, "tools": 20, "malt": 4, "hops": 4, "beer": 12, "pigs": 4, "sausage": 12 }
+        "sells": { "wood": 6, "fish": 10, "schnapps": 25, "clay": 8, "bricks": 20, "boards": 15, "wheat": 6, "flour": 10, "bread": 20, "coal": 10, "iron_ore": 10, "steel": 30, "tools": 50, "beer": 30, "sausage": 30, "sand": 6, "glass": 20, "windows": 40, "wool": 8, "work_clothes": 30, "steam_engine": 120, "tallow": 10, "soap": 30 },
+        "buys": { "wood": 2, "fish": 4, "potatoes": 2, "schnapps": 10, "clay": 3, "bricks": 8, "boards": 6, "wheat": 2, "flour": 4, "bread": 8, "coal": 4, "iron_ore": 4, "gold_ore": 40, "steel": 12, "tools": 20, "malt": 4, "hops": 4, "beer": 12, "pigs": 4, "sausage": 12, "sand": 2, "glass": 8, "windows": 16, "wool": 3, "work_clothes": 12, "steam_engine": 50, "tallow": 4, "soap": 12 }
       }
     }
   ]

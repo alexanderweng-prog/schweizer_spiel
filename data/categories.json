@@ -20,6 +20,10 @@
     "name": "Werkstoffe"
   },
   {
+    "id": "industry",
+    "name": "Industrie"
+  },
+  {
     "id": "public",
     "name": "Öffentlich"
   }

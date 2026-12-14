@@ -19,5 +19,13 @@
   {"id": "hops", "name": "Hopfen"},
   {"id": "beer", "name": "Bier"},
   {"id": "pigs", "name": "Schweine"},
-  {"id": "sausage", "name": "Wurst"}
+  {"id": "sausage", "name": "Wurst"},
+  {"id": "sand", "name": "Sand"},
+  {"id": "glass", "name": "Glas"},
+  {"id": "windows", "name": "Fenster"},
+  {"id": "wool", "name": "Wolle"},
+  {"id": "work_clothes", "name": "Arbeitskleidung"},
+  {"id": "steam_engine", "name": "Dampfmaschine"},
+  {"id": "tallow", "name": "Talg"},
+  {"id": "soap", "name": "Seife"}
 ]

@@ -5,7 +5,8 @@
     "houseColors": {
       "tier1": "#d9a066",
       "tier2": "#c0603a",
-      "tier3": "#6b4f8a"
+      "tier3": "#6b4f8a",
+      "tier4": "#3f5f8a"
     }
   },
   {
@@ -14,7 +15,8 @@
     "houseColors": {
       "tier1": "#e8c48a",
       "tier2": "#a84a3a",
-      "tier3": "#8e5a9e"
+      "tier3": "#8e5a9e",
+      "tier4": "#4a6fa5"
     }
   },
   {
@@ -23,7 +25,8 @@
     "houseColors": {
       "tier1": "#b8a48a",
       "tier2": "#8a3a2a",
-      "tier3": "#7a5a7e"
+      "tier3": "#7a5a7e",
+      "tier4": "#355c8c"
     }
   }
 ]
