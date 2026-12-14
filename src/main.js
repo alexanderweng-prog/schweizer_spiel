@@ -16,6 +16,7 @@ import { addStop, canDockAt, dockSpot, removeStop, setOrder, setRouteActive } fr
 import { orderTransport } from './core/shipyard.js';
 import { homeTerritory } from './core/world.js';
 import { lockedText, startResearch } from './core/progress.js';
+import { setDifficulty } from './core/events.js';
 
 const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
 const MESSAGE_SECONDS = 4;
@@ -51,6 +52,7 @@ function setGame(next) {
   game = next;
   Object.assign(ui, { tool: null, selected: null, selectedTransport: null, preview: null, territoryId: homeTerritory(game.world).id });
   seedInput.value = game.seed;
+  difficultySelect.value = game.difficulty;
   try {
     history.replaceState(null, '', `?seed=${encodeURIComponent(game.seed)}`);
   } catch {
@@ -59,7 +61,8 @@ function setGame(next) {
   centerOnStart();
 }
 
-const newGame = (seed) => setGame(createGame(seed, data));
+const difficultySelect = document.getElementById('difficulty');
+const newGame = (seed) => setGame(createGame(seed, data, difficultySelect.value || data.mode.difficulty));
 
 function saveGame(quiet = false) {
   try {
@@ -258,10 +261,13 @@ function hoverText() {
 // Kleine Markierungen auf Gebäuden: fehlende Verbindung, Stillstand, Aufstieg möglich.
 function markers() {
   const result = new Map();
+  const hit = new Map(game.events.filter((ev) => ev.buildingId).map((ev) => [ev.buildingId, ev.type]));
   for (const b of game.buildings) {
     const type = data.buildingById[b.type];
     if (type.road) continue;
-    if (b.paused) result.set(b, 'paused');
+    if (hit.get(b.id) === 'fire') result.set(b, 'fire');
+    else if (hit.get(b.id) === 'animals') result.set(b, 'animals');
+    else if (b.paused) result.set(b, 'paused');
     else if (!b.connected && !type.warehouse) result.set(b, 'notConnected');
     else if (b.status === 'noInputs' || b.status === 'storageFull') result.set(b, 'idle');
     else if (b.tier && upgradeStatus(game, b).ok) result.set(b, 'ready');
@@ -384,7 +390,8 @@ function frame(now) {
   lastFrame = now;
   if (!ui.paused) pending += elapsed * ui.speed;
   while (pending >= STEP) {
-    const { available, discovered, built } = simulate(game, STEP);
+    const { available, discovered, built, events } = simulate(game, STEP);
+    for (const report of events) showMessage(eventText(report));
     if (available.length) showMessage(`Neue Forschung möglich: ${available.map((r) => r.name).join(', ')} (T)`);
     if (discovered.length) showMessage(`Neue Insel entdeckt: ${discovered.map((t) => t.name).join(', ')}`);
     if (built.length) showMessage(`Fertig gebaut: ${built.map((t) => data.transportById[t.type].name).join(', ')}`);
@@ -405,6 +412,19 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+// Meldung zu einem Ereignis (Beginn, Abwehr, Ende, Zerstörung).
+function eventText({ kind, event, building }) {
+  const def = data.eventById[event.type];
+  const where = building
+    ? data.buildingById[building.type].name
+    : game.world.territories.find((t) => t.id === event.territoryId).name;
+  if (kind === 'prevented') return `${def.name} bei ${where} abgewehrt`;
+  if (kind === 'destroyed') return `${where} ist abgebrannt`;
+  if (kind === 'ended') return event.defended ? `${def.name} bei ${where} gelöscht` : `${def.name} (${where}) ist vorbei`;
+  if (def.destroys && !event.defended) return `${def.name}: ${where} brennt! Ohne Feuerwache in ${def.duration} s zerstört`;
+  return `${def.name}: ${where} (${def.duration} s)`;
+}
+
 function buildLegend() {
   const items = [
     ...data.terrain.map((t) => [t.color, t.name]),
@@ -414,6 +434,8 @@ function buildLegend() {
     ['#ffd166', 'Aufstieg möglich'],
     ['#b0b0b0', 'Stillgelegt'],
     ['#7b2cbf', 'Händler'],
+    ['#ff5400', 'Brand'],
+    ['#6d4c41', 'Wilde Tiere'],
     ['#2c4257', 'Unentdeckt'],
   ];
   document.getElementById('legend').innerHTML = items
@@ -422,6 +444,12 @@ function buildLegend() {
 }
 
 document.getElementById('server-hint').remove();
+difficultySelect.innerHTML = data.difficulties.map((d) => `<option value="${d.id}">${d.name}</option>`).join('');
+difficultySelect.value = data.mode.difficulty;
+difficultySelect.addEventListener('change', () => {
+  setDifficulty(game, difficultySelect.value);
+  showMessage(`Schwierigkeit: ${data.difficultyById[game.difficulty].name}`);
+});
 buildLegend();
 renderer.resize();
 await startup();

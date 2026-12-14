@@ -32,6 +32,7 @@ Zu Beginn jeder Sitzung zuerst `Spielkonzept.md` vollständig lesen. Es ist die 
 - Stilllegen: Betriebe (und die Werft) lassen sich stilllegen; sie arbeiten nicht und kosten den Anteil `pausedUpkeepShare` aus data/rules.json.
 - Etappe 4: Mehrere Inseln mit festen Positionen in data/regions/home.json, unentdeckt bis ein Schiff in Sichtweite kommt. Besiedeln: Lager auf einer entdeckten Insel, bezahlt aus der Ladung eines Schiffs in Anlegeweite (`dockRange`). Jede Insel hat ihren eigenen Vorrat. Eine Händlerinsel kauft und verkauft zu festen Preisen (Preise sind Platzhalter).
 - Schiffe: Startboot; Handelsschiff aus der Werft (Forschung «Schiffbau», ab 100 Einwohnern). Fahren per Rechtsklick oder per Route mit Halten und Anweisungen je Ware («laden bis N» / «entladen»). Laden und Entladen geschieht sofort.
+- Ereignisse (Etappe 6, data/events.json): Sturm (Gebiet: Produktion und Schiffe langsamer), Wilde Tiere (Betrieb steht; Jäger in Reichweite verhindert), Missernte (Felder liefern weniger), Brand (Gebäude wird zerstört; Feuerwache in Reichweite löscht). Lager brennen nicht. Häufigkeit nach Schwierigkeit (data/difficulties.json, Friedlich = keine). Zufall aus dem Seed, Zustand wird gespeichert. In den Tests ist die Schwierigkeit Friedlich (tests/helpers.js). Werte sind Platzhalter.
 
 ## Begriffe (Deutsch → Code)
 

@@ -2,7 +2,7 @@
 
 const OUTSIDE_COLOR = '#1b2a38';
 const FOG_COLOR = '#2c4257';
-const MARKER = { notConnected: '#e63946', idle: '#f4a261', ready: '#ffd166', paused: '#b0b0b0' };
+const MARKER = { notConnected: '#e63946', idle: '#f4a261', ready: '#ffd166', paused: '#b0b0b0', fire: '#ff5400', animals: '#6d4c41' };
 
 export function createMapRenderer(canvas, data) {
   const ctx = canvas.getContext('2d');
@@ -91,7 +91,15 @@ export function createMapRenderer(canvas, data) {
         ctx.fillText(type.symbol, sx(b.x + b.w / 2), sy(b.y + b.h / 2));
       }
       const marker = ui.markers.get(b);
+      if (marker === 'fire' || marker === 'animals') rect(b.x, b.y, 0, marker === 'fire' ? 'rgba(255,84,0,0.6)' : 'rgba(109,76,65,0.6)', b.w, b.h);
       if (marker) rect(b.x + b.w - 0.42, b.y + 0.08, 0, MARKER[marker], 0.34, 0.34);
+    }
+
+    // Gebietsweite Ereignisse (Sturm, Missernte) als Schleier über dem Gebiet
+    for (const ev of game.events) {
+      if (!ev.territoryId) continue;
+      const t = world.territories.find((x) => x.id === ev.territoryId);
+      rect(t.x, t.y, 0, ev.type === 'storm' ? 'rgba(60, 70, 90, 0.35)' : 'rgba(150, 120, 40, 0.18)', t.width, t.height);
     }
 
     // Händlerposten

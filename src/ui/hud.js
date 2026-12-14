@@ -3,6 +3,7 @@ import { storageCapacity } from '../core/game.js';
 import { upgradeStatus } from '../core/population.js';
 import { isUnlocked, lockedText } from '../core/progress.js';
 import { researchInfo } from './researchPanel.js';
+import { eventsFor } from '../core/events.js';
 import { shipInfo } from './shipPanel.js';
 
 const STATUS_TEXT = {
@@ -12,6 +13,7 @@ const STATUS_TEXT = {
   storageFull: 'Lager voll',
   notConnected: 'Keine Wegverbindung zum Lager',
   paused: 'Stillgelegt',
+  disrupted: 'Gestört durch Ereignis',
 };
 
 export function formatCost(data, cost) {
@@ -98,6 +100,13 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       lines.push(`<p>${b.connected ? 'Mit dem Lager verbunden' : '<span class="bad">Keine Wegverbindung zum Lager</span>'}</p>`);
     }
     if (type.warehouse) lines.push(`<p>Lagerplatz: ${type.storage} je Ware</p>`);
+    if (type.defends) lines.push(`<p>Schützt in der Nähe vor: ${type.defends}</p>`);
+    for (const ev of eventsFor(game, b)) {
+      const def = data.eventById[ev.type];
+      const left = Math.ceil(ev.endsAt - game.time);
+      const what = def.destroys && !ev.defended ? `brennt in ${left} s ab` : ev.defended ? `wird gelöscht (${left} s)` : `noch ${left} s`;
+      lines.push(`<p class="bad">${def.name}: ${what}</p>`);
+    }
     if (type.production) {
       const p = type.production;
       const inputs = p.inputs ? `${formatCost(data, p.inputs)} → ` : '';
@@ -159,6 +168,13 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       `<span>Einwohner <b>${residents}</b></span>` +
       `<span>${data.eraById[game.era].name} · Forschung <b>${Math.floor(game.researchPoints)}</b> P.</span>` +
       `<span class="place">${territory.name}</span>` +
+      game.events
+        .filter((ev) => ev.territoryId)
+        .map((ev) => {
+          const name = game.world.territories.find((t) => t.id === ev.territoryId).name;
+          return `<span class="bad">${data.eventById[ev.type].name} (${name}, ${Math.ceil(ev.endsAt - game.time)} s)</span>`;
+        })
+        .join('') +
       goods.map((g) => `<span>${g.name} <b>${Math.floor(stock[g.id])}</b>/${capacity}</span>`).join('');
 
     for (const button of el('build-bar').children) {
