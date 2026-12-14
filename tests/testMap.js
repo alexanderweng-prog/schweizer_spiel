@@ -29,6 +29,27 @@ export const TEST_MAP = [
   '~~~~~~~~~~~~~~~~~~~~', // 11
 ];
 
+// Zweite kleine Insel östlich der Testkarte, mit Lehm. S = Küstenplatz (z. B. Händlerposten).
+export const SMALL_ISLAND = [
+  '~~~~~~~~~~',
+  '~cSccccc~~',
+  '~c.....c~~',
+  '~c.lll.c~~',
+  '~ccccccc~~',
+  '~~~~~~~~~~',
+];
+
+// Welt mit Testkarte (Startinsel) und einer zweiten Insel bei x = 24.
+export function makeArchipelago(second = {}) {
+  const world = makeWorld();
+  const island = makeWorld(SMALL_ISLAND).territories[0];
+  Object.assign(island, { id: 'zweite', name: 'Zweite Insel', x: 24, y: 2, ...second });
+  world.territories[0].home = true;
+  world.territories.push(island);
+  world.width = 36;
+  return world;
+}
+
 export function makeWorld(rows = TEST_MAP) {
   const width = rows[0].length;
   const height = rows.length;

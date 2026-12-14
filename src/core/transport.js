@@ -35,6 +35,14 @@ export function sendTransport(game, transport, x, y) {
 
 export const isMoving = (transport) => transport.path.length > 0;
 
+// Stehende Schiffe in Anlegeweite einer Fläche { x, y, w, h }.
+export function shipsNear(game, area) {
+  const range = game.data.rules.dockRange;
+  return game.transports.filter(
+    (t) => !isMoving(t) && distanceToRect(t.x - 0.5, t.y - 0.5, area.x, area.y, area.w, area.h) <= range,
+  );
+}
+
 function move(transport, distance) {
   let left = distance;
   while (left > 0 && transport.path.length) {

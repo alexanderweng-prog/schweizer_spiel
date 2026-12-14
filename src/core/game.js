@@ -3,7 +3,7 @@ import { createWorld, homeTerritory, tileAt } from './world.js';
 import { efficiencyAt, refresh, tileKey } from './network.js';
 import { sizeOf, tilesOf } from './footprint.js';
 import { isUnlocked } from './progress.js';
-import { addTransport } from './transport.js';
+import { addTransport, shipsNear } from './transport.js';
 
 export function createGame(seed, data) {
   return startGame(createWorld(seed, data.region, data), data);
@@ -54,22 +54,38 @@ export function storageCapacity(game, territoryId) {
     .reduce((sum, b) => sum + (game.data.buildingById[b.type].storage || 0), 0);
 }
 
-// Fehlende Mengen für Kosten wie { coins: 50, wood: 2 }. Leeres Objekt = bezahlbar.
-export function missingFor(game, territoryId, cost) {
+// Fehlende Mengen für Kosten wie { coins: 50, wood: 2 }. Waren kommen aus `goods`
+// (Vorrat eines Gebiets oder Ladung eines Schiffs), Münzen aus der gemeinsamen Kasse.
+export function missingFor(game, goods, cost) {
   const missing = {};
   for (const [id, amount] of Object.entries(cost)) {
-    const have = id === 'coins' ? game.coins : game.stock[territoryId][id];
+    const have = id === 'coins' ? game.coins : goods[id] || 0;
     if (have < amount) missing[id] = amount - have;
   }
   return missing;
 }
 
-export function pay(game, territoryId, cost, share = 1) {
+// Bezahlt Kosten; ein negativer Anteil erstattet (z. B. beim Abreissen).
+export function pay(game, goods, cost, share = 1) {
   for (const [id, amount] of Object.entries(cost)) {
     const delta = Math.trunc(amount * share);
     if (id === 'coins') game.coins -= delta;
-    else game.stock[territoryId][id] -= delta;
+    else goods[id] = (goods[id] || 0) - delta;
   }
+}
+
+export const hasWarehouse = (game, territoryId) =>
+  game.buildings.some((b) => b.territoryId === territoryId && game.data.buildingById[b.type].warehouse);
+
+// Woher kommt das Baumaterial? Auf besiedelten Inseln aus dem Vorrat, beim Gründen aus einem
+// Schiff, das nahe der Baustelle liegt. Ergebnis: { goods } oder { reason }.
+function materialSource(game, type, territory, area) {
+  if (hasWarehouse(game, territory.id)) return { goods: game.stock[territory.id] };
+  if (!type.warehouse) return { reason: 'Zuerst ein Lager vom Schiff aus gründen' };
+  const ships = shipsNear(game, area);
+  if (!ships.length) return { reason: 'Ein Schiff muss in der Nähe liegen, um die Insel zu besiedeln' };
+  const ship = ships.find((t) => !Object.keys(missingFor(game, t.cargo, type.cost)).length) || ships[0];
+  return { goods: ship.cargo };
 }
 
 function describeMissing(game, missing) {
@@ -79,8 +95,9 @@ function describeMissing(game, missing) {
 }
 
 // Prüft, ob gebaut werden darf. (x, y) ist die linke obere Ecke.
-// Ergebnis: { ok, reason, efficiency }.
-export function canPlace(game, typeId, x, y, rotated = false, { ignoreCost = false } = {}) {
+// free: Platzierung beim Spielaufbau (ohne Kosten und ohne Besiedlungsregel).
+// Ergebnis: { ok, reason, efficiency, goods }.
+export function canPlace(game, typeId, x, y, rotated = false, { free = false } = {}) {
   const type = game.data.buildingById[typeId];
   if (!isUnlocked(game, type)) return { ok: false, reason: `${type.name}: freigeschaltet ab ${type.unlock.residents} Einwohnern` };
   const { w, h } = sizeOf(type, rotated);
@@ -88,17 +105,22 @@ export function canPlace(game, typeId, x, y, rotated = false, { ignoreCost = fal
   if (tiles.some((tile) => !tile?.territory) || new Set(tiles.map((t) => t.territory)).size > 1) {
     return { ok: false, reason: 'Nur auf Land möglich' };
   }
+  const territory = tiles[0].territory;
+  if (territory.owner) return { ok: false, reason: `${territory.name}: gehört nicht dir` };
+  if (!free && !game.discovered.includes(territory.id)) return { ok: false, reason: 'Diese Insel ist noch nicht entdeckt' };
   const wrong = tiles.find((tile) => !type.terrain.includes(tile.terrain));
   if (wrong) return { ok: false, reason: `${type.name} nicht auf ${game.data.terrainById[wrong.terrain].name} möglich` };
   if (type.touchesTerrain && !tiles.some((tile) => tile.terrain === type.touchesTerrain)) {
     return { ok: false, reason: `${type.name} muss an ${game.data.terrainById[type.touchesTerrain].name} liegen` };
   }
   if (tilesOf(x, y, w, h).some((t) => buildingAt(game, t.x, t.y))) return { ok: false, reason: 'Platz ist belegt' };
-  const missing = ignoreCost ? {} : missingFor(game, tiles[0].territory.id, type.cost);
+  const source = free ? { goods: {} } : materialSource(game, type, territory, { x, y, w, h });
+  if (source.reason) return { ok: false, reason: source.reason };
+  const missing = free ? {} : missingFor(game, source.goods, type.cost);
   if (Object.keys(missing).length) return { ok: false, reason: `Es fehlen ${describeMissing(game, missing)}` };
   const efficiency = efficiencyAt(game, type, { x, y, w, h });
   if (efficiency === 0) return { ok: false, reason: 'Kein passender Rohstoff in Reichweite', efficiency };
-  return { ok: true, efficiency };
+  return { ok: true, efficiency, goods: source.goods };
 }
 
 // Sucht den nächsten freien Bauplatz um (cx, cy), ohne Kosten zu prüfen.
@@ -108,7 +130,7 @@ export function findFreeSpot(game, typeId, cx, cy, maxDistance = 8) {
       for (let x = cx - d; x <= cx + d; x++) {
         if (Math.max(Math.abs(x - cx), Math.abs(y - cy)) !== d) continue;
         for (const rotated of [false, true]) {
-          if (canPlace(game, typeId, x, y, rotated, { ignoreCost: true }).ok) return { x, y, rotated };
+          if (canPlace(game, typeId, x, y, rotated, { free: true }).ok) return { x, y, rotated };
         }
       }
     }
@@ -141,7 +163,7 @@ export function placeBuilding(game, typeId, x, y, rotated = false) {
   const check = canPlace(game, typeId, x, y, rotated);
   if (!check.ok) return check;
   const building = addBuilding(game, typeId, x, y, rotated);
-  pay(game, building.territoryId, game.data.buildingById[typeId].cost);
+  pay(game, check.goods, game.data.buildingById[typeId].cost);
   refresh(game);
   return { ok: true, building };
 }
@@ -158,7 +180,7 @@ export function demolish(game, x, y) {
   }
   game.buildings = game.buildings.filter((b) => b !== building);
   for (const t of tilesOf(building.x, building.y, building.w, building.h)) game.occupancy.delete(tileKey(t.x, t.y));
-  pay(game, building.territoryId, type.cost, -game.data.rules.refundShare);
+  pay(game, game.stock[building.territoryId], type.cost, -game.data.rules.refundShare);
   refresh(game);
   return { ok: true };
 }

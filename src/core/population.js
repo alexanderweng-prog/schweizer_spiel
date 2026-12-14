@@ -65,7 +65,7 @@ export function upgradeStatus(game, house) {
   if (!allMet || house.residents < tier.maxResidents) {
     return { ok: false, reason: 'Bedürfnisse noch nicht erfüllt oder Haus nicht voll' };
   }
-  const missing = missingFor(game, house.territoryId, tier.upgrade.cost);
+  const missing = missingFor(game, game.stock[house.territoryId], tier.upgrade.cost);
   if (Object.keys(missing).length) return { ok: false, reason: 'Baumaterial fehlt', missing };
   return { ok: true };
 }
@@ -74,7 +74,7 @@ export function upgradeHouse(game, house) {
   const status = upgradeStatus(game, house);
   if (!status.ok) return status;
   const tier = tierOf(game, house);
-  pay(game, house.territoryId, tier.upgrade.cost);
+  pay(game, game.stock[house.territoryId], tier.upgrade.cost);
   house.tier = tier.upgrade.to;
   house.residents = Math.max(house.residents, game.data.tierById[house.tier].baseResidents);
   return { ok: true };
