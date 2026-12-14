@@ -12,3 +12,35 @@ Zu Beginn jeder Sitzung zuerst `Spielkonzept.md` vollständig lesen. Es ist die 
 - Historische Fakten und Jahreszahlen nie aus dem Gedächtnis ergänzen. Offene Punkte (Abschnitt 13) nicht eigenmächtig entscheiden, sondern nachfragen.
 - Bei Unklarheiten nachfragen statt raten.
 - Kommunikation mit dem Nutzer auf Deutsch, ohne Floskeln.
+
+## Getroffene Entscheide
+
+- Lehm: Die Startinsel hat im freien Modus wenig Lehm (sonst wäre Etappe 3 vor Etappe 4 nicht spielbar). Mehr Lehm gibt es später auf anderen Gebieten.
+- Code-Bezeichner auf Englisch, Oberfläche und Spieldaten-Namen auf Deutsch.
+- Quadratisches Kachelraster, Darstellung von oben. Die Darstellung bleibt austauschbar (Isometrie später möglich).
+- Flüsse vorerst nicht generiert; Lehm liegt an Hängen.
+- Start ist ein Küstenplatz; die Fairness-Prüfung gilt im Umkreis von 12 Kacheln.
+- Grössen: Startinsel ca. 80×80 Kacheln, Weltkarte ca. 160×160 (in den Daten änderbar).
+- Scheitert die Fairness-Prüfung, wird ein Seed aus Seed und Versuchsnummer abgeleitet. Derselbe Seed ergibt immer dieselbe Karte.
+
+## Begriffe (Deutsch → Code)
+
+| Konzept | Code |
+|---|---|
+| Gebiet (Insel, Tal) | `territory` |
+| Verbindung (Seeweg, Saumpfad, Pass) | `connection` |
+| Transportmittel (Schiff, Säumer, Karren) | `transport` |
+| Region | `region` |
+| Rohstoff | `resource` |
+| Ware | `good` |
+| Gebäude | `building` |
+| Bevölkerungsstufe | `tier` |
+| Forschung | `research` |
+| Zeitalter | `era` |
+| Ereignis | `event` |
+
+## Arbeiten im Projekt
+
+- Tests: `npm test` (Node, eingebauter Test-Runner, keine Abhängigkeiten).
+- Spiel starten: `npm start` (bzw. `python3 -m http.server 8000`), dann http://localhost:8000 öffnen.
+- `src/core/` enthält nur Logik ohne DOM. `src/render/` und `src/input/` sind Darstellung und Eingabe.
