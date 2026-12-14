@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aufbauspiel – Etappe 1</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font: 14px system-ui, sans-serif; background: #1b2a38; color: #eee; }
+    body { display: flex; flex-direction: column; }
+    header { display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: #24384a; }
+    header input { width: 10em; padding: 4px 6px; }
+    header button { padding: 4px 10px; cursor: pointer; }
+    #info { margin-left: auto; opacity: 0.9; }
+    main { flex: 1; position: relative; min-height: 0; }
+    #map { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+    #map.dragging { cursor: grabbing; }
+    aside { position: absolute; right: 12px; bottom: 12px; background: rgba(20, 30, 40, 0.85); padding: 8px 12px; border-radius: 6px; }
+    aside ul { list-style: none; margin: 0; padding: 0; }
+    aside li { display: flex; align-items: center; gap: 6px; line-height: 1.6; }
+    .swatch { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+    aside p { margin: 8px 0 0; opacity: 0.75; font-size: 12px; }
+    #server-hint { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 2em; }
+  </style>
+</head>
+<body>
+  <header>
+    <label for="seed">Seed</label>
+    <input id="seed" autocomplete="off">
+    <button id="load">Laden</button>
+    <button id="random">Neue Karte</button>
+    <span id="info"></span>
+  </header>
+  <main>
+    <canvas id="map"></canvas>
+    <div id="server-hint">
+      Das Spiel muss über einen lokalen Server geöffnet werden:<br>
+      <code>npm start</code> oder <code>python3 -m http.server 8000</code>, dann http://localhost:8000
+    </div>
+    <aside>
+      <ul id="legend"></ul>
+      <p>Ziehen: verschieben · Mausrad / + −: zoomen<br>WASD / Pfeiltasten · H: zum Start · N: neue Karte</p>
+    </aside>
+  </main>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
