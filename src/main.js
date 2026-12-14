@@ -3,6 +3,7 @@ import { DATA_FILES, indexData } from './core/data.js';
 import { buildingAt, canPlace, createGame, demolish, placeBuilding } from './core/game.js';
 import { simulate } from './core/economy.js';
 import { upgradeHouse, upgradeStatus } from './core/population.js';
+import { deserialize, serialize } from './core/save.js';
 import { clampToWorld } from './core/camera.js';
 import { createMapRenderer } from './render/mapRenderer.js';
 import { attachControls } from './input/controls.js';
@@ -10,6 +11,8 @@ import { createHud } from './ui/hud.js';
 
 const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
 const MESSAGE_SECONDS = 3;
+const SAVE_KEY = 'aufbauspiel.spielstand';
+const AUTOSAVE_SECONDS = 30;
 
 const loadJson = async (path) => {
   const response = await fetch(path);
@@ -33,12 +36,61 @@ let dirty = true;
 
 const randomSeed = () => Math.random().toString(36).slice(2, 8);
 
-function newGame(seed) {
-  game = createGame(seed, data);
-  Object.assign(ui, { tool: null, selected: null, preview: null, message: null });
+function setGame(next) {
+  game = next;
+  Object.assign(ui, { tool: null, selected: null, preview: null });
   seedInput.value = game.seed;
   history.replaceState(null, '', `?seed=${encodeURIComponent(game.seed)}`);
   centerOnStart();
+}
+
+const newGame = (seed) => setGame(createGame(seed, data));
+
+function saveGame(quiet = false) {
+  localStorage.setItem(SAVE_KEY, JSON.stringify(serialize(game)));
+  if (!quiet) showMessage('Spielstand gespeichert');
+}
+
+function loadSave(save) {
+  try {
+    setGame(deserialize(save, data));
+    showMessage('Spielstand geladen');
+    return true;
+  } catch (error) {
+    showMessage(`Laden nicht möglich: ${error.message}`);
+    return false;
+  }
+}
+
+function exportSave() {
+  const blob = new Blob([JSON.stringify(serialize(game), null, 1)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `spielstand-${game.seed}.json`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+async function importSave(file) {
+  try {
+    loadSave(JSON.parse(await file.text()));
+  } catch {
+    showMessage('Die Datei ist kein gültiger Spielstand');
+  }
+}
+
+// Start: gespeicherten Stand fortsetzen, ausser die Adresse verlangt einen anderen Seed.
+function startup() {
+  const requestedSeed = new URLSearchParams(location.search).get('seed');
+  const stored = localStorage.getItem(SAVE_KEY);
+  const save = stored ? JSON.parse(stored) : null;
+  const resume =
+    save &&
+    (!requestedSeed ||
+      requestedSeed === save.seed ||
+      !confirm(`Neue Karte mit Seed «${requestedSeed}» beginnen?\nDein gespeichertes Spiel (Seed «${save.seed}») wird dann beim nächsten Speichern überschrieben.\n\nAbbrechen = gespeichertes Spiel fortsetzen`));
+  if (resume && loadSave(save)) return;
+  newGame(requestedSeed || randomSeed());
 }
 
 function centerOnStart() {
@@ -162,6 +214,7 @@ attachControls(canvas, {
     else if (key === 'p') ui.paused = !ui.paused;
     else if (key === 'h') centerOnStart();
     else if (key === 'n') confirmNewGame(randomSeed());
+    else if (key === 'f') saveGame();
   },
 });
 
@@ -170,6 +223,16 @@ seedInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') confirmNewGame(seedInput.value.trim() || randomSeed());
 });
 document.getElementById('random').addEventListener('click', () => confirmNewGame(randomSeed()));
+document.getElementById('save').addEventListener('click', () => saveGame());
+document.getElementById('export').addEventListener('click', exportSave);
+document.getElementById('import-file').addEventListener('change', (e) => {
+  if (e.target.files[0]) importSave(e.target.files[0]);
+  e.target.value = '';
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveGame(true);
+});
+setInterval(() => saveGame(true), AUTOSAVE_SECONDS * 1000);
 window.addEventListener('resize', () => {
   renderer.resize();
   dirty = true;
@@ -217,5 +280,5 @@ function buildLegend() {
 document.getElementById('server-hint').remove();
 buildLegend();
 renderer.resize();
-newGame(new URLSearchParams(location.search).get('seed') || randomSeed());
+startup();
 requestAnimationFrame(frame);

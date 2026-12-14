@@ -12,6 +12,7 @@
     header .seed { display: flex; gap: 6px; align-items: center; }
     header input { width: 8em; padding: 3px 6px; }
     button { padding: 3px 9px; cursor: pointer; border: 1px solid #567; border-radius: 4px; background: #e8edf2; color: #123; font: inherit; }
+    label.button { padding: 3px 9px; cursor: pointer; border: 1px solid #567; border-radius: 4px; background: #e8edf2; color: #123; }
     button:disabled { opacity: 0.5; cursor: default; }
     button.active { background: #ffd166; border-color: #c90; }
     #stats { display: flex; flex-wrap: wrap; gap: 4px 14px; }
@@ -51,6 +52,11 @@
       <button id="load">Laden</button>
       <button id="random">Neue Karte</button>
     </div>
+    <div class="seed">
+      <button id="save" title="Speichern (F)">Speichern</button>
+      <button id="export" title="Spielstand als Datei herunterladen">Export</button>
+      <label class="button" title="Spielstand aus Datei laden">Import<input id="import-file" type="file" accept=".json,application/json" hidden></label>
+    </div>
     <div id="stats"></div>
     <div id="speed">
       <button data-speed="0" title="Pause (P)">❚❚</button>
@@ -68,7 +74,8 @@
       <ul id="legend"></ul>
       <p>Linksklick: bauen / auswählen · Ziehen: Wege bauen<br>
         Rechts ziehen oder WASD: verschieben · Mausrad: zoomen<br>
-        Rechtsklick / Esc: abbrechen · P: Pause · H: zum Lager</p>
+        Rechtsklick / Esc: abbrechen · P: Pause · H: zum Lager · F: speichern<br>
+        Automatisch gespeichert alle 30 s und beim Schliessen</p>
     </div>
     <div id="server-hint">
       Das Spiel muss über einen lokalen Server geöffnet werden:<br>

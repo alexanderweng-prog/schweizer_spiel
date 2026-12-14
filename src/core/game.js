@@ -8,8 +8,8 @@ export function createGame(seed, data) {
   return startGame(createWorld(seed, data.region, data), data);
 }
 
-// Startet ein Spiel auf einer fertigen Welt (auch für Tests mit kleinen Handkarten).
-export function startGame(world, data) {
+// Leerer Spielzustand ohne Gebäude (Grundlage für Neustart und Laden).
+export function createState(world, data) {
   const game = {
     seed: world.seed,
     world,
@@ -25,6 +25,12 @@ export function startGame(world, data) {
   for (const t of world.territories) {
     game.stock[t.id] = Object.fromEntries(data.goods.map((g) => [g.id, 0]));
   }
+  return game;
+}
+
+// Startet ein Spiel auf einer fertigen Welt (auch für Tests mit kleinen Handkarten).
+export function startGame(world, data) {
+  const game = createState(world, data);
   const home = world.territories[0];
   Object.assign(game.stock[home.id], data.mode.start.goods);
   addBuilding(game, data.mode.startBuilding, home.x + home.start.x, home.y + home.start.y);
