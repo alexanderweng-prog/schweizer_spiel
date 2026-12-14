@@ -1,6 +1,7 @@
 // Spielzustand, Bauen und Abreissen. Koordinaten sind Weltkacheln.
 import { createWorld, tileAt } from './world.js';
 import { efficiencyAt, refresh, tileKey } from './network.js';
+import { sizeOf, tilesOf } from './footprint.js';
 
 const REFUND_SHARE = 0.5;
 
@@ -33,7 +34,9 @@ export function startGame(world, data) {
   const game = createState(world, data);
   const home = world.territories[0];
   Object.assign(game.stock[home.id], data.mode.start.goods);
-  addBuilding(game, data.mode.startBuilding, home.x + home.start.x, home.y + home.start.y);
+  const spot = findFreeSpot(game, data.mode.startBuilding, home.x + home.start.x, home.y + home.start.y);
+  if (!spot) throw new Error('Kein Platz für das Startlager');
+  addBuilding(game, data.mode.startBuilding, spot.x, spot.y, spot.rotated);
   refresh(game);
   return game;
 }
@@ -70,47 +73,68 @@ function describeMissing(game, missing) {
     .join(', ');
 }
 
-// Prüft, ob gebaut werden darf. Ergebnis: { ok, reason, efficiency }.
-export function canPlace(game, typeId, x, y) {
+// Prüft, ob gebaut werden darf. (x, y) ist die linke obere Ecke.
+// Ergebnis: { ok, reason, efficiency }.
+export function canPlace(game, typeId, x, y, rotated = false, { ignoreCost = false } = {}) {
   const type = game.data.buildingById[typeId];
-  const tile = game.tileAt(x, y);
-  if (!tile?.territory) return { ok: false, reason: 'Nur auf Land möglich' };
-  if (!type.terrain.includes(tile.terrain)) {
-    return { ok: false, reason: `${type.name} nicht auf ${game.data.terrainById[tile.terrain].name} möglich` };
+  const { w, h } = sizeOf(type, rotated);
+  const tiles = tilesOf(x, y, w, h).map((t) => game.tileAt(t.x, t.y));
+  if (tiles.some((tile) => !tile?.territory) || new Set(tiles.map((t) => t.territory)).size > 1) {
+    return { ok: false, reason: 'Nur auf Land möglich' };
   }
-  if (buildingAt(game, x, y)) return { ok: false, reason: 'Platz ist belegt' };
-  const missing = missingFor(game, tile.territory.id, type.cost);
+  const wrong = tiles.find((tile) => !type.terrain.includes(tile.terrain));
+  if (wrong) return { ok: false, reason: `${type.name} nicht auf ${game.data.terrainById[wrong.terrain].name} möglich` };
+  if (type.touchesTerrain && !tiles.some((tile) => tile.terrain === type.touchesTerrain)) {
+    return { ok: false, reason: `${type.name} muss an ${game.data.terrainById[type.touchesTerrain].name} liegen` };
+  }
+  if (tilesOf(x, y, w, h).some((t) => buildingAt(game, t.x, t.y))) return { ok: false, reason: 'Platz ist belegt' };
+  const missing = ignoreCost ? {} : missingFor(game, tiles[0].territory.id, type.cost);
   if (Object.keys(missing).length) return { ok: false, reason: `Es fehlen ${describeMissing(game, missing)}` };
-  const efficiency = efficiencyAt(game, type, x, y);
+  const efficiency = efficiencyAt(game, type, { x, y, w, h });
   if (efficiency === 0) return { ok: false, reason: 'Kein passender Rohstoff in Reichweite', efficiency };
   return { ok: true, efficiency };
 }
 
-function addBuilding(game, typeId, x, y) {
+// Sucht den nächsten freien Bauplatz um (cx, cy), ohne Kosten zu prüfen.
+export function findFreeSpot(game, typeId, cx, cy, maxDistance = 8) {
+  for (let d = 0; d <= maxDistance; d++) {
+    for (let y = cy - d; y <= cy + d; y++) {
+      for (let x = cx - d; x <= cx + d; x++) {
+        if (Math.max(Math.abs(x - cx), Math.abs(y - cy)) !== d) continue;
+        for (const rotated of [false, true]) {
+          if (canPlace(game, typeId, x, y, rotated, { ignoreCost: true }).ok) return { x, y, rotated };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+// Trägt ein Gebäude in die Belegung ein und ergänzt abgeleitete Werte (auch beim Laden).
+export function attachBuilding(game, building) {
+  const { w, h } = sizeOf(game.data.buildingById[building.type], building.rotated);
+  Object.assign(building, { w, h, territoryId: game.tileAt(building.x, building.y).territory.id });
+  game.buildings.push(building);
+  for (const t of tilesOf(building.x, building.y, w, h)) game.occupancy.set(tileKey(t.x, t.y), building);
+  return building;
+}
+
+function addBuilding(game, typeId, x, y, rotated = false) {
   const type = game.data.buildingById[typeId];
-  const building = {
-    id: game.nextId++,
-    type: typeId,
-    x,
-    y,
-    territoryId: game.tileAt(x, y).territory.id,
-    connected: false,
-    efficiency: 1,
-  };
+  const building = { id: game.nextId++, type: typeId, x, y, connected: false, efficiency: 1 };
+  if (rotated) building.rotated = true;
   if (type.production) Object.assign(building, { working: false, progress: 0, status: 'idle' });
   if (type.tier) {
     const tier = game.data.tierById[type.tier];
     Object.assign(building, { tier: tier.id, residents: tier.baseResidents, growTimer: 0, satisfaction: {} });
   }
-  game.buildings.push(building);
-  game.occupancy.set(tileKey(x, y), building);
-  return building;
+  return attachBuilding(game, building);
 }
 
-export function placeBuilding(game, typeId, x, y) {
-  const check = canPlace(game, typeId, x, y);
+export function placeBuilding(game, typeId, x, y, rotated = false) {
+  const check = canPlace(game, typeId, x, y, rotated);
   if (!check.ok) return check;
-  const building = addBuilding(game, typeId, x, y);
+  const building = addBuilding(game, typeId, x, y, rotated);
   pay(game, building.territoryId, game.data.buildingById[typeId].cost);
   refresh(game);
   return { ok: true, building };
@@ -127,7 +151,7 @@ export function demolish(game, x, y) {
     if (warehouses.length === 1) return { ok: false, reason: 'Das letzte Lager kann nicht abgerissen werden' };
   }
   game.buildings = game.buildings.filter((b) => b !== building);
-  game.occupancy.delete(tileKey(x, y));
+  for (const t of tilesOf(building.x, building.y, building.w, building.h)) game.occupancy.delete(tileKey(t.x, t.y));
   pay(game, building.territoryId, type.cost, -REFUND_SHARE);
   refresh(game);
   return { ok: true };

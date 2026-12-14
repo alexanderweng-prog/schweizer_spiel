@@ -15,10 +15,9 @@ const roundTrip = (game, world) => deserialize(JSON.parse(JSON.stringify(seriali
 function playedGame() {
   const world = makeWorld();
   const game = startGame(world, data);
-  for (let x = 2; x <= 11; x++) placeBuilding(game, 'road', x, 3);
-  for (const [type, x, y] of [['fisher', 3, 2], ['woodcutter', 4, 4], ['potato_farm', 9, 4], ['distillery', 5, 2], ['house', 6, 2], ['house', 7, 2]]) {
-    assert.ok(placeBuilding(game, type, x, y).ok, type);
-  }
+  for (let x = 2; x <= 16; x++) placeBuilding(game, 'road', x, 4);
+  const plan = [['fisher', 4, 2], ['woodcutter', 4, 5], ['potato_farm', 11, 5], ['distillery', 7, 2, true], ['house', 10, 2], ['house', 12, 2]];
+  for (const [type, x, y, rotated] of plan) assert.ok(placeBuilding(game, type, x, y, rotated).ok, type);
   run(game, 95);
   return { game, world };
 }

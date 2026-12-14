@@ -4,71 +4,41 @@
     "name": "Fischgrund",
     "yields": "fish",
     "color": "#9fd3f0",
-    "terrain": [
-      "sea"
-    ],
-    "coastDistance": {
-      "max": 2
-    },
-    "noise": {
-      "scale": 0.15,
-      "threshold": 0.55
-    }
+    "terrain": ["sea"],
+    "coastDistance": { "max": 2 },
+    "noise": { "scale": 0.15, "threshold": 0.55 }
   },
   {
     "id": "stone",
     "name": "Steinbruch",
     "yields": "stone",
     "color": "#c9c4bd",
-    "terrain": [
-      "mountain"
-    ],
-    "noise": {
-      "scale": 0.2,
-      "threshold": 0.5
-    }
+    "terrain": ["mountain"],
+    "noise": { "scale": 0.2, "threshold": 0.5 }
   },
   {
     "id": "clay",
     "name": "Lehm",
     "yields": "clay",
     "color": "#b5653a",
-    "terrain": [
-      "hill"
-    ],
-    "noise": {
-      "scale": 0.18,
-      "threshold": 0.68
-    }
+    "terrain": ["hill"],
+    "noise": { "scale": 0.18, "threshold": 0.68 }
   },
   {
     "id": "forest",
     "name": "Wald",
     "yields": "wood",
     "color": "#2e5e2a",
-    "terrain": [
-      "plains",
-      "hill"
-    ],
-    "coastDistance": {
-      "min": 3
-    },
-    "noise": {
-      "scale": 0.09,
-      "threshold": 0.57
-    }
+    "terrain": ["plains", "hill"],
+    "coastDistance": { "min": 3 },
+    "noise": { "scale": 0.09, "threshold": 0.57 }
   },
   {
     "id": "farmland",
     "name": "Ackerboden",
     "yields": "potatoes",
     "color": "#c8b04a",
-    "terrain": [
-      "plains"
-    ],
-    "noise": {
-      "scale": 0.12,
-      "threshold": 0.5
-    }
+    "terrain": ["plains"],
+    "noise": { "scale": 0.12, "threshold": 0.5 }
   }
 ]

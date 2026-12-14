@@ -11,17 +11,21 @@ const TILES = {
   h: ['hill', null],
 };
 
+// Spalten:     0         1
+//              01234567890123456789
 export const TEST_MAP = [
-  '~~~~~~~~~~~~~~',
-  '~sssss~~~~~~~~',
-  '~cScccccccccc~',
-  '~c..........c~',
-  '~c.ffff.kkk.c~',
-  '~c.ffff.kkk.c~',
-  '~c.ffff.kkk.c~',
-  '~c..........c~',
-  '~cccccccccccc~',
-  '~~~~~~~~~~~~~~',
+  '~~~~~~~~~~~~~~~~~~~~', // 0
+  '~ssssss~~~~~~~~~~~~~', // 1  Fischgrund
+  '~cSccccccccccccccc~~', // 2  Küste, Start bei (2,2)
+  '~c...............c~~', // 3
+  '~c...............c~~', // 4  hier verläuft in den Tests der Weg
+  '~c.ffffff..kkkkk.c~~', // 5  Wald x3–8, Acker x11–15
+  '~c.ffffff..kkkkk.c~~', // 6
+  '~c.ffffff..kkkkk.c~~', // 7
+  '~c.ffffff..kkkkk.c~~', // 8
+  '~c...............c~~', // 9
+  '~ccccccccccccccccc~~', // 10
+  '~~~~~~~~~~~~~~~~~~~~', // 11
 ];
 
 export function makeWorld(rows = TEST_MAP) {

@@ -2,6 +2,7 @@
   {
     "id": "road",
     "name": "Weg",
+    "size": [1, 1],
     "road": true,
     "cost": {},
     "terrain": ["coast", "plains", "hill"],
@@ -10,6 +11,7 @@
   {
     "id": "warehouse",
     "name": "Lager",
+    "size": [2, 2],
     "warehouse": true,
     "storage": 50,
     "cost": { "coins": 200, "wood": 10 },
@@ -20,6 +22,7 @@
   {
     "id": "house",
     "name": "Wohnhaus",
+    "size": [2, 2],
     "tier": "tier1",
     "cost": { "wood": 2 },
     "terrain": ["coast", "plains", "hill"],
@@ -28,43 +31,61 @@
   {
     "id": "woodcutter",
     "name": "Holzfäller",
+    "size": [2, 2],
     "cost": { "coins": 50 },
     "upkeep": 10,
     "terrain": ["plains", "hill"],
-    "nearResource": { "id": "forest", "radius": 2, "required": 8 },
-    "production": { "time": 15, "outputs": { "wood": 1 } },
+    "nearResource": { "id": "forest", "radius": 2, "required": 12 },
+    "production": {
+      "time": 15,
+      "outputs": { "wood": 1 }
+    },
     "color": "#3f6b1f",
     "symbol": "H"
   },
   {
     "id": "fisher",
     "name": "Fischer",
+    "size": [2, 2],
     "cost": { "coins": 100, "wood": 2 },
     "upkeep": 20,
-    "terrain": ["coast"],
+    "terrain": ["coast", "plains", "hill"],
     "nearResource": { "id": "fish", "radius": 3, "required": 4 },
-    "production": { "time": 20, "outputs": { "fish": 1 } },
+    "production": {
+      "time": 20,
+      "outputs": { "fish": 1 }
+    },
     "color": "#2a6f97",
-    "symbol": "F"
+    "symbol": "F",
+    "touchesTerrain": "coast"
   },
   {
     "id": "potato_farm",
     "name": "Kartoffelfeld",
+    "size": [3, 3],
     "cost": { "coins": 100, "wood": 2 },
     "upkeep": 20,
     "terrain": ["plains"],
-    "nearResource": { "id": "farmland", "radius": 2, "required": 8 },
-    "production": { "time": 30, "outputs": { "potatoes": 1 } },
+    "nearResource": { "id": "farmland", "radius": 1, "required": 10 },
+    "production": {
+      "time": 30,
+      "outputs": { "potatoes": 1 }
+    },
     "color": "#b8902a",
     "symbol": "K"
   },
   {
     "id": "distillery",
     "name": "Brennerei",
+    "size": [2, 3],
     "cost": { "coins": 150, "wood": 5 },
     "upkeep": 40,
     "terrain": ["coast", "plains", "hill"],
-    "production": { "time": 30, "inputs": { "potatoes": 1 }, "outputs": { "schnapps": 1 } },
+    "production": {
+      "time": 30,
+      "inputs": { "potatoes": 1 },
+      "outputs": { "schnapps": 1 }
+    },
     "color": "#7a3b69",
     "symbol": "B"
   }

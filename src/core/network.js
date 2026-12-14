@@ -1,63 +1,63 @@
 // Wegnetz: Welche Gebäude sind über Wege mit einem Lager verbunden?
 // Ausserdem die Rohstoff-Effizienz der Produktionsgebäude.
+import { distanceToRect, edgeTilesOf, tilesOf } from './footprint.js';
 
 export const tileKey = (x, y) => `${x},${y}`;
-const NEIGHBORS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const typeOf = (game, b) => game.data.buildingById[b.type];
 
 function reachableFromWarehouses(game) {
   const reached = new Set();
   const queue = [];
   for (const b of game.buildings) {
-    if (game.data.buildingById[b.type].warehouse) {
-      reached.add(tileKey(b.x, b.y));
-      queue.push(b);
+    if (!typeOf(game, b).warehouse) continue;
+    for (const t of tilesOf(b.x, b.y, b.w, b.h)) {
+      reached.add(tileKey(t.x, t.y));
+      queue.push(t);
     }
   }
   for (let head = 0; head < queue.length; head++) {
-    const { x, y } = queue[head];
-    for (const [dx, dy] of NEIGHBORS) {
-      const key = tileKey(x + dx, y + dy);
+    for (const t of edgeTilesOf(queue[head].x, queue[head].y, 1, 1)) {
+      const key = tileKey(t.x, t.y);
       const next = game.occupancy.get(key);
-      if (next && !reached.has(key) && game.data.buildingById[next.type].road) {
+      if (next && !reached.has(key) && typeOf(game, next).road) {
         reached.add(key);
-        queue.push(next);
+        queue.push(t);
       }
     }
   }
   return reached;
 }
 
-// Freie Rohstoffkacheln im Kreis um (x, y). Kacheln unter anderen Gebäuden zählen nicht.
-export function countFreeResource(game, x, y, near, self = null) {
+// Freie Rohstoffkacheln in Reichweite der Grundfläche. Kacheln unter anderen Gebäuden zählen nicht.
+export function countFreeResource(game, rect, near, self = null) {
   let count = 0;
   const r = near.radius;
-  for (let dy = -r; dy <= r; dy++) {
-    for (let dx = -r; dx <= r; dx++) {
-      if (dx * dx + dy * dy > r * r) continue;
-      const tile = game.tileAt(x + dx, y + dy);
-      if (tile?.resource !== near.id) continue;
-      const occupant = game.occupancy.get(tileKey(x + dx, y + dy));
+  for (let y = rect.y - r; y < rect.y + rect.h + r; y++) {
+    for (let x = rect.x - r; x < rect.x + rect.w + r; x++) {
+      if (distanceToRect(x, y, rect.x, rect.y, rect.w, rect.h) > r) continue;
+      if (game.tileAt(x, y)?.resource !== near.id) continue;
+      const occupant = game.occupancy.get(tileKey(x, y));
       if (!occupant || occupant === self) count++;
     }
   }
   return count;
 }
 
-export function efficiencyAt(game, type, x, y, self = null) {
+export function efficiencyAt(game, type, rect, self = null) {
   if (!type.nearResource) return 1;
-  return Math.min(1, countFreeResource(game, x, y, type.nearResource, self) / type.nearResource.required);
+  return Math.min(1, countFreeResource(game, rect, type.nearResource, self) / type.nearResource.required);
 }
 
 // Nach jedem Bauen oder Abreissen aufrufen.
 export function refresh(game) {
   const reached = reachableFromWarehouses(game);
   for (const b of game.buildings) {
-    const type = game.data.buildingById[b.type];
+    const type = typeOf(game, b);
     if (type.road || type.warehouse) {
       b.connected = reached.has(tileKey(b.x, b.y));
     } else {
-      b.connected = NEIGHBORS.some(([dx, dy]) => reached.has(tileKey(b.x + dx, b.y + dy)));
+      b.connected = edgeTilesOf(b.x, b.y, b.w, b.h).some((t) => reached.has(tileKey(t.x, t.y)));
     }
-    b.efficiency = efficiencyAt(game, type, b.x, b.y, b);
+    b.efficiency = efficiencyAt(game, type, b, b);
   }
 }

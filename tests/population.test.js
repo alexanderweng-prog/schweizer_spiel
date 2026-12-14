@@ -13,7 +13,8 @@ const run = (game, seconds, step = 0.5) => {
 };
 function gameWithHouse({ connected = true } = {}) {
   const game = startGame(makeWorld(), data);
-  const house = placeBuilding(game, 'house', connected ? 3 : 5, connected ? 2 : 5).building;
+  // (4,2) grenzt direkt ans Lager, (15,8) liegt ohne Weg im Landesinneren
+  const house = placeBuilding(game, 'house', connected ? 4 : 15, connected ? 2 : 8).building;
   return { game, house };
 }
 

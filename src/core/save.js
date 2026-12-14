@@ -1,12 +1,12 @@
 // Spielstand speichern und laden. Die Karte wird nicht gespeichert, sondern aus dem Seed neu erzeugt.
 import { createWorld } from './world.js';
-import { createState } from './game.js';
-import { refresh, tileKey } from './network.js';
+import { attachBuilding, createState } from './game.js';
+import { refresh } from './network.js';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 // Diese Felder eines Gebäudes gehören in den Spielstand; alles andere wird beim Laden neu berechnet.
-const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'working', 'progress', 'status', 'tier', 'residents', 'growTimer', 'satisfaction'];
+const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'tier', 'residents', 'growTimer', 'satisfaction'];
 
 const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
 
@@ -34,9 +34,7 @@ export function deserialize(save, data, world = null) {
   for (const [territoryId, goods] of Object.entries(save.stock)) Object.assign(game.stock[territoryId], goods);
   for (const saved of save.buildings) {
     if (!data.buildingById[saved.type]) throw new Error(`Unbekanntes Gebäude im Spielstand: ${saved.type}`);
-    const building = { ...structuredClone(saved), territoryId: game.tileAt(saved.x, saved.y).territory.id };
-    game.buildings.push(building);
-    game.occupancy.set(tileKey(building.x, building.y), building);
+    attachBuilding(game, structuredClone(saved));
   }
   refresh(game);
   return game;
