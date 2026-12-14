@@ -1,7 +1,9 @@
-// Maus und Tastatur: übersetzt Eingaben in Kamera-Aktionen. Kennt keine Spielregeln.
+// Maus und Tastatur: übersetzt Eingaben in Kamera-Aktionen und Kachel-Aktionen.
+// Kennt keine Spielregeln.
 import { pan, screenToWorld, zoomAt } from '../core/camera.js';
 
 const KEY_PAN = 60; // Pixel pro Tastendruck
+const DRAG_THRESHOLD = 4; // ab so vielen Pixeln gilt ein Klick als Ziehen
 const KEY_DIRECTIONS = {
   ArrowLeft: [1, 0], a: [1, 0],
   ArrowRight: [-1, 0], d: [-1, 0],
@@ -9,35 +11,71 @@ const KEY_DIRECTIONS = {
   ArrowDown: [0, -1], s: [0, -1],
 };
 
-export function attachControls(canvas, { getCamera, setCamera, onHover, onKey }) {
+// Kacheln von a nach b, jeweils nur waagrecht oder senkrecht benachbart (für Wege).
+export function tilesBetween(a, b) {
+  const tiles = [];
+  let { x, y } = a;
+  while (x !== b.x || y !== b.y) {
+    if (Math.abs(b.x - x) >= Math.abs(b.y - y)) x += Math.sign(b.x - x);
+    else y += Math.sign(b.y - y);
+    tiles.push({ x, y });
+  }
+  return tiles;
+}
+
+// handlers: getCamera, setCamera, hasTool, onTile(tile), onCancel(), onHover(tile), onKey(key)
+export function attachControls(canvas, handlers) {
   const view = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
+  const tileAtPointer = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const w = screenToWorld(handlers.getCamera(), e.clientX - rect.left, e.clientY - rect.top, view());
+    return { x: Math.floor(w.x), y: Math.floor(w.y) };
+  };
   let drag = null;
 
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
   canvas.addEventListener('pointerdown', (e) => {
-    drag = { x: e.clientX, y: e.clientY };
     canvas.setPointerCapture(e.pointerId);
-    canvas.classList.add('dragging');
+    const painting = e.button === 0 && handlers.hasTool();
+    drag = { button: e.button, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, moved: false, painting };
+    if (painting) {
+      drag.lastTile = tileAtPointer(e);
+      handlers.onTile(drag.lastTile);
+    }
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    if (drag) {
-      setCamera(pan(getCamera(), e.clientX - drag.x, e.clientY - drag.y));
-      drag = { x: e.clientX, y: e.clientY };
+    const tile = tileAtPointer(e);
+    handlers.onHover(tile);
+    if (!drag) return;
+    if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > DRAG_THRESHOLD) drag.moved = true;
+    if (drag.painting) {
+      if (tile.x !== drag.lastTile.x || tile.y !== drag.lastTile.y) {
+        tilesBetween(drag.lastTile, tile).forEach(handlers.onTile);
+        drag.lastTile = tile;
+      }
+    } else if (drag.moved) {
+      canvas.classList.add('dragging');
+      handlers.setCamera(pan(handlers.getCamera(), e.clientX - drag.x, e.clientY - drag.y));
     }
-    const rect = canvas.getBoundingClientRect();
-    const w = screenToWorld(getCamera(), e.clientX - rect.left, e.clientY - rect.top, view());
-    onHover({ x: Math.floor(w.x), y: Math.floor(w.y) });
+    drag.x = e.clientX;
+    drag.y = e.clientY;
   });
 
-  const endDrag = () => {
+  canvas.addEventListener('pointerup', (e) => {
+    if (drag && !drag.moved && !drag.painting) {
+      if (drag.button === 0) handlers.onTile(tileAtPointer(e));
+      if (drag.button === 2) handlers.onCancel();
+    }
     drag = null;
     canvas.classList.remove('dragging');
-  };
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
-  canvas.addEventListener('pointerleave', () => onHover(null));
+  });
+  canvas.addEventListener('pointercancel', () => {
+    drag = null;
+    canvas.classList.remove('dragging');
+  });
+  canvas.addEventListener('pointerleave', () => handlers.onHover(null));
 
   canvas.addEventListener(
     'wheel',
@@ -45,7 +83,7 @@ export function attachControls(canvas, { getCamera, setCamera, onHover, onKey })
       e.preventDefault();
       const rect = canvas.getBoundingClientRect();
       const factor = Math.exp(-Math.max(-100, Math.min(100, e.deltaY)) * 0.002);
-      setCamera(zoomAt(getCamera(), factor, e.clientX - rect.left, e.clientY - rect.top, view()));
+      handlers.setCamera(zoomAt(handlers.getCamera(), factor, e.clientX - rect.left, e.clientY - rect.top, view()));
     },
     { passive: false },
   );
@@ -55,13 +93,15 @@ export function attachControls(canvas, { getCamera, setCamera, onHover, onKey })
     const v = view();
     const dir = KEY_DIRECTIONS[e.key];
     if (dir) {
-      setCamera(pan(getCamera(), dir[0] * KEY_PAN, dir[1] * KEY_PAN));
+      handlers.setCamera(pan(handlers.getCamera(), dir[0] * KEY_PAN, dir[1] * KEY_PAN));
     } else if (e.key === '+' || e.key === '=') {
-      setCamera(zoomAt(getCamera(), 1.25, v.width / 2, v.height / 2, v));
+      handlers.setCamera(zoomAt(handlers.getCamera(), 1.25, v.width / 2, v.height / 2, v));
     } else if (e.key === '-') {
-      setCamera(zoomAt(getCamera(), 0.8, v.width / 2, v.height / 2, v));
+      handlers.setCamera(zoomAt(handlers.getCamera(), 0.8, v.width / 2, v.height / 2, v));
+    } else if (e.key === 'Escape') {
+      handlers.onCancel();
     } else {
-      onKey(e.key);
+      handlers.onKey(e.key);
       return;
     }
     e.preventDefault();

@@ -3,44 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aufbauspiel – Etappe 1</title>
+  <title>Aufbauspiel</title>
   <style>
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; font: 14px system-ui, sans-serif; background: #1b2a38; color: #eee; }
     body { display: flex; flex-direction: column; }
-    header { display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: #24384a; }
-    header input { width: 10em; padding: 4px 6px; }
-    header button { padding: 4px 10px; cursor: pointer; }
-    #info { margin-left: auto; opacity: 0.9; }
+    header { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 6px 12px; background: #24384a; }
+    header .seed { display: flex; gap: 6px; align-items: center; }
+    header input { width: 8em; padding: 3px 6px; }
+    button { padding: 3px 9px; cursor: pointer; border: 1px solid #567; border-radius: 4px; background: #e8edf2; color: #123; font: inherit; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    button.active { background: #ffd166; border-color: #c90; }
+    #stats { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    #stats small { opacity: 0.8; }
+    #speed { display: flex; gap: 4px; margin-left: auto; }
     main { flex: 1; position: relative; min-height: 0; }
-    #map { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+    #map { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
     #map.dragging { cursor: grabbing; }
-    aside { position: absolute; right: 12px; bottom: 12px; background: rgba(20, 30, 40, 0.85); padding: 8px 12px; border-radius: 6px; }
-    aside ul { list-style: none; margin: 0; padding: 0; }
-    aside li { display: flex; align-items: center; gap: 6px; line-height: 1.6; }
-    .swatch { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
-    aside p { margin: 8px 0 0; opacity: 0.75; font-size: 12px; }
+    .panel { position: absolute; background: rgba(20, 30, 40, 0.9); padding: 8px 12px; border-radius: 6px; }
+    #info { left: 50%; transform: translateX(-50%); top: 8px; min-height: 1em; pointer-events: none; }
+    #info:empty { display: none; }
+    #build-bar { left: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+    #build-bar button { text-align: left; display: grid; grid-template-columns: 1.6em 1fr; column-gap: 4px; }
+    #build-bar small { grid-column: 2; opacity: 0.75; font-size: 11px; }
+    #build-bar button.unaffordable { opacity: 0.55; }
+    kbd { font: bold 12px system-ui; opacity: 0.7; }
+    #building-info { right: 12px; top: 12px; width: 260px; }
+    #building-info h3 { margin: 0 0 6px; }
+    #building-info p, #building-info ul { margin: 4px 0; }
+    #building-info button { margin-top: 6px; }
+    .good { color: #8fd694; }
+    .bad { color: #ff8a8a; }
+    .hint { opacity: 0.75; font-size: 12px; }
+    #legend-panel { right: 12px; bottom: 12px; font-size: 12px; }
+    #legend-panel ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 16px; }
+    #legend-panel li { display: flex; align-items: center; gap: 6px; line-height: 1.6; }
+    .swatch { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+    #legend-panel p { margin: 6px 0 0; opacity: 0.75; }
     #server-hint { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 2em; }
   </style>
 </head>
 <body>
   <header>
-    <label for="seed">Seed</label>
-    <input id="seed" autocomplete="off">
-    <button id="load">Laden</button>
-    <button id="random">Neue Karte</button>
-    <span id="info"></span>
+    <div class="seed">
+      <label for="seed">Seed</label>
+      <input id="seed" autocomplete="off">
+      <button id="load">Laden</button>
+      <button id="random">Neue Karte</button>
+    </div>
+    <div id="stats"></div>
+    <div id="speed">
+      <button data-speed="0" title="Pause (P)">❚❚</button>
+      <button data-speed="1">1×</button>
+      <button data-speed="2">2×</button>
+      <button data-speed="4">4×</button>
+    </div>
   </header>
   <main>
     <canvas id="map"></canvas>
+    <div id="info" class="panel"></div>
+    <div id="build-bar" class="panel"></div>
+    <div id="building-info" class="panel" hidden></div>
+    <div id="legend-panel" class="panel">
+      <ul id="legend"></ul>
+      <p>Linksklick: bauen / auswählen · Ziehen: Wege bauen<br>
+        Rechts ziehen oder WASD: verschieben · Mausrad: zoomen<br>
+        Rechtsklick / Esc: abbrechen · P: Pause · H: zum Lager</p>
+    </div>
     <div id="server-hint">
       Das Spiel muss über einen lokalen Server geöffnet werden:<br>
       <code>npm start</code> oder <code>python3 -m http.server 8000</code>, dann http://localhost:8000
     </div>
-    <aside>
-      <ul id="legend"></ul>
-      <p>Ziehen: verschieben · Mausrad / + −: zoomen<br>WASD / Pfeiltasten · H: zum Start · N: neue Karte</p>
-    </aside>
   </main>
   <script type="module" src="src/main.js"></script>
 </body>

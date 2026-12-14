@@ -1,113 +1,221 @@
 // Einstieg: lädt die Daten und verbindet Spiellogik, Darstellung und Eingabe.
-import { createWorld, tileAt } from './core/world.js';
+import { DATA_FILES, indexData } from './core/data.js';
+import { buildingAt, canPlace, createGame, demolish, placeBuilding } from './core/game.js';
+import { simulate } from './core/economy.js';
+import { upgradeHouse, upgradeStatus } from './core/population.js';
 import { clampToWorld } from './core/camera.js';
 import { createMapRenderer } from './render/mapRenderer.js';
 import { attachControls } from './input/controls.js';
-import { DATA_FILES, indexData } from './core/data.js';
+import { createHud } from './ui/hud.js';
+
+const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
+const MESSAGE_SECONDS = 3;
 
 const loadJson = async (path) => {
   const response = await fetch(path);
   if (!response.ok) throw new Error(`${path} konnte nicht geladen werden`);
   return response.json();
 };
-
 const entries = await Promise.all(
   Object.entries(DATA_FILES).map(async ([key, path]) => [key, await loadJson(`data/${path}`)]),
 );
 const data = indexData(Object.fromEntries(entries));
-const { terrain, resources, region, resourceById } = data;
-const terrainName = Object.fromEntries(terrain.map((t) => [t.id, t.name]));
-const resourceLabel = (r) => {
-  const good = data.goodById[r.yields].name;
-  return good === r.name ? r.name : `${r.name} (${good})`;
-};
 
 const canvas = document.getElementById('map');
 const seedInput = document.getElementById('seed');
 const info = document.getElementById('info');
 const renderer = createMapRenderer(canvas, data);
 
-let world = null;
-let camera = { x: 0, y: 0, zoom: 8 };
-let hover = null;
-let redrawPending = false;
-
-function requestDraw() {
-  if (redrawPending) return;
-  redrawPending = true;
-  requestAnimationFrame(() => {
-    redrawPending = false;
-    renderer.draw(world, camera, hover);
-  });
-}
-
-function centerOnStart() {
-  const t = world.territories[0];
-  camera = { ...camera, x: t.x + t.start.x + 0.5, y: t.y + t.start.y + 0.5 };
-  requestDraw();
-}
-
-function newGame(seed) {
-  world = createWorld(seed, region, data);
-  seedInput.value = world.seed;
-  history.replaceState(null, '', `?seed=${encodeURIComponent(world.seed)}`);
-  centerOnStart();
-  showInfo();
-}
+let game = null;
+let camera = { x: 0, y: 0, zoom: 16 };
+const ui = { tool: null, selected: null, hover: null, preview: null, speed: 1, paused: false, message: null };
+let dirty = true;
 
 const randomSeed = () => Math.random().toString(36).slice(2, 8);
 
-function showInfo() {
-  const t = world.territories[0];
-  let text = `${t.name} · Versuche bis zur fairen Karte: ${t.attempt + 1}`;
-  const tile = hover && tileAt(world, hover.x, hover.y);
-  if (tile) {
-    text = `Kachel ${hover.x}, ${hover.y}: ${terrainName[tile.terrain]}`;
-    const res = resourceById[tile.resource];
-    if (res) text += ` · ${resourceLabel(res)}`;
-  }
-  info.textContent = text;
+function newGame(seed) {
+  game = createGame(seed, data);
+  Object.assign(ui, { tool: null, selected: null, preview: null, message: null });
+  seedInput.value = game.seed;
+  history.replaceState(null, '', `?seed=${encodeURIComponent(game.seed)}`);
+  centerOnStart();
 }
 
-function buildLegend() {
-  const legend = document.getElementById('legend');
-  const entries = [...terrain.map((t) => [t.color, t.name]), ...resources.map((r) => [r.color, resourceLabel(r)])];
-  for (const [color, label] of entries) {
-    const item = document.createElement('li');
-    item.innerHTML = `<span class="swatch" style="background:${color}"></span>`;
-    item.append(label);
-    legend.append(item);
-  }
+function centerOnStart() {
+  const t = game.world.territories[0];
+  camera = { ...camera, x: t.x + t.start.x + 0.5, y: t.y + t.start.y + 0.5 };
+  dirty = true;
 }
+
+function confirmNewGame(seed) {
+  if (game.buildings.length > 1 && !confirm('Neue Karte beginnen? Der aktuelle Spielstand geht verloren.')) return;
+  newGame(seed);
+}
+
+function showMessage(text) {
+  ui.message = { text, until: performance.now() + MESSAGE_SECONDS * 1000 };
+}
+
+function updatePreview() {
+  const { tool, hover } = ui;
+  if (!tool || !hover) {
+    ui.preview = null;
+  } else if (tool === 'demolish') {
+    ui.preview = { ...hover, ok: !!buildingAt(game, hover.x, hover.y) };
+  } else {
+    const check = canPlace(game, tool, hover.x, hover.y);
+    ui.preview = { ...hover, ok: check.ok, radius: data.buildingById[tool].nearResource?.radius, reason: check.reason, efficiency: check.efficiency };
+  }
+  dirty = true;
+}
+
+function selectTool(tool) {
+  ui.tool = ui.tool === tool ? null : tool;
+  ui.selected = null;
+  updatePreview();
+}
+
+function actOnTile(tile) {
+  if (ui.tool === 'demolish') {
+    const result = demolish(game, tile.x, tile.y);
+    if (!result.ok) showMessage(result.reason);
+  } else if (ui.tool) {
+    const result = placeBuilding(game, ui.tool, tile.x, tile.y);
+    if (!result.ok) showMessage(result.reason);
+  } else {
+    ui.selected = buildingAt(game, tile.x, tile.y);
+  }
+  updatePreview();
+}
+
+function hoverText() {
+  if (ui.message && performance.now() < ui.message.until) return ui.message.text;
+  if (ui.preview?.reason) return ui.preview.reason;
+  if (ui.preview?.efficiency !== undefined && ui.preview.efficiency < 1) {
+    return `Rohstoffe in Reichweite: ${Math.round(ui.preview.efficiency * 100)} %`;
+  }
+  const tile = ui.hover && game.tileAt(ui.hover.x, ui.hover.y);
+  if (!tile) return '';
+  let text = data.terrainById[tile.terrain].name;
+  const res = data.resourceById[tile.resource];
+  if (res) text += ` · ${res.name}`;
+  const b = buildingAt(game, ui.hover.x, ui.hover.y);
+  if (b) text += ` · ${data.buildingById[b.type].name}`;
+  return text;
+}
+
+// Kleine Markierungen auf Gebäuden: fehlende Verbindung, Stillstand, Aufstieg möglich.
+function markers() {
+  const result = new Map();
+  for (const b of game.buildings) {
+    const type = data.buildingById[b.type];
+    if (type.road) continue;
+    if (!b.connected && !type.warehouse) result.set(b, 'notConnected');
+    else if (b.status === 'noInputs' || b.status === 'storageFull') result.set(b, 'idle');
+    else if (b.tier && upgradeStatus(game, b).ok) result.set(b, 'ready');
+  }
+  return result;
+}
+
+const hud = createHud(data, {
+  onSelectTool: selectTool,
+  onSpeed: (speed) => {
+    ui.paused = speed === 0;
+    if (speed > 0) ui.speed = speed;
+  },
+  onAction: (action) => {
+    const b = ui.selected;
+    if (action === 'upgrade') {
+      const result = upgradeHouse(game, b);
+      if (!result.ok) showMessage(result.reason);
+    } else if (action === 'demolish') {
+      const result = demolish(game, b.x, b.y);
+      if (result.ok) ui.selected = null;
+      else showMessage(result.reason);
+    } else if (action === 'close') {
+      ui.selected = null;
+    }
+    dirty = true;
+  },
+});
 
 attachControls(canvas, {
   getCamera: () => camera,
   setCamera: (next) => {
-    camera = clampToWorld(next, world);
-    requestDraw();
+    camera = clampToWorld(next, game.world);
+    dirty = true;
+  },
+  hasTool: () => !!ui.tool,
+  onTile: actOnTile,
+  onCancel: () => {
+    if (ui.tool) ui.tool = null;
+    else ui.selected = null;
+    updatePreview();
   },
   onHover: (tile) => {
-    hover = tile;
-    showInfo();
-    requestDraw();
+    ui.hover = tile;
+    updatePreview();
   },
   onKey: (key) => {
-    if (key === 'h' || key === ' ') centerOnStart();
-    if (key === 'n') newGame(randomSeed());
+    const tool = hud.toolForKey(key);
+    if (tool) selectTool(tool);
+    else if (key === 'p') ui.paused = !ui.paused;
+    else if (key === 'h') centerOnStart();
+    else if (key === 'n') confirmNewGame(randomSeed());
   },
 });
 
-document.getElementById('load').addEventListener('click', () => newGame(seedInput.value.trim() || randomSeed()));
+document.getElementById('load').addEventListener('click', () => confirmNewGame(seedInput.value.trim() || randomSeed()));
 seedInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') newGame(seedInput.value.trim() || randomSeed());
+  if (e.key === 'Enter') confirmNewGame(seedInput.value.trim() || randomSeed());
 });
-document.getElementById('random').addEventListener('click', () => newGame(randomSeed()));
+document.getElementById('random').addEventListener('click', () => confirmNewGame(randomSeed()));
 window.addEventListener('resize', () => {
   renderer.resize();
-  requestDraw();
+  dirty = true;
 });
+
+// Spielschleife: feste Simulationsschritte, gezeichnet wird nur bei Änderungen.
+let lastFrame = performance.now();
+let pending = 0;
+let lastHud = 0;
+function frame(now) {
+  const elapsed = Math.min(0.25, (now - lastFrame) / 1000);
+  lastFrame = now;
+  if (!ui.paused) pending += elapsed * ui.speed;
+  while (pending >= STEP) {
+    simulate(game, STEP);
+    pending -= STEP;
+    dirty = true;
+  }
+  if (dirty) {
+    if (ui.tool) updatePreview();
+    renderer.draw(game, camera, { ...ui, markers: markers() });
+    dirty = false;
+  }
+  if (now - lastHud > 200) {
+    hud.update(game, ui);
+    info.textContent = hoverText();
+    lastHud = now;
+  }
+  requestAnimationFrame(frame);
+}
+
+function buildLegend() {
+  const items = [
+    ...data.terrain.map((t) => [t.color, t.name]),
+    ...data.resources.map((r) => [r.color, r.name]),
+    ['#e63946', 'Keine Wegverbindung'],
+    ['#f4a261', 'Stillstand'],
+    ['#ffd166', 'Aufstieg möglich'],
+  ];
+  document.getElementById('legend').innerHTML = items
+    .map(([color, name]) => `<li><span class="swatch" style="background:${color}"></span>${name}</li>`)
+    .join('');
+}
 
 document.getElementById('server-hint').remove();
 buildLegend();
 renderer.resize();
 newGame(new URLSearchParams(location.search).get('seed') || randomSeed());
+requestAnimationFrame(frame);

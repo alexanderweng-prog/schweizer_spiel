@@ -1,0 +1,146 @@
+// Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
+import { storageCapacity } from '../core/game.js';
+import { upgradeStatus } from '../core/population.js';
+
+const STATUS_TEXT = {
+  idle: 'Bereit',
+  working: 'Arbeitet',
+  noInputs: 'Wartet auf Eingangsware',
+  storageFull: 'Lager voll',
+  notConnected: 'Keine Wegverbindung zum Lager',
+};
+
+export function formatCost(data, cost) {
+  const parts = Object.entries(cost).map(([id, n]) => `${n} ${id === 'coins' ? 'Münzen' : data.goodById[id].name}`);
+  return parts.length ? parts.join(', ') : 'kostenlos';
+}
+
+const percent = (v) => `${Math.round(v * 100)} %`;
+
+// Waren, die im Spiel gerade eine Rolle spielen (Produktion, Bedürfnisse, Kosten).
+function relevantGoods(data) {
+  const ids = new Set();
+  for (const b of data.buildings) {
+    Object.keys(b.cost).forEach((id) => ids.add(id));
+    if (b.production) Object.keys({ ...b.production.inputs, ...b.production.outputs }).forEach((id) => ids.add(id));
+  }
+  for (const t of data.tiers) t.needs.forEach((n) => ids.add(n.good));
+  return data.goods.filter((g) => ids.has(g.id));
+}
+
+// Steuern minus Unterhalt pro Minute.
+function balancePerMinute(game) {
+  let sum = 0;
+  for (const b of game.buildings) {
+    const type = game.data.buildingById[b.type];
+    sum -= type.upkeep || 0;
+    if (b.tier && b.connected) sum += b.residents * game.data.tierById[b.tier].tax;
+  }
+  return sum;
+}
+
+export function createHud(data, { onSelectTool, onAction, onSpeed }) {
+  const tools = [...data.buildings.map((b) => ({ id: b.id, name: b.name, cost: b.cost })), { id: 'demolish', name: 'Abreissen' }];
+  const hotkey = (i, tool) => (tool.id === 'demolish' ? 'X' : String(i + 1));
+  const goods = relevantGoods(data);
+  const el = (id) => document.getElementById(id);
+
+  el('build-bar').innerHTML = tools
+    .map(
+      (tool, i) =>
+        `<button data-tool="${tool.id}" title="${tool.cost ? formatCost(data, tool.cost) : ''}">` +
+        `<kbd>${hotkey(i, tool)}</kbd> ${tool.name}` +
+        (tool.cost ? `<small>${formatCost(data, tool.cost)}</small>` : '') +
+        `</button>`,
+    )
+    .join('');
+  // pointerdown statt click: Die Inhalte werden laufend neu gezeichnet.
+  el('build-bar').addEventListener('pointerdown', (e) => {
+    const button = e.target.closest('[data-tool]');
+    if (button) onSelectTool(button.dataset.tool);
+  });
+  el('building-info').addEventListener('pointerdown', (e) => {
+    const button = e.target.closest('[data-action]');
+    if (button && !button.disabled) onAction(button.dataset.action);
+  });
+  el('speed').addEventListener('pointerdown', (e) => {
+    const button = e.target.closest('[data-speed]');
+    if (button) onSpeed(Number(button.dataset.speed));
+  });
+
+  let lastInfoHtml = '';
+
+  function buildingInfo(game, b) {
+    const type = data.buildingById[b.type];
+    const lines = [`<h3>${type.name}</h3>`];
+    if (!type.road && !type.warehouse) {
+      lines.push(`<p>${b.connected ? 'Mit dem Lager verbunden' : '<span class="bad">Keine Wegverbindung zum Lager</span>'}</p>`);
+    }
+    if (type.warehouse) lines.push(`<p>Lagerplatz: ${type.storage} je Ware</p>`);
+    if (type.production) {
+      const p = type.production;
+      const inputs = p.inputs ? `${formatCost(data, p.inputs)} → ` : '';
+      lines.push(`<p>${inputs}${formatCost(data, p.outputs)} in ${p.time} s</p>`);
+      lines.push(`<p>Status: ${STATUS_TEXT[b.status]}</p>`);
+      if (type.nearResource) lines.push(`<p>Rohstoffe in Reichweite: ${percent(b.efficiency)}</p>`);
+      lines.push(`<p>Fortschritt: ${percent(Math.floor(b.progress * 10) / 10)}</p>`);
+    }
+    if (type.upkeep) lines.push(`<p>Unterhalt: ${type.upkeep} Münzen/min</p>`);
+    if (b.tier) {
+      const tier = data.tierById[b.tier];
+      lines.push(`<p>${tier.name} · Bewohner ${b.residents}/${tier.maxResidents}</p>`);
+      lines.push('<ul>');
+      for (const n of tier.needs) {
+        const s = b.satisfaction[n.good] ?? 0;
+        lines.push(`<li>${data.goodById[n.good].name}: <span class="${s >= 0.9 ? 'good' : 'bad'}">${percent(s)}</span></li>`);
+      }
+      lines.push('</ul>');
+      if (tier.upgrade) {
+        const status = upgradeStatus(game, b);
+        const next = data.tierById[tier.upgrade.to].name;
+        lines.push(
+          `<button data-action="upgrade" ${status.ok ? '' : 'disabled'}>Aufsteigen zu ${next} (${formatCost(data, tier.upgrade.cost)})</button>`,
+        );
+        if (!status.ok) lines.push(`<p class="hint">${status.reason}</p>`);
+      }
+    }
+    lines.push('<button data-action="demolish">Abreissen</button> <button data-action="close">Schliessen</button>');
+    return lines.join('');
+  }
+
+  function update(game, ui) {
+    const territoryId = game.world.territories[0].id;
+    const stock = game.stock[territoryId];
+    const capacity = storageCapacity(game, territoryId);
+    const residents = game.buildings.reduce((sum, b) => sum + (b.residents || 0), 0);
+    const balance = Math.round(balancePerMinute(game));
+    el('stats').innerHTML =
+      `<span>Münzen <b>${Math.floor(game.coins)}</b> <small>(${balance >= 0 ? '+' : ''}${balance}/min)</small></span>` +
+      `<span>Einwohner <b>${residents}</b></span>` +
+      goods.map((g) => `<span>${g.name} <b>${Math.floor(stock[g.id])}</b>/${capacity}</span>`).join('');
+
+    for (const button of el('build-bar').children) {
+      const tool = data.buildingById[button.dataset.tool];
+      button.classList.toggle('active', ui.tool === button.dataset.tool);
+      button.classList.toggle('unaffordable', !!tool && Object.entries(tool.cost).some(([id, n]) => (id === 'coins' ? game.coins : stock[id]) < n));
+    }
+    for (const button of el('speed').children) {
+      button.classList.toggle('active', Number(button.dataset.speed) === (ui.paused ? 0 : ui.speed));
+    }
+
+    const html = ui.selected ? buildingInfo(game, ui.selected) : '';
+    if (html !== lastInfoHtml) {
+      el('building-info').innerHTML = html;
+      el('building-info').hidden = !html;
+      lastInfoHtml = html;
+    }
+  }
+
+  const toolForKey = (key) => {
+    if (key.toLowerCase() === 'x') return 'demolish';
+    const index = Number(key) - 1;
+    return Number.isInteger(index) && index >= 0 && index < data.buildings.length ? data.buildings[index].id : null;
+  };
+
+  return { update, toolForKey };
+}
