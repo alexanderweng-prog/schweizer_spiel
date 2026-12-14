@@ -9,6 +9,12 @@ import { sizeOf } from './core/footprint.js';
 import { createMapRenderer } from './render/mapRenderer.js';
 import { attachControls } from './input/controls.js';
 import { createHud } from './ui/hud.js';
+import { readOrderForm } from './ui/shipPanel.js';
+import { sendTransport } from './core/transport.js';
+import { loadGood, unloadGood } from './core/trade.js';
+import { addStop, canDockAt, dockSpot, removeStop, setOrder, setRouteActive } from './core/route.js';
+import { orderTransport } from './core/shipyard.js';
+import { homeTerritory } from './core/world.js';
 
 const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
 const MESSAGE_SECONDS = 4;
@@ -32,14 +38,17 @@ const renderer = createMapRenderer(canvas, data);
 
 let game = null;
 let camera = { x: 0, y: 0, zoom: 16 };
-const ui = { tool: null, rotated: false, selected: null, hover: null, preview: null, speed: 1, paused: false, message: null };
+const ui = {
+  tool: null, rotated: false, selected: null, selectedTransport: null, hover: null, preview: null,
+  speed: 1, paused: false, message: null, territoryId: null,
+};
 let dirty = true;
 
 const randomSeed = () => Math.random().toString(36).slice(2, 8);
 
 function setGame(next) {
   game = next;
-  Object.assign(ui, { tool: null, selected: null, preview: null });
+  Object.assign(ui, { tool: null, selected: null, selectedTransport: null, preview: null, territoryId: homeTerritory(game.world).id });
   seedInput.value = game.seed;
   history.replaceState(null, '', `?seed=${encodeURIComponent(game.seed)}`);
   centerOnStart();
@@ -150,9 +159,47 @@ function actOnTile(tile) {
     const result = placeBuilding(game, ui.tool, area.x, area.y, ui.rotated);
     if (!result.ok) showMessage(result.reason);
   } else {
-    ui.selected = buildingAt(game, tile.x, tile.y);
+    ui.selectedTransport = transportAt(tile);
+    ui.selected = ui.selectedTransport ? null : buildingAt(game, tile.x, tile.y);
   }
   updatePreview();
+}
+
+// Transportmittel unter dem Mauszeiger (Klick auf die Kachel oder direkt daneben).
+function transportAt(tile) {
+  let best = null;
+  let bestDistance = 1.2;
+  for (const t of game.transports) {
+    const d = Math.hypot(t.x - (tile.x + 0.5), t.y - (tile.y + 0.5));
+    if (d < bestDistance) [best, bestDistance] = [t, d];
+  }
+  return best;
+}
+
+// Rechtsklick: Mit gewähltem Schiff ist das ein Fahrbefehl, sonst Abbrechen.
+// Auf einer Insel mit Lager oder Händler fährt das Schiff an deren Anlegeplatz.
+function onRightClick(tile) {
+  const t = ui.selectedTransport;
+  if (!t || ui.tool || !tile) return cancel();
+  if (t.route) setRouteActive(t, false);
+  const territory = game.tileAt(tile.x, tile.y)?.territory;
+  const target = (territory && canDockAt(game, territory.id) && dockSpot(game, territory.id)) || tile;
+  const result = sendTransport(game, t, target.x, target.y);
+  if (!result.ok) showMessage(result.reason);
+  dirty = true;
+}
+
+function cancel() {
+  if (ui.tool) ui.tool = null;
+  else ui.selected = ui.selectedTransport = null;
+  updatePreview();
+}
+
+// Gebiet unter der Bildmitte; zeigt dessen Vorrat an, wenn es eines mit eigenem Lager ist.
+function updateViewTerritory() {
+  const tile = game.tileAt(Math.floor(camera.x), Math.floor(camera.y));
+  const id = tile?.territory?.id;
+  if (id && game.buildings.some((b) => b.territoryId === id && data.buildingById[b.type].warehouse)) ui.territoryId = id;
 }
 
 function hoverText() {
@@ -163,11 +210,15 @@ function hoverText() {
   }
   const tile = ui.hover && game.tileAt(ui.hover.x, ui.hover.y);
   if (!tile) return '';
+  if (tile.territory && !game.discovered.includes(tile.territory.id)) return 'Unentdeckt';
   let text = data.terrainById[tile.terrain].name;
   const res = data.resourceById[tile.resource];
   if (res) text += ` · ${res.name}`;
   const b = buildingAt(game, ui.hover.x, ui.hover.y);
   if (b) text += ` · ${data.buildingById[b.type].name}`;
+  if (tile.territory) text = `${tile.territory.name} · ${text}`;
+  const ship = transportAt(ui.hover);
+  if (ship) text += ` · ${data.transportById[ship.type].name}`;
   return text;
 }
 
@@ -185,15 +236,35 @@ function markers() {
   return result;
 }
 
+function shipAction(t, action, button) {
+  const { good, stop } = button.dataset;
+  const amount = Number(button.dataset.amount);
+  let result = { ok: true };
+  if (action === 'load') result = loadGood(game, t, good, amount);
+  else if (action === 'unload') result = unloadGood(game, t, good, amount);
+  else if (action === 'add-stop') result = addStop(game, t, button.parentElement.querySelector('.stop-territory').value);
+  else if (action === 'remove-stop') removeStop(t, Number(stop));
+  else if (action === 'remove-order') setOrder(t, Number(stop), good, null);
+  else if (action === 'add-order') {
+    const form = readOrderForm(button);
+    setOrder(t, form.stopIndex, form.good, form.order);
+  } else if (action === 'toggle-route') result = setRouteActive(t, !t.route?.active);
+  if (!result.ok) showMessage(result.reason);
+}
+
 const hud = createHud(data, {
   onSelectTool: selectTool,
   onSpeed: (speed) => {
     ui.paused = speed === 0;
     if (speed > 0) ui.speed = speed;
   },
-  onAction: (action) => {
+  onAction: (action, button) => {
     const b = ui.selected;
-    if (action === 'pause') {
+    if (ui.selectedTransport && action !== 'close') shipAction(ui.selectedTransport, action, button);
+    else if (action === 'order') {
+      const result = orderTransport(game, b, button.dataset.transport);
+      if (!result.ok) showMessage(result.reason);
+    } else if (action === 'pause') {
       setPaused(game, b, !b.paused);
     } else if (action === 'upgrade') {
       const result = upgradeHouse(game, b);
@@ -203,7 +274,7 @@ const hud = createHud(data, {
       if (result.ok) ui.selected = null;
       else showMessage(result.reason);
     } else if (action === 'close') {
-      ui.selected = null;
+      ui.selected = ui.selectedTransport = null;
     }
     dirty = true;
   },
@@ -217,11 +288,8 @@ attachControls(canvas, {
   },
   canPaint: () => ui.tool === 'road' || ui.tool === 'demolish',
   onTile: actOnTile,
-  onCancel: () => {
-    if (ui.tool) ui.tool = null;
-    else ui.selected = null;
-    updatePreview();
-  },
+  onRightClick,
+  onCancel: cancel,
   onHover: (tile) => {
     ui.hover = tile;
     updatePreview();
@@ -269,8 +337,10 @@ function frame(now) {
   lastFrame = now;
   if (!ui.paused) pending += elapsed * ui.speed;
   while (pending >= STEP) {
-    const { unlocked } = simulate(game, STEP);
+    const { unlocked, discovered, built } = simulate(game, STEP);
     if (unlocked.length) showMessage(`Neu verfügbar: ${unlocked.map((t) => t.name).join(', ')}`);
+    if (discovered.length) showMessage(`Neue Insel entdeckt: ${discovered.map((t) => t.name).join(', ')}`);
+    if (built.length) showMessage(`Fertig gebaut: ${built.map((t) => data.transportById[t.type].name).join(', ')}`);
     pending -= STEP;
     dirty = true;
   }
@@ -280,6 +350,7 @@ function frame(now) {
     dirty = false;
   }
   if (now - lastHud > 200) {
+    updateViewTerritory();
     hud.update(game, ui);
     info.textContent = hoverText();
     lastHud = now;
@@ -295,6 +366,8 @@ function buildLegend() {
     ['#f4a261', 'Stillstand'],
     ['#ffd166', 'Aufstieg möglich'],
     ['#b0b0b0', 'Stillgelegt'],
+    ['#7b2cbf', 'Händler'],
+    ['#2c4257', 'Unentdeckt'],
   ];
   document.getElementById('legend').innerHTML = items
     .map(([color, name]) => `<li><span class="swatch" style="background:${color}"></span>${name}</li>`)

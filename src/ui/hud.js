@@ -2,6 +2,7 @@
 import { storageCapacity } from '../core/game.js';
 import { upgradeStatus } from '../core/population.js';
 import { isUnlocked } from '../core/progress.js';
+import { shipInfo } from './shipPanel.js';
 
 const STATUS_TEXT = {
   idle: 'Bereit',
@@ -46,7 +47,8 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
     ...data.buildings.map((b) => ({ id: b.id, name: b.name, cost: b.cost, size: b.size || [1, 1] })),
     { id: 'demolish', name: 'Abreissen' },
   ];
-  const hotkey = (i, tool) => (tool.id === 'demolish' ? 'X' : String((i + 1) % 10));
+  // Zifferntasten 1–9 und 0 für die ersten zehn Gebäude, X für Abreissen.
+  const hotkey = (i, tool) => (tool.id === 'demolish' ? 'X' : i < 10 ? String((i + 1) % 10) : '');
   const goods = relevantGoods(data);
   const el = (id) => document.getElementById(id);
 
@@ -66,7 +68,12 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
   });
   el('building-info').addEventListener('pointerdown', (e) => {
     const button = e.target.closest('[data-action]');
-    if (button && !button.disabled) onAction(button.dataset.action);
+    if (button && !button.disabled) {
+      e.preventDefault(); // Fokus bleibt nicht am Knopf hängen
+      onAction(button.dataset.action, button);
+      // Danach darf das Fenster wieder neu gezeichnet werden (siehe update).
+      if (el('building-info').contains(document.activeElement)) document.activeElement.blur();
+    }
   });
   el('speed').addEventListener('pointerdown', (e) => {
     const button = e.target.closest('[data-speed]');
@@ -94,7 +101,17 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
       const upkeep = type.upkeep * (b.paused ? data.rules.pausedUpkeepShare : 1);
       lines.push(`<p>Unterhalt: ${upkeep} Münzen/min</p>`);
     }
-    if (type.production) {
+    if (type.shipyard) {
+      const ships = data.transports.filter((t) => t.buildTime);
+      if (b.order) {
+        lines.push(`<p>Baut ${data.transportById[b.order.type].name}: ${percent(Math.floor(b.order.progress * 100) / 100)}</p>`);
+      } else {
+        for (const t of ships) {
+          lines.push(`<button data-action="order" data-transport="${t.id}">${t.name} bauen (${formatCost(data, t.cost)}, ${t.buildTime} s)</button>`);
+        }
+      }
+    }
+    if (type.production || type.shipyard) {
       lines.push(`<button data-action="pause">${b.paused ? 'Wieder in Betrieb nehmen' : 'Stilllegen'}</button>`);
     }
     if (b.tier) {
@@ -119,8 +136,10 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
     return lines.join('');
   }
 
+  // ui.territoryId: Gebiet, dessen Vorrat oben angezeigt wird.
   function update(game, ui) {
-    const territoryId = game.world.territories[0].id;
+    const territoryId = ui.territoryId;
+    const territory = game.world.territories.find((t) => t.id === territoryId);
     const stock = game.stock[territoryId];
     const capacity = storageCapacity(game, territoryId);
     const residents = game.buildings.reduce((sum, b) => sum + (b.residents || 0), 0);
@@ -128,6 +147,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
     el('stats').innerHTML =
       `<span>Münzen <b>${Math.floor(game.coins)}</b> <small>(${balance >= 0 ? '+' : ''}${balance}/min)</small></span>` +
       `<span>Einwohner <b>${residents}</b></span>` +
+      `<span class="place">${territory.name}</span>` +
       goods.map((g) => `<span>${g.name} <b>${Math.floor(stock[g.id])}</b>/${capacity}</span>`).join('');
 
     for (const button of el('build-bar').children) {
@@ -147,7 +167,12 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
       button.classList.toggle('active', Number(button.dataset.speed) === (ui.paused ? 0 : ui.speed));
     }
 
-    const html = ui.selected ? buildingInfo(game, ui.selected) : '';
+    const panel = el('building-info');
+    // Nicht neu zeichnen, während eine Auswahlliste oder ein Eingabefeld bedient wird.
+    if (panel.contains(document.activeElement) && document.activeElement.matches('select, input')) return;
+    let html = '';
+    if (ui.selectedTransport) html = shipInfo(game, ui.selectedTransport, goods);
+    else if (ui.selected) html = buildingInfo(game, ui.selected);
     if (html !== lastInfoHtml) {
       el('building-info').innerHTML = html;
       el('building-info').hidden = !html;

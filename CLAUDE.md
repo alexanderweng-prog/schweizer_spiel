@@ -27,6 +27,9 @@ Zu Beginn jeder Sitzung zuerst `Spielkonzept.md` vollständig lesen. Es ist die 
 - Gebäude haben eine Grundfläche (`size` in data/buildings.json, Position = linke obere Ecke), rechteckige lassen sich drehen. Rohstoff-Reichweite wird vom Gebäuderand gemessen. Gebäude brauchen eine Wegverbindung zu einem Lager. Alle Lager eines Gebiets teilen sich einen Vorrat.
 - Spielstand: Die Karte wird nicht gespeichert, sondern aus dem Seed neu erzeugt. Ändert sich die Kartengenerierung oder das Speicherformat, `SAVE_VERSION` in src/core/save.js erhöhen.
 - Bewohner: Grundbelegung, jedes erfüllte Bedürfnis erlaubt einen Teil der restlichen Bewohner. Nur verbundene Häuser werden versorgt und zahlen Steuern.
+- Stilllegen: Betriebe (und die Werft) lassen sich stilllegen; sie arbeiten nicht und kosten den Anteil `pausedUpkeepShare` aus data/rules.json.
+- Etappe 4: Mehrere Inseln mit festen Positionen in data/regions/home.json, unentdeckt bis ein Schiff in Sichtweite kommt. Besiedeln: Lager auf einer entdeckten Insel, bezahlt aus der Ladung eines Schiffs in Anlegeweite (`dockRange`). Jede Insel hat ihren eigenen Vorrat. Eine Händlerinsel kauft und verkauft zu festen Preisen (Preise sind Platzhalter).
+- Schiffe: Startboot; Handelsschiff aus der Werft (ab 100 Einwohnern). Fahren per Rechtsklick oder per Route mit Halten und Anweisungen je Ware («laden bis N» / «entladen»). Laden und Entladen geschieht sofort.
 
 ## Begriffe (Deutsch → Code)
 

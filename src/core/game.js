@@ -187,7 +187,8 @@ export function demolish(game, x, y) {
 
 // Betriebe stilllegen: keine Produktion, reduzierter Unterhalt. Laufende Arbeit bleibt erhalten.
 export function setPaused(game, building, paused) {
-  if (!game.data.buildingById[building.type].production) return { ok: false, reason: 'Nur Betriebe lassen sich stilllegen' };
+  const type = game.data.buildingById[building.type];
+  if (!type.production && !type.shipyard) return { ok: false, reason: 'Nur Betriebe lassen sich stilllegen' };
   building.paused = paused;
   building.status = paused ? 'paused' : 'idle';
   return { ok: true };

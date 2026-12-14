@@ -1,6 +1,7 @@
 // Zeichnet Weltkarte, Gebäude und Bauvorschau auf ein Canvas. Enthält keine Spielregeln.
 
 const OUTSIDE_COLOR = '#1b2a38';
+const FOG_COLOR = '#2c4257';
 const MARKER = { notConnected: '#e63946', idle: '#f4a261', ready: '#ffd166', paused: '#b0b0b0' };
 
 export function createMapRenderer(canvas, data) {
@@ -16,7 +17,7 @@ export function createMapRenderer(canvas, data) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  // ui: { hover, preview: { x, y, w, h, ok, radius }, selected, markers: Map(building → Markerart) }
+  // ui: { hover, preview: { x, y, w, h, ok, radius }, selected, selectedTransport, markers: Map(building → Markerart) }
   function draw(game, camera, ui) {
     const { world } = game;
     const view = { width: canvas.clientWidth, height: canvas.clientHeight };
@@ -57,6 +58,11 @@ export function createMapRenderer(canvas, data) {
     const resourceInset = zoom >= 6 ? 0.2 : 0;
 
     for (const t of world.territories) {
+      // Unentdeckte Gebiete liegen im Nebel.
+      if (!game.discovered.includes(t.id)) {
+        rect(t.x, t.y, 0, FOG_COLOR, t.width, t.height);
+        continue;
+      }
       for (let ly = Math.max(0, top - t.y); ly < Math.min(t.height, bottom - t.y); ly++) {
         for (let lx = Math.max(0, left - t.x); lx < Math.min(t.width, right - t.x); lx++) {
           const i = ly * t.width + lx;
@@ -86,7 +92,21 @@ export function createMapRenderer(canvas, data) {
       if (marker) rect(b.x + b.w - 0.42, b.y + 0.08, 0, MARKER[marker], 0.34, 0.34);
     }
 
+    // Händlerposten
+    for (const t of world.territories) {
+      if (!t.trader || !game.discovered.includes(t.id)) continue;
+      const px = t.x + t.start.x;
+      const py = t.y + t.start.y;
+      rect(px - 0.5, py - 0.5, 0, '#7b2cbf', 2, 2);
+      if (zoom >= 8) {
+        ctx.fillStyle = '#fff';
+        ctx.fillText('$', sx(px + 0.5), sy(py + 0.5));
+      }
+    }
+
     if (zoom >= 20) drawGrid(left, top, right, bottom);
+
+    drawTransports();
 
     if (ui.selected) {
       const b = ui.selected;
@@ -100,6 +120,31 @@ export function createMapRenderer(canvas, data) {
       if (p.radius) range(p, p.radius);
     } else if (ui.hover) {
       outline(ui.hover.x, ui.hover.y, '#ffffff', 2);
+    }
+
+    function drawTransports() {
+      const selected = ui.selectedTransport;
+      if (selected?.path.length) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(sx(selected.x), sy(selected.y));
+        for (const p of selected.path) ctx.lineTo(sx(p.x + 0.5), sy(p.y + 0.5));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      const radius = Math.max(4, zoom * 0.6);
+      for (const t of game.transports) {
+        const type = data.transportById[t.type];
+        ctx.fillStyle = type.color || '#8d5524';
+        ctx.strokeStyle = t === selected ? '#ffffff' : '#000000';
+        ctx.lineWidth = t === selected ? 3 : 1;
+        ctx.beginPath();
+        ctx.ellipse(sx(t.x), sy(t.y), radius * (type.capacity > 40 ? 1.4 : 1), radius * 0.7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
     }
 
     function drawGrid(x0, y0, x1, y1) {

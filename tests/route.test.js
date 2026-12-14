@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { placeBuilding, startGame } from '../src/core/game.js';
+import { placeBuilding, setPaused, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { sendTransport } from '../src/core/transport.js';
 import { loadGood } from '../src/core/trade.js';
@@ -110,4 +110,17 @@ test('Werft ohne Baumaterial baut nicht', () => {
   Object.assign(game.stock.test, { wood: 50, boards: 10 });
   const shipyard = placeBuilding(game, 'shipyard', 4, 2).building;
   assert.equal(orderTransport(game, shipyard, 'merchant_ship').reason, 'Baumaterial fehlt');
+});
+
+test('Stillgelegte Werft baut nicht weiter', () => {
+  const game = startGame(makeArchipelago(), data);
+  game.unlocked.push('shipyard');
+  Object.assign(game.stock.test, { wood: 50, boards: 40 });
+  const shipyard = placeBuilding(game, 'shipyard', 4, 2).building;
+  orderTransport(game, shipyard, 'merchant_ship');
+  run(game, 30);
+  assert.ok(setPaused(game, shipyard, true).ok);
+  const { built } = run(game, 60);
+  assert.equal(built.length, 0);
+  assert.ok(Math.abs(shipyard.order.progress - 0.5) < 0.01);
 });

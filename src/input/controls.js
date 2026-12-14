@@ -23,7 +23,7 @@ export function tilesBetween(a, b) {
   return tiles;
 }
 
-// handlers: getCamera, setCamera, canPaint, onTile(tile), onCancel(), onHover(tile), onKey(key)
+// handlers: getCamera, setCamera, canPaint, onTile(tile), onRightClick(tile), onCancel(), onHover(tile), onKey(key)
 export function attachControls(canvas, handlers) {
   const view = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
   const tileAtPointer = (e) => {
@@ -66,7 +66,7 @@ export function attachControls(canvas, handlers) {
   canvas.addEventListener('pointerup', (e) => {
     if (drag && !drag.moved && !drag.painting) {
       if (drag.button === 0) handlers.onTile(tileAtPointer(e));
-      if (drag.button === 2) handlers.onCancel();
+      if (drag.button === 2) handlers.onRightClick(tileAtPointer(e));
     }
     drag = null;
     canvas.classList.remove('dragging');
