@@ -53,13 +53,14 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   const el = (id) => document.getElementById(id);
 
   // Bauleiste nach Kategorien (data/categories.json). Zifferntasten gelten für die offene Kategorie,
-  // Q/E wechseln die Kategorie, X ist Abreissen.
+  // Q/E wechseln die Kategorie, X ist Abreissen, C ist Kopieren.
   let category = data.categories[0].id;
   let visibleTools = [];
   el('build-bar').innerHTML =
     '<div class="tabs">' +
     data.categories.map((c) => `<button data-category="${c.id}">${c.name}</button>`).join('') +
-    '<button data-tool="demolish"><kbd>X</kbd> Abreissen</button><small>Q/E: Kategorie</small></div>' +
+    '<button data-tool="demolish"><kbd>X</kbd> Abreissen</button><button data-tool="copy"><kbd>C</kbd> Kopieren</button>' +
+    '<small>Q/E: Kategorie</small></div>' +
     '<div class="tools">' +
     data.buildings
       .map(
@@ -215,7 +216,8 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     for (const button of el('build-bar').querySelectorAll('.tabs [data-category]')) {
       button.classList.toggle('active', button.dataset.category === category);
     }
-    el('build-bar').querySelector('.tabs [data-tool]').classList.toggle('active', ui.tool === 'demolish');
+    el('build-bar').querySelector('.tabs [data-tool=demolish]').classList.toggle('active', ui.tool === 'demolish');
+    el('build-bar').querySelector('.tabs [data-tool=copy]').classList.toggle('active', ui.tool === 'copy' || ui.tool === 'blueprint');
     visibleTools = [];
     for (const button of el('build-bar').querySelectorAll('.tools [data-tool]')) {
       const tool = data.buildingById[button.dataset.tool];
@@ -263,6 +265,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
 
   const toolForKey = (key) => {
     if (key.toLowerCase() === 'x') return 'demolish';
+    if (key.toLowerCase() === 'c') return 'copy';
     const index = key === '0' ? 9 : Number(key) - 1;
     return Number.isInteger(index) && index >= 0 ? visibleTools[index] || null : null;
   };

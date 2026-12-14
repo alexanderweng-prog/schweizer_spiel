@@ -6,6 +6,7 @@ import { upgradeHouse, upgradeStatus } from './core/population.js';
 import { deserialize, serialize } from './core/save.js';
 import { clampToWorld } from './core/camera.js';
 import { sizeOf } from './core/footprint.js';
+import { checkBlueprint, copyArea, placeBlueprint, rotateBlueprint } from './core/blueprint.js';
 import { createMapRenderer } from './render/mapRenderer.js';
 import { attachControls } from './input/controls.js';
 import { createHud } from './ui/hud.js';
@@ -41,7 +42,7 @@ const renderer = createMapRenderer(canvas, data);
 let game = null;
 let camera = { x: 0, y: 0, zoom: 16 };
 const ui = {
-  tool: null, rotated: false, selected: null, selectedTransport: null, hover: null, preview: null,
+  tool: null, rotated: false, blueprint: null, area: null, selected: null, selectedTransport: null, hover: null, preview: null,
   speed: 1, paused: false, message: null, territoryId: null, showResearch: false, showGoods: false,
 };
 let dirty = true;
@@ -50,7 +51,7 @@ const randomSeed = () => Math.random().toString(36).slice(2, 8);
 
 function setGame(next) {
   game = next;
-  Object.assign(ui, { tool: null, selected: null, selectedTransport: null, preview: null, territoryId: homeTerritory(game.world).id });
+  Object.assign(ui, { tool: null, blueprint: null, area: null, selected: null, selectedTransport: null, preview: null, territoryId: homeTerritory(game.world).id });
   seedInput.value = game.seed;
   difficultySelect.value = game.difficulty;
   try {
@@ -147,7 +148,7 @@ function centerOnStart() {
 
 // Linke obere Ecke so wählen, dass die Grundfläche mittig unter der Maus liegt.
 function placementAt(tile) {
-  const { w, h } = sizeOf(data.buildingById[ui.tool], ui.rotated);
+  const { w, h } = ui.tool === 'blueprint' ? ui.blueprint : sizeOf(data.buildingById[ui.tool], ui.rotated);
   return { x: tile.x - Math.floor((w - 1) / 2), y: tile.y - Math.floor((h - 1) / 2), w, h };
 }
 
@@ -164,6 +165,17 @@ function updatePreview() {
   const { tool, hover } = ui;
   if (!tool || !hover) {
     ui.preview = null;
+  } else if (tool === 'copy') {
+    const b = buildingAt(game, hover.x, hover.y);
+    ui.preview = b ? { x: b.x, y: b.y, w: b.w, h: b.h, ok: true, reason: 'Klicken oder Rechteck ziehen zum Kopieren' } : null;
+  } else if (tool === 'blueprint') {
+    const area = placementAt(hover);
+    const parts = checkBlueprint(game, ui.blueprint, area.x, area.y);
+    const failed = parts.filter((p) => !p.ok);
+    const reason = failed.length
+      ? `${failed.length} von ${parts.length} Gebäuden nicht baubar: ${failed[0].reason}`
+      : `${parts.length} Gebäude bauen · R drehen · Rechtsklick beendet`;
+    ui.preview = { parts, reason };
   } else if (tool === 'demolish') {
     const b = buildingAt(game, hover.x, hover.y);
     ui.preview = b ? { x: b.x, y: b.y, w: b.w, h: b.h, ok: true } : { ...hover, w: 1, h: 1, ok: false };
@@ -181,7 +193,9 @@ function selectTool(tool) {
     showMessage(`${type.name}: ${lockedText(game, type)}`);
     return;
   }
+  if (tool === 'copy' && ui.tool === 'blueprint') tool = null;
   ui.tool = ui.tool === tool ? null : tool;
+  ui.blueprint = null;
   ui.selected = null;
   updatePreview();
 }
@@ -190,6 +204,10 @@ function actOnTile(tile) {
   if (ui.tool === 'demolish') {
     const result = demolish(game, tile.x, tile.y);
     if (!result.ok) showMessage(result.reason);
+  } else if (ui.tool === 'blueprint') {
+    const area = placementAt(tile);
+    const result = placeBlueprint(game, ui.blueprint, area.x, area.y);
+    if (result.failed) showMessage(`${result.placed} gebaut, ${result.failed} nicht möglich: ${result.reason}`);
   } else if (ui.tool) {
     const area = placementAt(tile);
     const result = placeBuilding(game, ui.tool, area.x, area.y, ui.rotated);
@@ -197,6 +215,19 @@ function actOnTile(tile) {
   } else {
     ui.selectedTransport = transportAt(tile);
     ui.selected = ui.selectedTransport ? null : buildingAt(game, tile.x, tile.y);
+  }
+  updatePreview();
+}
+
+// Rechteck zum Kopieren: zeigt die Auswahl, beim Loslassen wird daraus ein Bauplan.
+function onArea(from, to, done) {
+  const x = Math.min(from.x, to.x);
+  const y = Math.min(from.y, to.y);
+  ui.area = done ? null : { x, y, w: Math.abs(from.x - to.x) + 1, h: Math.abs(from.y - to.y) + 1 };
+  if (done) {
+    const plan = copyArea(game, from, to);
+    if (plan) Object.assign(ui, { tool: 'blueprint', blueprint: plan });
+    else showMessage('Hier stehen keine Gebäude zum Kopieren');
   }
   updatePreview();
 }
@@ -226,7 +257,9 @@ function onRightClick(tile) {
 }
 
 function cancel() {
-  if (ui.tool) ui.tool = null;
+  ui.area = null;
+  if (ui.tool === 'blueprint') ui.tool = 'copy';
+  else if (ui.tool) ui.tool = null;
   else ui.selected = ui.selectedTransport = null;
   updatePreview();
 }
@@ -347,7 +380,9 @@ attachControls(canvas, {
     dirty = true;
   },
   canPaint: () => ui.tool === 'road' || ui.tool === 'demolish',
+  canSelectArea: () => ui.tool === 'copy',
   onTile: actOnTile,
+  onArea,
   onRightClick,
   onCancel: cancel,
   onHover: (tile) => {
@@ -362,7 +397,10 @@ attachControls(canvas, {
     else if (key === 'g') ui.showGoods = !ui.showGoods;
     else if (key === 'q') hud.cycleCategory(-1);
     else if (key === 'e') hud.cycleCategory(1);
-    else if (key === 'r') {
+    else if (key === 'r' && ui.tool === 'blueprint') {
+      ui.blueprint = rotateBlueprint(data, ui.blueprint);
+      updatePreview();
+    } else if (key === 'r') {
       ui.rotated = !ui.rotated;
       updatePreview();
     }

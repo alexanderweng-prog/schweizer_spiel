@@ -17,7 +17,7 @@ export function createMapRenderer(canvas, data) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  // ui: { hover, preview: { x, y, w, h, ok, radius }, selected, selectedTransport, markers: Map(building → Markerart) }
+  // ui: { hover, preview: { x, y, w, h, ok, radius } oder { parts: [...] }, area: { x, y, w, h }, selected, selectedTransport, markers: Map(building → Markerart) }
   function draw(game, camera, ui) {
     const { world } = game;
     const view = { width: canvas.clientWidth, height: canvas.clientHeight };
@@ -124,9 +124,16 @@ export function createMapRenderer(canvas, data) {
       const near = data.buildingById[b.type].nearResource;
       if (near) range(b, near.radius);
     }
-    if (ui.preview) {
+    const previewColor = (ok) => (ok ? 'rgba(80, 220, 120, 0.55)' : 'rgba(230, 57, 70, 0.55)');
+    if (ui.area) {
+      const a = ui.area;
+      rect(a.x, a.y, 0, 'rgba(255, 209, 102, 0.25)', a.w, a.h);
+      outline(a.x, a.y, '#ffd166', 2, a.w, a.h);
+    } else if (ui.preview?.parts) {
+      for (const p of ui.preview.parts) rect(p.x, p.y, 0, previewColor(p.ok), p.w, p.h);
+    } else if (ui.preview) {
       const p = ui.preview;
-      rect(p.x, p.y, 0, p.ok ? 'rgba(80, 220, 120, 0.55)' : 'rgba(230, 57, 70, 0.55)', p.w, p.h);
+      rect(p.x, p.y, 0, previewColor(p.ok), p.w, p.h);
       if (p.radius) range(p, p.radius);
     } else if (ui.hover) {
       outline(ui.hover.x, ui.hover.y, '#ffffff', 2);

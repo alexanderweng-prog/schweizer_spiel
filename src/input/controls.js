@@ -23,7 +23,8 @@ export function tilesBetween(a, b) {
   return tiles;
 }
 
-// handlers: getCamera, setCamera, canPaint, onTile(tile), onRightClick(tile), onCancel(), onHover(tile), onKey(key)
+// handlers: getCamera, setCamera, canPaint, canSelectArea, onTile(tile), onArea(from, to, done),
+// onRightClick(tile), onCancel(), onHover(tile), onKey(key)
 export function attachControls(canvas, handlers) {
   const view = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
   const tileAtPointer = (e) => {
@@ -38,8 +39,12 @@ export function attachControls(canvas, handlers) {
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId);
     const painting = e.button === 0 && handlers.canPaint(); // Wege ziehen, flächig abreissen
-    drag = { button: e.button, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, moved: false, painting };
-    if (painting) {
+    const area = e.button === 0 && !painting && handlers.canSelectArea(); // Rechteck aufziehen (Kopieren)
+    drag = { button: e.button, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, moved: false, painting, area };
+    if (area) {
+      drag.from = tileAtPointer(e);
+      handlers.onArea(drag.from, drag.from, false);
+    } else if (painting) {
       drag.lastTile = tileAtPointer(e);
       handlers.onTile(drag.lastTile);
     }
@@ -50,7 +55,9 @@ export function attachControls(canvas, handlers) {
     handlers.onHover(tile);
     if (!drag) return;
     if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > DRAG_THRESHOLD) drag.moved = true;
-    if (drag.painting) {
+    if (drag.area) {
+      handlers.onArea(drag.from, tile, false);
+    } else if (drag.painting) {
       if (tile.x !== drag.lastTile.x || tile.y !== drag.lastTile.y) {
         tilesBetween(drag.lastTile, tile).forEach(handlers.onTile);
         drag.lastTile = tile;
@@ -64,7 +71,9 @@ export function attachControls(canvas, handlers) {
   });
 
   canvas.addEventListener('pointerup', (e) => {
-    if (drag && !drag.moved && !drag.painting) {
+    if (drag?.area) {
+      handlers.onArea(drag.from, tileAtPointer(e), true);
+    } else if (drag && !drag.moved && !drag.painting) {
       if (drag.button === 0) handlers.onTile(tileAtPointer(e));
       if (drag.button === 2) handlers.onRightClick(tileAtPointer(e));
     }
@@ -72,6 +81,7 @@ export function attachControls(canvas, handlers) {
     canvas.classList.remove('dragging');
   });
   canvas.addEventListener('pointercancel', () => {
+    if (drag?.area) handlers.onCancel();
     drag = null;
     canvas.classList.remove('dragging');
   });
