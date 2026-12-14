@@ -35,7 +35,7 @@ for (let s = 0; s < 20; s++) {
     assert.equal(t.terrain[y * t.width + x], 'coast');
     const near = countResourcesAround(t, x, y, region.fairness.startRadius);
     assert.ok(meetsRequirements(near, region.fairness.nearStart), JSON.stringify(near));
-    assert.ok((countResources(t).clay || 0) >= region.fairness.wholeTerritory.clay);
+    assert.ok((countResources(t).clay || 0) >= region.territories.find((e) => e.fairStart).requires.clay);
   });
 }
 
@@ -53,7 +53,7 @@ test('findStart gibt null zurück, wenn kein Platz die Anforderungen erfüllt', 
 
 test('zu strenge Fairness-Regeln führen zu einem verständlichen Fehler', () => {
   const strict = { ...region, fairness: { ...region.fairness, maxAttempts: 2, nearStart: { forest: 99999 } } };
-  assert.throws(() => createWorld('x', strict, data), /keine faire Karte/);
+  assert.throws(() => createWorld('x', strict, data), /keine passende Karte/);
 });
 
 test('tileAt: Gebiet, offenes Meer und ausserhalb der Karte', () => {
@@ -64,4 +64,27 @@ test('tileAt: Gebiet, offenes Meer und ausserhalb der Karte', () => {
   assert.equal(inside.terrain, 'coast');
   assert.deepEqual(tileAt(world, 0, 0), { territory: null, terrain: 'sea', resource: null });
   assert.equal(tileAt(world, -1, 0), null);
+});
+
+test('alle Gebiete aus den Daten werden erzeugt, mit Besitzer und Händler', () => {
+  const world = createWorld('inseln', region, data);
+  assert.deepEqual(world.territories.map((t) => t.id), region.territories.map((e) => e.id));
+  assert.equal(world.territories.filter((t) => t.home).length, 1);
+  const trader = world.territories.find((t) => t.owner === 'trader');
+  assert.ok(trader.trader.sells);
+});
+
+for (let s = 0; s < 5; s++) {
+  test(`Seed ${s}: die Lehminsel hat viel mehr Lehm als die Startinsel`, () => {
+    const world = createWorld(`lehm-${s}`, region, data);
+    const clay = (id) => countResources(world.territories.find((t) => t.id === id)).clay || 0;
+    assert.ok(clay('clay') >= 60, `Lehminsel: ${clay('clay')}`);
+    assert.ok(clay('clay') > 2 * clay('start'));
+  });
+}
+
+test('jedes Gebiet hat eine eigene Karte (eigener Seed)', () => {
+  const world = createWorld('eigen', region, data);
+  const [a, b] = world.territories;
+  assert.notEqual(a.seed, b.seed);
 });

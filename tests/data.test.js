@@ -46,3 +46,27 @@ test('Spielmodus passt zu Region und Gebäuden', () => {
   assert.ok(data.buildingById[data.mode.startBuilding]?.warehouse);
   for (const id of Object.keys(data.mode.start.goods)) assert.ok(goods.has(id));
 });
+
+test('Gebiete liegen innerhalb der Weltkarte und überlappen sich nicht', () => {
+  const { world, territories } = data.region;
+  for (const t of territories) {
+    assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.width <= world.width && t.y + t.height <= world.height, t.id);
+  }
+  for (const a of territories) {
+    for (const b of territories) {
+      if (a === b) continue;
+      const apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+      assert.ok(apart, `${a.id} überlappt ${b.id}`);
+    }
+  }
+});
+
+test('Händlerpreise nennen bekannte Waren und Verkauf ist teurer als Ankauf', () => {
+  for (const t of data.region.territories.filter((e) => e.trader)) {
+    const { sells, buys } = t.trader;
+    for (const id of [...Object.keys(sells), ...Object.keys(buys)]) assert.ok(goods.has(id), id);
+    for (const [id, price] of Object.entries(buys)) {
+      if (sells[id] !== undefined) assert.ok(sells[id] > price, `${id}: sonst Gewinn ohne Arbeit`);
+    }
+  }
+});

@@ -1,5 +1,5 @@
 // Spielzustand, Bauen und Abreissen. Koordinaten sind Weltkacheln.
-import { createWorld, tileAt } from './world.js';
+import { createWorld, homeTerritory, tileAt } from './world.js';
 import { efficiencyAt, refresh, tileKey } from './network.js';
 import { sizeOf, tilesOf } from './footprint.js';
 import { isUnlocked } from './progress.js';
@@ -32,7 +32,7 @@ export function createState(world, data) {
 // Startet ein Spiel auf einer fertigen Welt (auch für Tests mit kleinen Handkarten).
 export function startGame(world, data) {
   const game = createState(world, data);
-  const home = world.territories[0];
+  const home = homeTerritory(world);
   Object.assign(game.stock[home.id], data.mode.start.goods);
   const spot = findFreeSpot(game, data.mode.startBuilding, home.x + home.start.x, home.y + home.start.y);
   if (!spot) throw new Error('Kein Platz für das Startlager');

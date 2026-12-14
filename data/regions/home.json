@@ -2,17 +2,8 @@
   "id": "home",
   "name": "Heimatregion",
   "climate": "gemässigt",
-  "resources": [
-    "fish",
-    "stone",
-    "clay",
-    "forest",
-    "farmland"
-  ],
-  "world": {
-    "width": 160,
-    "height": 160
-  },
+  "resources": ["fish", "stone", "clay", "forest", "farmland"],
+  "world": { "width": 240, "height": 240 },
   "terrainGeneration": {
     "noiseScale": 0.06,
     "octaves": 4,
@@ -26,23 +17,52 @@
   "fairness": {
     "maxAttempts": 50,
     "startRadius": 12,
-    "nearStart": {
-      "forest": 20,
-      "farmland": 15,
-      "fish": 4
-    },
-    "wholeTerritory": {
-      "clay": 4
-    }
+    "nearStart": { "forest": 20, "farmland": 15, "fish": 4 }
   },
   "territories": [
     {
       "id": "start",
       "name": "Startinsel",
-      "x": 40,
-      "y": 40,
+      "home": true,
+      "fairStart": true,
+      "x": 80,
+      "y": 80,
       "width": 80,
-      "height": 80
+      "height": 80,
+      "requires": { "clay": 4 }
+    },
+    {
+      "id": "clay",
+      "name": "Lehminsel",
+      "x": 12,
+      "y": 14,
+      "width": 50,
+      "height": 50,
+      "resourceOverrides": {
+        "clay": {
+          "terrain": ["hill", "plains"],
+          "noise": { "threshold": 0.55 }
+        },
+        "farmland": {
+          "noise": { "threshold": 0.65 }
+        }
+      },
+      "requires": { "clay": 60 }
+    },
+    { "id": "forest", "name": "Waldinsel", "x": 172, "y": 18, "width": 56, "height": 56 },
+    {
+      "id": "trader",
+      "name": "Händlerinsel",
+      "x": 178,
+      "y": 180,
+      "width": 44,
+      "height": 44,
+      "owner": "trader",
+      "trader": {
+        "name": "Händler",
+        "sells": { "wood": 6, "fish": 10, "schnapps": 25, "clay": 8, "bricks": 20, "boards": 15 },
+        "buys": { "wood": 2, "fish": 4, "potatoes": 2, "schnapps": 10, "clay": 3, "bricks": 8, "boards": 6 }
+      }
     }
   ]
 }
