@@ -22,6 +22,9 @@ Zu Beginn jeder Sitzung zuerst `Spielkonzept.md` vollständig lesen. Es ist die 
 - Start ist ein Küstenplatz; die Fairness-Prüfung gilt im Umkreis von 12 Kacheln.
 - Grössen: Startinsel ca. 80×80 Kacheln, Weltkarte ca. 160×160 (in den Daten änderbar).
 - Scheitert die Fairness-Prüfung, wird ein Seed aus Seed und Versuchsnummer abgeleitet. Derselbe Seed ergibt immer dieselbe Karte.
+- Etappe 2: Aufstieg zu Stufe 2 kostet vorerst Holz und Geld (Platzhalter). In Etappe 3 auf Ziegel und Bretter umstellen. Name und Bedürfnisse von Stufe 2 sind Platzhalter (`placeholder` in data/tiers.json).
+- Gebäude sind 1×1 Kacheln. Gebäude brauchen eine Wegverbindung zu einem Lager. Alle Lager eines Gebiets teilen sich einen Vorrat.
+- Bewohner: Grundbelegung, jedes erfüllte Bedürfnis erlaubt einen Teil der restlichen Bewohner. Nur verbundene Häuser werden versorgt und zahlen Steuern.
 
 ## Begriffe (Deutsch → Code)
 
