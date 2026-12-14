@@ -11,7 +11,7 @@ import { attachControls } from './input/controls.js';
 import { createHud } from './ui/hud.js';
 
 const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
-const MESSAGE_SECONDS = 3;
+const MESSAGE_SECONDS = 4;
 const SAVE_KEY = 'aufbauspiel.spielstand';
 const AUTOSAVE_SECONDS = 30;
 
@@ -131,6 +131,11 @@ function updatePreview() {
 }
 
 function selectTool(tool) {
+  const type = data.buildingById[tool];
+  if (type?.unlock && !game.unlocked.includes(tool)) {
+    showMessage(`${type.name}: freigeschaltet ab ${type.unlock.residents} Einwohnern`);
+    return;
+  }
   ui.tool = ui.tool === tool ? null : tool;
   ui.selected = null;
   updatePreview();
@@ -261,7 +266,8 @@ function frame(now) {
   lastFrame = now;
   if (!ui.paused) pending += elapsed * ui.speed;
   while (pending >= STEP) {
-    simulate(game, STEP);
+    const { unlocked } = simulate(game, STEP);
+    if (unlocked.length) showMessage(`Neu verfügbar: ${unlocked.map((t) => t.name).join(', ')}`);
     pending -= STEP;
     dirty = true;
   }

@@ -22,7 +22,8 @@ Zu Beginn jeder Sitzung zuerst `Spielkonzept.md` vollständig lesen. Es ist die 
 - Start ist ein Küstenplatz; die Fairness-Prüfung gilt im Umkreis von 12 Kacheln.
 - Grössen: Startinsel ca. 80×80 Kacheln, Weltkarte ca. 160×160 (in den Daten änderbar).
 - Scheitert die Fairness-Prüfung, wird ein Seed aus Seed und Versuchsnummer abgeleitet. Derselbe Seed ergibt immer dieselbe Karte.
-- Etappe 2: Aufstieg zu Stufe 2 kostet vorerst Holz und Geld (Platzhalter). In Etappe 3 auf Ziegel und Bretter umstellen. Name und Bedürfnisse von Stufe 2 sind Platzhalter (`placeholder` in data/tiers.json).
+- Aufstieg zu Stufe 2 kostet Ziegel und Bretter (seit Etappe 3). Stufe 2 verlangt vorerst dieselben Waren wie Stufe 1; Name und eigene Bedürfnisse von Stufe 2 sind noch offen (`placeholder` in data/tiers.json).
+- Freischaltung: Gebäude mit `unlock` in data/buildings.json werden ab einer Einwohnerzahl verfügbar und bleiben es (Lehmgrube, Ziegelei, Sägewerk ab 50).
 - Gebäude haben eine Grundfläche (`size` in data/buildings.json, Position = linke obere Ecke), rechteckige lassen sich drehen. Rohstoff-Reichweite wird vom Gebäuderand gemessen. Gebäude brauchen eine Wegverbindung zu einem Lager. Alle Lager eines Gebiets teilen sich einen Vorrat.
 - Spielstand: Die Karte wird nicht gespeichert, sondern aus dem Seed neu erzeugt. Ändert sich die Kartengenerierung oder das Speicherformat, `SAVE_VERSION` in src/core/save.js erhöhen.
 - Bewohner: Grundbelegung, jedes erfüllte Bedürfnis erlaubt einen Teil der restlichen Bewohner. Nur verbundene Häuser werden versorgt und zahlen Steuern.

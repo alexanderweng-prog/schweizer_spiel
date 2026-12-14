@@ -1,6 +1,7 @@
 // Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
 import { storageCapacity } from '../core/game.js';
 import { upgradeStatus } from '../core/population.js';
+import { isUnlocked } from '../core/progress.js';
 
 const STATUS_TEXT = {
   idle: 'Bereit',
@@ -44,7 +45,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
     ...data.buildings.map((b) => ({ id: b.id, name: b.name, cost: b.cost, size: b.size || [1, 1] })),
     { id: 'demolish', name: 'Abreissen' },
   ];
-  const hotkey = (i, tool) => (tool.id === 'demolish' ? 'X' : String(i + 1));
+  const hotkey = (i, tool) => (tool.id === 'demolish' ? 'X' : String((i + 1) % 10));
   const goods = relevantGoods(data);
   const el = (id) => document.getElementById(id);
 
@@ -124,6 +125,14 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
 
     for (const button of el('build-bar').children) {
       const tool = data.buildingById[button.dataset.tool];
+      const locked = !!tool && !isUnlocked(game, tool);
+      button.classList.toggle('locked', locked);
+      const small = button.querySelector('small');
+      if (tool && small) {
+        small.textContent = locked
+          ? `ab ${tool.unlock.residents} Einwohnern`
+          : `${(tool.size || [1, 1]).join('×')} · ${formatCost(data, tool.cost)}`;
+      }
       button.classList.toggle('active', ui.tool === button.dataset.tool);
       button.classList.toggle('unaffordable', !!tool && Object.entries(tool.cost).some(([id, n]) => (id === 'coins' ? game.coins : stock[id]) < n));
     }
@@ -141,7 +150,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
 
   const toolForKey = (key) => {
     if (key.toLowerCase() === 'x') return 'demolish';
-    const index = Number(key) - 1;
+    const index = key === '0' ? 9 : Number(key) - 1;
     return Number.isInteger(index) && index >= 0 && index < data.buildings.length ? data.buildings[index].id : null;
   };
 
