@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Zu Beginn jeder Sitzung zuerst `Spielkonzept.md` vollständig lesen. Es ist die verbindliche Grundlage für dieses Projekt (Aufbauspiel im Stil von Anno 1800, Browser/JavaScript, später Electron).
+Zu Beginn jeder Sitzung zuerst `Spielkonzept.md` vollständig lesen. Gesammelte, noch nicht entschiedene Ideen stehen in `Ideen.md`. Es ist die verbindliche Grundlage für dieses Projekt (Aufbauspiel im Stil von Anno 1800, Browser/JavaScript, später Electron).
 
 ## Wichtigste Regeln (Details in Spielkonzept.md)
 
