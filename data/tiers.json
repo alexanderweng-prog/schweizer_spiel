@@ -1,7 +1,7 @@
 [
   {
     "id": "tier1",
-    "name": "Stufe 1",
+    "name": "Bauern",
     "color": "#d9a066",
     "baseResidents": 2,
     "maxResidents": 10,
@@ -27,8 +27,7 @@
   },
   {
     "id": "tier2",
-    "name": "Stufe 2",
-    "placeholder": "Name noch offen. Bedürfnisse: wie Stufe 1, dazu Brot (Entscheid Etappe 5); Verbrauchsmengen sind Platzhalter",
+    "name": "Bürger",
     "color": "#c0603a",
     "baseResidents": 10,
     "maxResidents": 20,
@@ -46,6 +45,51 @@
       {
         "good": "bread",
         "perResidentPerMinute": 0.033
+      }
+    ],
+    "note": "Verbrauchsmengen sind Platzhalter",
+    "upgrade": {
+      "to": "tier3",
+      "research": "mining",
+      "cost": {
+        "tools": 2,
+        "bricks": 2
+      }
+    }
+  },
+  {
+    "id": "tier3",
+    "name": "Handwerker",
+    "note": "Verbrauchsmengen sind Platzhalter",
+    "color": "#8e5a9e",
+    "baseResidents": 20,
+    "maxResidents": 30,
+    "growInterval": 5,
+    "tax": 4,
+    "needs": [
+      {
+        "good": "fish",
+        "perResidentPerMinute": 0.05
+      },
+      {
+        "good": "schnapps",
+        "perResidentPerMinute": 0.033
+      },
+      {
+        "good": "bread",
+        "perResidentPerMinute": 0.033
+      },
+      {
+        "good": "beer",
+        "perResidentPerMinute": 0.025
+      },
+      {
+        "good": "sausage",
+        "perResidentPerMinute": 0.025
+      },
+      {
+        "good": "tools",
+        "perResidentPerMinute": 0.01
       }
     ]
   }

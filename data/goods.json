@@ -14,5 +14,10 @@
   {"id": "coal", "name": "Kohle"},
   {"id": "gold_ore", "name": "Golderz"},
   {"id": "steel", "name": "Stahl"},
-  {"id": "tools", "name": "Werkzeug"}
+  {"id": "tools", "name": "Werkzeug"},
+  {"id": "malt", "name": "Malz"},
+  {"id": "hops", "name": "Hopfen"},
+  {"id": "beer", "name": "Bier"},
+  {"id": "pigs", "name": "Schweine"},
+  {"id": "sausage", "name": "Wurst"}
 ]

@@ -61,6 +61,8 @@ export function updateHouses(game, dt) {
 export function upgradeStatus(game, house) {
   const tier = tierOf(game, house);
   if (!tier.upgrade) return { ok: false, reason: 'Höchste Stufe erreicht' };
+  const research = tier.upgrade.research && game.data.researchById[tier.upgrade.research];
+  if (research && !game.researched.includes(research.id)) return { ok: false, reason: `Braucht Forschung «${research.name}»` };
   const allMet = tier.needs.every((n) => (house.satisfaction[n.good] ?? 0) >= SATISFIED);
   if (!allMet || house.residents < tier.maxResidents) {
     return { ok: false, reason: 'Bedürfnisse noch nicht erfüllt oder Haus nicht voll' };

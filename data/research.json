@@ -64,5 +64,21 @@
     "requires": [
       "mining"
     ]
+  },
+  {
+    "id": "brewing",
+    "name": "Brauwesen",
+    "era": "early_modern",
+    "residents": 150,
+    "points": 6,
+    "requires": []
+  },
+  {
+    "id": "husbandry",
+    "name": "Viehzucht",
+    "era": "early_modern",
+    "residents": 150,
+    "points": 6,
+    "requires": []
   }
 ]
