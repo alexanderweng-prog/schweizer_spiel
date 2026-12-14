@@ -59,7 +59,7 @@
   },
   {
     "id": "tier3",
-    "name": "Handwerker",
+    "name": "Arbeiter",
     "note": "Verbrauchsmengen sind Platzhalter",
     "color": "#8e5a9e",
     "baseResidents": 20,
@@ -103,7 +103,7 @@
   },
   {
     "id": "tier4",
-    "name": "Arbeiter",
+    "name": "Handwerker",
     "note": "Verbrauchsmengen sind Platzhalter",
     "color": "#4a6fa5",
     "baseResidents": 30,

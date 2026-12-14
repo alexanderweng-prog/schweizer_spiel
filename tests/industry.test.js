@@ -60,7 +60,7 @@ test('Ketten der Industrialisierung liefern ihre Waren', () => {
   }
 });
 
-test('Aufstieg zu den Arbeitern: braucht Glasherstellung, kostet Fenster und Ziegel', () => {
+test('Aufstieg zu den Handwerkern: braucht Glasherstellung, kostet Fenster und Ziegel', () => {
   const game = startGame(makeWorld(), data);
   const house = placeBuilding(game, 'house', 4, 2).building;
   Object.assign(house, { tier: 'tier3', residents: 30 });
@@ -71,7 +71,7 @@ test('Aufstieg zu den Arbeitern: braucht Glasherstellung, kostet Fenster und Zie
   game.researched.push('glassmaking');
   assert.ok(upgradeHouse(game, house).ok);
   assert.equal(house.tier, 'tier4');
-  assert.equal(data.tierById.tier4.name, 'Arbeiter');
+  assert.equal(data.tierById.tier4.name, 'Handwerker');
   assert.equal(game.stock.test.windows, 0);
   assert.equal(upgradeHouse(game, house).reason, 'Höchste Stufe erreicht');
 });
