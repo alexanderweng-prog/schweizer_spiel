@@ -3,6 +3,7 @@ import { createWorld, tileAt } from './core/world.js';
 import { clampToWorld } from './core/camera.js';
 import { createMapRenderer } from './render/mapRenderer.js';
 import { attachControls } from './input/controls.js';
+import { DATA_FILES, indexData } from './core/data.js';
 
 const loadJson = async (path) => {
   const response = await fetch(path);
@@ -10,15 +11,16 @@ const loadJson = async (path) => {
   return response.json();
 };
 
-const [terrain, resources, region] = await Promise.all([
-  loadJson('data/terrain.json'),
-  loadJson('data/resources.json'),
-  loadJson('data/regions/home.json'),
-]);
-const data = { terrain, resources };
+const entries = await Promise.all(
+  Object.entries(DATA_FILES).map(async ([key, path]) => [key, await loadJson(`data/${path}`)]),
+);
+const data = indexData(Object.fromEntries(entries));
+const { terrain, resources, region, resourceById } = data;
 const terrainName = Object.fromEntries(terrain.map((t) => [t.id, t.name]));
-const resourceById = Object.fromEntries(resources.map((r) => [r.id, r]));
-const resourceLabel = (r) => (r.yields === r.name ? r.name : `${r.name} (${r.yields})`);
+const resourceLabel = (r) => {
+  const good = data.goodById[r.yields].name;
+  return good === r.name ? r.name : `${r.name} (${good})`;
+};
 
 const canvas = document.getElementById('map');
 const seedInput = document.getElementById('seed');

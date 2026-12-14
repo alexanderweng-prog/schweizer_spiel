@@ -1,0 +1,71 @@
+[
+  {
+    "id": "road",
+    "name": "Weg",
+    "road": true,
+    "cost": {},
+    "terrain": ["coast", "plains", "hill"],
+    "color": "#a68a64"
+  },
+  {
+    "id": "warehouse",
+    "name": "Lager",
+    "warehouse": true,
+    "storage": 50,
+    "cost": { "coins": 200, "wood": 10 },
+    "terrain": ["coast", "plains", "hill"],
+    "color": "#6b4226",
+    "symbol": "L"
+  },
+  {
+    "id": "house",
+    "name": "Wohnhaus",
+    "tier": "tier1",
+    "cost": { "wood": 2 },
+    "terrain": ["coast", "plains", "hill"],
+    "symbol": "W"
+  },
+  {
+    "id": "woodcutter",
+    "name": "Holzfäller",
+    "cost": { "coins": 50 },
+    "upkeep": 10,
+    "terrain": ["plains", "hill"],
+    "nearResource": { "id": "forest", "radius": 2, "required": 8 },
+    "production": { "time": 15, "outputs": { "wood": 1 } },
+    "color": "#3f6b1f",
+    "symbol": "H"
+  },
+  {
+    "id": "fisher",
+    "name": "Fischer",
+    "cost": { "coins": 100, "wood": 2 },
+    "upkeep": 20,
+    "terrain": ["coast"],
+    "nearResource": { "id": "fish", "radius": 3, "required": 4 },
+    "production": { "time": 20, "outputs": { "fish": 1 } },
+    "color": "#2a6f97",
+    "symbol": "F"
+  },
+  {
+    "id": "potato_farm",
+    "name": "Kartoffelfeld",
+    "cost": { "coins": 100, "wood": 2 },
+    "upkeep": 20,
+    "terrain": ["plains"],
+    "nearResource": { "id": "farmland", "radius": 1, "required": 6 },
+    "production": { "time": 30, "outputs": { "potatoes": 1 } },
+    "color": "#b8902a",
+    "symbol": "K"
+  },
+  {
+    "id": "distillery",
+    "name": "Brennerei",
+    "cost": { "coins": 150, "wood": 5 },
+    "upkeep": 40,
+    "terrain": ["coast", "plains", "hill"],
+    "production": { "time": 30, "inputs": { "potatoes": 1 }, "outputs": { "schnapps": 1 } },
+    "color": "#7a3b69",
+    "symbol": "B"
+  }
+]

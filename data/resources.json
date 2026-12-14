@@ -2,7 +2,7 @@
   {
     "id": "fish",
     "name": "Fischgrund",
-    "yields": "Fisch",
+    "yields": "fish",
     "color": "#9fd3f0",
     "terrain": [
       "sea"
@@ -18,7 +18,7 @@
   {
     "id": "stone",
     "name": "Steinbruch",
-    "yields": "Stein",
+    "yields": "stone",
     "color": "#c9c4bd",
     "terrain": [
       "mountain"
@@ -31,7 +31,7 @@
   {
     "id": "clay",
     "name": "Lehm",
-    "yields": "Lehm",
+    "yields": "clay",
     "color": "#b5653a",
     "terrain": [
       "hill"
@@ -44,7 +44,7 @@
   {
     "id": "forest",
     "name": "Wald",
-    "yields": "Holz",
+    "yields": "wood",
     "color": "#2e5e2a",
     "terrain": [
       "plains",
@@ -61,7 +61,7 @@
   {
     "id": "farmland",
     "name": "Ackerboden",
-    "yields": "Kartoffeln",
+    "yields": "potatoes",
     "color": "#c8b04a",
     "terrain": [
       "plains"

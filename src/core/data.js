@@ -1,0 +1,25 @@
+// Welche Datendateien das Spiel braucht, und Nachschlagetabellen nach id.
+// Das Laden selbst geschieht im Browser (fetch) bzw. in den Tests (fs).
+
+export const DATA_FILES = {
+  terrain: 'terrain.json',
+  resources: 'resources.json',
+  goods: 'goods.json',
+  buildings: 'buildings.json',
+  tiers: 'tiers.json',
+  mode: 'modes/free.json',
+  region: 'regions/home.json',
+};
+
+const byId = (list) => Object.fromEntries(list.map((item) => [item.id, item]));
+
+export function indexData(raw) {
+  return {
+    ...raw,
+    terrainById: byId(raw.terrain),
+    resourceById: byId(raw.resources),
+    goodById: byId(raw.goods),
+    buildingById: byId(raw.buildings),
+    tierById: byId(raw.tiers),
+  };
+}
