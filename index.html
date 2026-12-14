@@ -24,7 +24,7 @@
     .panel { position: absolute; background: rgba(20, 30, 40, 0.9); padding: 8px 12px; border-radius: 6px; }
     #info { left: 50%; transform: translateX(-50%); top: 8px; min-height: 1em; pointer-events: none; }
     #info:empty { display: none; }
-    #build-bar { left: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+    #build-bar { left: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     #build-bar button { text-align: left; display: grid; grid-template-columns: 1.6em 1fr; column-gap: 4px; }
     #build-bar small { grid-column: 2; opacity: 0.75; font-size: 11px; }
     #build-bar button.unaffordable { opacity: 0.55; }
@@ -47,6 +47,13 @@
     .good { color: #8fd694; }
     .bad { color: #ff8a8a; }
     .hint { opacity: 0.75; font-size: 12px; }
+    #research { left: 12px; top: 12px; width: 320px; max-height: calc(100vh - 400px); z-index: 1; overflow-y: auto; }
+    #research h3 { margin: 0 0 6px; }
+    #research p { margin: 4px 0; }
+    #research ul { list-style: none; padding: 0; margin: 6px 0; }
+    #research li { padding: 5px 0; border-top: 1px solid rgba(255,255,255,0.15); }
+    #research li button { margin-top: 3px; }
+    #research li small { opacity: 0.8; }
     #legend-panel { right: 12px; bottom: 12px; font-size: 12px; }
     #legend-panel ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 16px; }
     #legend-panel li { display: flex; align-items: center; gap: 6px; line-height: 1.6; }
@@ -63,6 +70,7 @@
       <button id="load">Laden</button>
       <button id="random">Neue Karte</button>
     </div>
+    <button id="research-toggle" title="Forschung (T)">Forschung</button>
     <div class="seed">
       <button id="save" title="Speichern (F)">Speichern</button>
       <button id="export" title="Spielstand als Datei herunterladen">Export</button>
@@ -81,11 +89,12 @@
     <div id="info" class="panel"></div>
     <div id="build-bar" class="panel"></div>
     <div id="building-info" class="panel" hidden></div>
+    <div id="research" class="panel" hidden></div>
     <div id="legend-panel" class="panel">
       <ul id="legend"></ul>
       <p>Linksklick: bauen / auswählen · Ziehen: Wege bauen<br>
         Rechts ziehen oder WASD: verschieben · Mausrad: zoomen<br>
-        Rechtsklick / Esc: abbrechen · R: drehen · P: Pause · H: zum Lager · F: speichern<br>
+        Rechtsklick / Esc: abbrechen · R: drehen · P: Pause · T: Forschung · H: zum Lager · F: speichern<br>
         Automatisch gespeichert alle 30 s und beim Schliessen</p>
     </div>
     <div id="server-hint">

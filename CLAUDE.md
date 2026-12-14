@@ -22,14 +22,16 @@ Zu Beginn jeder Sitzung zuerst `Spielkonzept.md` vollständig lesen. Es ist die 
 - Start ist ein Küstenplatz; die Fairness-Prüfung gilt im Umkreis von 12 Kacheln.
 - Grössen: Startinsel ca. 80×80 Kacheln, Weltkarte ca. 160×160 (in den Daten änderbar).
 - Scheitert die Fairness-Prüfung, wird ein Seed aus Seed und Versuchsnummer abgeleitet. Derselbe Seed ergibt immer dieselbe Karte.
-- Aufstieg zu Stufe 2 kostet Ziegel und Bretter (seit Etappe 3). Stufe 2 verlangt vorerst dieselben Waren wie Stufe 1; Name und eigene Bedürfnisse von Stufe 2 sind noch offen (`placeholder` in data/tiers.json).
-- Freischaltung: Gebäude mit `unlock` in data/buildings.json werden ab einer Einwohnerzahl verfügbar und bleiben es (Lehmgrube, Ziegelei, Sägewerk ab 50).
+- Aufstieg zu Stufe 2 kostet Ziegel und Bretter (seit Etappe 3).
+- Freischaltung (seit Etappe 5): Gebäude mit `unlock.research` werden durch eine Forschung freigeschaltet. Eine Forschung wird ab einer Einwohnerzahl verfügbar und bleibt es (data/research.json).
+- Forschung: Forschungspunkte entstehen in Forschungsgebäuden (Schreibstube: Holz → Punkte). Forschungen kosten nur Punkte. Zeitalter (data/eras.json): Mittelalter → Frühe Neuzeit per teurer Forschung; Namen aus dem Konzept, keine Jahreszahlen. Beim Zeitalterwechsel ändert sich die Hausfarbe. Punktekosten und Schwellen sind Platzhalter.
+- Stufe 2 braucht zusätzlich Brot (Weizenfeld → Mühle → Bäckerei, Entscheid Etappe 5). Name von Stufe 2 ist weiterhin offen.
 - Gebäude haben eine Grundfläche (`size` in data/buildings.json, Position = linke obere Ecke), rechteckige lassen sich drehen. Rohstoff-Reichweite wird vom Gebäuderand gemessen. Gebäude brauchen eine Wegverbindung zu einem Lager. Alle Lager eines Gebiets teilen sich einen Vorrat.
 - Spielstand: Die Karte wird nicht gespeichert, sondern aus dem Seed neu erzeugt. Ändert sich die Kartengenerierung oder das Speicherformat, `SAVE_VERSION` in src/core/save.js erhöhen.
 - Bewohner: Grundbelegung, jedes erfüllte Bedürfnis erlaubt einen Teil der restlichen Bewohner. Nur verbundene Häuser werden versorgt und zahlen Steuern.
 - Stilllegen: Betriebe (und die Werft) lassen sich stilllegen; sie arbeiten nicht und kosten den Anteil `pausedUpkeepShare` aus data/rules.json.
 - Etappe 4: Mehrere Inseln mit festen Positionen in data/regions/home.json, unentdeckt bis ein Schiff in Sichtweite kommt. Besiedeln: Lager auf einer entdeckten Insel, bezahlt aus der Ladung eines Schiffs in Anlegeweite (`dockRange`). Jede Insel hat ihren eigenen Vorrat. Eine Händlerinsel kauft und verkauft zu festen Preisen (Preise sind Platzhalter).
-- Schiffe: Startboot; Handelsschiff aus der Werft (ab 100 Einwohnern). Fahren per Rechtsklick oder per Route mit Halten und Anweisungen je Ware («laden bis N» / «entladen»). Laden und Entladen geschieht sofort.
+- Schiffe: Startboot; Handelsschiff aus der Werft (Forschung «Schiffbau», ab 100 Einwohnern). Fahren per Rechtsklick oder per Route mit Halten und Anweisungen je Ware («laden bis N» / «entladen»). Laden und Entladen geschieht sofort.
 
 ## Begriffe (Deutsch → Code)
 

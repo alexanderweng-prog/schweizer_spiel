@@ -83,7 +83,9 @@ export function createMapRenderer(canvas, data) {
         rect(b.x, b.y, 0, type.color);
         continue;
       }
-      rect(b.x, b.y, 0.06, b.tier ? data.tierById[b.tier].color : type.color, b.w, b.h);
+      // Häuser wechseln ihr Aussehen mit dem Zeitalter.
+      const houseColor = b.tier && (data.eraById[game.era].houseColors?.[b.tier] || data.tierById[b.tier].color);
+      rect(b.x, b.y, 0.06, houseColor || type.color, b.w, b.h);
       if (type.symbol && zoom >= 8) {
         ctx.fillStyle = '#fff';
         ctx.fillText(type.symbol, sx(b.x + b.w / 2), sy(b.y + b.h / 2));

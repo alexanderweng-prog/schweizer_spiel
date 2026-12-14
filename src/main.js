@@ -15,6 +15,7 @@ import { loadGood, unloadGood } from './core/trade.js';
 import { addStop, canDockAt, dockSpot, removeStop, setOrder, setRouteActive } from './core/route.js';
 import { orderTransport } from './core/shipyard.js';
 import { homeTerritory } from './core/world.js';
+import { lockedText, startResearch } from './core/progress.js';
 
 const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
 const MESSAGE_SECONDS = 4;
@@ -40,7 +41,7 @@ let game = null;
 let camera = { x: 0, y: 0, zoom: 16 };
 const ui = {
   tool: null, rotated: false, selected: null, selectedTransport: null, hover: null, preview: null,
-  speed: 1, paused: false, message: null, territoryId: null,
+  speed: 1, paused: false, message: null, territoryId: null, showResearch: false,
 };
 let dirty = true;
 
@@ -174,7 +175,7 @@ function updatePreview() {
 function selectTool(tool) {
   const type = data.buildingById[tool];
   if (type?.unlock && !game.unlocked.includes(tool)) {
-    showMessage(`${type.name}: freigeschaltet ab ${type.unlock.residents} Einwohnern`);
+    showMessage(`${type.name}: ${lockedText(game, type)}`);
     return;
   }
   ui.tool = ui.tool === tool ? null : tool;
@@ -286,6 +287,18 @@ function shipAction(t, action, button) {
 
 const hud = createHud(data, {
   onSelectTool: selectTool,
+  onToggleResearch: () => {
+    ui.showResearch = !ui.showResearch;
+  },
+  onResearch: (id) => {
+    const result = startResearch(game, id);
+    if (!result.ok) return showMessage(result.reason);
+    const parts = [`Erforscht: ${data.researchById[id].name}`];
+    if (result.unlocked.length) parts.push(`neu baubar: ${result.unlocked.map((t) => t.name).join(', ')}`);
+    if (result.era) parts.push(`neues Zeitalter: ${result.era.name}`);
+    showMessage(parts.join(' · '));
+    dirty = true;
+  },
   onSpeed: (speed) => {
     ui.paused = speed === 0;
     if (speed > 0) ui.speed = speed;
@@ -330,6 +343,7 @@ attachControls(canvas, {
     const tool = hud.toolForKey(key);
     if (tool) selectTool(tool);
     else if (key === 'p') ui.paused = !ui.paused;
+    else if (key === 't') ui.showResearch = !ui.showResearch;
     else if (key === 'r') {
       ui.rotated = !ui.rotated;
       updatePreview();
@@ -370,8 +384,8 @@ function frame(now) {
   lastFrame = now;
   if (!ui.paused) pending += elapsed * ui.speed;
   while (pending >= STEP) {
-    const { unlocked, discovered, built } = simulate(game, STEP);
-    if (unlocked.length) showMessage(`Neu verfügbar: ${unlocked.map((t) => t.name).join(', ')}`);
+    const { available, discovered, built } = simulate(game, STEP);
+    if (available.length) showMessage(`Neue Forschung möglich: ${available.map((r) => r.name).join(', ')} (T)`);
     if (discovered.length) showMessage(`Neue Insel entdeckt: ${discovered.map((t) => t.name).join(', ')}`);
     if (built.length) showMessage(`Fertig gebaut: ${built.map((t) => data.transportById[t.type].name).join(', ')}`);
     pending -= STEP;

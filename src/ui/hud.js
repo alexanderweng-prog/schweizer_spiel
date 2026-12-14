@@ -1,7 +1,8 @@
 // Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
 import { storageCapacity } from '../core/game.js';
 import { upgradeStatus } from '../core/population.js';
-import { isUnlocked } from '../core/progress.js';
+import { isUnlocked, lockedText } from '../core/progress.js';
+import { researchInfo } from './researchPanel.js';
 import { shipInfo } from './shipPanel.js';
 
 const STATUS_TEXT = {
@@ -42,7 +43,7 @@ function balancePerMinute(game) {
   return sum;
 }
 
-export function createHud(data, { onSelectTool, onAction, onSpeed }) {
+export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch }) {
   const tools = [
     ...data.buildings.map((b) => ({ id: b.id, name: b.name, cost: b.cost, size: b.size || [1, 1] })),
     { id: 'demolish', name: 'Abreissen' },
@@ -75,12 +76,20 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
       if (el('building-info').contains(document.activeElement)) document.activeElement.blur();
     }
   });
+  el('research').addEventListener('pointerdown', (e) => {
+    const button = e.target.closest('[data-research], [data-research-close]');
+    if (!button || button.disabled) return;
+    if (button.dataset.research) onResearch(button.dataset.research);
+    else onToggleResearch();
+  });
+  el('research-toggle').addEventListener('click', () => onToggleResearch());
   el('speed').addEventListener('pointerdown', (e) => {
     const button = e.target.closest('[data-speed]');
     if (button) onSpeed(Number(button.dataset.speed));
   });
 
   let lastInfoHtml = '';
+  let lastResearchHtml = '';
 
   function buildingInfo(game, b) {
     const type = data.buildingById[b.type];
@@ -92,7 +101,8 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
     if (type.production) {
       const p = type.production;
       const inputs = p.inputs ? `${formatCost(data, p.inputs)} → ` : '';
-      lines.push(`<p>${inputs}${formatCost(data, p.outputs)} in ${p.time} s</p>`);
+      const outputs = p.research ? `${p.research} Forschungspunkt` : formatCost(data, p.outputs);
+      lines.push(`<p>${inputs}${outputs} in ${p.time} s</p>`);
       lines.push(`<p>Status: ${STATUS_TEXT[b.status]}</p>`);
       if (type.nearResource) lines.push(`<p>Rohstoffe in Reichweite: ${percent(b.efficiency)}</p>`);
       lines.push(`<p>Fortschritt: ${percent(Math.floor(b.progress * 10) / 10)}</p>`);
@@ -147,6 +157,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
     el('stats').innerHTML =
       `<span>Münzen <b>${Math.floor(game.coins)}</b> <small>(${balance >= 0 ? '+' : ''}${balance}/min)</small></span>` +
       `<span>Einwohner <b>${residents}</b></span>` +
+      `<span>${data.eraById[game.era].name} · Forschung <b>${Math.floor(game.researchPoints)}</b> P.</span>` +
       `<span class="place">${territory.name}</span>` +
       goods.map((g) => `<span>${g.name} <b>${Math.floor(stock[g.id])}</b>/${capacity}</span>`).join('');
 
@@ -157,7 +168,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
       const small = button.querySelector('small');
       if (tool && small) {
         small.textContent = locked
-          ? `ab ${tool.unlock.residents} Einwohnern`
+          ? lockedText(game, tool)
           : `${(tool.size || [1, 1]).join('×')} · ${formatCost(data, tool.cost)}`;
       }
       button.classList.toggle('active', ui.tool === button.dataset.tool);
@@ -165,6 +176,13 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
     }
     for (const button of el('speed').children) {
       button.classList.toggle('active', Number(button.dataset.speed) === (ui.paused ? 0 : ui.speed));
+    }
+
+    const researchHtml = ui.showResearch ? researchInfo(game) : '';
+    if (researchHtml !== lastResearchHtml) {
+      el('research').innerHTML = researchHtml;
+      el('research').hidden = !researchHtml;
+      lastResearchHtml = researchHtml;
     }
 
     const panel = el('building-info');
