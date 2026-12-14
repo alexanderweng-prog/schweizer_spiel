@@ -5,6 +5,7 @@ import { checkResearch } from './progress.js';
 import { updateTransports } from './transport.js';
 import { updateRoutes } from './route.js';
 import { updateShipyards } from './shipyard.js';
+import { productionFactor, updateEvents } from './events.js';
 
 const hasAll = (stock, goods) => Object.entries(goods).every(([id, n]) => stock[id] >= n);
 
@@ -30,8 +31,9 @@ function runProduction(game, building, production, dt) {
     building.working = true;
     building.progress = 0;
   }
-  building.status = 'working';
-  building.progress += (dt * building.efficiency) / production.time;
+  const factor = productionFactor(game, building);
+  building.status = factor > 0 ? 'working' : 'disrupted';
+  building.progress += (dt * building.efficiency * factor) / production.time;
   if (building.progress >= 1) {
     const capacity = storageCapacity(game, building.territoryId);
     for (const [id, n] of Object.entries(production.outputs)) stock[id] = Math.min(capacity, stock[id] + n);
@@ -54,5 +56,6 @@ export function simulate(game, dt) {
   const built = updateShipyards(game, dt);
   updateRoutes(game);
   const discovered = updateTransports(game, dt);
-  return { available: checkResearch(game), discovered, built };
+  const events = updateEvents(game);
+  return { available: checkResearch(game), discovered, built, events };
 }

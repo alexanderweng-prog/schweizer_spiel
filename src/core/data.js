@@ -11,6 +11,8 @@ export const DATA_FILES = {
   transports: 'transports.json',
   research: 'research.json',
   eras: 'eras.json',
+  events: 'events.json',
+  difficulties: 'difficulties.json',
   mode: 'modes/free.json',
   region: 'regions/home.json',
 };
@@ -28,5 +30,7 @@ export function indexData(raw) {
     transportById: byId(raw.transports),
     researchById: byId(raw.research),
     eraById: byId(raw.eras),
+    eventById: byId(raw.events),
+    difficultyById: byId(raw.difficulties),
   };
 }

@@ -3,7 +3,7 @@ import { createWorld } from './world.js';
 import { attachBuilding, createState } from './game.js';
 import { refresh } from './network.js';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 // Diese Felder eines Gebäudes gehören in den Spielstand; alles andere wird beim Laden neu berechnet.
 const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'order'];
@@ -19,6 +19,10 @@ export function serialize(game) {
     nextId: game.nextId,
     unlocked: [...game.unlocked],
     era: game.era,
+    difficulty: game.difficulty,
+    rngState: game.rngState,
+    nextEventAt: game.nextEventAt,
+    events: structuredClone(game.events),
     researchPoints: game.researchPoints,
     researched: [...game.researched],
     available: [...game.available],
@@ -34,12 +38,15 @@ export function deserialize(save, data, world = null) {
   if (save?.version !== SAVE_VERSION) {
     throw new Error('Der Spielstand passt nicht zu dieser Spielversion');
   }
-  const game = createState(world || createWorld(save.seed, data.region, data), data);
+  const game = createState(world || createWorld(save.seed, data.region, data), data, save.difficulty);
   game.time = save.time;
   game.coins = save.coins;
   game.nextId = save.nextId;
   game.unlocked = [...save.unlocked];
   game.era = save.era;
+  game.rngState = save.rngState;
+  game.nextEventAt = save.nextEventAt;
+  game.events = structuredClone(save.events);
   game.researchPoints = save.researchPoints;
   game.researched = [...save.researched];
   game.available = [...save.available];

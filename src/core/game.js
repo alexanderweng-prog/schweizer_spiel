@@ -4,13 +4,14 @@ import { efficiencyAt, refresh, tileKey } from './network.js';
 import { sizeOf, tilesOf } from './footprint.js';
 import { isUnlocked, lockedText } from './progress.js';
 import { addTransport, shipsNear } from './transport.js';
+import { initEvents } from './events.js';
 
-export function createGame(seed, data) {
-  return startGame(createWorld(seed, data.region, data), data);
+export function createGame(seed, data, difficulty = data.mode.difficulty) {
+  return startGame(createWorld(seed, data.region, data), data, difficulty);
 }
 
 // Leerer Spielzustand ohne Gebäude (Grundlage für Neustart und Laden).
-export function createState(world, data) {
+export function createState(world, data, difficulty = data.mode.difficulty) {
   const game = {
     seed: world.seed,
     world,
@@ -30,6 +31,7 @@ export function createState(world, data) {
     occupancy: new Map(),
     tileAt: (x, y) => tileAt(world, x, y),
   };
+  initEvents(game, difficulty);
   for (const t of world.territories) {
     game.stock[t.id] = Object.fromEntries(data.goods.map((g) => [g.id, 0]));
   }
@@ -37,8 +39,8 @@ export function createState(world, data) {
 }
 
 // Startet ein Spiel auf einer fertigen Welt (auch für Tests mit kleinen Handkarten).
-export function startGame(world, data) {
-  const game = createState(world, data);
+export function startGame(world, data, difficulty = data.mode.difficulty) {
+  const game = createState(world, data, difficulty);
   const home = homeTerritory(world);
   Object.assign(game.stock[home.id], data.mode.start.goods);
   const spot = findFreeSpot(game, data.mode.startBuilding, home.x + home.start.x, home.y + home.start.y);
@@ -182,11 +184,16 @@ export function demolish(game, x, y) {
     );
     if (warehouses.length === 1) return { ok: false, reason: 'Das letzte Lager kann nicht abgerissen werden' };
   }
+  removeBuilding(game, building);
+  pay(game, game.stock[building.territoryId], type.cost, -game.data.rules.refundShare);
+  return { ok: true };
+}
+
+// Entfernt ein Gebäude ohne Rückerstattung (auch bei Zerstörung durch Ereignisse).
+export function removeBuilding(game, building) {
   game.buildings = game.buildings.filter((b) => b !== building);
   for (const t of tilesOf(building.x, building.y, building.w, building.h)) game.occupancy.delete(tileKey(t.x, t.y));
-  pay(game, game.stock[building.territoryId], type.cost, -game.data.rules.refundShare);
   refresh(game);
-  return { ok: true };
 }
 
 // Betriebe stilllegen: keine Produktion, reduzierter Unterhalt. Laufende Arbeit bleibt erhalten.

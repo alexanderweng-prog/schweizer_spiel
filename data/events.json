@@ -1,0 +1,66 @@
+[
+  {
+    "id": "storm",
+    "name": "Sturm",
+    "target": "territory",
+    "weight": 3,
+    "duration": 60,
+    "filter": {
+      "production": true
+    },
+    "productionFactor": 0.5,
+    "shipSpeedFactor": 0.5
+  },
+  {
+    "id": "animals",
+    "name": "Wilde Tiere",
+    "target": "building",
+    "weight": 3,
+    "duration": 90,
+    "filter": {
+      "nearResource": [
+        "forest",
+        "farmland"
+      ]
+    },
+    "productionFactor": 0,
+    "defense": {
+      "building": "hunter",
+      "radius": 8,
+      "duration": 0
+    }
+  },
+  {
+    "id": "harvest",
+    "name": "Missernte",
+    "target": "territory",
+    "weight": 2,
+    "duration": 120,
+    "filter": {
+      "nearResource": [
+        "farmland"
+      ]
+    },
+    "productionFactor": 0.3
+  },
+  {
+    "id": "fire",
+    "name": "Brand",
+    "target": "building",
+    "weight": 2,
+    "duration": 45,
+    "destroys": true,
+    "filter": {
+      "excludeFlags": [
+        "road",
+        "warehouse"
+      ]
+    },
+    "productionFactor": 0,
+    "defense": {
+      "building": "fire_station",
+      "radius": 10,
+      "duration": 10
+    }
+  }
+]

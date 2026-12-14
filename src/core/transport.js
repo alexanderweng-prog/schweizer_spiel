@@ -1,6 +1,7 @@
 // Transportmittel (vorerst Schiffe): fahren, Inseln entdecken.
 import { findPath, nearestPassable } from './pathfinding.js';
 import { distanceToRect } from './footprint.js';
+import { speedFactor } from './events.js';
 
 const PASSABLE_TERRAIN = { ship: ['sea'] };
 
@@ -80,6 +81,6 @@ function discover(game) {
 }
 
 export function updateTransports(game, dt) {
-  for (const t of game.transports) move(t, typeOf(game, t).speed * dt);
+  for (const t of game.transports) move(t, typeOf(game, t).speed * speedFactor(game, t) * dt);
   return discover(game);
 }

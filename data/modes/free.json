@@ -7,5 +7,6 @@
     "coins": 1000,
     "goods": { "wood": 30, "fish": 10 }
   },
-  "startTransports": ["boat"]
+  "startTransports": ["boat"],
+  "difficulty": "normal"
 }

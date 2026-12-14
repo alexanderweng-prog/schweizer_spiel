@@ -1,0 +1,22 @@
+[
+  {
+    "id": "peaceful",
+    "name": "Friedlich",
+    "eventInterval": null
+  },
+  {
+    "id": "easy",
+    "name": "Leicht",
+    "eventInterval": 600
+  },
+  {
+    "id": "normal",
+    "name": "Mittel",
+    "eventInterval": 360
+  },
+  {
+    "id": "hard",
+    "name": "Schwer",
+    "eventInterval": 180
+  }
+]
