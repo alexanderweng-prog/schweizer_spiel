@@ -7,6 +7,7 @@ export const DATA_FILES = {
   goods: 'goods.json',
   buildings: 'buildings.json',
   tiers: 'tiers.json',
+  rules: 'rules.json',
   mode: 'modes/free.json',
   region: 'regions/home.json',
 };

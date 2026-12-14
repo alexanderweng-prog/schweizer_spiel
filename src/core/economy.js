@@ -42,8 +42,9 @@ export function simulate(game, dt) {
   game.time += dt;
   for (const b of game.buildings) {
     const type = game.data.buildingById[b.type];
-    if (type.upkeep) game.coins -= (type.upkeep * dt) / 60;
-    if (type.production) runProduction(game, b, type.production, dt);
+    const upkeepShare = b.paused ? game.data.rules.pausedUpkeepShare : 1;
+    if (type.upkeep) game.coins -= (type.upkeep * upkeepShare * dt) / 60;
+    if (type.production && !b.paused) runProduction(game, b, type.production, dt);
   }
   updateHouses(game, dt);
   return { unlocked: checkUnlocks(game) };

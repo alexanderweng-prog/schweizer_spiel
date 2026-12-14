@@ -1,6 +1,6 @@
 // Einstieg: lädt die Daten und verbindet Spiellogik, Darstellung und Eingabe.
 import { DATA_FILES, indexData } from './core/data.js';
-import { buildingAt, canPlace, createGame, demolish, placeBuilding } from './core/game.js';
+import { buildingAt, canPlace, createGame, demolish, placeBuilding, setPaused } from './core/game.js';
 import { simulate } from './core/economy.js';
 import { upgradeHouse, upgradeStatus } from './core/population.js';
 import { deserialize, serialize } from './core/save.js';
@@ -177,7 +177,8 @@ function markers() {
   for (const b of game.buildings) {
     const type = data.buildingById[b.type];
     if (type.road) continue;
-    if (!b.connected && !type.warehouse) result.set(b, 'notConnected');
+    if (b.paused) result.set(b, 'paused');
+    else if (!b.connected && !type.warehouse) result.set(b, 'notConnected');
     else if (b.status === 'noInputs' || b.status === 'storageFull') result.set(b, 'idle');
     else if (b.tier && upgradeStatus(game, b).ok) result.set(b, 'ready');
   }
@@ -192,7 +193,9 @@ const hud = createHud(data, {
   },
   onAction: (action) => {
     const b = ui.selected;
-    if (action === 'upgrade') {
+    if (action === 'pause') {
+      setPaused(game, b, !b.paused);
+    } else if (action === 'upgrade') {
       const result = upgradeHouse(game, b);
       if (!result.ok) showMessage(result.reason);
     } else if (action === 'demolish') {
@@ -291,6 +294,7 @@ function buildLegend() {
     ['#e63946', 'Keine Wegverbindung'],
     ['#f4a261', 'Stillstand'],
     ['#ffd166', 'Aufstieg möglich'],
+    ['#b0b0b0', 'Stillgelegt'],
   ];
   document.getElementById('legend').innerHTML = items
     .map(([color, name]) => `<li><span class="swatch" style="background:${color}"></span>${name}</li>`)

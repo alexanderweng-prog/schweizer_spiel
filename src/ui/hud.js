@@ -9,6 +9,7 @@ const STATUS_TEXT = {
   noInputs: 'Wartet auf Eingangsware',
   storageFull: 'Lager voll',
   notConnected: 'Keine Wegverbindung zum Lager',
+  paused: 'Stillgelegt',
 };
 
 export function formatCost(data, cost) {
@@ -34,7 +35,7 @@ function balancePerMinute(game) {
   let sum = 0;
   for (const b of game.buildings) {
     const type = game.data.buildingById[b.type];
-    sum -= type.upkeep || 0;
+    sum -= (type.upkeep || 0) * (b.paused ? game.data.rules.pausedUpkeepShare : 1);
     if (b.tier && b.connected) sum += b.residents * game.data.tierById[b.tier].tax;
   }
   return sum;
@@ -89,7 +90,13 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
       if (type.nearResource) lines.push(`<p>Rohstoffe in Reichweite: ${percent(b.efficiency)}</p>`);
       lines.push(`<p>Fortschritt: ${percent(Math.floor(b.progress * 10) / 10)}</p>`);
     }
-    if (type.upkeep) lines.push(`<p>Unterhalt: ${type.upkeep} Münzen/min</p>`);
+    if (type.upkeep) {
+      const upkeep = type.upkeep * (b.paused ? data.rules.pausedUpkeepShare : 1);
+      lines.push(`<p>Unterhalt: ${upkeep} Münzen/min</p>`);
+    }
+    if (type.production) {
+      lines.push(`<button data-action="pause">${b.paused ? 'Wieder in Betrieb nehmen' : 'Stilllegen'}</button>`);
+    }
     if (b.tier) {
       const tier = data.tierById[b.tier];
       lines.push(`<p>${tier.name} · Bewohner ${b.residents}/${tier.maxResidents}</p>`);

@@ -4,8 +4,6 @@ import { efficiencyAt, refresh, tileKey } from './network.js';
 import { sizeOf, tilesOf } from './footprint.js';
 import { isUnlocked } from './progress.js';
 
-const REFUND_SHARE = 0.5;
-
 export function createGame(seed, data) {
   return startGame(createWorld(seed, data.region, data), data);
 }
@@ -155,7 +153,15 @@ export function demolish(game, x, y) {
   }
   game.buildings = game.buildings.filter((b) => b !== building);
   for (const t of tilesOf(building.x, building.y, building.w, building.h)) game.occupancy.delete(tileKey(t.x, t.y));
-  pay(game, building.territoryId, type.cost, -REFUND_SHARE);
+  pay(game, building.territoryId, type.cost, -game.data.rules.refundShare);
   refresh(game);
+  return { ok: true };
+}
+
+// Betriebe stilllegen: keine Produktion, reduzierter Unterhalt. Laufende Arbeit bleibt erhalten.
+export function setPaused(game, building, paused) {
+  if (!game.data.buildingById[building.type].production) return { ok: false, reason: 'Nur Betriebe lassen sich stilllegen' };
+  building.paused = paused;
+  building.status = paused ? 'paused' : 'idle';
   return { ok: true };
 }

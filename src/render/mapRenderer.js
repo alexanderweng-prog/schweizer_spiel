@@ -1,7 +1,7 @@
 // Zeichnet Weltkarte, Gebäude und Bauvorschau auf ein Canvas. Enthält keine Spielregeln.
 
 const OUTSIDE_COLOR = '#1b2a38';
-const MARKER = { notConnected: '#e63946', idle: '#f4a261', ready: '#ffd166' };
+const MARKER = { notConnected: '#e63946', idle: '#f4a261', ready: '#ffd166', paused: '#b0b0b0' };
 
 export function createMapRenderer(canvas, data) {
   const ctx = canvas.getContext('2d');
