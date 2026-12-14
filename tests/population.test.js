@@ -68,14 +68,11 @@ test('Aufstieg: erst wenn das Haus voll ist und Baumaterial vorhanden ist', () =
 
   Object.assign(game.stock.test, { fish: 1000, schnapps: 1000 });
   run(game, 120);
-  game.stock.test.wood = 0;
   assert.equal(upgradeStatus(game, house).reason, 'Baumaterial fehlt');
 
-  game.stock.test.wood = 10;
-  const coins = game.coins;
+  Object.assign(game.stock.test, { bricks: 10, boards: 10 });
   assert.ok(upgradeHouse(game, house).ok);
   assert.equal(house.tier, 'tier2');
-  assert.equal(game.stock.test.wood, 10 - tier1.upgrade.cost.wood);
-  assert.equal(game.coins, coins - tier1.upgrade.cost.coins);
+  assert.equal(game.stock.test.bricks, 10 - tier1.upgrade.cost.bricks);
   assert.equal(upgradeStatus(game, house).ok, false);
 });

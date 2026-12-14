@@ -4,5 +4,7 @@
   { "id": "potatoes", "name": "Kartoffeln" },
   { "id": "schnapps", "name": "Schnaps" },
   { "id": "clay", "name": "Lehm" },
-  { "id": "stone", "name": "Stein" }
+  { "id": "stone", "name": "Stein" },
+  { "id": "bricks", "name": "Ziegel" },
+  { "id": "boards", "name": "Bretter" }
 ]

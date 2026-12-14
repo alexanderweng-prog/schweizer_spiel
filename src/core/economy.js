@@ -1,6 +1,7 @@
 // Ein Simulationsschritt: Unterhalt, Produktion, Versorgung der Bewohner.
 import { storageCapacity } from './game.js';
 import { updateHouses } from './population.js';
+import { checkUnlocks } from './progress.js';
 
 const hasAll = (stock, goods) => Object.entries(goods).every(([id, n]) => stock[id] >= n);
 
@@ -36,6 +37,7 @@ function runProduction(game, building, production, dt) {
   }
 }
 
+// Gibt zurück, was in diesem Schritt neu passiert ist (für Meldungen in der Oberfläche).
 export function simulate(game, dt) {
   game.time += dt;
   for (const b of game.buildings) {
@@ -44,4 +46,5 @@ export function simulate(game, dt) {
     if (type.production) runProduction(game, b, type.production, dt);
   }
   updateHouses(game, dt);
+  return { unlocked: checkUnlocks(game) };
 }

@@ -88,5 +88,53 @@
     },
     "color": "#7a3b69",
     "symbol": "B"
+  },
+  {
+    "id": "clay_pit",
+    "name": "Lehmgrube",
+    "size": [2, 2],
+    "unlock": { "residents": 50 },
+    "cost": { "coins": 150, "wood": 4 },
+    "upkeep": 15,
+    "terrain": ["plains", "hill"],
+    "nearResource": { "id": "clay", "radius": 2, "required": 4 },
+    "production": {
+      "time": 20,
+      "outputs": { "clay": 1 }
+    },
+    "color": "#9c4f2a",
+    "symbol": "G"
+  },
+  {
+    "id": "brickworks",
+    "name": "Ziegelei",
+    "size": [2, 3],
+    "unlock": { "residents": 50 },
+    "cost": { "coins": 300, "wood": 8 },
+    "upkeep": 40,
+    "terrain": ["coast", "plains", "hill"],
+    "production": {
+      "time": 30,
+      "inputs": { "clay": 1 },
+      "outputs": { "bricks": 1 }
+    },
+    "color": "#b33f2e",
+    "symbol": "Z"
+  },
+  {
+    "id": "sawmill",
+    "name": "Sägewerk",
+    "size": [2, 2],
+    "unlock": { "residents": 50 },
+    "cost": { "coins": 200, "wood": 6 },
+    "upkeep": 25,
+    "terrain": ["coast", "plains", "hill"],
+    "production": {
+      "time": 20,
+      "inputs": { "wood": 1 },
+      "outputs": { "boards": 1 }
+    },
+    "color": "#8a6d3b",
+    "symbol": "S"
   }
 ]

@@ -17,6 +17,7 @@ export function serialize(game) {
     time: game.time,
     coins: game.coins,
     nextId: game.nextId,
+    unlocked: [...game.unlocked],
     stock: structuredClone(game.stock),
     buildings: game.buildings.map((b) => structuredClone(pick(b, BUILDING_FIELDS))),
   };
@@ -31,6 +32,7 @@ export function deserialize(save, data, world = null) {
   game.time = save.time;
   game.coins = save.coins;
   game.nextId = save.nextId;
+  game.unlocked = [...(save.unlocked || [])];
   for (const [territoryId, goods] of Object.entries(save.stock)) Object.assign(game.stock[territoryId], goods);
   for (const saved of save.buildings) {
     if (!data.buildingById[saved.type]) throw new Error(`Unbekanntes Gebäude im Spielstand: ${saved.type}`);

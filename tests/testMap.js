@@ -1,5 +1,5 @@
 // Kleine Handkarte für Tests: jedes Zeichen ist eine Kachel.
-// ~ Meer, s Meer mit Fisch, c Küste, S Küste (Start), . Flachland, f Wald, k Ackerboden, h Hang
+// ~ Meer, s Meer mit Fisch, c Küste, S Küste (Start), . Flachland, f Wald, k Ackerboden, h Hang, l Hang mit Lehm
 const TILES = {
   '~': ['sea', null],
   s: ['sea', 'fish'],
@@ -9,6 +9,7 @@ const TILES = {
   f: ['plains', 'forest'],
   k: ['plains', 'farmland'],
   h: ['hill', null],
+  l: ['hill', 'clay'],
 };
 
 // Spalten:     0         1
@@ -23,7 +24,7 @@ export const TEST_MAP = [
   '~c.ffffff..kkkkk.c~~', // 6
   '~c.ffffff..kkkkk.c~~', // 7
   '~c.ffffff..kkkkk.c~~', // 8
-  '~c...............c~~', // 9
+  '~c.llll..........c~~', // 9  Lehm x3–6
   '~ccccccccccccccccc~~', // 10
   '~~~~~~~~~~~~~~~~~~~~', // 11
 ];

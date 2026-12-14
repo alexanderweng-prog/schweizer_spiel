@@ -11,12 +11,15 @@
       { "good": "fish", "perResidentPerMinute": 0.05 },
       { "good": "schnapps", "perResidentPerMinute": 0.033 }
     ],
-    "upgrade": { "to": "tier2", "cost": { "coins": 50, "wood": 3 } }
+    "upgrade": {
+      "to": "tier2",
+      "cost": { "bricks": 2, "boards": 2 }
+    }
   },
   {
     "id": "tier2",
     "name": "Stufe 2",
-    "placeholder": "Bedürfnisse und Name werden in Etappe 3 festgelegt; Aufstiegskosten dann Ziegel und Bretter",
+    "placeholder": "Name und eigene Bedürfnisse noch offen; vorerst wie Stufe 1 (Entscheid Etappe 3)",
     "color": "#c0603a",
     "baseResidents": 10,
     "maxResidents": 20,

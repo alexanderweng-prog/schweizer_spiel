@@ -2,6 +2,7 @@
 import { createWorld, tileAt } from './world.js';
 import { efficiencyAt, refresh, tileKey } from './network.js';
 import { sizeOf, tilesOf } from './footprint.js';
+import { isUnlocked } from './progress.js';
 
 const REFUND_SHARE = 0.5;
 
@@ -20,6 +21,7 @@ export function createState(world, data) {
     stock: {},
     buildings: [],
     nextId: 1,
+    unlocked: [],
     occupancy: new Map(),
     tileAt: (x, y) => tileAt(world, x, y),
   };
@@ -77,6 +79,7 @@ function describeMissing(game, missing) {
 // Ergebnis: { ok, reason, efficiency }.
 export function canPlace(game, typeId, x, y, rotated = false, { ignoreCost = false } = {}) {
   const type = game.data.buildingById[typeId];
+  if (!isUnlocked(game, type)) return { ok: false, reason: `${type.name}: freigeschaltet ab ${type.unlock.residents} Einwohnern` };
   const { w, h } = sizeOf(type, rotated);
   const tiles = tilesOf(x, y, w, h).map((t) => game.tileAt(t.x, t.y));
   if (tiles.some((tile) => !tile?.territory) || new Set(tiles.map((t) => t.territory)).size > 1) {
