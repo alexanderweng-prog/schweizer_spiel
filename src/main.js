@@ -1,6 +1,6 @@
 // Einstieg: lädt die Daten und verbindet Spiellogik, Darstellung und Eingabe.
 import { DATA_FILES, indexData } from './core/data.js';
-import { buildingAt, canPlace, createGame, demolish, placeBuilding, setPaused } from './core/game.js';
+import { buildingAt, canPlace, createGame, demolish, placeBuilding, setPaused, settleFrom } from './core/game.js';
 import { simulate } from './core/economy.js';
 import { upgradeHouse, upgradeStatus } from './core/population.js';
 import { deserialize, serialize } from './core/save.js';
@@ -279,7 +279,13 @@ function shipAction(t, action, button) {
   const { good, stop } = button.dataset;
   const amount = Number(button.dataset.amount);
   let result = { ok: true };
-  if (action === 'load') result = loadGood(game, t, good, amount);
+  if (action === 'settle') {
+    result = settleFrom(game, t);
+    if (result.ok) {
+      const name = game.world.territories.find((x) => x.id === result.building.territoryId).name;
+      showMessage(`Lager auf ${name} gegründet. Jetzt Waren entladen und weiterbauen.`);
+    }
+  } else if (action === 'load') result = loadGood(game, t, good, amount);
   else if (action === 'unload') result = unloadGood(game, t, good, amount);
   else if (action === 'add-stop') result = addStop(game, t, button.parentElement.querySelector('.stop-territory').value);
   else if (action === 'remove-stop') removeStop(t, Number(stop));

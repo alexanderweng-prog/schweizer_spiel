@@ -2,6 +2,7 @@
 import { isMoving } from '../core/transport.js';
 import { cargoTotal, dockedAt } from '../core/trade.js';
 import { canDockAt } from '../core/route.js';
+import { settleTargets } from '../core/game.js';
 
 const option = (value, label, selected = false) => `<option value="${value}"${selected ? ' selected' : ''}>${label}</option>`;
 
@@ -71,6 +72,23 @@ function routeEditor(game, transport, goods, capacity) {
   );
 }
 
+// Hinweis und Knopf zum Besiedeln, wenn das Schiff an einer unbesiedelten Insel liegt.
+function settleSection(game, transport) {
+  const targets = settleTargets(game, transport);
+  if (!targets.length || isMoving(transport)) {
+    return '<p class="hint">Besiedeln: Holz laden, an eine entdeckte, unbesiedelte Insel fahren, dann hier «Lager gründen».</p>';
+  }
+  const warehouse = game.data.buildings.find((b) => b.warehouse);
+  const cost = Object.entries(warehouse.cost)
+    .map(([id, n]) => `${n} ${id === 'coins' ? 'Münzen' : game.data.goodById[id].name}`)
+    .join(', ');
+  return (
+    `<h4>Insel besiedeln</h4><p>${targets.map((t) => t.name).join(', ')} ist noch unbesiedelt. ` +
+    `Ein Lager kostet ${cost}; Waren kommen aus der Ladung, Münzen aus der Kasse.</p>` +
+    '<button data-action="settle">Lager hier gründen</button>'
+  );
+}
+
 export function shipInfo(game, transport, goods) {
   const type = game.data.transportById[transport.type];
   const dock = dockedAt(game, transport);
@@ -82,7 +100,7 @@ export function shipInfo(game, transport, goods) {
     `<h3>${type.name}</h3>` +
     `<p>${statusText(game, transport, dock)}</p>` +
     `<p>Ladung ${cargoTotal(transport)}/${type.capacity}${cargo ? `: ${cargo}` : ''}</p>` +
-    (dock ? tradeTable(game, transport, dock, goods) : '') +
+    (dock ? tradeTable(game, transport, dock, goods) : settleSection(game, transport)) +
     routeEditor(game, transport, goods, type.capacity) +
     '<p class="hint">Rechtsklick aufs Meer: dorthin fahren (hält die Route an)</p>' +
     '<button data-action="close">Schliessen</button>'

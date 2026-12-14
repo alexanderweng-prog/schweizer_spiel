@@ -26,7 +26,7 @@ export function addTransport(game, typeId, x, y) {
 // Fahrbefehl zur Kachel (x, y). Liegt das Ziel an Land, fährt das Schiff an die nächste Wasserkachel.
 export function sendTransport(game, transport, x, y) {
   const passable = passableFor(game, typeOf(game, transport).kind);
-  const goal = nearestPassable(passable, x, y, 15);
+  const goal = nearestPassable(passable, x, y, 40);
   if (!goal) return { ok: false, reason: 'Dort kann das Schiff nicht hinfahren' };
   const path = findPath(game.world.width, game.world.height, passable, tileOf(transport), goal);
   if (!path) return { ok: false, reason: 'Kein Seeweg dorthin' };

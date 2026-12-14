@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canPlace, placeBuilding, startGame } from '../src/core/game.js';
+import { canPlace, placeBuilding, settleFrom, settleTargets, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { sendTransport } from '../src/core/transport.js';
 import { dockedAt, loadGood, unloadGood } from '../src/core/trade.js';
@@ -67,6 +67,18 @@ test('ohne Schiff in der Nähe oder ohne Ladung kein Lager', () => {
   assert.match(canPlace(game, 'warehouse', 26, 3).reason, /Schiff muss in der Nähe/);
   sail(game, boat, 27, 0);
   assert.match(canPlace(game, 'warehouse', 26, 3).reason, /Es fehlen 10 Holz/);
+});
+
+test('Lager vom Schiff aus gründen: sucht selbst einen Platz, nennt sonst den Grund', () => {
+  const { game, boat } = setup();
+  sail(game, boat, 27, 0);
+  assert.deepEqual(settleTargets(game, boat).map((t) => t.id), ['zweite']);
+  assert.match(settleFrom(game, boat).reason, /Es fehlen 10 Holz/);
+  boat.cargo.wood = 10;
+  const result = settleFrom(game, boat);
+  assert.ok(result.ok, result.reason);
+  assert.equal(result.building.territoryId, 'zweite');
+  assert.deepEqual(settleTargets(game, boat), [], 'jetzt besiedelt');
 });
 
 test('unentdeckte Inseln können nicht bebaut werden', () => {

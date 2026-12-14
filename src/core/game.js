@@ -129,6 +129,45 @@ export function canPlace(game, typeId, x, y, rotated = false, { free = false } =
   return { ok: true, efficiency, goods: source.goods };
 }
 
+// Unbesiedelte, entdeckte eigene Gebiete in Anlegeweite eines Transportmittels.
+export function settleTargets(game, transport) {
+  const range = game.data.rules.dockRange;
+  const px = transport.x - 0.5;
+  const py = transport.y - 0.5;
+  return game.world.territories.filter((t) => {
+    if (t.owner || hasWarehouse(game, t.id) || !game.discovered.includes(t.id)) return false;
+    for (let y = Math.floor(py) - range; y <= py + range; y++) {
+      for (let x = Math.floor(px) - range; x <= px + range; x++) {
+        const tile = game.tileAt(x, y);
+        if (tile?.territory === t && tile.terrain !== 'sea' && tile.terrain !== 'lake') return true;
+      }
+    }
+    return false;
+  });
+}
+
+// Gründet ein Lager auf dem nächsten passenden Platz neben dem Transportmittel.
+// Gibt sonst den aussagekräftigsten Grund zurück (z. B. fehlende Ladung).
+export function settleFrom(game, transport) {
+  const typeId = game.data.buildings.find((b) => b.warehouse).id;
+  const range = game.data.rules.dockRange;
+  const cx = Math.floor(transport.x);
+  const cy = Math.floor(transport.y);
+  if (transport.path.length) return { ok: false, reason: 'Das Schiff muss zuerst anhalten' };
+  let reason = null;
+  for (let d = 1; d <= range; d++) {
+    for (let y = cy - d; y <= cy + d; y++) {
+      for (let x = cx - d; x <= cx + d; x++) {
+        if (Math.max(Math.abs(x - cx), Math.abs(y - cy)) !== d) continue;
+        const check = canPlace(game, typeId, x, y);
+        if (check.ok) return placeBuilding(game, typeId, x, y);
+        if (/^Es fehlen|gehört nicht|nicht entdeckt/.test(check.reason)) reason ??= check.reason;
+      }
+    }
+  }
+  return { ok: false, reason: reason || 'Kein freier Bauplatz in Anlegeweite' };
+}
+
 // Sucht den nächsten freien Bauplatz um (cx, cy), ohne Kosten zu prüfen.
 export function findFreeSpot(game, typeId, cx, cy, maxDistance = 8) {
   for (let d = 0; d <= maxDistance; d++) {
