@@ -5,6 +5,7 @@ import { isUnlocked, lockedText } from '../core/progress.js';
 import { researchInfo } from './researchPanel.js';
 import { eventsFor } from '../core/events.js';
 import { shipInfo } from './shipPanel.js';
+import { workforceOf } from '../core/workforce.js';
 
 const STATUS_TEXT = {
   idle: 'Bereit',
@@ -14,6 +15,7 @@ const STATUS_TEXT = {
   notConnected: 'Keine Wegverbindung zum Lager',
   paused: 'Stillgelegt',
   disrupted: 'Gestört durch Ereignis',
+  noWorkers: 'Keine Arbeitskräfte',
 };
 
 export function formatCost(data, cost) {
@@ -22,6 +24,9 @@ export function formatCost(data, cost) {
 }
 
 const percent = (v) => `${Math.round(v * 100)} %`;
+
+// «6 Bauern» für den Personalbedarf eines Gebäudes.
+const workersText = (data, type) => `${type.workers.count} ${data.tierById[type.workers.tier].name}`;
 
 // Waren, die im Spiel gerade eine Rolle spielen (Produktion, Bedürfnisse, Kosten).
 function relevantGoods(data) {
@@ -130,6 +135,14 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       const outputs = p.research ? `${p.research} Forschungspunkt` : p.coins ? `${p.coins} Münzen` : formatCost(data, p.outputs);
       lines.push(`<p>${inputs}${outputs} in ${p.time} s</p>`);
       lines.push(`<p>Status: ${STATUS_TEXT[b.status]}</p>`);
+      if (type.workers) {
+        const w = workforceOf(game, b.territoryId)[type.workers.tier] || { available: 0, needed: 0 };
+        const share = w.needed ? Math.min(1, w.available / w.needed) : w.available ? 1 : 0;
+        lines.push(
+          `<p>Braucht ${workersText(data, type)} · Insel: ${w.available} vorhanden, ${w.needed} benötigt → ` +
+            `<span class="${share >= 1 ? 'good' : 'bad'}">${percent(share)} Tempo</span></p>`,
+        );
+      }
       if (type.nearResource) lines.push(`<p>Rohstoffe in Reichweite: ${percent(b.efficiency)}</p>`);
       lines.push(`<p>Fortschritt: ${percent(Math.floor(b.progress * 10) / 10)}</p>`);
     }
@@ -173,12 +186,19 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   }
 
   // ui.territoryId: Gebiet, dessen Vorrat oben angezeigt wird.
-  function goodsInfo(place, stock, capacity) {
+  function goodsInfo(place, stock, capacity, workforce) {
     const rows = goods.map((g) => {
       const n = Math.floor(stock[g.id]);
       return `<tr class="${n ? '' : 'empty'}"><td>${g.name}</td><td class="n"><b>${n}</b>/${capacity}</td></tr>`;
     });
-    return `<h3>Waren: ${place}</h3><table>${rows.join('')}</table><button data-goods-close>Schliessen</button>`;
+    const staff = data.tiers
+      .filter((t) => workforce[t.id])
+      .map((t) => {
+        const { available, needed } = workforce[t.id];
+        return `<tr><td>${t.name}</td><td class="n ${available < needed ? 'bad' : ''}"><b>${available}</b>/${needed}</td></tr>`;
+      });
+    const staffHtml = staff.length ? `<h3>Arbeitskräfte (vorhanden/benötigt)</h3><table>${staff.join('')}</table>` : '';
+    return `<h3>Waren: ${place}</h3><table>${rows.join('')}</table>${staffHtml}<button data-goods-close>Schliessen</button>`;
   }
 
   function update(game, ui) {
@@ -205,7 +225,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         .map((g) => `<span>${g.name} <b>${Math.floor(stock[g.id])}</b>/${capacity}</span>`)
         .join('');
 
-    const goodsHtml = ui.showGoods ? goodsInfo(territory.name, stock, capacity) : '';
+    const goodsHtml = ui.showGoods ? goodsInfo(territory.name, stock, capacity, workforceOf(game, territoryId)) : '';
     if (goodsHtml !== lastGoodsHtml) {
       el('goods').innerHTML = goodsHtml;
       el('goods').hidden = !goodsHtml;
@@ -234,7 +254,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       if (tool && small) {
         small.textContent = locked
           ? lockedText(game, tool)
-          : `${(tool.size || [1, 1]).join('×')} · ${formatCost(data, tool.cost)}`;
+          : [(tool.size || [1, 1]).join('×'), tool.workers && workersText(data, tool), formatCost(data, tool.cost)].filter(Boolean).join(' · ');
       }
       button.classList.toggle('active', ui.tool === button.dataset.tool);
       button.classList.toggle('unaffordable', !!tool && Object.entries(tool.cost).some(([id, n]) => (id === 'coins' ? game.coins : stock[id]) < n));
