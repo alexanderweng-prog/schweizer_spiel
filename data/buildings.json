@@ -136,5 +136,18 @@
     },
     "color": "#8a6d3b",
     "symbol": "S"
+  },
+  {
+    "id": "shipyard",
+    "name": "Werft",
+    "size": [3, 3],
+    "shipyard": true,
+    "unlock": { "residents": 100 },
+    "cost": { "coins": 400, "wood": 15, "boards": 10 },
+    "upkeep": 30,
+    "terrain": ["coast", "plains", "hill"],
+    "touchesTerrain": "coast",
+    "color": "#4a5a6a",
+    "symbol": "⚓"
   }
 ]
