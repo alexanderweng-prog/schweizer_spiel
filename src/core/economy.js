@@ -1,0 +1,47 @@
+// Ein Simulationsschritt: Unterhalt, Produktion, Versorgung der Bewohner.
+import { storageCapacity } from './game.js';
+import { updateHouses } from './population.js';
+
+const hasAll = (stock, goods) => Object.entries(goods).every(([id, n]) => stock[id] >= n);
+
+function runProduction(game, building, production, dt) {
+  if (!building.connected) {
+    building.status = 'notConnected';
+    return;
+  }
+  const stock = game.stock[building.territoryId];
+  if (!building.working) {
+    const inputs = production.inputs || {};
+    const capacity = storageCapacity(game, building.territoryId);
+    const hasSpace = Object.entries(production.outputs).every(([id, n]) => stock[id] + n <= capacity);
+    if (!hasSpace) {
+      building.status = 'storageFull';
+      return;
+    }
+    if (!hasAll(stock, inputs)) {
+      building.status = 'noInputs';
+      return;
+    }
+    for (const [id, n] of Object.entries(inputs)) stock[id] -= n;
+    building.working = true;
+    building.progress = 0;
+  }
+  building.status = 'working';
+  building.progress += (dt * building.efficiency) / production.time;
+  if (building.progress >= 1) {
+    const capacity = storageCapacity(game, building.territoryId);
+    for (const [id, n] of Object.entries(production.outputs)) stock[id] = Math.min(capacity, stock[id] + n);
+    building.working = false;
+    building.progress = 0;
+  }
+}
+
+export function simulate(game, dt) {
+  game.time += dt;
+  for (const b of game.buildings) {
+    const type = game.data.buildingById[b.type];
+    if (type.upkeep) game.coins -= (type.upkeep * dt) / 60;
+    if (type.production) runProduction(game, b, type.production, dt);
+  }
+  updateHouses(game, dt);
+}

@@ -6,7 +6,7 @@
     "baseResidents": 2,
     "maxResidents": 10,
     "growInterval": 5,
-    "tax": 1.5,
+    "tax": 2,
     "needs": [
       { "good": "fish", "perResidentPerMinute": 0.05 },
       { "good": "schnapps", "perResidentPerMinute": 0.033 }
@@ -21,7 +21,7 @@
     "baseResidents": 10,
     "maxResidents": 20,
     "growInterval": 5,
-    "tax": 2.5,
+    "tax": 3,
     "needs": [
       { "good": "fish", "perResidentPerMinute": 0.05 },
       { "good": "schnapps", "perResidentPerMinute": 0.033 }

@@ -1,0 +1,81 @@
+// Wohnhäuser: Bedürfnisse decken, Bewohner wachsen lassen, Steuern, Aufstieg.
+import { missingFor, pay } from './game.js';
+
+const SATISFIED = 0.9; // ab diesem Anteil gilt ein Bedürfnis als erfüllt
+const SMOOTHING_SECONDS = 10; // so träge reagiert die Zufriedenheit
+
+const tierOf = (game, house) => game.data.tierById[house.tier];
+
+// Verteilt die vorhandenen Waren anteilig auf alle verbundenen Häuser einer Insel.
+function supplyNeeds(game, houses, territoryId, dt) {
+  const stock = game.stock[territoryId];
+  const demand = {};
+  for (const h of houses) {
+    if (!h.connected) continue;
+    for (const need of tierOf(game, h).needs) {
+      demand[need.good] = (demand[need.good] || 0) + (h.residents * need.perResidentPerMinute * dt) / 60;
+    }
+  }
+  const ratio = {};
+  for (const [good, amount] of Object.entries(demand)) {
+    ratio[good] = amount > 0 ? Math.min(1, stock[good] / amount) : 1;
+    stock[good] -= amount * ratio[good];
+  }
+  const blend = Math.min(1, dt / SMOOTHING_SECONDS);
+  for (const h of houses) {
+    for (const need of tierOf(game, h).needs) {
+      const target = h.connected ? ratio[need.good] : 0;
+      const current = h.satisfaction[need.good] ?? 0;
+      h.satisfaction[need.good] = current + (target - current) * blend;
+    }
+  }
+}
+
+// Jedes erfüllte Bedürfnis erlaubt einen Teil der Bewohner über der Grundbelegung.
+export function targetResidents(game, house) {
+  const tier = tierOf(game, house);
+  const share = tier.needs.length ? (tier.maxResidents - tier.baseResidents) / tier.needs.length : 0;
+  const fulfilled = tier.needs.filter((n) => (house.satisfaction[n.good] ?? 0) >= SATISFIED).length;
+  return tier.baseResidents + Math.floor(fulfilled * share);
+}
+
+function growOrShrink(game, house, dt) {
+  const tier = tierOf(game, house);
+  house.growTimer += dt;
+  if (house.growTimer < tier.growInterval) return;
+  house.growTimer = 0;
+  house.residents += Math.sign(targetResidents(game, house) - house.residents);
+}
+
+export function updateHouses(game, dt) {
+  for (const territory of game.world.territories) {
+    const houses = game.buildings.filter((b) => b.tier && b.territoryId === territory.id);
+    supplyNeeds(game, houses, territory.id, dt);
+    for (const h of houses) {
+      growOrShrink(game, h, dt);
+      if (h.connected) game.coins += (h.residents * tierOf(game, h).tax * dt) / 60;
+    }
+  }
+}
+
+export function upgradeStatus(game, house) {
+  const tier = tierOf(game, house);
+  if (!tier.upgrade) return { ok: false, reason: 'Höchste Stufe erreicht' };
+  const allMet = tier.needs.every((n) => (house.satisfaction[n.good] ?? 0) >= SATISFIED);
+  if (!allMet || house.residents < tier.maxResidents) {
+    return { ok: false, reason: 'Bedürfnisse noch nicht erfüllt oder Haus nicht voll' };
+  }
+  const missing = missingFor(game, house.territoryId, tier.upgrade.cost);
+  if (Object.keys(missing).length) return { ok: false, reason: 'Baumaterial fehlt', missing };
+  return { ok: true };
+}
+
+export function upgradeHouse(game, house) {
+  const status = upgradeStatus(game, house);
+  if (!status.ok) return status;
+  const tier = tierOf(game, house);
+  pay(game, house.territoryId, tier.upgrade.cost);
+  house.tier = tier.upgrade.to;
+  house.residents = Math.max(house.residents, game.data.tierById[house.tier].baseResidents);
+  return { ok: true };
+}

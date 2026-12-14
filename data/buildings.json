@@ -53,7 +53,7 @@
     "cost": { "coins": 100, "wood": 2 },
     "upkeep": 20,
     "terrain": ["plains"],
-    "nearResource": { "id": "farmland", "radius": 1, "required": 6 },
+    "nearResource": { "id": "farmland", "radius": 2, "required": 8 },
     "production": { "time": 30, "outputs": { "potatoes": 1 } },
     "color": "#b8902a",
     "symbol": "K"
