@@ -50,15 +50,44 @@ function setGame(next) {
   game = next;
   Object.assign(ui, { tool: null, selected: null, selectedTransport: null, preview: null, territoryId: homeTerritory(game.world).id });
   seedInput.value = game.seed;
-  history.replaceState(null, '', `?seed=${encodeURIComponent(game.seed)}`);
+  try {
+    history.replaceState(null, '', `?seed=${encodeURIComponent(game.seed)}`);
+  } catch {
+    // In eingebetteten Ansichten darf die Adresse nicht geändert werden.
+  }
   centerOnStart();
 }
 
 const newGame = (seed) => setGame(createGame(seed, data));
 
 function saveGame(quiet = false) {
-  localStorage.setItem(SAVE_KEY, JSON.stringify(serialize(game)));
-  if (!quiet) showMessage('Spielstand gespeichert');
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(serialize(game)));
+    if (!quiet) showMessage('Spielstand gespeichert');
+  } catch {
+    if (!quiet) showMessage('Speichern im Browser nicht möglich – bitte «Export» verwenden');
+  }
+}
+
+function readSave() {
+  try {
+    const stored = localStorage.getItem(SAVE_KEY);
+    return stored ? JSON.parse(stored) : null;
+  } catch {
+    return null;
+  }
+}
+
+// Ja/Nein-Frage im Spiel selbst (confirm() ist in manchen Umgebungen gesperrt).
+function ask(text, yes, no) {
+  const dialog = document.getElementById('ask');
+  dialog.querySelector('p').textContent = text;
+  dialog.querySelector('[value=yes]').textContent = yes;
+  dialog.querySelector('[value=no]').textContent = no;
+  dialog.showModal();
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true });
+  });
 }
 
 function loadSave(save) {
@@ -90,15 +119,18 @@ async function importSave(file) {
 }
 
 // Start: gespeicherten Stand fortsetzen, ausser die Adresse verlangt einen anderen Seed.
-function startup() {
+async function startup() {
   const requestedSeed = new URLSearchParams(location.search).get('seed');
-  const stored = localStorage.getItem(SAVE_KEY);
-  const save = stored ? JSON.parse(stored) : null;
+  const save = readSave();
   const resume =
     save &&
     (!requestedSeed ||
       requestedSeed === save.seed ||
-      !confirm(`Neue Karte mit Seed «${requestedSeed}» beginnen?\nDein gespeichertes Spiel (Seed «${save.seed}») wird dann beim nächsten Speichern überschrieben.\n\nAbbrechen = gespeichertes Spiel fortsetzen`));
+      !(await ask(
+        `Neue Karte mit Seed «${requestedSeed}» beginnen? Dein gespeichertes Spiel (Seed «${save.seed}») wird dann beim nächsten Speichern überschrieben.`,
+        'Neue Karte',
+        'Gespeichertes Spiel fortsetzen',
+      )));
   if (resume && loadSave(save)) return;
   newGame(requestedSeed || randomSeed());
 }
@@ -115,8 +147,8 @@ function placementAt(tile) {
   return { x: tile.x - Math.floor((w - 1) / 2), y: tile.y - Math.floor((h - 1) / 2), w, h };
 }
 
-function confirmNewGame(seed) {
-  if (game.buildings.length > 1 && !confirm('Neue Karte beginnen? Der aktuelle Spielstand geht verloren.')) return;
+async function confirmNewGame(seed) {
+  if (game.buildings.length > 1 && !(await ask('Neue Karte beginnen? Der aktuelle Spielstand geht verloren.', 'Neue Karte', 'Abbrechen'))) return;
   newGame(seed);
 }
 
@@ -320,9 +352,10 @@ document.getElementById('import-file').addEventListener('change', (e) => {
   e.target.value = '';
 });
 document.addEventListener('visibilitychange', () => {
+  if (!game) return;
   if (document.visibilityState === 'hidden') saveGame(true);
 });
-setInterval(() => saveGame(true), AUTOSAVE_SECONDS * 1000);
+setInterval(() => game && saveGame(true), AUTOSAVE_SECONDS * 1000);
 window.addEventListener('resize', () => {
   renderer.resize();
   dirty = true;
@@ -377,5 +410,5 @@ function buildLegend() {
 document.getElementById('server-hint').remove();
 buildLegend();
 renderer.resize();
-startup();
+await startup();
 requestAnimationFrame(frame);

@@ -41,6 +41,8 @@
     #building-info .stop { border-top: 1px solid rgba(255,255,255,0.2); padding: 4px 0; }
     #building-info .stop ul { padding-left: 16px; }
     #building-info .order-amount { width: 48px; }
+    #ask { max-width: 420px; border: 0; border-radius: 8px; padding: 16px; }
+    #ask button { margin-top: 8px; }
     #building-info h4 { margin: 8px 0 4px; }
     .good { color: #8fd694; }
     .bad { color: #ff8a8a; }
@@ -91,6 +93,12 @@
       <code>npm start</code> oder <code>python3 -m http.server 8000</code>, dann http://localhost:8000
     </div>
   </main>
+  <dialog id="ask">
+    <form method="dialog">
+      <p></p>
+      <button value="yes"></button> <button value="no"></button>
+    </form>
+  </dialog>
   <script type="module" src="src/main.js"></script>
 </body>
 </html>
