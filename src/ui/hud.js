@@ -45,7 +45,10 @@ function balancePerMinute(game) {
   return sum;
 }
 
-export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch }) {
+// Baumaterial bleibt in der Kopfzeile sichtbar, alle Waren stehen in der aufklappbaren Übersicht.
+const HEADER_GOODS = ['wood', 'boards', 'bricks', 'tools'];
+
+export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch, onToggleGoods }) {
   const tools = [
     ...data.buildings.map((b) => ({ id: b.id, name: b.name, cost: b.cost, size: b.size || [1, 1] })),
     { id: 'demolish', name: 'Abreissen' },
@@ -85,6 +88,10 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     else onToggleResearch();
   });
   el('research-toggle').addEventListener('click', () => onToggleResearch());
+  el('goods-toggle').addEventListener('click', () => onToggleGoods());
+  el('goods').addEventListener('pointerdown', (e) => {
+    if (e.target.closest('[data-goods-close]')) onToggleGoods();
+  });
   el('speed').addEventListener('pointerdown', (e) => {
     const button = e.target.closest('[data-speed]');
     if (button) onSpeed(Number(button.dataset.speed));
@@ -92,6 +99,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
 
   let lastInfoHtml = '';
   let lastResearchHtml = '';
+  let lastGoodsHtml = '';
 
   function buildingInfo(game, b) {
     const type = data.buildingById[b.type];
@@ -156,6 +164,14 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   }
 
   // ui.territoryId: Gebiet, dessen Vorrat oben angezeigt wird.
+  function goodsInfo(place, stock, capacity) {
+    const rows = goods.map((g) => {
+      const n = Math.floor(stock[g.id]);
+      return `<tr class="${n ? '' : 'empty'}"><td>${g.name}</td><td class="n"><b>${n}</b>/${capacity}</td></tr>`;
+    });
+    return `<h3>Waren: ${place}</h3><table>${rows.join('')}</table><button data-goods-close>Schliessen</button>`;
+  }
+
   function update(game, ui) {
     const territoryId = ui.territoryId;
     const territory = game.world.territories.find((t) => t.id === territoryId);
@@ -175,7 +191,18 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
           return `<span class="bad">${data.eventById[ev.type].name} (${name}, ${Math.ceil(ev.endsAt - game.time)} s)</span>`;
         })
         .join('') +
-      goods.map((g) => `<span>${g.name} <b>${Math.floor(stock[g.id])}</b>/${capacity}</span>`).join('');
+      goods
+        .filter((g) => HEADER_GOODS.includes(g.id))
+        .map((g) => `<span>${g.name} <b>${Math.floor(stock[g.id])}</b>/${capacity}</span>`)
+        .join('');
+
+    const goodsHtml = ui.showGoods ? goodsInfo(territory.name, stock, capacity) : '';
+    if (goodsHtml !== lastGoodsHtml) {
+      el('goods').innerHTML = goodsHtml;
+      el('goods').hidden = !goodsHtml;
+      lastGoodsHtml = goodsHtml;
+    }
+    el('goods-toggle').textContent = ui.showGoods ? 'Waren ▴' : 'Waren ▾';
 
     for (const button of el('build-bar').children) {
       const tool = data.buildingById[button.dataset.tool];

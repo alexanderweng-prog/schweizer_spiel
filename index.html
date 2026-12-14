@@ -55,7 +55,15 @@
     #research li { padding: 5px 0; border-top: 1px solid rgba(255,255,255,0.15); }
     #research li button { margin-top: 3px; }
     #research li small { opacity: 0.8; }
+    #goods { left: 344px; top: 12px; z-index: 1; max-height: calc(100vh - 400px); overflow-y: auto; }
+    #goods h3 { margin: 0 0 6px; }
+    #goods table { border-collapse: collapse; }
+    #goods td { padding: 1px 8px 1px 0; }
+    #goods td.n { text-align: right; font-variant-numeric: tabular-nums; }
+    #goods tr.empty { opacity: 0.45; }
     #legend-panel { right: 12px; bottom: 12px; font-size: 12px; }
+    #legend-panel summary { cursor: pointer; font-size: 13px; }
+    #legend-panel[open] { z-index: 2; }
     #legend-panel ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 16px; }
     #legend-panel li { display: flex; align-items: center; gap: 6px; line-height: 1.6; }
     .swatch { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
@@ -73,6 +81,7 @@
       <select id="difficulty" title="Schwierigkeit: wie oft Ereignisse kommen"></select>
     </div>
     <button id="research-toggle" title="Forschung (T)">Forschung</button>
+    <button id="goods-toggle" title="Alle Waren der Insel (G)">Waren ▾</button>
     <div class="seed">
       <button id="save" title="Speichern (F)">Speichern</button>
       <button id="export" title="Spielstand als Datei herunterladen">Export</button>
@@ -92,13 +101,15 @@
     <div id="build-bar" class="panel"></div>
     <div id="building-info" class="panel" hidden></div>
     <div id="research" class="panel" hidden></div>
-    <div id="legend-panel" class="panel">
+    <div id="goods" class="panel" hidden></div>
+    <details id="legend-panel" class="panel">
+      <summary>Legende und Tasten</summary>
       <ul id="legend"></ul>
       <p>Linksklick: bauen / auswählen · Ziehen: Wege bauen<br>
         Rechts ziehen oder WASD: verschieben · Mausrad: zoomen<br>
-        Rechtsklick / Esc: abbrechen · R: drehen · P: Pause · T: Forschung · H: zum Lager · F: speichern<br>
+        Rechtsklick / Esc: abbrechen · R: drehen · P: Pause · T: Forschung · G: Waren · H: zum Lager · F: speichern<br>
         Automatisch gespeichert alle 30 s und beim Schliessen</p>
-    </div>
+    </details>
     <div id="server-hint">
       Das Spiel muss über einen lokalen Server geöffnet werden:<br>
       <code>npm start</code> oder <code>python3 -m http.server 8000</code>, dann http://localhost:8000

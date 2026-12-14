@@ -42,7 +42,7 @@ let game = null;
 let camera = { x: 0, y: 0, zoom: 16 };
 const ui = {
   tool: null, rotated: false, selected: null, selectedTransport: null, hover: null, preview: null,
-  speed: 1, paused: false, message: null, territoryId: null, showResearch: false,
+  speed: 1, paused: false, message: null, territoryId: null, showResearch: false, showGoods: false,
 };
 let dirty = true;
 
@@ -299,6 +299,9 @@ function shipAction(t, action, button) {
 
 const hud = createHud(data, {
   onSelectTool: selectTool,
+  onToggleGoods: () => {
+    ui.showGoods = !ui.showGoods;
+  },
   onToggleResearch: () => {
     ui.showResearch = !ui.showResearch;
   },
@@ -356,6 +359,7 @@ attachControls(canvas, {
     if (tool) selectTool(tool);
     else if (key === 'p') ui.paused = !ui.paused;
     else if (key === 't') ui.showResearch = !ui.showResearch;
+    else if (key === 'g') ui.showGoods = !ui.showGoods;
     else if (key === 'r') {
       ui.rotated = !ui.rotated;
       updatePreview();
