@@ -23,7 +23,7 @@ export function tilesBetween(a, b) {
   return tiles;
 }
 
-// handlers: getCamera, setCamera, hasTool, onTile(tile), onCancel(), onHover(tile), onKey(key)
+// handlers: getCamera, setCamera, canPaint, onTile(tile), onCancel(), onHover(tile), onKey(key)
 export function attachControls(canvas, handlers) {
   const view = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
   const tileAtPointer = (e) => {
@@ -37,7 +37,7 @@ export function attachControls(canvas, handlers) {
 
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId);
-    const painting = e.button === 0 && handlers.hasTool();
+    const painting = e.button === 0 && handlers.canPaint(); // Wege ziehen, flächig abreissen
     drag = { button: e.button, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, moved: false, painting };
     if (painting) {
       drag.lastTile = tileAtPointer(e);

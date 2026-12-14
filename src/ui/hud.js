@@ -40,7 +40,10 @@ function balancePerMinute(game) {
 }
 
 export function createHud(data, { onSelectTool, onAction, onSpeed }) {
-  const tools = [...data.buildings.map((b) => ({ id: b.id, name: b.name, cost: b.cost })), { id: 'demolish', name: 'Abreissen' }];
+  const tools = [
+    ...data.buildings.map((b) => ({ id: b.id, name: b.name, cost: b.cost, size: b.size || [1, 1] })),
+    { id: 'demolish', name: 'Abreissen' },
+  ];
   const hotkey = (i, tool) => (tool.id === 'demolish' ? 'X' : String(i + 1));
   const goods = relevantGoods(data);
   const el = (id) => document.getElementById(id);
@@ -50,7 +53,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed }) {
       (tool, i) =>
         `<button data-tool="${tool.id}" title="${tool.cost ? formatCost(data, tool.cost) : ''}">` +
         `<kbd>${hotkey(i, tool)}</kbd> ${tool.name}` +
-        (tool.cost ? `<small>${formatCost(data, tool.cost)}</small>` : '') +
+        (tool.cost ? `<small>${tool.size.join('×')} · ${formatCost(data, tool.cost)}</small>` : '') +
         `</button>`,
     )
     .join('');

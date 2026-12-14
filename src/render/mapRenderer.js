@@ -16,29 +16,31 @@ export function createMapRenderer(canvas, data) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  // ui: { hover, preview: { x, y, ok, radius }, selected, markers: Map(building → Markerart) }
+  // ui: { hover, preview: { x, y, w, h, ok, radius }, selected, markers: Map(building → Markerart) }
   function draw(game, camera, ui) {
     const { world } = game;
     const view = { width: canvas.clientWidth, height: canvas.clientHeight };
     const { zoom } = camera;
     const sx = (wx) => Math.round((wx - camera.x) * zoom + view.width / 2);
     const sy = (wy) => Math.round((wy - camera.y) * zoom + view.height / 2);
-    const rect = (wx, wy, inset, color) => {
+    const rect = (wx, wy, inset, color, w = 1, h = 1) => {
       ctx.fillStyle = color;
       const x0 = sx(wx + inset);
       const y0 = sy(wy + inset);
-      ctx.fillRect(x0, y0, sx(wx + 1 - inset) - x0, sy(wy + 1 - inset) - y0);
+      ctx.fillRect(x0, y0, sx(wx + w - inset) - x0, sy(wy + h - inset) - y0);
     };
-    const outline = (wx, wy, color, width) => {
+    const outline = (wx, wy, color, width, w = 1, h = 1) => {
       ctx.strokeStyle = color;
       ctx.lineWidth = width;
-      ctx.strokeRect(sx(wx), sy(wy), sx(wx + 1) - sx(wx), sy(wy + 1) - sy(wy));
+      ctx.strokeRect(sx(wx), sy(wy), sx(wx + w) - sx(wx), sy(wy + h) - sy(wy));
     };
-    const circle = (wx, wy, radius, color) => {
-      ctx.strokeStyle = color;
+    // Reichweite: alle Punkte im Abstand radius um die Grundfläche (abgerundetes Rechteck).
+    const range = (area, radius) => {
+      const r = radius + 0.5;
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(sx(wx + 0.5), sy(wy + 0.5), (radius + 0.5) * zoom, 0, Math.PI * 2);
+      ctx.roundRect(sx(area.x - r + 0.5), sy(area.y - r + 0.5), (area.w - 1 + 2 * r) * zoom, (area.h - 1 + 2 * r) * zoom, r * zoom);
       ctx.stroke();
     };
 
@@ -52,7 +54,6 @@ export function createMapRenderer(canvas, data) {
     const top = Math.floor(camera.y - view.height / 2 / zoom);
     const right = Math.ceil(camera.x + view.width / 2 / zoom);
     const bottom = Math.ceil(camera.y + view.height / 2 / zoom);
-    const visible = (x, y) => x >= left && x < right && y >= top && y < bottom;
     const resourceInset = zoom >= 6 ? 0.2 : 0;
 
     for (const t of world.territories) {
@@ -68,34 +69,35 @@ export function createMapRenderer(canvas, data) {
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `bold ${Math.round(zoom * 0.55)}px system-ui, sans-serif`;
+    ctx.font = `bold ${Math.round(zoom * 0.9)}px system-ui, sans-serif`;
     for (const b of game.buildings) {
-      if (!visible(b.x, b.y)) continue;
+      if (b.x + b.w < left || b.x > right || b.y + b.h < top || b.y > bottom) continue;
       const type = data.buildingById[b.type];
       if (type.road) {
         rect(b.x, b.y, 0, type.color);
         continue;
       }
-      rect(b.x, b.y, 0.06, b.tier ? data.tierById[b.tier].color : type.color);
-      if (type.symbol && zoom >= 12) {
+      rect(b.x, b.y, 0.06, b.tier ? data.tierById[b.tier].color : type.color, b.w, b.h);
+      if (type.symbol && zoom >= 8) {
         ctx.fillStyle = '#fff';
-        ctx.fillText(type.symbol, sx(b.x + 0.5), sy(b.y + 0.5));
+        ctx.fillText(type.symbol, sx(b.x + b.w / 2), sy(b.y + b.h / 2));
       }
       const marker = ui.markers.get(b);
-      if (marker) rect(b.x + 0.62, b.y + 0.04, 0.04, MARKER[marker]);
+      if (marker) rect(b.x + b.w - 0.42, b.y + 0.08, 0, MARKER[marker], 0.34, 0.34);
     }
 
     if (zoom >= 20) drawGrid(left, top, right, bottom);
 
     if (ui.selected) {
-      outline(ui.selected.x, ui.selected.y, '#ffffff', 3);
-      const near = data.buildingById[ui.selected.type].nearResource;
-      if (near) circle(ui.selected.x, ui.selected.y, near.radius, 'rgba(255,255,255,0.8)');
+      const b = ui.selected;
+      outline(b.x, b.y, '#ffffff', 3, b.w, b.h);
+      const near = data.buildingById[b.type].nearResource;
+      if (near) range(b, near.radius);
     }
     if (ui.preview) {
-      const { x, y, ok, radius } = ui.preview;
-      rect(x, y, 0, ok ? 'rgba(80, 220, 120, 0.55)' : 'rgba(230, 57, 70, 0.55)');
-      if (radius) circle(x, y, radius, 'rgba(255,255,255,0.8)');
+      const p = ui.preview;
+      rect(p.x, p.y, 0, p.ok ? 'rgba(80, 220, 120, 0.55)' : 'rgba(230, 57, 70, 0.55)', p.w, p.h);
+      if (p.radius) range(p, p.radius);
     } else if (ui.hover) {
       outline(ui.hover.x, ui.hover.y, '#ffffff', 2);
     }

@@ -5,6 +5,7 @@ import { simulate } from './core/economy.js';
 import { upgradeHouse, upgradeStatus } from './core/population.js';
 import { deserialize, serialize } from './core/save.js';
 import { clampToWorld } from './core/camera.js';
+import { sizeOf } from './core/footprint.js';
 import { createMapRenderer } from './render/mapRenderer.js';
 import { attachControls } from './input/controls.js';
 import { createHud } from './ui/hud.js';
@@ -31,7 +32,7 @@ const renderer = createMapRenderer(canvas, data);
 
 let game = null;
 let camera = { x: 0, y: 0, zoom: 16 };
-const ui = { tool: null, selected: null, hover: null, preview: null, speed: 1, paused: false, message: null };
+const ui = { tool: null, rotated: false, selected: null, hover: null, preview: null, speed: 1, paused: false, message: null };
 let dirty = true;
 
 const randomSeed = () => Math.random().toString(36).slice(2, 8);
@@ -94,9 +95,15 @@ function startup() {
 }
 
 function centerOnStart() {
-  const t = game.world.territories[0];
-  camera = { ...camera, x: t.x + t.start.x + 0.5, y: t.y + t.start.y + 0.5 };
+  const warehouse = game.buildings.find((b) => data.buildingById[b.type].warehouse);
+  camera = { ...camera, x: warehouse.x + warehouse.w / 2, y: warehouse.y + warehouse.h / 2 };
   dirty = true;
+}
+
+// Linke obere Ecke so wählen, dass die Grundfläche mittig unter der Maus liegt.
+function placementAt(tile) {
+  const { w, h } = sizeOf(data.buildingById[ui.tool], ui.rotated);
+  return { x: tile.x - Math.floor((w - 1) / 2), y: tile.y - Math.floor((h - 1) / 2), w, h };
 }
 
 function confirmNewGame(seed) {
@@ -113,10 +120,12 @@ function updatePreview() {
   if (!tool || !hover) {
     ui.preview = null;
   } else if (tool === 'demolish') {
-    ui.preview = { ...hover, ok: !!buildingAt(game, hover.x, hover.y) };
+    const b = buildingAt(game, hover.x, hover.y);
+    ui.preview = b ? { x: b.x, y: b.y, w: b.w, h: b.h, ok: true } : { ...hover, w: 1, h: 1, ok: false };
   } else {
-    const check = canPlace(game, tool, hover.x, hover.y);
-    ui.preview = { ...hover, ok: check.ok, radius: data.buildingById[tool].nearResource?.radius, reason: check.reason, efficiency: check.efficiency };
+    const area = placementAt(hover);
+    const check = canPlace(game, tool, area.x, area.y, ui.rotated);
+    ui.preview = { ...area, ok: check.ok, radius: data.buildingById[tool].nearResource?.radius, reason: check.reason, efficiency: check.efficiency };
   }
   dirty = true;
 }
@@ -132,7 +141,8 @@ function actOnTile(tile) {
     const result = demolish(game, tile.x, tile.y);
     if (!result.ok) showMessage(result.reason);
   } else if (ui.tool) {
-    const result = placeBuilding(game, ui.tool, tile.x, tile.y);
+    const area = placementAt(tile);
+    const result = placeBuilding(game, ui.tool, area.x, area.y, ui.rotated);
     if (!result.ok) showMessage(result.reason);
   } else {
     ui.selected = buildingAt(game, tile.x, tile.y);
@@ -197,7 +207,7 @@ attachControls(canvas, {
     camera = clampToWorld(next, game.world);
     dirty = true;
   },
-  hasTool: () => !!ui.tool,
+  canPaint: () => ui.tool === 'road' || ui.tool === 'demolish',
   onTile: actOnTile,
   onCancel: () => {
     if (ui.tool) ui.tool = null;
@@ -212,6 +222,10 @@ attachControls(canvas, {
     const tool = hud.toolForKey(key);
     if (tool) selectTool(tool);
     else if (key === 'p') ui.paused = !ui.paused;
+    else if (key === 'r') {
+      ui.rotated = !ui.rotated;
+      updatePreview();
+    }
     else if (key === 'h') centerOnStart();
     else if (key === 'n') confirmNewGame(randomSeed());
     else if (key === 'f') saveGame();
