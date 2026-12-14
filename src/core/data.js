@@ -13,6 +13,7 @@ export const DATA_FILES = {
   eras: 'eras.json',
   events: 'events.json',
   difficulties: 'difficulties.json',
+  categories: 'categories.json',
   mode: 'modes/free.json',
   region: 'regions/home.json',
 };

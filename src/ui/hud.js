@@ -49,29 +49,37 @@ function balancePerMinute(game) {
 const HEADER_GOODS = ['wood', 'boards', 'bricks', 'tools'];
 
 export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch, onToggleGoods }) {
-  const tools = [
-    ...data.buildings.map((b) => ({ id: b.id, name: b.name, cost: b.cost, size: b.size || [1, 1] })),
-    { id: 'demolish', name: 'Abreissen' },
-  ];
-  // Zifferntasten 1–9 und 0 für die ersten zehn Gebäude, X für Abreissen.
-  const hotkey = (i, tool) => (tool.id === 'demolish' ? 'X' : i < 10 ? String((i + 1) % 10) : '');
   const goods = relevantGoods(data);
   const el = (id) => document.getElementById(id);
 
-  el('build-bar').innerHTML = tools
-    .map(
-      (tool, i) =>
-        `<button data-tool="${tool.id}" title="${tool.cost ? formatCost(data, tool.cost) : ''}">` +
-        `<kbd>${hotkey(i, tool)}</kbd> ${tool.name}` +
-        (tool.cost ? `<small>${tool.size.join('×')} · ${formatCost(data, tool.cost)}</small>` : '') +
-        `</button>`,
-    )
-    .join('');
+  // Bauleiste nach Kategorien (data/categories.json). Zifferntasten gelten für die offene Kategorie,
+  // Q/E wechseln die Kategorie, X ist Abreissen.
+  let category = data.categories[0].id;
+  let visibleTools = [];
+  el('build-bar').innerHTML =
+    '<div class="tabs">' +
+    data.categories.map((c) => `<button data-category="${c.id}">${c.name}</button>`).join('') +
+    '<button data-tool="demolish"><kbd>X</kbd> Abreissen</button><small>Q/E: Kategorie</small></div>' +
+    '<div class="tools">' +
+    data.buildings
+      .map(
+        (b) =>
+          `<button data-tool="${b.id}" data-category="${b.category}" title="${formatCost(data, b.cost)}">` +
+          `<kbd></kbd> ${b.name}<small></small></button>`,
+      )
+      .join('') +
+    '</div>';
   // pointerdown statt click: Die Inhalte werden laufend neu gezeichnet.
   el('build-bar').addEventListener('pointerdown', (e) => {
-    const button = e.target.closest('[data-tool]');
-    if (button) onSelectTool(button.dataset.tool);
+    const button = e.target.closest('[data-tool], [data-category]');
+    if (!button) return;
+    if (button.dataset.tool) onSelectTool(button.dataset.tool);
+    else category = button.dataset.category;
   });
+  const cycleCategory = (step) => {
+    const ids = data.categories.map((c) => c.id);
+    category = ids[(ids.indexOf(category) + step + ids.length) % ids.length];
+  };
   el('building-info').addEventListener('pointerdown', (e) => {
     const button = e.target.closest('[data-action]');
     if (button && !button.disabled) {
@@ -204,13 +212,22 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     }
     el('goods-toggle').textContent = ui.showGoods ? 'Waren ▴' : 'Waren ▾';
 
-    for (const button of el('build-bar').children) {
+    for (const button of el('build-bar').querySelectorAll('.tabs [data-category]')) {
+      button.classList.toggle('active', button.dataset.category === category);
+    }
+    el('build-bar').querySelector('.tabs [data-tool]').classList.toggle('active', ui.tool === 'demolish');
+    visibleTools = [];
+    for (const button of el('build-bar').querySelectorAll('.tools [data-tool]')) {
       const tool = data.buildingById[button.dataset.tool];
       const locked = !!tool && !isUnlocked(game, tool);
       button.classList.toggle('locked', locked);
       // Gebäude eines späteren Zeitalters erst zeigen, wenn es erreicht ist.
       const era = tool?.unlock && data.researchById[tool.unlock.research].era;
-      button.hidden = !!era && data.eras.findIndex((e) => e.id === era) > data.eras.findIndex((e) => e.id === game.era);
+      button.hidden =
+        tool.category !== category ||
+        (!!era && data.eras.findIndex((e) => e.id === era) > data.eras.findIndex((e) => e.id === game.era));
+      if (!button.hidden) visibleTools.push(tool.id);
+      button.querySelector('kbd').textContent = button.hidden || visibleTools.length > 10 ? '' : String(visibleTools.length % 10);
       const small = button.querySelector('small');
       if (tool && small) {
         small.textContent = locked
@@ -247,8 +264,8 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   const toolForKey = (key) => {
     if (key.toLowerCase() === 'x') return 'demolish';
     const index = key === '0' ? 9 : Number(key) - 1;
-    return Number.isInteger(index) && index >= 0 && index < data.buildings.length ? data.buildings[index].id : null;
+    return Number.isInteger(index) && index >= 0 ? visibleTools[index] || null : null;
   };
 
-  return { update, toolForKey };
+  return { update, toolForKey, cycleCategory };
 }

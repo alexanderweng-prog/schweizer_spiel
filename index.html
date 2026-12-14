@@ -24,9 +24,13 @@
     .panel { position: absolute; background: rgba(20, 30, 40, 0.9); padding: 8px 12px; border-radius: 6px; }
     #info { left: 50%; transform: translateX(-50%); top: 8px; min-height: 1em; pointer-events: none; }
     #info:empty { display: none; }
-    #build-bar { left: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-    #build-bar button { text-align: left; display: grid; grid-template-columns: 1.6em 1fr; column-gap: 4px; }
-    #build-bar small { grid-column: 2; opacity: 0.75; font-size: 11px; }
+    #build-bar { left: 12px; bottom: 12px; width: 600px; }
+    #build-bar .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; align-items: center; }
+    #build-bar .tabs button.active { background: #ffd166; }
+    #build-bar .tabs small { opacity: 0.6; margin-left: auto; font-size: 11px; }
+    #build-bar .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    #build-bar .tools button { text-align: left; display: grid; grid-template-columns: 1.6em 1fr; column-gap: 4px; }
+    #build-bar .tools small { grid-column: 2; opacity: 0.75; font-size: 11px; }
     #build-bar button[hidden] { display: none; }
     #build-bar button.unaffordable { opacity: 0.55; }
     #build-bar button.locked { opacity: 0.35; cursor: not-allowed; }
@@ -107,7 +111,7 @@
       <ul id="legend"></ul>
       <p>Linksklick: bauen / auswählen · Ziehen: Wege bauen<br>
         Rechts ziehen oder WASD: verschieben · Mausrad: zoomen<br>
-        Rechtsklick / Esc: abbrechen · R: drehen · P: Pause · T: Forschung · G: Waren · H: zum Lager · F: speichern<br>
+        Rechtsklick / Esc: abbrechen · R: drehen · P: Pause · Q/E: Baukategorie · T: Forschung · G: Waren · H: zum Lager · F: speichern<br>
         Automatisch gespeichert alle 30 s und beim Schliessen</p>
     </details>
     <div id="server-hint">

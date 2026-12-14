@@ -360,6 +360,8 @@ attachControls(canvas, {
     else if (key === 'p') ui.paused = !ui.paused;
     else if (key === 't') ui.showResearch = !ui.showResearch;
     else if (key === 'g') ui.showGoods = !ui.showGoods;
+    else if (key === 'q') hud.cycleCategory(-1);
+    else if (key === 'e') hud.cycleCategory(1);
     else if (key === 'r') {
       ui.rotated = !ui.rotated;
       updatePreview();

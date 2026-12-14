@@ -70,3 +70,10 @@ test('Händlerpreise nennen bekannte Waren und Verkauf ist teurer als Ankauf', (
     }
   }
 });
+
+test('Jedes Gebäude gehört zu einer bekannten Kategorie, keine Kategorie hat mehr als 10', () => {
+  const data = loadData();
+  const ids = data.categories.map((c) => c.id);
+  for (const b of data.buildings) assert.ok(ids.includes(b.category), `${b.id}: ${b.category}`);
+  for (const id of ids) assert.ok(data.buildings.filter((b) => b.category === id).length <= 10, id);
+});

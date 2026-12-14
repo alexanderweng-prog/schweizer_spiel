@@ -1,0 +1,26 @@
+[
+  {
+    "id": "base",
+    "name": "Siedlung"
+  },
+  {
+    "id": "raw",
+    "name": "Rohstoffe"
+  },
+  {
+    "id": "farm",
+    "name": "Landwirtschaft"
+  },
+  {
+    "id": "food",
+    "name": "Lebensmittel"
+  },
+  {
+    "id": "craft",
+    "name": "Werkstoffe"
+  },
+  {
+    "id": "public",
+    "name": "Öffentlich"
+  }
+]
