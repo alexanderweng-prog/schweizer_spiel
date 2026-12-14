@@ -88,3 +88,26 @@ test('jedes Gebiet hat eine eigene Karte (eigener Seed)', () => {
   const [a, b] = world.territories;
   assert.notEqual(a.seed, b.seed);
 });
+
+test('Gebiete liegen in der Welt und überlappen nicht (mindestens 6 Kacheln Meer dazwischen)', () => {
+  const GAP = 6;
+  const list = region.territories;
+  for (const t of list) {
+    assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.width <= region.world.width && t.y + t.height <= region.world.height, t.id);
+  }
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const [a, b] = [list[i], list[j]];
+      const apart = a.x + a.width + GAP <= b.x || b.x + b.width + GAP <= a.x || a.y + a.height + GAP <= b.y || b.y + b.height + GAP <= a.y;
+      assert.ok(apart, `${a.id} / ${b.id}`);
+    }
+  }
+});
+
+test('Spezialinseln haben ihren Schwerpunkt', () => {
+  const world = createWorld('schwerpunkt', region, data);
+  const count = (id) => countResources(world.territories.find((t) => t.id === id));
+  assert.ok(count('ore').iron >= 40 && count('ore').coal >= 40);
+  assert.ok(count('fields').farmland >= 500);
+  assert.ok(count('fishers').fish >= 30);
+});

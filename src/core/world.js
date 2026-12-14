@@ -14,13 +14,15 @@ function resourceRulesFor(entry, data) {
 
 // Erzeugt ein Gebiet. Scheitert eine Prüfung, wird mit Seed + Versuchsnummer neu gewürfelt.
 // Nur das Startgebiet (fairStart) muss die Fairness-Regeln in Startnähe erfüllen.
+// Ein Gebiet kann einzelne Werte der Geländeerzeugung abweichend festlegen (z. B. gebirgiger).
 export function generateTerritory(seed, entry, region, data) {
   const { fairness } = region;
   const rules = resourceRulesFor(entry, data);
+  const terrainParams = { ...region.terrainGeneration, ...entry.terrainGeneration };
   const startRules = entry.fairStart ? fairness : { startRadius: 0, nearStart: {} };
   for (let attempt = 0; attempt < fairness.maxAttempts; attempt++) {
     const attemptSeed = deriveSeed(seed, 'attempt', attempt);
-    const territory = generateTerrain(attemptSeed, entry.width, entry.height, region.terrainGeneration);
+    const territory = generateTerrain(attemptSeed, entry.width, entry.height, terrainParams);
     territory.resource = placeResources(territory, rules, entry.resources || region.resources, attemptSeed);
 
     if (!meetsRequirements(countResources(territory), entry.requires || {})) continue;

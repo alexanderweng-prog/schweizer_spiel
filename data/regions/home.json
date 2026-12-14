@@ -3,7 +3,7 @@
   "name": "Heimatregion",
   "climate": "gemässigt",
   "resources": ["fish", "iron", "coal", "stone", "clay", "forest", "farmland"],
-  "world": { "width": 240, "height": 240 },
+  "world": { "width": 360, "height": 360 },
   "terrainGeneration": {
     "noiseScale": 0.06,
     "octaves": 4,
@@ -25,8 +25,8 @@
       "name": "Startinsel",
       "home": true,
       "fairStart": true,
-      "x": 80,
-      "y": 80,
+      "x": 140,
+      "y": 140,
       "width": 80,
       "height": 80,
       "resourceOverrides": {
@@ -38,8 +38,8 @@
     {
       "id": "clay",
       "name": "Lehminsel",
-      "x": 12,
-      "y": 14,
+      "x": 40,
+      "y": 40,
       "width": 50,
       "height": 50,
       "resourceOverrides": {
@@ -56,18 +56,70 @@
     {
       "id": "forest",
       "name": "Waldinsel",
-      "x": 172,
-      "y": 18,
+      "x": 262,
+      "y": 28,
       "width": 56,
       "height": 56,
       "resources": ["fish", "iron", "coal", "gold", "stone", "clay", "forest", "farmland"],
       "requires": { "gold": 6 }
     },
     {
+      "id": "north",
+      "name": "Nordinsel",
+      "x": 140,
+      "y": 14,
+      "width": 56,
+      "height": 52,
+      "resourceOverrides": {
+        "forest": { "noise": { "threshold": 0.5 } }
+      },
+      "requires": { "forest": 300 }
+    },
+    {
+      "id": "ore",
+      "name": "Erzinsel",
+      "x": 18,
+      "y": 186,
+      "width": 60,
+      "height": 60,
+      "terrainGeneration": { "hillLevel": 0.6, "mountainLevel": 0.72 },
+      "resourceOverrides": {
+        "iron": { "noise": { "threshold": 0.52 } },
+        "coal": { "noise": { "threshold": 0.52 } }
+      },
+      "requires": { "iron": 40, "coal": 40 }
+    },
+    {
+      "id": "fields",
+      "name": "Ackerinsel",
+      "x": 128,
+      "y": 268,
+      "width": 64,
+      "height": 64,
+      "terrainGeneration": { "hillLevel": 0.8, "mountainLevel": 0.92 },
+      "resourceOverrides": {
+        "farmland": { "noise": { "threshold": 0.42 } },
+        "forest": { "noise": { "threshold": 0.66 } }
+      },
+      "requires": { "farmland": 500 }
+    },
+    {
+      "id": "fishers",
+      "name": "Fischerinsel",
+      "x": 266,
+      "y": 156,
+      "width": 38,
+      "height": 38,
+      "resourceOverrides": {
+        "fish": { "noise": { "threshold": 0.45 } }
+      },
+      "requires": { "fish": 30 }
+    },
+    {
       "id": "trader",
       "name": "Händlerinsel",
-      "x": 178,
-      "y": 180,
+      "x": 284,
+      "y": 292,
       "width": 44,
       "height": 44,
       "owner": "trader",

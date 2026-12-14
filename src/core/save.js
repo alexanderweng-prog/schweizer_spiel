@@ -3,7 +3,7 @@ import { createWorld } from './world.js';
 import { attachBuilding, createState } from './game.js';
 import { refresh } from './network.js';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 // Diese Felder eines Gebäudes gehören in den Spielstand; alles andere wird beim Laden neu berechnet.
 const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'order'];

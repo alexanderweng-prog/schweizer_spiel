@@ -20,7 +20,8 @@ Zu Beginn jeder Sitzung zuerst `Spielkonzept.md` vollständig lesen. Es ist die 
 - Quadratisches Kachelraster, Darstellung von oben. Die Darstellung bleibt austauschbar (Isometrie später möglich).
 - Flüsse vorerst nicht generiert; Lehm liegt an Hängen.
 - Start ist ein Küstenplatz; die Fairness-Prüfung gilt im Umkreis von 12 Kacheln.
-- Grössen: Startinsel ca. 80×80 Kacheln, Weltkarte ca. 160×160 (in den Daten änderbar).
+- Grössen: Startinsel ca. 80×80 Kacheln, Weltkarte 360×360 (in den Daten änderbar).
+- Inseln (data/regions/home.json): Start, Lehminsel, Waldinsel (Gold), Nordinsel (Wald), Erzinsel (Eisen, Kohle, gebirgig), Ackerinsel (flach, viel Acker), Fischerinsel (klein, viel Fisch), Händlerinsel. Ein Gebiet kann mit `terrainGeneration` einzelne Werte der Geländeerzeugung überschreiben.
 - Scheitert die Fairness-Prüfung, wird ein Seed aus Seed und Versuchsnummer abgeleitet. Derselbe Seed ergibt immer dieselbe Karte.
 - Aufstieg zu Stufe 2 kostet Ziegel und Bretter (seit Etappe 3).
 - Freischaltung (seit Etappe 5): Gebäude mit `unlock.research` werden durch eine Forschung freigeschaltet. Eine Forschung wird ab einer Einwohnerzahl verfügbar und bleibt es (data/research.json).
