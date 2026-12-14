@@ -2,7 +2,7 @@
 import { missingFor, pay } from './game.js';
 
 const SATISFIED = 0.9; // ab diesem Anteil gilt ein Bedürfnis als erfüllt
-const SMOOTHING_SECONDS = 10; // so träge reagiert die Zufriedenheit
+const SMOOTHING_SECONDS = 30; // so träge reagiert die Zufriedenheit
 
 const tierOf = (game, house) => game.data.tierById[house.tier];
 
