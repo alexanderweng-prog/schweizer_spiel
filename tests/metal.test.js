@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { canPlace, placeBuilding, startGame } from '../src/core/game.js';
+import { simulate } from '../src/core/economy.js';
+import { researchStatus, startResearch } from '../src/core/progress.js';
+import { createWorld } from '../src/core/world.js';
+import { countResources } from '../src/core/fairness.js';
+import { loadData } from './helpers.js';
+import { MOUNTAIN_MAP, makeWorld } from './testMap.js';
+
+const data = loadData();
+const METAL = ['iron_mine', 'coal_mine', 'foundry', 'smithy', 'gold_mine', 'mint'];
+const run = (game, seconds) => {
+  for (let t = 0; t < seconds; t += 0.5) simulate(game, 0.5);
+};
+const build = (game, type, x, y) => {
+  const result = placeBuilding(game, type, x, y);
+  assert.ok(result.ok, `${type}: ${result.reason}`);
+  return result.building;
+};
+function metalGame(rows) {
+  const game = startGame(makeWorld(rows), data);
+  game.unlocked.push(...METAL);
+  game.coins = 10000;
+  Object.assign(game.stock.test, { wood: 40, bricks: 40, tools: 20 });
+  return game;
+}
+
+test('Bergbau und Münzwesen gibt es erst in der Frühen Neuzeit', () => {
+  const game = startGame(makeWorld(), data);
+  game.available.push('mining', 'coinage');
+  game.researchPoints = 100;
+  assert.equal(researchStatus(game, data.researchById.mining).reason, 'ab Frühe Neuzeit');
+  game.era = 'early_modern';
+  assert.deepEqual(startResearch(game, 'mining').unlocked.map((t) => t.id), ['iron_mine', 'coal_mine', 'foundry', 'smithy']);
+  assert.deepEqual(startResearch(game, 'coinage').unlocked.map((t) => t.id), ['gold_mine', 'mint']);
+});
+
+test('Minen brauchen ihr Vorkommen im Gebirge und fördern Erz bzw. Kohle', () => {
+  const game = metalGame(MOUNTAIN_MAP);
+  for (let x = 2; x <= 12; x++) build(game, 'road', x, 3);
+  assert.match(canPlace(game, 'iron_mine', 8, 4).reason, /Kein passender Rohstoff/);
+  const iron = build(game, 'iron_mine', 3, 4);
+  build(game, 'coal_mine', 7, 4);
+  build(game, 'gold_mine', 11, 4);
+  assert.ok(iron.connected);
+  run(game, 160); // 10 Zyklen à 15 s (+ je ein Simulationsschritt zum Neustart)
+  assert.equal(game.stock.test.iron_ore, 10);
+  assert.equal(game.stock.test.coal, 10);
+  assert.equal(game.stock.test.gold_ore, 1, 'Goldmine ist langsam');
+});
+
+test('Giesserei: Eisenerz + Kohle → Stahl; Schmiede: Stahl → Werkzeug', () => {
+  const game = metalGame();
+  Object.assign(game.stock.test, { iron_ore: 1, coal: 1 });
+  build(game, 'foundry', 4, 2);
+  run(game, 31);
+  assert.equal(game.stock.test.steel, 1);
+  assert.equal(game.stock.test.iron_ore, 0);
+  build(game, 'smithy', 2, 4);
+  run(game, 46);
+  assert.equal(game.stock.test.tools, 21);
+});
+
+test('Münzprägerei macht aus Golderz und Kohle Münzen für die Kasse', () => {
+  const game = metalGame();
+  Object.assign(game.stock.test, { gold_ore: 1, coal: 1 });
+  build(game, 'mint', 2, 4);
+  const coins = game.coins;
+  run(game, 60.5);
+  const upkeep = (data.buildingById.mint.upkeep * 60.5) / 60;
+  assert.ok(Math.abs(game.coins - (coins + 250 - upkeep)) < 1, `${game.coins - coins}`);
+  assert.equal(game.stock.test.gold_ore, 0);
+});
+
+test('Weltkarte: Startinsel hat Eisen und Kohle, aber kein Gold; Gold liegt auf der Waldinsel', () => {
+  for (const seed of ['a', 'b', 'c']) {
+    const world = createWorld(seed, data.region, data);
+    const count = (id) => countResources(world.territories.find((t) => t.id === id));
+    assert.ok(count('start').iron >= 4 && count('start').coal >= 4, seed);
+    assert.equal(count('start').gold, undefined, seed);
+    assert.ok(count('forest').gold >= 6, seed);
+  }
+});

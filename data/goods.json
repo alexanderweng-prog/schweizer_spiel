@@ -9,5 +9,10 @@
   {"id": "boards", "name": "Bretter"},
   {"id": "wheat", "name": "Weizen"},
   {"id": "flour", "name": "Mehl"},
-  {"id": "bread", "name": "Brot"}
+  {"id": "bread", "name": "Brot"},
+  {"id": "iron_ore", "name": "Eisenerz"},
+  {"id": "coal", "name": "Kohle"},
+  {"id": "gold_ore", "name": "Golderz"},
+  {"id": "steel", "name": "Stahl"},
+  {"id": "tools", "name": "Werkzeug"}
 ]

@@ -46,5 +46,23 @@
       "shipbuilding"
     ],
     "advanceEra": "early_modern"
+  },
+  {
+    "id": "mining",
+    "name": "Bergbau",
+    "era": "early_modern",
+    "residents": 150,
+    "points": 8,
+    "requires": []
+  },
+  {
+    "id": "coinage",
+    "name": "Münzwesen",
+    "era": "early_modern",
+    "residents": 200,
+    "points": 12,
+    "requires": [
+      "mining"
+    ]
   }
 ]

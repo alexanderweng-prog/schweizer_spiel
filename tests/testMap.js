@@ -1,5 +1,6 @@
 // Kleine Handkarte für Tests: jedes Zeichen ist eine Kachel.
-// ~ Meer, s Meer mit Fisch, c Küste, S Küste (Start), . Flachland, f Wald, k Ackerboden, h Hang, l Hang mit Lehm
+// ~ Meer, s Meer mit Fisch, c Küste, S Küste (Start), . Flachland, f Wald, k Ackerboden, h Hang, l Hang mit Lehm,
+// m Gebirge, e/o/g Gebirge mit Eisen/Kohle/Gold
 const TILES = {
   '~': ['sea', null],
   s: ['sea', 'fish'],
@@ -10,6 +11,10 @@ const TILES = {
   k: ['plains', 'farmland'],
   h: ['hill', null],
   l: ['hill', 'clay'],
+  m: ['mountain', null],
+  e: ['mountain', 'iron'],
+  o: ['mountain', 'coal'],
+  g: ['mountain', 'gold'],
 };
 
 // Spalten:     0         1
@@ -37,6 +42,19 @@ export const SMALL_ISLAND = [
   '~c.lll.c~~',
   '~ccccccc~~',
   '~~~~~~~~~~',
+];
+
+// Gebirgige Testinsel mit Eisen (x3–5), Kohle (x7–9) und Gold (x11–12) in den Zeilen 5–6.
+export const MOUNTAIN_MAP = [
+  '~~~~~~~~~~~~~~~',
+  '~cSccccccccccc~',
+  '~c...........c~',
+  '~c...........c~', // 3  hier verläuft in den Tests der Weg
+  '~chhhhhhhhhhhc~',
+  '~cmeeemooomggc~',
+  '~cmeeemooomggc~',
+  '~ccccccccccccc~',
+  '~~~~~~~~~~~~~~~',
 ];
 
 // Welt mit Testkarte (Startinsel) und einer zweiten Insel bei x = 24.

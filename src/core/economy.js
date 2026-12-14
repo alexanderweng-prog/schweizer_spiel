@@ -38,6 +38,7 @@ function runProduction(game, building, production, dt) {
     const capacity = storageCapacity(game, building.territoryId);
     for (const [id, n] of Object.entries(production.outputs)) stock[id] = Math.min(capacity, stock[id] + n);
     game.researchPoints += production.research || 0;
+    game.coins += production.coins || 0;
     building.working = false;
     building.progress = 0;
   }

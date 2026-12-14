@@ -2,7 +2,7 @@
   "id": "home",
   "name": "Heimatregion",
   "climate": "gemässigt",
-  "resources": ["fish", "stone", "clay", "forest", "farmland"],
+  "resources": ["fish", "iron", "coal", "stone", "clay", "forest", "farmland"],
   "world": { "width": 240, "height": 240 },
   "terrainGeneration": {
     "noiseScale": 0.06,
@@ -29,7 +29,11 @@
       "y": 80,
       "width": 80,
       "height": 80,
-      "requires": { "clay": 4 }
+      "resourceOverrides": {
+        "iron": { "noise": { "threshold": 0.66 } },
+        "coal": { "noise": { "threshold": 0.66 } }
+      },
+      "requires": { "clay": 4, "iron": 4, "coal": 4 }
     },
     {
       "id": "clay",
@@ -49,7 +53,16 @@
       },
       "requires": { "clay": 60 }
     },
-    { "id": "forest", "name": "Waldinsel", "x": 172, "y": 18, "width": 56, "height": 56 },
+    {
+      "id": "forest",
+      "name": "Waldinsel",
+      "x": 172,
+      "y": 18,
+      "width": 56,
+      "height": 56,
+      "resources": ["fish", "iron", "coal", "gold", "stone", "clay", "forest", "farmland"],
+      "requires": { "gold": 6 }
+    },
     {
       "id": "trader",
       "name": "Händlerinsel",

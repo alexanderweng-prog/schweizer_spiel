@@ -110,7 +110,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     if (type.production) {
       const p = type.production;
       const inputs = p.inputs ? `${formatCost(data, p.inputs)} → ` : '';
-      const outputs = p.research ? `${p.research} Forschungspunkt` : formatCost(data, p.outputs);
+      const outputs = p.research ? `${p.research} Forschungspunkt` : p.coins ? `${p.coins} Münzen` : formatCost(data, p.outputs);
       lines.push(`<p>${inputs}${outputs} in ${p.time} s</p>`);
       lines.push(`<p>Status: ${STATUS_TEXT[b.status]}</p>`);
       if (type.nearResource) lines.push(`<p>Rohstoffe in Reichweite: ${percent(b.efficiency)}</p>`);
@@ -181,6 +181,9 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       const tool = data.buildingById[button.dataset.tool];
       const locked = !!tool && !isUnlocked(game, tool);
       button.classList.toggle('locked', locked);
+      // Gebäude eines späteren Zeitalters erst zeigen, wenn es erreicht ist.
+      const era = tool?.unlock && data.researchById[tool.unlock.research].era;
+      button.hidden = !!era && data.eras.findIndex((e) => e.id === era) > data.eras.findIndex((e) => e.id === game.era);
       const small = button.querySelector('small');
       if (tool && small) {
         small.textContent = locked
