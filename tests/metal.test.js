@@ -44,7 +44,7 @@ test('Minen brauchen ihr Vorkommen im Gebirge und fördern Erz bzw. Kohle', () =
   build(game, 'coal_mine', 7, 4);
   build(game, 'gold_mine', 11, 4);
   assert.ok(iron.connected);
-  run(game, 160); // 10 Zyklen à 15 s (+ je ein Simulationsschritt zum Neustart)
+  run(game, 150);
   assert.equal(game.stock.test.iron_ore, 10);
   assert.equal(game.stock.test.coal, 10);
   assert.equal(game.stock.test.gold_ore, 1, 'Goldmine ist langsam');
@@ -80,5 +80,15 @@ test('Weltkarte: Startinsel hat Eisen und Kohle, aber kein Gold; Gold liegt auf 
     assert.ok(count('start').iron >= 4 && count('start').coal >= 4, seed);
     assert.equal(count('start').gold, undefined, seed);
     assert.ok(count('forest').gold >= 6, seed);
+  }
+});
+
+test('Taktzeit stimmt genau: 10 Arbeitsgänge à 15 s in 150 s, auch bei kleinen Schritten', () => {
+  for (const step of [0.25, 0.5, 1]) {
+    const game = metalGame(MOUNTAIN_MAP);
+    for (let x = 2; x <= 6; x++) build(game, 'road', x, 3);
+    build(game, 'iron_mine', 3, 4);
+    for (let t = 0; t < 150 - 1e-9; t += step) simulate(game, step);
+    assert.equal(game.stock.test.iron_ore, 10, `Schritt ${step}`);
   }
 });

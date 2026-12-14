@@ -29,18 +29,18 @@ function runProduction(game, building, production, dt) {
     }
     for (const [id, n] of Object.entries(inputs)) stock[id] -= n;
     building.working = true;
-    building.progress = 0;
   }
   const factor = productionFactor(game, building);
   building.status = factor > 0 ? 'working' : 'disrupted';
   building.progress += (dt * building.efficiency * factor) / production.time;
-  if (building.progress >= 1) {
+  // Kleine Toleranz gegen Rundungsfehler (sonst dauert ein Arbeitsgang einen Schritt zu lange).
+  if (building.progress >= 1 - 1e-9) {
     const capacity = storageCapacity(game, building.territoryId);
     for (const [id, n] of Object.entries(production.outputs)) stock[id] = Math.min(capacity, stock[id] + n);
     game.researchPoints += production.research || 0;
     game.coins += production.coins || 0;
     building.working = false;
-    building.progress = 0;
+    building.progress = Math.max(0, building.progress - 1); // Überschuss zählt für den nächsten Gang
   }
 }
 
