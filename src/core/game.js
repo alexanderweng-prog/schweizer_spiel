@@ -2,7 +2,7 @@
 import { createWorld, homeTerritory, tileAt } from './world.js';
 import { efficiencyAt, refresh, tileKey } from './network.js';
 import { sizeOf, tilesOf } from './footprint.js';
-import { isUnlocked } from './progress.js';
+import { isUnlocked, lockedText } from './progress.js';
 import { addTransport, shipsNear } from './transport.js';
 
 export function createGame(seed, data) {
@@ -21,6 +21,10 @@ export function createState(world, data) {
     buildings: [],
     nextId: 1,
     unlocked: [],
+    era: data.eras[0].id,
+    researchPoints: 0,
+    researched: [],
+    available: [],
     discovered: [],
     transports: [],
     occupancy: new Map(),
@@ -99,7 +103,7 @@ function describeMissing(game, missing) {
 // Ergebnis: { ok, reason, efficiency, goods }.
 export function canPlace(game, typeId, x, y, rotated = false, { free = false } = {}) {
   const type = game.data.buildingById[typeId];
-  if (!isUnlocked(game, type)) return { ok: false, reason: `${type.name}: freigeschaltet ab ${type.unlock.residents} Einwohnern` };
+  if (!isUnlocked(game, type)) return { ok: false, reason: `${type.name}: ${lockedText(game, type)}` };
   const { w, h } = sizeOf(type, rotated);
   const tiles = tilesOf(x, y, w, h).map((t) => game.tileAt(t.x, t.y));
   if (tiles.some((tile) => !tile?.territory) || new Set(tiles.map((t) => t.territory)).size > 1) {

@@ -1,7 +1,7 @@
 // Ein Simulationsschritt: Unterhalt, Produktion, Versorgung der Bewohner.
 import { storageCapacity } from './game.js';
 import { updateHouses } from './population.js';
-import { checkUnlocks } from './progress.js';
+import { checkResearch } from './progress.js';
 import { updateTransports } from './transport.js';
 import { updateRoutes } from './route.js';
 import { updateShipyards } from './shipyard.js';
@@ -35,6 +35,7 @@ function runProduction(game, building, production, dt) {
   if (building.progress >= 1) {
     const capacity = storageCapacity(game, building.territoryId);
     for (const [id, n] of Object.entries(production.outputs)) stock[id] = Math.min(capacity, stock[id] + n);
+    game.researchPoints += production.research || 0;
     building.working = false;
     building.progress = 0;
   }
@@ -53,5 +54,5 @@ export function simulate(game, dt) {
   const built = updateShipyards(game, dt);
   updateRoutes(game);
   const discovered = updateTransports(game, dt);
-  return { unlocked: checkUnlocks(game), discovered, built };
+  return { available: checkResearch(game), discovered, built };
 }

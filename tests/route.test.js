@@ -90,7 +90,7 @@ test('Routen werden gespeichert und laufen nach dem Laden weiter', () => {
 
 test('Werft: ab 100 Einwohnern, baut ein Handelsschiff aus dem Inselvorrat', () => {
   const game = startGame(makeArchipelago(), data);
-  assert.match(placeBuilding(game, 'shipyard', 4, 2).reason, /ab 100 Einwohnern/);
+  assert.match(placeBuilding(game, 'shipyard', 4, 2).reason, /braucht Forschung «Schiffbau»/);
   game.unlocked.push('shipyard');
   Object.assign(game.stock.test, { wood: 50, boards: 40 });
   const shipyard = placeBuilding(game, 'shipyard', 4, 2).building;

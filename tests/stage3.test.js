@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { canPlace, placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
-import { checkUnlocks, totalResidents } from '../src/core/progress.js';
 import { upgradeHouse } from '../src/core/population.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { loadData } from './helpers.js';
@@ -26,22 +25,7 @@ function unlockedGame() {
 
 test('Lehmgrube, Ziegelei und Sägewerk sind zu Beginn gesperrt', () => {
   const game = startGame(makeWorld(), data);
-  for (const id of STAGE3) assert.match(canPlace(game, id, 4, 2).reason, /freigeschaltet ab 50 Einwohnern/);
-});
-
-test('ab 50 Einwohnern werden sie freigeschaltet und bleiben es', () => {
-  const game = startGame(makeWorld(), data);
-  const house = build(game, 'house', 4, 2);
-  house.residents = 49;
-  assert.deepEqual(checkUnlocks(game), []);
-  house.residents = 50;
-  assert.deepEqual(simulate(game, 0.25).unlocked.map((t) => t.id), STAGE3);
-  assert.equal(canPlace(game, 'sawmill', 6, 2).ok, true);
-
-  house.residents = 2;
-  run(game, 1);
-  assert.equal(canPlace(game, 'sawmill', 6, 2).ok, true, 'bleibt freigeschaltet');
-  assert.ok(totalResidents(game) < 50);
+  for (const id of STAGE3) assert.match(canPlace(game, id, 4, 2).reason, /braucht Forschung/);
 });
 
 test('Freischaltungen werden gespeichert', () => {

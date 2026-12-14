@@ -1,0 +1,50 @@
+[
+  {
+    "id": "bricks",
+    "name": "Ziegelbrennen",
+    "era": "medieval",
+    "residents": 50,
+    "points": 3,
+    "requires": []
+  },
+  {
+    "id": "woodworking",
+    "name": "Holzbearbeitung",
+    "era": "medieval",
+    "residents": 50,
+    "points": 3,
+    "requires": []
+  },
+  {
+    "id": "grain",
+    "name": "Getreideanbau",
+    "era": "medieval",
+    "residents": 50,
+    "points": 4,
+    "requires": []
+  },
+  {
+    "id": "shipbuilding",
+    "name": "Schiffbau",
+    "era": "medieval",
+    "residents": 100,
+    "points": 6,
+    "requires": [
+      "woodworking"
+    ]
+  },
+  {
+    "id": "early_modern",
+    "name": "Aufbruch in die Frühe Neuzeit",
+    "era": "medieval",
+    "residents": 150,
+    "points": 12,
+    "requires": [
+      "bricks",
+      "woodworking",
+      "grain",
+      "shipbuilding"
+    ],
+    "advanceEra": "early_modern"
+  }
+]

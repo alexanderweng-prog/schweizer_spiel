@@ -1,153 +1,17 @@
 [
-  {
-    "id": "road",
-    "name": "Weg",
-    "size": [1, 1],
-    "road": true,
-    "cost": {},
-    "terrain": ["coast", "plains", "hill"],
-    "color": "#a68a64"
-  },
-  {
-    "id": "warehouse",
-    "name": "Lager",
-    "size": [2, 2],
-    "warehouse": true,
-    "storage": 50,
-    "cost": { "coins": 200, "wood": 10 },
-    "terrain": ["coast", "plains", "hill"],
-    "color": "#6b4226",
-    "symbol": "L"
-  },
-  {
-    "id": "house",
-    "name": "Wohnhaus",
-    "size": [2, 2],
-    "tier": "tier1",
-    "cost": { "wood": 2 },
-    "terrain": ["coast", "plains", "hill"],
-    "symbol": "W"
-  },
-  {
-    "id": "woodcutter",
-    "name": "Holzfäller",
-    "size": [2, 2],
-    "cost": { "coins": 50 },
-    "upkeep": 10,
-    "terrain": ["plains", "hill"],
-    "nearResource": { "id": "forest", "radius": 2, "required": 12 },
-    "production": {
-      "time": 15,
-      "outputs": { "wood": 1 }
-    },
-    "color": "#3f6b1f",
-    "symbol": "H"
-  },
-  {
-    "id": "fisher",
-    "name": "Fischer",
-    "size": [2, 2],
-    "cost": { "coins": 100, "wood": 2 },
-    "upkeep": 20,
-    "terrain": ["coast", "plains", "hill"],
-    "nearResource": { "id": "fish", "radius": 3, "required": 4 },
-    "production": {
-      "time": 20,
-      "outputs": { "fish": 1 }
-    },
-    "color": "#2a6f97",
-    "symbol": "F",
-    "touchesTerrain": "coast"
-  },
-  {
-    "id": "potato_farm",
-    "name": "Kartoffelfeld",
-    "size": [3, 3],
-    "cost": { "coins": 100, "wood": 2 },
-    "upkeep": 20,
-    "terrain": ["plains"],
-    "nearResource": { "id": "farmland", "radius": 1, "required": 10 },
-    "production": {
-      "time": 30,
-      "outputs": { "potatoes": 1 }
-    },
-    "color": "#b8902a",
-    "symbol": "K"
-  },
-  {
-    "id": "distillery",
-    "name": "Brennerei",
-    "size": [2, 3],
-    "cost": { "coins": 150, "wood": 5 },
-    "upkeep": 40,
-    "terrain": ["coast", "plains", "hill"],
-    "production": {
-      "time": 30,
-      "inputs": { "potatoes": 1 },
-      "outputs": { "schnapps": 1 }
-    },
-    "color": "#7a3b69",
-    "symbol": "B"
-  },
-  {
-    "id": "clay_pit",
-    "name": "Lehmgrube",
-    "size": [2, 2],
-    "unlock": { "residents": 50 },
-    "cost": { "coins": 150, "wood": 4 },
-    "upkeep": 15,
-    "terrain": ["plains", "hill"],
-    "nearResource": { "id": "clay", "radius": 2, "required": 4 },
-    "production": {
-      "time": 20,
-      "outputs": { "clay": 1 }
-    },
-    "color": "#9c4f2a",
-    "symbol": "G"
-  },
-  {
-    "id": "brickworks",
-    "name": "Ziegelei",
-    "size": [2, 3],
-    "unlock": { "residents": 50 },
-    "cost": { "coins": 300, "wood": 8 },
-    "upkeep": 40,
-    "terrain": ["coast", "plains", "hill"],
-    "production": {
-      "time": 30,
-      "inputs": { "clay": 1 },
-      "outputs": { "bricks": 1 }
-    },
-    "color": "#b33f2e",
-    "symbol": "Z"
-  },
-  {
-    "id": "sawmill",
-    "name": "Sägewerk",
-    "size": [2, 2],
-    "unlock": { "residents": 50 },
-    "cost": { "coins": 200, "wood": 6 },
-    "upkeep": 25,
-    "terrain": ["coast", "plains", "hill"],
-    "production": {
-      "time": 20,
-      "inputs": { "wood": 1 },
-      "outputs": { "boards": 1 }
-    },
-    "color": "#8a6d3b",
-    "symbol": "S"
-  },
-  {
-    "id": "shipyard",
-    "name": "Werft",
-    "size": [3, 3],
-    "shipyard": true,
-    "unlock": { "residents": 100 },
-    "cost": { "coins": 400, "wood": 15, "boards": 10 },
-    "upkeep": 30,
-    "terrain": ["coast", "plains", "hill"],
-    "touchesTerrain": "coast",
-    "color": "#4a5a6a",
-    "symbol": "⚓"
-  }
+  {"id": "road", "name": "Weg", "size": [1, 1], "road": true, "cost": {}, "terrain": ["coast", "plains", "hill"], "color": "#a68a64"},
+  {"id": "warehouse", "name": "Lager", "size": [2, 2], "warehouse": true, "storage": 50, "cost": {"coins": 200, "wood": 10}, "terrain": ["coast", "plains", "hill"], "color": "#6b4226", "symbol": "L"},
+  {"id": "house", "name": "Wohnhaus", "size": [2, 2], "tier": "tier1", "cost": {"wood": 2}, "terrain": ["coast", "plains", "hill"], "symbol": "W"},
+  {"id": "woodcutter", "name": "Holzfäller", "size": [2, 2], "cost": {"coins": 50}, "upkeep": 10, "terrain": ["plains", "hill"], "nearResource": {"id": "forest", "radius": 2, "required": 12}, "production": {"time": 15, "outputs": {"wood": 1}}, "color": "#3f6b1f", "symbol": "H"},
+  {"id": "fisher", "name": "Fischer", "size": [2, 2], "cost": {"coins": 100, "wood": 2}, "upkeep": 20, "terrain": ["coast", "plains", "hill"], "nearResource": {"id": "fish", "radius": 3, "required": 4}, "production": {"time": 20, "outputs": {"fish": 1}}, "color": "#2a6f97", "symbol": "F", "touchesTerrain": "coast"},
+  {"id": "potato_farm", "name": "Kartoffelfeld", "size": [3, 3], "cost": {"coins": 100, "wood": 2}, "upkeep": 20, "terrain": ["plains"], "nearResource": {"id": "farmland", "radius": 1, "required": 10}, "production": {"time": 30, "outputs": {"potatoes": 1}}, "color": "#b8902a", "symbol": "K"},
+  {"id": "distillery", "name": "Brennerei", "size": [2, 3], "cost": {"coins": 150, "wood": 5}, "upkeep": 40, "terrain": ["coast", "plains", "hill"], "production": {"time": 30, "inputs": {"potatoes": 1}, "outputs": {"schnapps": 1}}, "color": "#7a3b69", "symbol": "B"},
+  {"id": "study", "name": "Schreibstube", "size": [2, 2], "cost": {"coins": 200, "wood": 10}, "upkeep": 20, "terrain": ["coast", "plains", "hill"], "production": {"time": 30, "inputs": {"wood": 2}, "outputs": {}, "research": 1}, "color": "#3d5a80", "symbol": "✎"},
+  {"id": "clay_pit", "name": "Lehmgrube", "size": [2, 2], "unlock": {"research": "bricks"}, "cost": {"coins": 150, "wood": 4}, "upkeep": 15, "terrain": ["plains", "hill"], "nearResource": {"id": "clay", "radius": 2, "required": 4}, "production": {"time": 20, "outputs": {"clay": 1}}, "color": "#9c4f2a", "symbol": "G"},
+  {"id": "brickworks", "name": "Ziegelei", "size": [2, 3], "unlock": {"research": "bricks"}, "cost": {"coins": 300, "wood": 8}, "upkeep": 40, "terrain": ["coast", "plains", "hill"], "production": {"time": 30, "inputs": {"clay": 1}, "outputs": {"bricks": 1}}, "color": "#b33f2e", "symbol": "Z"},
+  {"id": "sawmill", "name": "Sägewerk", "size": [2, 2], "unlock": {"research": "woodworking"}, "cost": {"coins": 200, "wood": 6}, "upkeep": 25, "terrain": ["coast", "plains", "hill"], "production": {"time": 20, "inputs": {"wood": 1}, "outputs": {"boards": 1}}, "color": "#8a6d3b", "symbol": "S"},
+  {"id": "shipyard", "name": "Werft", "size": [3, 3], "shipyard": true, "unlock": {"research": "shipbuilding"}, "cost": {"coins": 400, "wood": 15, "boards": 10}, "upkeep": 30, "terrain": ["coast", "plains", "hill"], "touchesTerrain": "coast", "color": "#4a5a6a", "symbol": "⚓"},
+  {"id": "wheat_farm", "name": "Weizenfeld", "size": [3, 3], "unlock": {"research": "grain"}, "cost": {"coins": 100, "wood": 2}, "upkeep": 20, "terrain": ["plains"], "nearResource": {"id": "farmland", "radius": 1, "required": 10}, "production": {"time": 30, "outputs": {"wheat": 1}}, "color": "#d4b44a", "symbol": "E"},
+  {"id": "mill", "name": "Mühle", "size": [2, 2], "unlock": {"research": "grain"}, "cost": {"coins": 150, "wood": 6}, "upkeep": 25, "terrain": ["coast", "plains", "hill"], "production": {"time": 30, "inputs": {"wheat": 1}, "outputs": {"flour": 1}}, "color": "#c9c2a6", "symbol": "M"},
+  {"id": "bakery", "name": "Bäckerei", "size": [2, 2], "unlock": {"research": "grain"}, "cost": {"coins": 150, "wood": 4, "bricks": 2}, "upkeep": 30, "terrain": ["coast", "plains", "hill"], "production": {"time": 30, "inputs": {"flour": 1}, "outputs": {"bread": 1}}, "color": "#a0522d", "symbol": "Ä"}
 ]

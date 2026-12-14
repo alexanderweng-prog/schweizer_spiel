@@ -3,7 +3,7 @@ import { createWorld } from './world.js';
 import { attachBuilding, createState } from './game.js';
 import { refresh } from './network.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 // Diese Felder eines Gebäudes gehören in den Spielstand; alles andere wird beim Laden neu berechnet.
 const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'order'];
@@ -18,6 +18,10 @@ export function serialize(game) {
     coins: game.coins,
     nextId: game.nextId,
     unlocked: [...game.unlocked],
+    era: game.era,
+    researchPoints: game.researchPoints,
+    researched: [...game.researched],
+    available: [...game.available],
     discovered: [...game.discovered],
     transports: structuredClone(game.transports),
     stock: structuredClone(game.stock),
@@ -34,7 +38,11 @@ export function deserialize(save, data, world = null) {
   game.time = save.time;
   game.coins = save.coins;
   game.nextId = save.nextId;
-  game.unlocked = [...(save.unlocked || [])];
+  game.unlocked = [...save.unlocked];
+  game.era = save.era;
+  game.researchPoints = save.researchPoints;
+  game.researched = [...save.researched];
+  game.available = [...save.available];
   game.discovered = [...save.discovered];
   game.transports = structuredClone(save.transports);
   for (const [territoryId, goods] of Object.entries(save.stock)) Object.assign(game.stock[territoryId], goods);

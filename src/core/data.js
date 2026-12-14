@@ -9,6 +9,8 @@ export const DATA_FILES = {
   tiers: 'tiers.json',
   rules: 'rules.json',
   transports: 'transports.json',
+  research: 'research.json',
+  eras: 'eras.json',
   mode: 'modes/free.json',
   region: 'regions/home.json',
 };
@@ -24,5 +26,7 @@ export function indexData(raw) {
     buildingById: byId(raw.buildings),
     tierById: byId(raw.tiers),
     transportById: byId(raw.transports),
+    researchById: byId(raw.research),
+    eraById: byId(raw.eras),
   };
 }

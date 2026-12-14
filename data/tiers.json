@@ -8,26 +8,45 @@
     "growInterval": 5,
     "tax": 2,
     "needs": [
-      { "good": "fish", "perResidentPerMinute": 0.05 },
-      { "good": "schnapps", "perResidentPerMinute": 0.033 }
+      {
+        "good": "fish",
+        "perResidentPerMinute": 0.05
+      },
+      {
+        "good": "schnapps",
+        "perResidentPerMinute": 0.033
+      }
     ],
     "upgrade": {
       "to": "tier2",
-      "cost": { "bricks": 2, "boards": 2 }
+      "cost": {
+        "bricks": 2,
+        "boards": 2
+      }
     }
   },
   {
     "id": "tier2",
     "name": "Stufe 2",
-    "placeholder": "Name und eigene Bedürfnisse noch offen; vorerst wie Stufe 1 (Entscheid Etappe 3)",
+    "placeholder": "Name noch offen. Bedürfnisse: wie Stufe 1, dazu Brot (Entscheid Etappe 5); Verbrauchsmengen sind Platzhalter",
     "color": "#c0603a",
     "baseResidents": 10,
     "maxResidents": 20,
     "growInterval": 5,
     "tax": 3,
     "needs": [
-      { "good": "fish", "perResidentPerMinute": 0.05 },
-      { "good": "schnapps", "perResidentPerMinute": 0.033 }
+      {
+        "good": "fish",
+        "perResidentPerMinute": 0.05
+      },
+      {
+        "good": "schnapps",
+        "perResidentPerMinute": 0.033
+      },
+      {
+        "good": "bread",
+        "perResidentPerMinute": 0.033
+      }
     ]
   }
 ]
