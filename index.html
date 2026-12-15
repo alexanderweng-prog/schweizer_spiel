@@ -52,14 +52,17 @@
     .good { color: #8fd694; }
     .bad { color: #ff8a8a; }
     .hint { opacity: 0.75; font-size: 12px; }
-    #research { left: 12px; top: 12px; width: 320px; max-height: calc(100vh - 400px); z-index: 1; overflow-y: auto; }
+    /* Waren am linken Rand, Forschung rechts daneben; ist eines zu, rückt das andere nach. */
+    #side-panels { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; align-items: flex-start; z-index: 1; pointer-events: none; }
+    #side-panels .panel { position: static; pointer-events: auto; }
+    #research { width: 320px; max-height: calc(100vh - 400px); overflow-y: auto; }
     #research h3 { margin: 0 0 6px; }
     #research p { margin: 4px 0; }
     #research ul { list-style: none; padding: 0; margin: 6px 0; }
     #research li { padding: 5px 0; border-top: 1px solid rgba(255,255,255,0.15); }
     #research li button { margin-top: 3px; }
     #research li small { opacity: 0.8; }
-    #goods { left: 344px; top: 12px; z-index: 1; max-height: calc(100vh - 400px); overflow-y: auto; }
+    #goods { max-height: calc(100vh - 400px); overflow-y: auto; }
     #goods h3 { margin: 0 0 6px; }
     #goods table { border-collapse: collapse; }
     #goods td { padding: 1px 8px 1px 0; }
@@ -117,8 +120,10 @@
     <div id="info" class="panel"></div>
     <div id="build-bar" class="panel"></div>
     <div id="building-info" class="panel" hidden></div>
-    <div id="research" class="panel" hidden></div>
-    <div id="goods" class="panel" hidden></div>
+    <div id="side-panels">
+      <div id="goods" class="panel" hidden></div>
+      <div id="research" class="panel" hidden></div>
+    </div>
     <details id="legend-panel" class="panel">
       <summary>Hilfe und Legende (I)</summary>
       <div class="help-tabs"></div>
