@@ -1,14 +1,27 @@
 // Zeichnet Weltkarte, Gebäude und Bauvorschau auf ein Canvas. Enthält keine Spielregeln.
+import { buildingAt } from '../core/game.js';
+import { drawBuilding, drawResource, drawRoad, drawShip, drawTerrainDetail, drawWave, hash, tones } from './sprites.js';
 
 const OUTSIDE_COLOR = '#1b2a38';
 const FOG_COLOR = '#2c4257';
+// Ab dieser Kachelgrösse (Pixel) werden Formen statt einfacher Flächen gezeichnet.
+const DETAIL_ZOOM = 6;
+const INDUSTRY = ['craft', 'industry', 'factories'];
 const MARKER = { notConnected: '#e63946', idle: '#f4a261', ready: '#ffd166', paused: '#b0b0b0', fire: '#ff5400', animals: '#6d4c41' };
 
 export function createMapRenderer(canvas, data) {
   const ctx = canvas.getContext('2d');
   const fogImage = document.createElement('canvas');
+  const headings = new WeakMap(); // letzte Fahrtrichtung je Schiff (nur Darstellung)
   const terrainColor = Object.fromEntries(data.terrain.map((t) => [t.id, t.color]));
   const resourceColor = Object.fromEntries(data.resources.map((r) => [r.id, r.color]));
+  const resourceLook = Object.fromEntries(data.resources.map((r) => [r.id, r.look]));
+  // Wasser bleibt einfarbig, sonst zeichnen sich die Gebietsgrenzen im Meer ab.
+  const terrainTones = Object.fromEntries(data.terrain.map((t) => [t.id, t.water ? Array(4).fill(t.color) : tones(t.color)]));
+  // Gebäudeform aus den Daten ableiten: Häuser, Felder, Betriebe mit Schornstein, Hafen und Lager.
+  const lookOf = (type) =>
+    type.look ||
+    (type.category === 'farm' ? 'field' : INDUSTRY.includes(type.category) ? 'industry' : type.harbor || type.dock || type.storage ? 'harbor' : 'plain');
 
   // Canvas an Fenstergrösse und Pixeldichte anpassen.
   function resize() {
@@ -56,7 +69,16 @@ export function createMapRenderer(canvas, data) {
     const top = Math.floor(camera.y - view.height / 2 / zoom);
     const right = Math.ceil(camera.x + view.width / 2 / zoom);
     const bottom = Math.ceil(camera.y + view.height / 2 / zoom);
-    const resourceInset = zoom >= 6 ? 0.2 : 0;
+    const detail = zoom >= DETAIL_ZOOM;
+
+    if (detail) {
+      for (let wy = Math.max(0, top); wy < Math.min(world.height, bottom); wy++) {
+        for (let wx = Math.max(0, left); wx < Math.min(world.width, right); wx++) {
+          const r = hash(wx, wy, 5);
+          if (r < 0.04) drawWave(ctx, sx(wx), sy(wy), zoom, r * 3);
+        }
+      }
+    }
 
     for (const t of world.territories) {
       // Unentdeckte Gebiete sind nicht zu sehen (dort liegt offenes Meer).
@@ -64,9 +86,18 @@ export function createMapRenderer(canvas, data) {
       for (let ly = Math.max(0, top - t.y); ly < Math.min(t.height, bottom - t.y); ly++) {
         for (let lx = Math.max(0, left - t.x); lx < Math.min(t.width, right - t.x); lx++) {
           const i = ly * t.width + lx;
-          rect(t.x + lx, t.y + ly, 0, terrainColor[t.terrain[i]]);
+          const wx = t.x + lx;
+          const wy = t.y + ly;
+          const terrain = t.terrain[i];
+          rect(wx, wy, 0, terrainTones[terrain][Math.floor(hash(wx, wy) * 4)]);
           const res = t.resource[i];
-          if (res) rect(t.x + lx, t.y + ly, resourceInset, resourceColor[res]);
+          if (!detail) {
+            if (res) rect(wx, wy, 0, resourceColor[res]);
+          } else if (res) {
+            drawResource(ctx, resourceLook[res], resourceColor[res], sx(wx), sy(wy), zoom, wx, wy);
+          } else {
+            drawTerrainDetail(ctx, terrain, sx(wx), sy(wy), zoom, wx, wy);
+          }
         }
       }
     }
@@ -78,17 +109,26 @@ export function createMapRenderer(canvas, data) {
       if (b.x + b.w < left || b.x > right || b.y + b.h < top || b.y > bottom) continue;
       const type = data.buildingById[b.type];
       if (type.road) {
-        rect(b.x, b.y, 0, type.color);
+        if (!detail) rect(b.x, b.y, 0, type.color);
+        else drawRoad(ctx, type.color, sx(b.x), sy(b.y), zoom, roadLinks(b));
         continue;
       }
+      const marker = ui.markers.get(b);
       // Häuser wechseln ihr Aussehen mit dem Zeitalter.
       const houseColor = b.tier && (data.eraById[game.era].houseColors?.[b.tier] || data.tierById[b.tier].color);
-      rect(b.x, b.y, 0.06, houseColor || type.color, b.w, b.h);
-      if (type.symbol && zoom >= 8) {
+      if (!detail) {
+        rect(b.x, b.y, 0.06, houseColor || type.color, b.w, b.h);
+      } else {
+        const kind = houseColor ? 'house' : lookOf(type);
+        const smoke = kind === 'industry' && !marker && !b.paused ? (game.time / 3 + b.id * 0.37) % 1 : 0;
+        drawBuilding(ctx, kind, houseColor || type.color, sx(b.x), sy(b.y), b.w * zoom, b.h * zoom, zoom, smoke);
+      }
+      if (type.symbol && zoom >= 8 && !houseColor) {
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.fillText(type.symbol, sx(b.x + b.w / 2) + 1, sy(b.y + b.h / 2) + 1);
         ctx.fillStyle = '#fff';
         ctx.fillText(type.symbol, sx(b.x + b.w / 2), sy(b.y + b.h / 2));
       }
-      const marker = ui.markers.get(b);
       if (marker === 'fire' || marker === 'animals') rect(b.x, b.y, 0, marker === 'fire' ? 'rgba(255,84,0,0.6)' : 'rgba(109,76,65,0.6)', b.w, b.h);
       if (marker) rect(b.x + b.w - 0.42, b.y + 0.08, 0, MARKER[marker], 0.34, 0.34);
     }
@@ -138,6 +178,12 @@ export function createMapRenderer(canvas, data) {
       outline(ui.hover.x, ui.hover.y, '#ffffff', 2);
     }
 
+    // Weg verbindet sich mit benachbarten Wegen und Gebäuden.
+    function roadLinks(b) {
+      const at = (dx, dy) => !!buildingAt(game, b.x + dx, b.y + dy);
+      return { left: at(-1, 0), right: at(1, 0), up: at(0, -1), down: at(0, 1) };
+    }
+
     function drawTransports() {
       const selected = ui.selectedTransport;
       if (selected?.path.length) {
@@ -150,16 +196,12 @@ export function createMapRenderer(canvas, data) {
         ctx.stroke();
         ctx.setLineDash([]);
       }
-      const radius = Math.max(4, zoom * 0.6);
       for (const t of game.transports) {
         const type = data.transportById[t.type];
-        ctx.fillStyle = type.color || '#8d5524';
-        ctx.strokeStyle = t === selected ? '#ffffff' : '#000000';
-        ctx.lineWidth = t === selected ? 3 : 1;
-        ctx.beginPath();
-        ctx.ellipse(sx(t.x), sy(t.y), radius * (type.capacity > 40 ? 1.4 : 1), radius * 0.7, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        const length = Math.max(10, zoom * (type.capacity > 40 ? 2 : 1.5));
+        const next = t.path[0];
+        if (next) headings.set(t, Math.atan2(next.y + 0.5 - t.y, next.x + 0.5 - t.x));
+        drawShip(ctx, type.color || '#f1e3c6', sx(t.x), sy(t.y), length, headings.get(t) || 0, !!next, t === selected);
       }
     }
 
@@ -185,7 +227,7 @@ export function createMapRenderer(canvas, data) {
     }
 
     function drawGrid(x0, y0, x1, y1) {
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.07)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let x = x0; x <= x1; x++) {

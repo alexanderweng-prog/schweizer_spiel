@@ -242,7 +242,7 @@ const SECTIONS = {
     const map = [
       ['#2c4257', 'Nebel (unerforscht)'],
       ['#7b2cbf', 'Händler'],
-      ['#f1e3c6', 'Schiff (gewählt: gestrichelter Fahrweg)'],
+      ['#f1e3c6', 'Schiff: Bug zeigt die Fahrtrichtung, weisse Spur beim Fahren (gewählt: gestrichelter Fahrweg)'],
       ['rgba(80, 220, 120, 0.8)', 'Bauvorschau: hier möglich'],
       ['rgba(230, 57, 70, 0.8)', 'Bauvorschau: nicht möglich'],
       ['rgba(255, 209, 102, 0.6)', 'Kopierbereich'],
@@ -255,6 +255,8 @@ const SECTIONS = {
       group('Vorkommen', data.resources.map((r) => [r.color, r.name])) +
       group('Wohnhäuser (Farben im ersten Zeitalter; sie ändern sich mit jedem Zeitalter)', data.tiers.map((t) => [t.color, t.name])) +
       group('Zustand von Gebäuden', states) +
+      '<p>Formen ab mittlerem Zoom: Wohnhäuser mit Satteldach, Felder mit Reihen und Scheune, Betriebe mit heller Dachkante. ' +
+      'Werkstätten und Fabriken haben einen Schornstein; Rauch heisst: der Betrieb läuft.</p>' +
       group('Karte', map) +
       '<h4>Pfeile bei Waren</h4><p><span class="good">▲ +2.0/min</span> Vorrat steigt · <span class="bad">▼ -1.5/min</span> Vorrat fällt · → gleichbleibend</p>'
     );

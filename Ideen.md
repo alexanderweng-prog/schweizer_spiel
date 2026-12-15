@@ -15,6 +15,10 @@ Grafikstil ist ein offener Punkt (Spielkonzept Abschnitt 13). Die Darstellung st
 | 3 | Isometrie (schräge Ansicht wie Anno) | gross | Koordinatenumrechnung, Klick-Erkennung, Zeichenreihenfolge, Kamera neu; alle Grafiken schräg. Lohnt sich nur mit gezeichneten Grafiken. |
 | 4 | 3D | sehr gross | Bräuchte ein 3D-Framework (z. B. three.js). Widerspricht der Regel «keine schweren Frameworks». |
 
+**Stufe 1 umgesetzt** (src/render/sprites.js): Farbtöne je Kachel, Bäume, Ackerfurchen, Fische, Gestein, Gipfel, Wellen,
+Satteldächer, Felder mit Scheune, Schornsteine mit Rauch, verbundene Wege, Schiffe mit Bug und Kielwasser.
+Die Formen erscheinen ab Zoom 6 Pixel je Kachel, darunter bleiben einfache Flächen.
+
 Zusätzlich, unabhängig vom Stil: Animationen (Rauch über Betrieben, Wellen, Kielwasser, sichtbare Träger auf Wegen).
 
 Offene Frage: Wer zeichnet die Grafiken? Davon hängt die Wahl zwischen Pixel, Vektor und Isometrie ab.
@@ -143,8 +147,11 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Aus dem Gebäudefenster führt noch kein Knopf direkt zur passenden Kette in der Hilfe.
 
 ### Grafik
-- Stufe-4- und Stufe-5-Häuser (Handwerker, Ingenieure) unterscheiden sich nur durch die Farbe.
-- Gebäude sind farbige Rechtecke mit Buchstaben (siehe Abschnitt Grafik).
+- Häuser aller Stufen haben dieselbe Form (Satteldach); die Stufe zeigt nur die Farbe.
+- Betriebe sind weiter Rechtecke mit Buchstaben, nur mit Dachkante und Schornstein. Eigene Formen je Gebäude fehlen.
+- Die Küste ist kantig (Kachel für Kachel), es gibt keine weichen Uferlinien oder Brandung.
+- Rauch und Wellen bewegen sich nur, wenn das Spiel läuft; Wellen sind fest, nicht animiert.
+- Wege sind schmale Bänder; Kreuzungen und Anschlüsse an Gebäude sind einfache Rechtecke.
 
 ### Spielbalance
 - Forschung auf 25 % verlangsamt (Schreibstube 1 Punkt alle 120 s). Jede Schreibstube zählt weiter voll; mit vielen Schreibstuben bleibt die Forschung schnell. Nicht durchgespielt.
