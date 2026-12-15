@@ -7,6 +7,7 @@ const TABS = [
   ['start', 'Spielablauf'],
   ['tiers', 'Bevölkerung'],
   ['chains', 'Produktionsketten'],
+  ['research', 'Forschung'],
   ['goods', 'Waren'],
   ['buildings', 'Gebäude'],
   ['legend', 'Legende'],
@@ -65,41 +66,79 @@ function chainHtml(data, nodes) {
 const SECTIONS = {
   start: (data) => {
     const harbor = data.buildings.find((b) => b.harbor);
+    const study = data.buildings.find((b) => b.production?.research);
+    const fixed = harbor.residents ? `${harbor.residents.count} ${data.tierById[harbor.residents.tier].name}` : 'Bewohner';
     return `
       <h4>Ziel</h4>
       <p>Baue eine Siedlung auf, versorge die Bewohner mit Waren und lass sie aufsteigen. Höhere Stufen zahlen mehr Steuern
       und schalten neue Betriebe frei. Später besiedelst du weitere Inseln und verbindest sie mit Schiffen.</p>
       <h4>1. Der Anfang</h4>
       <p>Du startest mit einem <b>${harbor.name}</b> an der Küste und einem Boot. Der ${harbor.name} ist Lager und bringt
-      ${harbor.residents ? `${harbor.residents.count} ${data.tierById[harbor.residents.tier].name}` : 'Bewohner'} als feste Arbeitskräfte.</p>
-      <h4>2. Wege</h4>
-      <p>Jedes Gebäude braucht eine Wegverbindung zu einem Hafen oder Lager. Wege baust du durch Ziehen.
-      Ein rotes Viereck auf einem Gebäude heisst: keine Verbindung.</p>
+      ${fixed} als feste Arbeitskräfte; sie zahlen Steuern, brauchen aber keine Waren. Pro Insel gibt es genau einen ${harbor.name}.</p>
+      <h4>2. Wege, Lager, Anlegestellen</h4>
+      <p>Jedes Gebäude braucht eine Wegverbindung zum ${harbor.name} oder zu einem Lager. Wege baust du durch Ziehen.
+      Ein rotes Viereck auf einem Gebäude heisst: keine Verbindung. Lager erhöhen die Lagerkapazität der Insel und verbinden Wege;
+      alle Lager einer Insel teilen sich einen Vorrat. Anlegestellen an der Küste sind zusätzliche Anlegeplätze für Schiffe.</p>
       <h4>3. Wohnhäuser und Bedürfnisse</h4>
       <p>Wohnhäuser bringen Bewohner. Sie zahlen Steuern und arbeiten in den Betrieben. Jedes erfüllte Bedürfnis
       (siehe «Bevölkerung») lässt mehr Bewohner einziehen. Fehlen Waren, ziehen Bewohner aus.</p>
       <h4>4. Betriebe und Arbeitskräfte</h4>
       <p>Betriebe stellen Waren her und kosten Unterhalt (Münzen pro Minute). Sie brauchen Arbeitskräfte einer bestimmten Stufe
       auf derselben Insel. Fehlen Leute, arbeiten alle Betriebe dieser Stufe langsamer. Rohstoffbetriebe brauchen ein Vorkommen
-      in Reichweite; die Vorschau zeigt den Kreis. Betriebe lassen sich stilllegen, dann kosten sie weniger.
-      Die Übersicht «Waren» (G) zeigt Vorrat und Arbeitskräfte.</p>
-      <h4>5. Aufsteigen</h4>
+      in Reichweite; die Vorschau zeigt den Kreis. Betriebe lassen sich stilllegen, dann kosten sie weniger Unterhalt.
+      Welche Betriebe zusammengehören, zeigt der Reiter «Produktionsketten».</p>
+      <h4>5. Überblick behalten</h4>
+      <p><b>Gebäudefenster</b> (Gebäude anklicken): Status, Arbeitskräfte und die <b>Leistung pro Minute</b>, einmal bei vollem Betrieb
+      und einmal, was der Betrieb gerade schafft.<br>
+      <b>Waren (G)</b>: Vorrat der Insel in der Bildmitte und Arbeitskräfte je Stufe. Der Pfeil neben jeder Ware zeigt, ob der Vorrat
+      steigt (▲ grün) oder fällt (▼ rot), gemessen über die letzte Minute. Die Kopfzeile zeigt dasselbe für das Baumaterial.<br>
+      <b>Kopieren (C)</b>: Gebäude anklicken oder ein Rechteck ziehen, dann den Bauplan beliebig oft setzen. R dreht ihn.</p>
+      <h4>6. Aufsteigen</h4>
       <p>Sind alle Bedürfnisse eines Hauses erfüllt, erscheint ein gelbes Viereck. Haus anklicken und «Aufsteigen» wählen.
       Der Aufstieg kostet Baumaterial und braucht teils eine Forschung.</p>
-      <h4>6. Forschung und Zeitalter</h4>
-      <p>Die Schreibstube macht aus Holz Forschungspunkte. Mit den Punkten schaltest du im Fenster «Forschung» (T) neue Gebäude frei.
-      Eine Forschung wird erst ab einer Einwohnerzahl verfügbar. Teure Forschungen führen ins nächste Zeitalter.</p>
-      <h4>7. Schiffe und neue Inseln</h4>
+      <h4>7. Forschung und Zeitalter</h4>
+      <p>Die ${study.name} macht aus ${goodName(data, Object.keys(study.production.inputs)[0])} Forschungspunkte
+      (${study.production.research} Punkt alle ${study.production.time} s; mehrere ${study.name}n forschen schneller).
+      Mit den Punkten schaltest du im Fenster «Forschung» (T) neue Gebäude frei. Eine Forschung wird erst ab einer Einwohnerzahl
+      verfügbar. Teure Forschungen führen ins nächste Zeitalter. Übersicht im Reiter «Forschung».</p>
+      <h4>8. Schiffe und neue Inseln</h4>
       <p>Schiff anklicken, dann Rechtsklick aufs Meer: Das Schiff fährt dorthin und lichtet den Nebel. Inseln in Sichtweite
-      werden entdeckt. Waren lädst du im Schiffsfenster, wenn das Schiff an Hafen oder Anlegestelle liegt.
-      Für eine neue Insel Baumaterial laden, hinfahren und im Schiffsfenster «Hafen hier bauen» wählen.
-      Jede Insel hat ihren eigenen Vorrat. Handelsrouten (U) bringen Waren selbständig hin und her: Route anlegen, Halte und Ladeanweisungen festlegen, Schiffe zuteilen, starten. Schiffe haben Namen, die du im Schiffsfenster ändern kannst.
-      Der Händler (lila Feld) kauft und verkauft Waren. Anlegestellen an der Küste verkürzen die Wege.</p>
-      <h4>8. Ereignisse</h4>
+      werden entdeckt. Waren lädst du im Schiffsfenster, wenn das Schiff am ${harbor.name} oder an einer Anlegestelle liegt.
+      Für eine neue Insel Baumaterial laden, hinfahren und im Schiffsfenster «${harbor.name} hier bauen» wählen.
+      Jede Insel hat ihren eigenen Vorrat. Der Händler (lila Feld) kauft und verkauft Waren.
+      Weitere Schiffe baut die Werft. Jedes Schiff hat einen Namen, den du im Schiffsfenster ändern kannst.</p>
+      <h4>9. Handelsrouten</h4>
+      <p>Im Fenster «Handelsrouten» (U): «Neue Route», Halte hinzufügen (mindestens zwei), je Halt festlegen, welche Ware
+      geladen («laden bis» Menge) oder entladen wird, Schiffe zuteilen und «Route starten». Eine Route kann mehrere Schiffe haben.
+      Zuteilen geht auch im Schiffsfenster. Ein Rechtsklick-Fahrbefehl nimmt ein Schiff aus seiner Route.</p>
+      <h4>10. Ereignisse</h4>
       <p>Je nach Schwierigkeit kommen Sturm, Missernte, wilde Tiere und Brände. Ein Jäger in der Nähe schützt vor wilden Tieren,
       eine Feuerwache löscht Brände. Bei «Friedlich» gibt es keine Ereignisse.</p>
+      <h4>11. Speichern</h4>
+      <p>Das Spiel speichert automatisch alle 30 s und beim Schliessen im Browser. «Export» lädt den Spielstand als Datei herunter,
+      «Import» lädt ihn wieder. Derselbe Seed ergibt immer dieselbe Karte.</p>
       <p class="hint">Alle Mengen, Preise und Zeiten sind vorläufig.</p>`;
   },
+
+  research: (data) =>
+    data.eras
+      .map((era) => {
+        const rows = data.research
+          .filter((r) => r.era === era.id)
+          .map((r) => {
+            const unlocks = data.buildings.filter((b) => b.unlock?.research === r.id).map((b) => b.name);
+            if (r.advanceEra) unlocks.push(`Zeitalter ${data.eraById[r.advanceEra].name}`);
+            const tierNeeds = data.tiers.filter((t) => t.upgrade?.research === r.id).map((t) => `Aufstieg ${t.name} → ${data.tierById[t.upgrade.to].name}`);
+            const requires = r.requires.map((id) => data.researchById[id].name);
+            return (
+              `<tr><td><b>${r.name}</b><br><small>${r.points} Punkte · ab ${r.residents} Einwohnern</small></td>` +
+              `<td>${list([...unlocks, ...tierNeeds])}${requires.length ? `<br><small>braucht: ${requires.join(', ')}</small>` : ''}</td></tr>`
+            );
+          })
+          .join('');
+        return rows ? `<h4>${era.name}</h4><table class="help-table">${rows}</table>` : '';
+      })
+      .join(''),
 
   tiers: (data) =>
     data.tiers
@@ -174,25 +213,48 @@ const SECTIONS = {
           .join('');
         return `<h4>${c.name}</h4><table class="help-table">${rows}</table>`;
       })
-      .join(''),
+      .join('') +
+    '<h4>Schiffe</h4><table class="help-table">' +
+    data.transports
+      .map(
+        (t) =>
+          `<tr><td><b>${t.name}</b></td><td>Ladung ${t.capacity} · ${t.speed} Kacheln/s · Sicht ${t.sight}` +
+          `${t.cost ? ` · in der Werft: ${formatCost(data, t.cost)}, ${t.buildTime} s` : ' · Startschiff'}</td></tr>`,
+      )
+      .join('') +
+    '</table>',
 
   legend: (data) => {
-    const items = [
-      ...data.terrain.map((t) => [t.color, t.name]),
-      ...data.resources.map((r) => [r.color, r.name]),
+    const group = (title, items) =>
+      `<h4>${title}</h4><ul class="legend">` +
+      items.map(([color, name]) => `<li><span class="swatch" style="background:${color}"></span>${name}</li>`).join('') +
+      '</ul>';
+    const states = [
       ['#e63946', 'Keine Wegverbindung'],
       ['#f4a261', 'Stillstand (fehlende Zutaten, Lager voll, keine Arbeitskräfte)'],
       ['#ffd166', 'Aufstieg möglich'],
       ['#b0b0b0', 'Stillgelegt'],
-      ['#7b2cbf', 'Händler'],
-      ['#ff5400', 'Brand'],
-      ['#6d4c41', 'Wilde Tiere'],
+      ['#ff5400', 'Brand (ganzes Gebäude eingefärbt)'],
+      ['#6d4c41', 'Wilde Tiere (ganzes Gebäude eingefärbt)'],
+    ];
+    const map = [
       ['#2c4257', 'Nebel (unerforscht)'],
+      ['#7b2cbf', 'Händler'],
+      ['#f1e3c6', 'Schiff (gewählt: gestrichelter Fahrweg)'],
+      ['rgba(80, 220, 120, 0.8)', 'Bauvorschau: hier möglich'],
+      ['rgba(230, 57, 70, 0.8)', 'Bauvorschau: nicht möglich'],
+      ['rgba(255, 209, 102, 0.6)', 'Kopierbereich'],
+      ['#ffffff', 'Weisser Rahmen: gewählt; weisser Kreis: Reichweite'],
+      ['rgba(60, 70, 90, 0.9)', 'Dunkler Schleier: Sturm'],
+      ['rgba(150, 120, 40, 0.6)', 'Brauner Schleier: Missernte'],
     ];
     return (
-      '<ul class="legend">' +
-      items.map(([color, name]) => `<li><span class="swatch" style="background:${color}"></span>${name}</li>`).join('') +
-      '</ul><p class="hint">Die kleinen Vierecke oben rechts auf Gebäuden zeigen den Zustand.</p>'
+      group('Gelände', data.terrain.map((t) => [t.color, t.name])) +
+      group('Vorkommen', data.resources.map((r) => [r.color, r.name])) +
+      group('Wohnhäuser (Farben im ersten Zeitalter; sie ändern sich mit jedem Zeitalter)', data.tiers.map((t) => [t.color, t.name])) +
+      group('Zustand von Gebäuden', states) +
+      group('Karte', map) +
+      '<h4>Pfeile bei Waren</h4><p><span class="good">▲ +2.0/min</span> Vorrat steigt · <span class="bad">▼ -1.5/min</span> Vorrat fällt · → gleichbleibend</p>'
     );
   },
 
@@ -202,7 +264,8 @@ const SECTIONS = {
       <tr><td>Ziehen</td><td>Wege bauen</td></tr>
       <tr><td>Rechts ziehen, WASD</td><td>Karte verschieben</td></tr>
       <tr><td>Mausrad, + / −</td><td>zoomen</td></tr>
-      <tr><td>Rechtsklick, Esc</td><td>abbrechen; bei gewähltem Schiff: dorthin fahren</td></tr>
+      <tr><td>Rechtsklick, Esc</td><td>abbrechen; bei gewähltem Schiff: dorthin fahren (nimmt es aus seiner Route)</td></tr>
+      <tr><td>Rechtsklick auf eigene Insel</td><td>gewähltes Schiff fährt zum nächsten Hafen oder zur nächsten Anlegestelle</td></tr>
       <tr><td>Q / E, Ziffern</td><td>Baukategorie wechseln, Gebäude wählen</td></tr>
       <tr><td>R</td><td>Gebäude oder Bauplan drehen</td></tr>
       <tr><td>X</td><td>Abreissen</td></tr>
@@ -214,6 +277,8 @@ const SECTIONS = {
       <tr><td>H</td><td>zum Hafen</td></tr>
       <tr><td>I</td><td>diese Hilfe</td></tr>
       <tr><td>F</td><td>speichern (automatisch alle 30 s und beim Schliessen)</td></tr>
+      <tr><td>N</td><td>neue Karte (fragt nach)</td></tr>
+      <tr><td>Enter im Feld «Seed»</td><td>Karte zu diesem Seed starten</td></tr>
     </table>`,
 };
 
