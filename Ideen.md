@@ -83,7 +83,9 @@ Lange Ketten: Schokolade (Milch + importierter Kakao), Uhren (Metall → Zahnrä
 5. Abnehmer der Luxusgüter auf der Seekarte.
 6. Später: Sprachregionen, Passausbau, Winter, Wasserkraft, Sonderereignisse, spielbare Nachbarländer.
 
-**Noch offen** (vor Schritt 1 will der Nutzer weitere Fragen klären):
+**Noch offen** (vor Schritt 1 klären; der Nutzer will das später tun):
+- Kette Schritt 1: Kühe → Milch → Käse, oder mit Alp (Kühe auf der Alp, Käserei im Tal)?
+- Markt Rheintor: Welche Waren verkauft und kauft Deutschland (Preise als Platzhalter)?
 - Wer verbraucht Schokolade, Käse, Wein auf der Seekarte (Ingenieure, Stufe 6, nur Verkauf)?
 - Ein Käse oder mehrere? Ein Wein oder Merlot extra? Was sind «französische» und «italienische Waren»?
 - Welche Landesteile verbinden die drei Pässe? Ab welchem Zeitalter passen Schokolade, Uhren, Maschinen? (Recherche mit Quellen)
