@@ -149,7 +149,8 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
 ### Grafik
 - Häuser aller Stufen haben dieselbe Form (Satteldach); die Stufe zeigt nur die Farbe.
-- Eigene Formen haben bisher: Mühle, Minen, Gruben, Fischer, Holzfäller, Sägewerk, Brauerei, Mälzerei, Brennerei, Lager, Hafen, Werft, Feuerwache, Schreibstube (src/render/buildingShapes.js). Alle übrigen Betriebe (z. B. Bäckerei, Giesserei, Schmiede, Fabriken der Industrialisierung) sind weiter Rechtecke mit Buchstaben, Dachkante und Schornstein.
+- Eigene Formen haben alle Gebäude ausser: Ziegelei, Münzprägerei, Metzgerei, Jäger, Anlegestelle (Rechteck mit Buchstaben) sowie die Höfe (Kartoffel, Weizen, Hopfen, Schweine, Schafe), die alle als Feld mit Scheune erscheinen. Schweine- und Schaffarm sehen also aus wie Äcker.
+- Mehrere Fabriken teilen dieselbe Halle (Sheddach) und unterscheiden sich nur durch das kleine Zeichen im Hof; Messinghütte und Goldschmelze nur durch die Farbe der Barren.
 - Minen sehen alle gleich aus; nur die Farbe der Ladung in der Lore unterscheidet das Erz, und die ist klein.
 - Die Mälzerei hat dieselbe Form wie die Brauerei.
 - Gedrehte rechteckige Gebäude zeichnen ihre Form einfach gestreckt, nicht gedreht.

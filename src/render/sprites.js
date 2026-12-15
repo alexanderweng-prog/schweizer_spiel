@@ -30,6 +30,23 @@ export function circle(ctx, x, y, r, color) {
   ctx.fill();
 }
 
+export const line = (ctx, color, width, points) => {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  points.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+  ctx.stroke();
+};
+
+// Boden des Grundstücks (heller Platz) mit Rand
+export function yard(ctx, color, x, y, w, h, s) {
+  ctx.fillStyle = shade(color, 0.55);
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = shade(color, -0.3);
+  ctx.lineWidth = Math.max(1, s * 0.04);
+  ctx.strokeRect(x, y, w, h);
+}
+
 // Geländeform: Gipfel im Gebirge, Buckel am Hang, Wellen auf dem See.
 export function drawTerrainDetail(ctx, terrain, x, y, s, tx, ty) {
   const r = hash(tx, ty, 1);

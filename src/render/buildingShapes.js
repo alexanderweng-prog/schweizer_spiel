@@ -1,27 +1,11 @@
 // Eigene Formen für die wichtigsten Gebäude (Feld `look` in data/buildings.json), nur mit Canvas-Befehlen.
 // (x, y) linke obere Ecke in Pixeln, w/h Grösse in Pixeln, s Kachelgrösse, phase 0..1 für Bewegung (0 = steht still).
-import { circle, gableRoof, shade } from './sprites.js';
+import { circle, gableRoof, line, shade, yard } from './sprites.js';
+import { FACTORY_SHAPES } from './factoryShapes.js';
 
 const WOOD = '#8b5a2b';
 const PLANK = '#b08250';
 const DARK = 'rgba(0,0,0,0.55)';
-
-const line = (ctx, color, width, points) => {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.beginPath();
-  points.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
-  ctx.stroke();
-};
-
-// Boden des Grundstücks (heller Platz) mit Rand
-function yard(ctx, color, x, y, w, h, s) {
-  ctx.fillStyle = shade(color, 0.55);
-  ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = shade(color, -0.3);
-  ctx.lineWidth = Math.max(1, s * 0.04);
-  ctx.strokeRect(x, y, w, h);
-}
 
 // Holzstapel: Stammenden mit Jahresringen
 function logs(ctx, x, y, s, count) {
@@ -61,6 +45,7 @@ function crate(ctx, x, y, size, s) {
 }
 
 const SHAPES = {
+  ...FACTORY_SHAPES,
   // Windmühle: runder Turm, vier Flügel (drehen sich, solange gemahlen wird)
   mill(ctx, color, x, y, w, h, s, phase) {
     yard(ctx, '#a89f80', x, y, w, h, s);

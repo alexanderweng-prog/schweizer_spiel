@@ -258,7 +258,8 @@ const SECTIONS = {
       '<p>Formen ab mittlerem Zoom: Wohnhäuser mit Satteldach, Felder mit Reihen und Scheune, Betriebe mit heller Dachkante. ' +
       'Werkstätten und Fabriken haben einen Schornstein; Rauch heisst: der Betrieb läuft. ' +
       'Wichtige Gebäude haben eine eigene Form (Mühle mit Flügeln, Mine mit Stollen, Grube, Fischer mit Steg, Holzfäller mit Holzstapel, ' +
-      'Sägewerk, Brauerei mit Fässern, Brennerei mit Kessel, Lager mit Kisten, Hafen mit Kran, Werft, Feuerwache, Schreibstube); ' +
+      'Sägewerk, Brauerei mit Fässern, Brennerei mit Kessel, Lager mit Kisten, Hafen mit Kran, Werft, Feuerwache, Schreibstube, Bäckerei mit Ofen, Giesserei mit Tiegel, Schmiede mit Amboss). ' +
+      'Fabriken sind Hallen mit Sägezahndach; ein Zeichen im Hof zeigt, was sie herstellen (Zahnrad, Fenster, Stoffballen, Glühbirne, Uhr …); ' +
       'ihr Kürzel steht klein oben links. Drehende Flügel und Sägen zeigen: der Betrieb läuft.</p>' +
       group('Karte', map) +
       '<h4>Pfeile bei Waren</h4><p><span class="good">▲ +2.0/min</span> Vorrat steigt · <span class="bad">▼ -1.5/min</span> Vorrat fällt · → gleichbleibend</p>'
