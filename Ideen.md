@@ -54,12 +54,39 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 
 ## Bekannte Schwächen
 
-- **Kopieren:** Kopierte Häuser sind wieder Stufe 1. Das ist gewollt, sonst liesse sich der Aufstieg umgehen.
-- **Bauleiste:**
-  - Die gewählte Kategorie wird nicht gespeichert.
-  - Die Kategorie «Werkstoffe» nähert sich der Grenze von 10 Gebäuden.
-- **Stufe 4:** Handwerker-Häuser unterscheiden sich nur durch die Farbe.
-- **Lange Fahrten** auf der grossen Karte; Anlegestellen verkürzen sie etwas.
-- **Neu besiedelte Inseln:** Sie haben nur die 10 Bauern des Hafens als Arbeitskräfte.
-- **Tests:** Hafenbewohner und Arbeitskräfte sind in den meisten Tests abgeschaltet (tests/helpers.js).
-- **Hafen:** Er ist 2×2 wie das alte Lager (wegen der Testkarten). Grösse, Kosten und Bewohnerzahl sind Platzhalter.
+Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
+
+### Nebel
+- Die Ränder sind eckig (Felder zu 8×8 Kacheln, `fogCell` in data/rules.json). Feinere Felder machen den Spielstand grösser.
+- Der Nebel kehrt nicht zurück, wenn ein Schiff wegfährt. Erkundetes Meer bleibt immer offen.
+- Eine unentdeckte Insel liegt als rechteckiger Nebelblock im offenen Meer und verrät so ihre Lage.
+
+### Hafen, Lager, Anlegestellen
+- Der Hafen ist 2×2 wie das alte Lager (wegen der Testkarten). Grösse, Kosten und Bewohnerzahl (10 Bauern) sind Platzhalter.
+- Neu besiedelte Inseln haben zuerst nur die 10 Bauern des Hafens als Arbeitskräfte.
+- Laden und Entladen geschieht sofort, eine Ladezeit gibt es nicht.
+
+### Schiffe und Karte
+- Die Fahrten auf der grossen Karte sind lang (Startboot quer über die Karte etwa 2 Minuten bei 1×, geschätzt). Anlegestellen verkürzen sie nur etwas.
+
+### Bauleiste und Bedienung
+- Die gewählte Kategorie wird nicht gespeichert.
+- Die Kategorie «Werkstoffe» nähert sich der Grenze von 10 Gebäuden.
+- Kopierte Häuser sind wieder Stufe 1. Das ist gewollt, sonst liesse sich der Aufstieg umgehen; trotzdem im Blick behalten.
+
+### Grafik
+- Stufe-4-Häuser (Handwerker) unterscheiden sich nur durch die Farbe.
+- Gebäude sind farbige Rechtecke mit Buchstaben (siehe Abschnitt Grafik).
+
+### Spielbalance
+- Alle Mengen, Preise, Zeiten, Arbeitskräfte und Forschungskosten sind Platzhalter.
+- Niemand hat das Spiel bis zur Industrialisierung durchgespielt. Ob der Weg dorthin zu lang oder zu kurz ist, ist unbekannt.
+- Mit den Arbeitskräften ist der Spielbeginn härter geworden. Der Hafen mildert das, aber das ist nicht durchgespielt.
+
+### Tests und Prüfung
+- Hafenbewohner und Arbeitskräfte sind in den meisten Tests abgeschaltet (tests/helpers.js). Das Zusammenspiel prüfen nur tests/workforce.test.js und tests/harbor.test.js.
+- Im Browser nur kurz geprüft (nicht durchgespielt):
+  - Arbeitskräfte mit verbundenen Häusern.
+  - Anlegestellen und Besiedeln mit dem Hafen.
+  - Aufdecken des Nebels während der Fahrt.
+  - Gesamtkosten in der Kopiervorschau.

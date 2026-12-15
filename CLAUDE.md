@@ -12,6 +12,7 @@ Zu Beginn jeder Sitzung zuerst `Spielkonzept.md` vollständig lesen. Gesammelte,
 - Historische Fakten und Jahreszahlen nie aus dem Gedächtnis ergänzen. Offene Punkte (Abschnitt 13) nicht eigenmächtig entscheiden, sondern nachfragen.
 - Bei Unklarheiten nachfragen statt raten.
 - Kommunikation mit dem Nutzer auf Deutsch, ohne Floskeln.
+- Schwächen immer festhalten: Jede Schwäche, die bei einer Arbeit auffällt oder dem Nutzer gemeldet wird, sofort in `Ideen.md` unter «Bekannte Schwächen» eintragen. Behobene Punkte dort streichen. So bleibt sichtbar, was offen ist, auch wenn die Arbeit woanders weitergeht.
 
 ## Getroffene Entscheide
 
