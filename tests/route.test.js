@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { placeBuilding, setPaused, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { sendTransport } from '../src/core/transport.js';
-import { loadGood } from '../src/core/trade.js';
-import { addStop, assignTransport, createRoute, deleteRoute, removeStop, setOrder, setRouteActive } from '../src/core/route.js';
+import { loadGood, setReserve } from '../src/core/trade.js';
+import { addStop, assignTransport, createRoute, deleteRoute, moveStop, removeStop, setOrder, setRouteActive } from '../src/core/route.js';
 import { orderTransport } from '../src/core/shipyard.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { loadData } from './helpers.js';
@@ -180,4 +180,27 @@ test('Alter Spielstand (Version 9): Route am Schiff wird zur eigenen Route', () 
   assert.equal(loaded.transports[0].routeId, loaded.routes[0].id);
   assert.equal(loaded.transports[0].routeIndex, 1);
   assert.equal(loaded.transports[0].name, data.shipNames[0]);
+});
+
+test('Halte lassen sich verschieben', () => {
+  const { game, boat } = settledArchipelago();
+  const route = woodRoute(game, boat);
+  boat.routeIndex = 1;
+  assert.ok(moveStop(game, route, 0, 1).ok);
+  assert.deepEqual(route.stops.map((s) => s.territoryId), ['zweite', 'test']);
+  assert.equal(boat.routeIndex, 0);
+  assert.equal(moveStop(game, route, 0, -1).ok, false);
+});
+
+test('Mindestbestand: Schiffe laden nur, was darüber liegt; gilt auch für Routen', () => {
+  const { game, boat } = settledArchipelago();
+  game.stock.test.wood = 25;
+  setReserve(game, 'test', 'wood', 20);
+  const route = woodRoute(game, boat);
+  run(game, 150);
+  assert.ok(game.stock.test.wood >= 20, `Startinsel: ${game.stock.test.wood}`);
+  assert.equal(game.stock.zweite.wood, 5);
+  deleteRoute(game, route);
+  const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
+  assert.equal(loaded.reserves.test.wood, 20);
 });

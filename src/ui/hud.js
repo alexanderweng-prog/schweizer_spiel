@@ -164,6 +164,24 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   let lastGoodsHtml = '';
   let lastRoutesHtml = '';
 
+  // Mindestbestand je Ware: so viel bleibt auf der Insel, Schiffe laden nur den Rest.
+  function reserveEditor(game, territoryId) {
+    const reserves = Object.entries(game.reserves[territoryId] || {});
+    const stock = game.stock[territoryId];
+    const rows = reserves.map(
+      ([good, n]) =>
+        `<li>${data.goodById[good].name}: ${n} <small>(Lager ${Math.floor(stock[good])})</small> ` +
+        `<button class="small" data-action="remove-reserve" data-good="${good}">×</button></li>`,
+    );
+    return (
+      '<h4>Mindestbestand</h4><p class="hint">Diese Mengen bleiben im Lager. Schiffe laden nur, was darüber liegt (auch auf Routen).</p>' +
+      (rows.length ? `<ul>${rows.join('')}</ul>` : '<p class="hint">Keiner festgelegt.</p>') +
+      `<div><select class="reserve-good">${goods.map((g) => `<option value="${g.id}">${g.name}</option>`).join('')}</select> ` +
+      '<input class="reserve-amount order-amount" type="number" min="0" value="10"> ' +
+      '<button class="small" data-action="set-reserve">Festlegen</button></div>'
+    );
+  }
+
   function buildingInfo(game, b) {
     const type = data.buildingById[b.type];
     const lines = [`<h3>${type.name}</h3>`];
@@ -172,6 +190,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     }
     if (type.warehouse) lines.push(`<p>Lagerplatz: ${type.storage} je Ware</p>`);
     if (type.residents) lines.push(`<p>${data.tierById[type.residents.tier].name} · Bewohner ${b.residents} (fest, ohne Bedürfnisse)</p>`);
+    if (type.harbor) lines.push(reserveEditor(game, b.territoryId));
     if (type.dock) lines.push(`<p>${b.connected ? 'Schiffe können hier anlegen' : 'Schiffe legen erst mit Wegverbindung an'}</p>`);
     if (type.defends) lines.push(`<p>Schützt in der Nähe vor: ${type.defends}</p>`);
     for (const ev of eventsFor(game, b)) {

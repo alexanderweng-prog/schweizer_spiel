@@ -1,6 +1,6 @@
 // Infofenster für ein Transportmittel: Ladung, Handel am Anlegeplatz, Handelsroute.
 import { isMoving } from '../core/transport.js';
-import { cargoTotal, dockedAt } from '../core/trade.js';
+import { cargoTotal, dockedAt, reserveOf } from '../core/trade.js';
 import { routeById } from '../core/route.js';
 import { esc } from './routePanel.js';
 import { settleTargets } from '../core/game.js';
@@ -31,8 +31,9 @@ function tradeTable(game, transport, dock, goods) {
     }
     const inStock = Math.floor(game.stock[dock.territory.id][g.id]);
     if (!inStock && !onBoard) return '';
+    const reserve = reserveOf(game, dock.territory.id, g.id);
     return (
-      `<tr><td>${g.name}</td><td>${inStock}</td><td>${onBoard}</td><td>` +
+      `<tr><td>${g.name}</td><td>${inStock}${reserve ? ` <small title="Mindestbestand">(min ${reserve})</small>` : ''}</td><td>${onBoard}</td><td>` +
       `<button data-action="load" data-good="${g.id}" data-amount="${step}" ${inStock ? '' : 'disabled'}>+${step}</button>` +
       `<button data-action="unload" data-good="${g.id}" data-amount="${step}" ${onBoard ? '' : 'disabled'}>−${step}</button>` +
       '</td></tr>'

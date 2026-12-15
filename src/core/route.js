@@ -75,6 +75,15 @@ export function removeStop(game, route, index) {
   if (route.stops.length < 2) route.active = false;
 }
 
+// Verschiebt einen Halt um `step` (−1 nach oben, +1 nach unten). Die Schiffe fahren danach beim ersten Halt weiter.
+export function moveStop(game, route, index, step) {
+  const target = index + step;
+  if (target < 0 || target >= route.stops.length) return { ok: false, reason: 'Der Halt ist schon am Rand' };
+  [route.stops[index], route.stops[target]] = [route.stops[target], route.stops[index]];
+  for (const t of shipsOn(game, route)) t.routeIndex = 0;
+  return { ok: true };
+}
+
 // order: { load: Menge } oder { unload: true } oder null (keine Anweisung)
 export function setOrder(route, stopIndex, good, order) {
   const orders = route.stops[stopIndex].orders;

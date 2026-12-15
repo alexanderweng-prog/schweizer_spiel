@@ -11,9 +11,9 @@ import { createMapRenderer } from './render/mapRenderer.js';
 import { attachControls } from './input/controls.js';
 import { createHud, formatCost } from './ui/hud.js';
 import { renameTransport, sendTransport } from './core/transport.js';
-import { loadGood, unloadGood } from './core/trade.js';
+import { loadGood, setReserve, unloadGood } from './core/trade.js';
 import {
-  addStop, assignTransport, canDockAt, createRoute, deleteRoute, dockSpot, removeStop, renameRoute, routeById, setOrder, setRouteActive,
+  addStop, assignTransport, canDockAt, createRoute, deleteRoute, dockSpot, moveStop, removeStop, renameRoute, routeById, setOrder, setRouteActive,
 } from './core/route.js';
 import { readOrderForm } from './ui/routePanel.js';
 import { orderTransport } from './core/shipyard.js';
@@ -354,6 +354,7 @@ function routeAction(action, button) {
   else if (action === 'rename') result = renameRoute(route, button.parentElement.querySelector('.route-name').value);
   else if (action === 'add-stop') result = addStop(game, route, button.parentElement.querySelector('.stop-territory').value);
   else if (action === 'remove-stop') removeStop(game, route, Number(stop));
+  else if (action === 'move-up' || action === 'move-down') result = moveStop(game, route, Number(stop), action === 'move-up' ? -1 : 1);
   else if (action === 'remove-order') setOrder(route, Number(stop), good, null);
   else if (action === 'add-order') {
     const form = readOrderForm(button);
@@ -412,6 +413,11 @@ const hud = createHud(data, {
       const result = demolish(game, b.x, b.y);
       if (result.ok) ui.selected = null;
       else showMessage(result.reason);
+    } else if (action === 'set-reserve') {
+      const form = button.parentElement;
+      setReserve(game, b.territoryId, form.querySelector('.reserve-good').value, form.querySelector('.reserve-amount').value);
+    } else if (action === 'remove-reserve') {
+      setReserve(game, b.territoryId, button.dataset.good, 0);
     } else if (action === 'close') {
       ui.selected = ui.selectedTransport = null;
     }

@@ -23,7 +23,9 @@ function stopsEditor(game, route, goods) {
     );
     return (
       `<div class="stop" data-stop="${i}"><b>${i + 1}. ${territoryName(game, stop.territoryId)}</b> ` +
-      `<button class="small" data-route-action="remove-stop" data-stop="${i}">×</button>` +
+      `<button class="small" data-route-action="move-up" data-stop="${i}" ${i === 0 ? 'disabled' : ''} title="nach oben">↑</button>` +
+      `<button class="small" data-route-action="move-down" data-stop="${i}" ${i === route.stops.length - 1 ? 'disabled' : ''} title="nach unten">↓</button>` +
+      `<button class="small" data-route-action="remove-stop" data-stop="${i}" title="Halt entfernen">×</button>` +
       `<ul>${orders.join('')}</ul>` +
       `<select class="order-good">${goods.map((g) => option(g.id, g.name)).join('')}</select>` +
       `<select class="order-mode">${option('load', 'laden bis')}${option('unload', 'entladen')}</select>` +

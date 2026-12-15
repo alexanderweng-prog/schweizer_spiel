@@ -34,6 +34,16 @@ function addCargo(transport, good, n) {
 }
 
 // Waren an Bord nehmen: am eigenen Lager laden, beim Händler kaufen. Ergebnis: { ok, moved, reason }.
+// Mindestbestand: so viel einer Ware dürfen Schiffe auf einer Insel nicht laden (game.reserves[insel][ware]).
+export const reserveOf = (game, territoryId, good) => game.reserves[territoryId]?.[good] || 0;
+
+export function setReserve(game, territoryId, good, amount) {
+  const n = Math.max(0, Math.floor(Number(amount) || 0));
+  game.reserves[territoryId] ??= {};
+  if (n > 0) game.reserves[territoryId][good] = n;
+  else delete game.reserves[territoryId][good];
+}
+
 export function loadGood(game, transport, good, amount) {
   const dock = dockedAt(game, transport);
   if (!dock) return { ok: false, moved: 0, reason: 'Das Schiff liegt nicht an Hafen oder Anlegestelle' };
@@ -45,8 +55,10 @@ export function loadGood(game, transport, good, amount) {
     game.coins -= n * price;
   } else {
     const stock = game.stock[dock.territory.id];
-    n = Math.min(n, Math.floor(stock[good]));
+    const reserve = reserveOf(game, dock.territory.id, good);
+    n = Math.min(n, Math.max(0, Math.floor(stock[good] - reserve)));
     stock[good] -= n;
+    if (n <= 0 && reserve > 0 && stock[good] > 0) return { ok: false, moved: 0, reason: `Mindestbestand ${reserve} bleibt im Lager` };
   }
   if (n > 0) addCargo(transport, good, n);
   return { ok: n > 0, moved: n, reason: n > 0 ? undefined : 'Nichts zu laden' };
