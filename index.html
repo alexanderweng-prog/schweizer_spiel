@@ -62,6 +62,17 @@
     #research li { padding: 5px 0; border-top: 1px solid rgba(255,255,255,0.15); }
     #research li button { margin-top: 3px; }
     #research li small { opacity: 0.8; }
+    #routes { width: 340px; max-height: calc(100vh - 400px); overflow-y: auto; font-size: 13px; }
+    #routes h3 { margin: 0 0 6px; }
+    #routes h4 { margin: 8px 0 4px; }
+    #routes ul { padding-left: 16px; margin: 4px 0; }
+    #routes ul.routes { list-style: none; padding: 0; }
+    #routes ul.routes li { padding: 5px 0; border-top: 1px solid rgba(255,255,255,0.15); }
+    #routes ul.routes li.selected { background: rgba(255, 209, 102, 0.12); }
+    #routes .route-editor { border: 1px solid rgba(255,255,255,0.25); border-radius: 4px; padding: 6px; margin: 6px 0; }
+    #routes .stop { border-top: 1px solid rgba(255,255,255,0.15); padding: 4px 0; }
+    #routes .order-amount { width: 48px; }
+    #routes button.small, #building-info button.small { margin: 0 2px 0 0; padding: 1px 5px; }
     #goods { max-height: calc(100vh - 400px); overflow-y: auto; }
     #goods h3 { margin: 0 0 6px; }
     #goods table { border-collapse: collapse; }
@@ -102,6 +113,7 @@
     </div>
     <button id="research-toggle" title="Forschung (T)">Forschung</button>
     <button id="goods-toggle" title="Alle Waren der Insel (G)">Waren ▾</button>
+    <button id="routes-toggle" title="Handelsrouten (U)">Routen</button>
     <div class="seed">
       <button id="save" title="Speichern (F)">Speichern</button>
       <button id="export" title="Spielstand als Datei herunterladen">Export</button>
@@ -123,6 +135,7 @@
     <div id="side-panels">
       <div id="goods" class="panel" hidden></div>
       <div id="research" class="panel" hidden></div>
+      <div id="routes" class="panel" hidden></div>
     </div>
     <details id="legend-panel" class="panel">
       <summary>Hilfe und Legende (I)</summary>

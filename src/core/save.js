@@ -4,7 +4,7 @@ import { attachBuilding, createState } from './game.js';
 import { refresh } from './network.js';
 import { fogFromString, fogToString } from './fog.js';
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 // Diese Felder eines Gebäudes gehören in den Spielstand; alles andere wird beim Laden neu berechnet.
 const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'order'];
@@ -30,6 +30,7 @@ export function serialize(game) {
     discovered: [...game.discovered],
     fog: fogToString(game),
     transports: structuredClone(game.transports),
+    routes: structuredClone(game.routes),
     stock: structuredClone(game.stock),
     buildings: game.buildings.map((b) => structuredClone(pick(b, BUILDING_FIELDS))),
   };
@@ -37,6 +38,7 @@ export function serialize(game) {
 
 // world kann für Tests mitgegeben werden; sonst wird sie aus dem Seed erzeugt.
 export function deserialize(save, data, world = null) {
+  if (save?.version === 9) save = migrateRoutes(save, data);
   if (save?.version !== SAVE_VERSION) {
     throw new Error('Der Spielstand passt nicht zu dieser Spielversion');
   }
@@ -55,6 +57,7 @@ export function deserialize(save, data, world = null) {
   game.discovered = [...save.discovered];
   fogFromString(game, save.fog);
   game.transports = structuredClone(save.transports);
+  game.routes = structuredClone(save.routes);
   for (const [territoryId, goods] of Object.entries(save.stock)) Object.assign(game.stock[territoryId], goods);
   for (const saved of save.buildings) {
     if (!data.buildingById[saved.type]) throw new Error(`Unbekanntes Gebäude im Spielstand: ${saved.type}`);
@@ -62,4 +65,23 @@ export function deserialize(save, data, world = null) {
   }
   refresh(game);
   return game;
+}
+
+// Version 9 → 10: Routen hingen am Schiff (transport.route), jetzt sind sie eigene Einträge; Schiffe bekommen Namen.
+function migrateRoutes(save, data) {
+  const next = structuredClone(save);
+  next.version = 10;
+  next.routes = [];
+  const names = data.shipNames || ['Schiff'];
+  next.transports.forEach((t, i) => {
+    t.name ??= names[i % names.length] + (i >= names.length ? ` ${Math.floor(i / names.length) + 1}` : '');
+    if (t.route) {
+      const { stops, index, active, problem } = t.route;
+      const route = { id: next.nextId++, name: `Route ${next.routes.length + 1}`, stops, active, problem: problem || null };
+      next.routes.push(route);
+      Object.assign(t, { routeId: route.id, routeIndex: index || 0 });
+    }
+    delete t.route;
+  });
+  return next;
 }

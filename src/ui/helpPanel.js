@@ -93,7 +93,7 @@ const SECTIONS = {
       <p>Schiff anklicken, dann Rechtsklick aufs Meer: Das Schiff fährt dorthin und lichtet den Nebel. Inseln in Sichtweite
       werden entdeckt. Waren lädst du im Schiffsfenster, wenn das Schiff an Hafen oder Anlegestelle liegt.
       Für eine neue Insel Baumaterial laden, hinfahren und im Schiffsfenster «Hafen hier bauen» wählen.
-      Jede Insel hat ihren eigenen Vorrat. Handelsrouten bringen Waren selbständig hin und her.
+      Jede Insel hat ihren eigenen Vorrat. Handelsrouten (U) bringen Waren selbständig hin und her: Route anlegen, Halte und Ladeanweisungen festlegen, Schiffe zuteilen, starten. Schiffe haben Namen, die du im Schiffsfenster ändern kannst.
       Der Händler (lila Feld) kauft und verkauft Waren. Anlegestellen an der Küste verkürzen die Wege.</p>
       <h4>8. Ereignisse</h4>
       <p>Je nach Schwierigkeit kommen Sturm, Missernte, wilde Tiere und Brände. Ein Jäger in der Nähe schützt vor wilden Tieren,
@@ -210,6 +210,7 @@ const SECTIONS = {
       <tr><td>P</td><td>Pause</td></tr>
       <tr><td>T</td><td>Forschung</td></tr>
       <tr><td>G</td><td>Waren und Arbeitskräfte</td></tr>
+      <tr><td>U</td><td>Handelsrouten</td></tr>
       <tr><td>H</td><td>zum Hafen</td></tr>
       <tr><td>I</td><td>diese Hilfe</td></tr>
       <tr><td>F</td><td>speichern (automatisch alle 30 s und beim Schliessen)</td></tr>

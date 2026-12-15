@@ -10,10 +10,12 @@ import { blueprintCost, checkBlueprint, copyArea, placeBlueprint, rotateBlueprin
 import { createMapRenderer } from './render/mapRenderer.js';
 import { attachControls } from './input/controls.js';
 import { createHud, formatCost } from './ui/hud.js';
-import { readOrderForm } from './ui/shipPanel.js';
-import { sendTransport } from './core/transport.js';
+import { renameTransport, sendTransport } from './core/transport.js';
 import { loadGood, unloadGood } from './core/trade.js';
-import { addStop, canDockAt, dockSpot, removeStop, setOrder, setRouteActive } from './core/route.js';
+import {
+  addStop, assignTransport, canDockAt, createRoute, deleteRoute, dockSpot, removeStop, renameRoute, routeById, setOrder, setRouteActive,
+} from './core/route.js';
+import { readOrderForm } from './ui/routePanel.js';
 import { orderTransport } from './core/shipyard.js';
 import { homeTerritory } from './core/world.js';
 import { lockedText, startResearch } from './core/progress.js';
@@ -46,6 +48,7 @@ let camera = { x: 0, y: 0, zoom: 16 };
 const ui = {
   tool: null, rotated: false, blueprint: null, area: null, selected: null, selectedTransport: null, hover: null, preview: null,
   speed: 1, paused: false, message: null, territoryId: null, showResearch: false, showGoods: false,
+  showRoutes: false, editRouteId: null,
 };
 let dirty = true;
 
@@ -53,7 +56,7 @@ const randomSeed = () => Math.random().toString(36).slice(2, 8);
 
 function setGame(next) {
   game = next;
-  Object.assign(ui, { tool: null, blueprint: null, area: null, selected: null, selectedTransport: null, preview: null, territoryId: homeTerritory(game.world).id });
+  Object.assign(ui, { tool: null, blueprint: null, area: null, selected: null, selectedTransport: null, preview: null, editRouteId: null, territoryId: homeTerritory(game.world).id });
   seedInput.value = game.seed;
   difficultySelect.value = game.difficulty;
   try {
@@ -251,7 +254,10 @@ function transportAt(tile) {
 function onRightClick(tile) {
   const t = ui.selectedTransport;
   if (!t || ui.tool || !tile) return cancel();
-  if (t.route) setRouteActive(t, false);
+  if (t.routeId != null) {
+    showMessage(`${t.name} fährt nicht mehr auf ${routeById(game, t.routeId).name}`);
+    assignTransport(game, t, null);
+  }
   const territory = game.tileAt(tile.x, tile.y)?.territory;
   const target = (territory && canDockAt(game, territory.id) && dockSpot(game, territory.id, 'ship', t)) || tile;
   const result = sendTransport(game, t, target.x, target.y);
@@ -290,7 +296,7 @@ function hoverText() {
   if (b) text += ` · ${data.buildingById[b.type].name}`;
   if (tile.territory) text = `${tile.territory.name} · ${text}`;
   const ship = transportAt(ui.hover);
-  if (ship) text += ` · ${data.transportById[ship.type].name}`;
+  if (ship) text += ` · ${ship.name} (${data.transportById[ship.type].name})`;
   return text;
 }
 
@@ -312,7 +318,7 @@ function markers() {
 }
 
 function shipAction(t, action, button) {
-  const { good, stop } = button.dataset;
+  const { good } = button.dataset;
   const amount = Number(button.dataset.amount);
   let result = { ok: true };
   if (action === 'settle') {
@@ -323,17 +329,54 @@ function shipAction(t, action, button) {
     }
   } else if (action === 'load') result = loadGood(game, t, good, amount);
   else if (action === 'unload') result = unloadGood(game, t, good, amount);
-  else if (action === 'add-stop') result = addStop(game, t, button.parentElement.querySelector('.stop-territory').value);
-  else if (action === 'remove-stop') removeStop(t, Number(stop));
-  else if (action === 'remove-order') setOrder(t, Number(stop), good, null);
-  else if (action === 'add-order') {
-    const form = readOrderForm(button);
-    setOrder(t, form.stopIndex, form.good, form.order);
-  } else if (action === 'toggle-route') result = setRouteActive(t, !t.route?.active);
+  else if (action === 'rename') result = renameTransport(t, button.parentElement.querySelector('.ship-name').value);
+  else if (action === 'assign-route') {
+    const value = button.parentElement.querySelector('.ship-route').value;
+    result = assignTransport(game, t, value === '' ? null : Number(value));
+  } else if (action === 'open-routes') {
+    ui.showRoutes = true;
+    ui.editRouteId = t.routeId ?? ui.editRouteId;
+  }
   if (!result.ok) showMessage(result.reason);
 }
 
+// Knöpfe im Fenster «Handelsrouten».
+function routeAction(action, button) {
+  const route = routeById(game, ui.editRouteId);
+  const { good, stop, ship } = button.dataset;
+  let result = { ok: true };
+  if (action === 'close') ui.showRoutes = false;
+  else if (action === 'new') ui.editRouteId = createRoute(game).id;
+  else if (action === 'edit') {
+    const id = Number(button.dataset.route);
+    ui.editRouteId = ui.editRouteId === id ? null : id;
+  } else if (!route) return;
+  else if (action === 'rename') result = renameRoute(route, button.parentElement.querySelector('.route-name').value);
+  else if (action === 'add-stop') result = addStop(game, route, button.parentElement.querySelector('.stop-territory').value);
+  else if (action === 'remove-stop') removeStop(game, route, Number(stop));
+  else if (action === 'remove-order') setOrder(route, Number(stop), good, null);
+  else if (action === 'add-order') {
+    const form = readOrderForm(button);
+    setOrder(route, form.stopIndex, form.good, form.order);
+  } else if (action === 'assign') {
+    const t = game.transports.find((x) => x.id === Number(button.parentElement.querySelector('.assign-ship').value));
+    if (t) result = assignTransport(game, t, route.id);
+  } else if (action === 'unassign') {
+    assignTransport(game, game.transports.find((x) => x.id === Number(ship)), null);
+  } else if (action === 'toggle') result = setRouteActive(route, !route.active);
+  else if (action === 'delete') {
+    deleteRoute(game, route);
+    ui.editRouteId = null;
+  }
+  if (!result.ok) showMessage(result.reason);
+  dirty = true;
+}
+
 const hud = createHud(data, {
+  onToggleRoutes: () => {
+    ui.showRoutes = !ui.showRoutes;
+  },
+  onRouteAction: routeAction,
   onSelectTool: selectTool,
   onToggleGoods: () => {
     ui.showGoods = !ui.showGoods;
@@ -398,6 +441,7 @@ attachControls(canvas, {
     else if (key === 'p') ui.paused = !ui.paused;
     else if (key === 't') ui.showResearch = !ui.showResearch;
     else if (key === 'g') ui.showGoods = !ui.showGoods;
+    else if (key === 'u') ui.showRoutes = !ui.showRoutes;
     else if (key === 'q') hud.cycleCategory(-1);
     else if (key === 'e') hud.cycleCategory(1);
     else if (key === 'r' && ui.tool === 'blueprint') {

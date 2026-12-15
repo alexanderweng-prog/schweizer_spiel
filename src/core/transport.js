@@ -14,12 +14,30 @@ export function passableFor(game, kind) {
 const typeOf = (game, t) => game.data.transportById[t.type];
 const tileOf = (t) => ({ x: Math.floor(t.x), y: Math.floor(t.y) });
 
+// Nächster freier Name aus data/shipNames.json; sind alle vergeben, mit Nummer («Möwe 2»).
+export function shipName(game) {
+  const names = game.data.shipNames || ['Schiff'];
+  const used = new Set(game.transports.map((t) => t.name));
+  for (let round = 1; ; round++) {
+    const free = names.map((n) => (round === 1 ? n : `${n} ${round}`)).find((n) => !used.has(n));
+    if (free) return free;
+  }
+}
+
+// Umbenennen: leere Namen sind nicht erlaubt, höchstens 24 Zeichen.
+export function renameTransport(transport, name) {
+  const clean = String(name).trim().slice(0, 24);
+  if (!clean) return { ok: false, reason: 'Der Name darf nicht leer sein' };
+  transport.name = clean;
+  return { ok: true };
+}
+
 // Neues Transportmittel auf der nächsten befahrbaren Kachel bei (x, y).
 export function addTransport(game, typeId, x, y) {
   const type = game.data.transportById[typeId];
   const spot = nearestPassable(passableFor(game, type.kind), x, y);
   if (!spot) throw new Error(`Kein Platz für ${type.name}`);
-  const transport = { id: game.nextId++, type: typeId, x: spot.x + 0.5, y: spot.y + 0.5, path: [], cargo: {} };
+  const transport = { id: game.nextId++, type: typeId, name: shipName(game), x: spot.x + 0.5, y: spot.y + 0.5, path: [], cargo: {} };
   game.transports.push(transport);
   return transport;
 }

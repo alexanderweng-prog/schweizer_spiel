@@ -6,6 +6,7 @@ import { isUnlocked, lockedText } from '../core/progress.js';
 import { researchInfo } from './researchPanel.js';
 import { eventsFor } from '../core/events.js';
 import { shipInfo } from './shipPanel.js';
+import { routeInfo } from './routePanel.js';
 import { workforceOf } from '../core/workforce.js';
 import { productionRate } from '../core/economy.js';
 
@@ -85,7 +86,7 @@ function trendText(rate) {
     : `<small class="trend bad">▼ ${shown}/min</small>`;
 }
 
-export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch, onToggleGoods }) {
+export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch, onToggleGoods, onToggleRoutes, onRouteAction }) {
   const goods = relevantGoods(data);
   const el = (id) => document.getElementById(id);
 
@@ -142,6 +143,14 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   });
   el('research-toggle').addEventListener('click', () => onToggleResearch());
   el('goods-toggle').addEventListener('click', () => onToggleGoods());
+  el('routes-toggle').addEventListener('click', () => onToggleRoutes());
+  el('routes').addEventListener('pointerdown', (e) => {
+    const button = e.target.closest('[data-route-action]');
+    if (!button || button.disabled) return;
+    e.preventDefault();
+    onRouteAction(button.dataset.routeAction, button);
+    if (el('routes').contains(document.activeElement)) document.activeElement.blur();
+  });
   el('goods').addEventListener('pointerdown', (e) => {
     if (e.target.closest('[data-goods-close]')) onToggleGoods();
   });
@@ -153,6 +162,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   let lastInfoHtml = '';
   let lastResearchHtml = '';
   let lastGoodsHtml = '';
+  let lastRoutesHtml = '';
 
   function buildingInfo(game, b) {
     const type = data.buildingById[b.type];
@@ -313,6 +323,16 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       el('research').innerHTML = researchHtml;
       el('research').hidden = !researchHtml;
       lastResearchHtml = researchHtml;
+    }
+
+    // Routenfenster: nicht neu zeichnen, während dort ein Eingabefeld bedient wird.
+    const routesPanel = el('routes');
+    const editingRoutes = routesPanel.contains(document.activeElement) && document.activeElement.matches('select, input');
+    const routesHtml = ui.showRoutes ? routeInfo(game, ui.editRouteId, goods) : '';
+    if (!editingRoutes && routesHtml !== lastRoutesHtml) {
+      routesPanel.innerHTML = routesHtml;
+      routesPanel.hidden = !routesHtml;
+      lastRoutesHtml = routesHtml;
     }
 
     const panel = el('building-info');

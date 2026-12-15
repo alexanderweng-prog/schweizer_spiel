@@ -30,6 +30,7 @@ export function createState(world, data, difficulty = data.mode.difficulty) {
     available: [],
     discovered: [],
     transports: [],
+    routes: [],
     occupancy: new Map(),
     tileAt: (x, y) => tileAt(world, x, y),
   };

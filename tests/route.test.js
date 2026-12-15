@@ -4,7 +4,7 @@ import { placeBuilding, setPaused, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { sendTransport } from '../src/core/transport.js';
 import { loadGood } from '../src/core/trade.js';
-import { addStop, removeStop, setOrder, setRouteActive } from '../src/core/route.js';
+import { addStop, assignTransport, createRoute, deleteRoute, removeStop, setOrder, setRouteActive } from '../src/core/route.js';
 import { orderTransport } from '../src/core/shipyard.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { loadData } from './helpers.js';
@@ -28,25 +28,33 @@ function settledArchipelago(second) {
   return { game, boat };
 }
 
+// Route Startinsel → zweite Insel mit Holz, dem Schiff zugeteilt und gestartet.
+function woodRoute(game, ship) {
+  const route = createRoute(game);
+  addStop(game, route, 'test');
+  addStop(game, route, 'zweite');
+  setOrder(route, 0, 'wood', { load: 10 });
+  setOrder(route, 1, 'wood', { unload: true });
+  assert.ok(setRouteActive(route, true).ok);
+  assignTransport(game, ship, route.id);
+  return route;
+}
+
 test('Route braucht mindestens zwei Halte mit Hafen oder Händler', () => {
   const game = startGame(makeArchipelago(), data);
-  const boat = game.transports[0];
-  assert.equal(addStop(game, boat, 'zweite').ok, false, 'dort gibt es noch keinen Hafen');
-  addStop(game, boat, 'test');
-  assert.equal(setRouteActive(boat, true).ok, false);
+  const route = createRoute(game);
+  assert.equal(addStop(game, route, 'zweite').ok, false, 'dort gibt es noch keinen Hafen');
+  addStop(game, route, 'test');
+  assert.equal(setRouteActive(route, true).ok, false);
 });
 
 test('Route bringt Holz von der Startinsel zur zweiten Insel, immer wieder', () => {
   const { game, boat } = settledArchipelago();
   game.stock.test.wood = 50;
-  addStop(game, boat, 'test');
-  addStop(game, boat, 'zweite');
-  setOrder(boat, 0, 'wood', { load: 10 });
-  setOrder(boat, 1, 'wood', { unload: true });
-  assert.ok(setRouteActive(boat, true).ok);
+  const route = woodRoute(game, boat);
   run(game, 150);
   assert.ok(game.stock.zweite.wood >= 20, `angekommen: ${game.stock.zweite.wood}`);
-  assert.ok(boat.route.active);
+  assert.ok(route.active);
 });
 
 test('Route zum Händler verkauft automatisch', () => {
@@ -54,11 +62,13 @@ test('Route zum Händler verkauft automatisch', () => {
   const boat = game.transports[0];
   game.discovered.push('zweite');
   game.stock.test.fish = 40;
-  addStop(game, boat, 'test');
-  addStop(game, boat, 'zweite');
-  setOrder(boat, 0, 'fish', { load: 20 });
-  setOrder(boat, 1, 'fish', { unload: true });
-  setRouteActive(boat, true);
+  const route = createRoute(game);
+  addStop(game, route, 'test');
+  addStop(game, route, 'zweite');
+  setOrder(route, 0, 'fish', { load: 20 });
+  setOrder(route, 1, 'fish', { unload: true });
+  setRouteActive(route, true);
+  assignTransport(game, boat, route.id);
   const coins = game.coins;
   run(game, 60);
   assert.ok(game.coins > coins, 'Fisch verkauft');
@@ -66,21 +76,15 @@ test('Route zum Händler verkauft automatisch', () => {
 
 test('Halt entfernen: unter zwei Halten stoppt die Route', () => {
   const { game, boat } = settledArchipelago();
-  addStop(game, boat, 'test');
-  addStop(game, boat, 'zweite');
-  setRouteActive(boat, true);
-  removeStop(boat, 1);
-  assert.equal(boat.route.active, false);
+  const route = woodRoute(game, boat);
+  removeStop(game, route, 1);
+  assert.equal(route.active, false);
 });
 
 test('Routen werden gespeichert und laufen nach dem Laden weiter', () => {
   const { game, boat } = settledArchipelago();
   game.stock.test.wood = 50;
-  addStop(game, boat, 'test');
-  addStop(game, boat, 'zweite');
-  setOrder(boat, 0, 'wood', { load: 10 });
-  setOrder(boat, 1, 'wood', { unload: true });
-  setRouteActive(boat, true);
+  woodRoute(game, boat);
   run(game, 20);
   const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
   run(game, 100);
@@ -123,4 +127,57 @@ test('Stillgelegte Werft baut nicht weiter', () => {
   const { built } = run(game, 60);
   assert.equal(built.length, 0);
   assert.ok(Math.abs(shipyard.order.progress - 0.5) < 0.01);
+});
+
+test('Schiffe haben Namen; ein neues Schiff bekommt den nächsten freien', () => {
+  const game = startGame(makeArchipelago(), data);
+  assert.equal(game.transports[0].name, data.shipNames[0]);
+  game.unlocked.push('shipyard');
+  Object.assign(game.stock.test, { wood: 50, boards: 40 });
+  const shipyard = placeBuilding(game, 'shipyard', 4, 2).building;
+  orderTransport(game, shipyard, 'merchant_ship');
+  run(game, 61);
+  assert.equal(game.transports[1].name, data.shipNames[1]);
+});
+
+test('Zwei Schiffe auf einer Route; Route löschen gibt die Schiffe frei', () => {
+  const { game, boat } = settledArchipelago();
+  game.stock.test.wood = 50;
+  game.unlocked.push('shipyard');
+  Object.assign(game.stock.test, { boards: 40 });
+  game.coins = 5000;
+  const placed = placeBuilding(game, 'shipyard', 4, 2);
+  assert.ok(placed.ok, placed.reason);
+  const shipyard = placed.building;
+  const ordered = orderTransport(game, shipyard, 'merchant_ship');
+  assert.ok(ordered.ok, ordered.reason);
+  run(game, 61);
+  const ship = game.transports[1];
+  const route = woodRoute(game, boat);
+  assignTransport(game, ship, route.id);
+  game.stock.test.wood = 50;
+  run(game, 150);
+  assert.ok(game.stock.zweite.wood >= 30, `angekommen: ${game.stock.zweite.wood}`);
+  deleteRoute(game, route);
+  assert.equal(game.routes.length, 0);
+  assert.equal(boat.routeId, null);
+  assert.equal(ship.routeId, null);
+});
+
+test('Alter Spielstand (Version 9): Route am Schiff wird zur eigenen Route', () => {
+  const { game, boat } = settledArchipelago();
+  const route = woodRoute(game, boat);
+  const save = JSON.parse(JSON.stringify(serialize(game)));
+  save.version = 9;
+  delete save.routes;
+  const old = save.transports[0];
+  old.route = { stops: route.stops, index: 1, active: true };
+  delete old.routeId;
+  delete old.routeIndex;
+  delete old.name;
+  const loaded = deserialize(save, data, game.world);
+  assert.equal(loaded.routes.length, 1);
+  assert.equal(loaded.transports[0].routeId, loaded.routes[0].id);
+  assert.equal(loaded.transports[0].routeIndex, 1);
+  assert.equal(loaded.transports[0].name, data.shipNames[0]);
 });

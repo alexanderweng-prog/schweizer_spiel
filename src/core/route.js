@@ -1,4 +1,5 @@
-// Handelsrouten: Ein Transportmittel fährt Halte der Reihe nach ab und lädt dort nach Anweisung.
+// Handelsrouten: eigene Einträge in game.routes mit Halten und Anweisungen. Zugeteilte Transportmittel
+// (transport.routeId) fahren die Halte der Reihe nach ab und laden dort nach Anweisung.
 // Halt: { territoryId, orders: { wood: { load: 10 }, clay: { unload: true } } }
 import { nearestPassable } from './pathfinding.js';
 import { distanceToRect } from './footprint.js';
@@ -30,30 +31,59 @@ export function dockSpot(game, territoryId, kind = 'ship', from = null) {
   return null;
 }
 
-export function addStop(game, transport, territoryId) {
-  if (!canDockAt(game, territoryId)) return { ok: false, reason: 'Dort gibt es keinen Hafen, keine Anlegestelle und keinen Händler' };
-  transport.route ??= { stops: [], index: 0, active: false };
-  transport.route.stops.push({ territoryId, orders: {} });
+export const routeById = (game, id) => game.routes.find((r) => r.id === id);
+export const shipsOn = (game, route) => game.transports.filter((t) => t.routeId === route.id);
+
+export function createRoute(game) {
+  let n = game.routes.length + 1;
+  while (game.routes.some((r) => r.name === `Route ${n}`)) n++;
+  const route = { id: game.nextId++, name: `Route ${n}`, stops: [], active: false, problem: null };
+  game.routes.push(route);
+  return route;
+}
+
+// Löscht die Route; ihre Schiffe bleiben stehen, wo sie sind.
+export function deleteRoute(game, route) {
+  for (const t of shipsOn(game, route)) assignTransport(game, t, null);
+  game.routes.splice(game.routes.indexOf(route), 1);
+}
+
+export function renameRoute(route, name) {
+  const clean = String(name).trim().slice(0, 24);
+  if (!clean) return { ok: false, reason: 'Der Name darf nicht leer sein' };
+  route.name = clean;
   return { ok: true };
 }
 
-export function removeStop(transport, index) {
-  const route = transport.route;
+// Teilt ein Schiff einer Route zu (routeId) oder nimmt es heraus (null). Es beginnt beim ersten Halt.
+export function assignTransport(game, transport, routeId) {
+  if (routeId !== null && !routeById(game, routeId)) return { ok: false, reason: 'Unbekannte Route' };
+  transport.routeId = routeId;
+  transport.routeIndex = 0;
+  return { ok: true };
+}
+
+export function addStop(game, route, territoryId) {
+  if (!canDockAt(game, territoryId)) return { ok: false, reason: 'Dort gibt es keinen Hafen, keine Anlegestelle und keinen Händler' };
+  route.stops.push({ territoryId, orders: {} });
+  return { ok: true };
+}
+
+export function removeStop(game, route, index) {
   route.stops.splice(index, 1);
-  route.index = 0;
+  for (const t of shipsOn(game, route)) t.routeIndex = 0;
   if (route.stops.length < 2) route.active = false;
 }
 
 // order: { load: Menge } oder { unload: true } oder null (keine Anweisung)
-export function setOrder(transport, stopIndex, good, order) {
-  const orders = transport.route.stops[stopIndex].orders;
+export function setOrder(route, stopIndex, good, order) {
+  const orders = route.stops[stopIndex].orders;
   if (order) orders[good] = order;
   else delete orders[good];
 }
 
-export function setRouteActive(transport, active) {
-  const route = transport.route;
-  if (active && (!route || route.stops.length < 2)) return { ok: false, reason: 'Eine Route braucht mindestens zwei Halte' };
+export function setRouteActive(route, active) {
+  if (active && route.stops.length < 2) return { ok: false, reason: 'Eine Route braucht mindestens zwei Halte' };
   route.active = active;
   route.problem = null;
   return { ok: true };
@@ -69,22 +99,23 @@ function workAtStop(game, transport, stop) {
   }
 }
 
-// Ein Schritt für alle Transportmittel mit aktiver Route.
+// Ein Schritt für alle Transportmittel auf einer aktiven Route. Jedes Schiff hat seinen eigenen nächsten Halt.
 export function updateRoutes(game) {
   for (const transport of game.transports) {
-    const route = transport.route;
+    const route = transport.routeId != null && routeById(game, transport.routeId);
     if (!route?.active || isMoving(transport)) continue;
-    const stop = route.stops[route.index];
+    transport.routeIndex %= route.stops.length;
+    const stop = route.stops[transport.routeIndex];
     if (dockedAt(game, transport)?.territory.id === stop.territoryId) {
       workAtStop(game, transport, stop);
-      route.index = (route.index + 1) % route.stops.length;
+      transport.routeIndex = (transport.routeIndex + 1) % route.stops.length;
       continue;
     }
     const spot = dockSpot(game, stop.territoryId, 'ship', transport);
     const sent = spot && sendTransport(game, transport, spot.x, spot.y);
     if (!sent?.ok || !isMoving(transport)) {
       route.active = false;
-      route.problem = `Halt ${territoryById(game, stop.territoryId).name} ist nicht erreichbar`;
+      route.problem = `Halt ${territoryById(game, stop.territoryId).name} ist für ${transport.name} nicht erreichbar`;
     }
   }
 }

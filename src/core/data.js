@@ -14,6 +14,7 @@ export const DATA_FILES = {
   events: 'events.json',
   difficulties: 'difficulties.json',
   categories: 'categories.json',
+  shipNames: 'shipNames.json',
   mode: 'modes/free.json',
   region: 'regions/home.json',
 };
