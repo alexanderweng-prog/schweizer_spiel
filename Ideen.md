@@ -73,6 +73,11 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Die Kategorie «Werkstoffe» nähert sich der Grenze von 10 Gebäuden.
 - Kopierte Häuser sind wieder Stufe 1. Das ist gewollt, sonst liesse sich der Aufstieg umgehen; trotzdem im Blick behalten.
 
+### Warenverlauf
+- Der Pfeil misst die tatsächliche Veränderung der letzten Minute. Einmalige Ereignisse (Bauen, Laden aufs Schiff) wirken eine Minute lang wie ein Dauertrend.
+- Er zeigt nicht, welcher Betrieb wie viel herstellt oder verbraucht. Eine Aufschlüsselung (Produktion gegen Verbrauch) fehlt.
+- Ist das Lager voll, zeigt der Pfeil «→», obwohl mehr hergestellt würde.
+
 ### Spielhilfe
 - Der Text «Spielablauf» ist von Hand geschrieben (src/ui/helpPanel.js). Ändern sich Regeln, muss er nachgeführt werden. Ketten, Gebäude, Waren und Stufen kommen dagegen aus den Daten.
 - Das Hilfefenster deckt einen grossen Teil der Karte ab.

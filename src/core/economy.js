@@ -1,4 +1,5 @@
 // Ein Simulationsschritt: Unterhalt, Produktion, Versorgung der Bewohner.
+import { recordTrend } from './trend.js';
 import { storageCapacity } from './game.js';
 import { updateHouses } from './population.js';
 import { checkResearch } from './progress.js';
@@ -64,5 +65,6 @@ export function simulate(game, dt) {
   updateRoutes(game);
   const discovered = updateTransports(game, dt);
   const events = updateEvents(game);
+  recordTrend(game);
   return { available: checkResearch(game), discovered, built, events };
 }

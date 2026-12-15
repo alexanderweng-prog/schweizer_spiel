@@ -1,6 +1,7 @@
 // Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
 import { storageCapacity, territoryBlock } from '../core/game.js';
 import { upgradeStatus } from '../core/population.js';
+import { trendOf } from '../core/trend.js';
 import { isUnlocked, lockedText } from '../core/progress.js';
 import { researchInfo } from './researchPanel.js';
 import { eventsFor } from '../core/events.js';
@@ -53,6 +54,16 @@ function balancePerMinute(game) {
 
 // Baumaterial bleibt in der Kopfzeile sichtbar, alle Waren stehen in der aufklappbaren Übersicht.
 const HEADER_GOODS = ['wood', 'boards', 'bricks', 'tools'];
+
+// Pfeil mit Veränderung pro Minute; unter 0,1/min gilt als gleichbleibend.
+function trendText(rate) {
+  if (rate === undefined) return '';
+  if (Math.abs(rate) < 0.1) return '<small class="trend">→</small>';
+  const shown = Math.abs(rate) < 10 ? rate.toFixed(1) : Math.round(rate);
+  return rate > 0
+    ? `<small class="trend good">▲ +${shown}/min</small>`
+    : `<small class="trend bad">▼ ${shown}/min</small>`;
+}
 
 export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch, onToggleGoods }) {
   const goods = relevantGoods(data);
@@ -196,10 +207,11 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   }
 
   // ui.territoryId: Gebiet, dessen Vorrat oben angezeigt wird.
-  function goodsInfo(place, stock, capacity, workforce) {
+  function goodsInfo(place, stock, capacity, workforce, trend) {
     const rows = goods.map((g) => {
       const n = Math.floor(stock[g.id]);
-      return `<tr class="${n ? '' : 'empty'}"><td>${g.name}</td><td class="n"><b>${n}</b>/${capacity}</td></tr>`;
+      const change = trend[g.id];
+      return `<tr class="${n || Math.abs(change) >= 0.1 ? '' : 'empty'}"><td>${g.name}</td><td class="n"><b>${n}</b>/${capacity}</td><td class="n">${n || Math.abs(change) >= 0.1 ? trendText(change) : ''}</td></tr>`;
     });
     const staff = data.tiers
       .filter((t) => workforce[t.id])
@@ -208,7 +220,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         return `<tr><td>${t.name}</td><td class="n ${available < needed ? 'bad' : ''}"><b>${available}</b>/${needed}</td></tr>`;
       });
     const staffHtml = staff.length ? `<h3>Arbeitskräfte (vorhanden/benötigt)</h3><table>${staff.join('')}</table>` : '';
-    return `<h3>Waren: ${place}</h3><table>${rows.join('')}</table>${staffHtml}<button data-goods-close>Schliessen</button>`;
+    return `<h3>Waren: ${place}</h3><p class="hint">Pfeil: Veränderung in der letzten Minute</p><table>${rows.join('')}</table>${staffHtml}<button data-goods-close>Schliessen</button>`;
   }
 
   function update(game, ui) {
@@ -216,6 +228,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     const territory = game.world.territories.find((t) => t.id === territoryId);
     const stock = game.stock[territoryId];
     const capacity = storageCapacity(game, territoryId);
+    const trend = trendOf(game, territoryId);
     const residents = game.buildings.reduce((sum, b) => sum + (b.residents || 0), 0);
     const balance = Math.round(balancePerMinute(game));
     el('stats').innerHTML =
@@ -232,10 +245,10 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         .join('') +
       goods
         .filter((g) => HEADER_GOODS.includes(g.id))
-        .map((g) => `<span>${g.name} <b>${Math.floor(stock[g.id])}</b>/${capacity}</span>`)
+        .map((g) => `<span>${g.name} <b>${Math.floor(stock[g.id])}</b>/${capacity} ${trendText(trend[g.id])}</span>`)
         .join('');
 
-    const goodsHtml = ui.showGoods ? goodsInfo(territory.name, stock, capacity, workforceOf(game, territoryId)) : '';
+    const goodsHtml = ui.showGoods ? goodsInfo(territory.name, stock, capacity, workforceOf(game, territoryId), trend) : '';
     if (goodsHtml !== lastGoodsHtml) {
       el('goods').innerHTML = goodsHtml;
       el('goods').hidden = !goodsHtml;
