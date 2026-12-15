@@ -60,7 +60,14 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
 
   // Bauleiste nach Kategorien (data/categories.json). Zifferntasten gelten für die offene Kategorie,
   // Q/E wechseln die Kategorie, X ist Abreissen, C ist Kopieren.
-  let category = data.categories[0].id;
+  // Die gewählte Kategorie bleibt über das Neuladen hinaus erhalten (Einstellung, nicht Spielstand).
+  const CATEGORY_KEY = 'aufbauspiel.kategorie';
+  const storedCategory = localStorage.getItem(CATEGORY_KEY);
+  let category = data.categories.some((c) => c.id === storedCategory) ? storedCategory : data.categories[0].id;
+  const setCategory = (id) => {
+    category = id;
+    localStorage.setItem(CATEGORY_KEY, id);
+  };
   let visibleTools = [];
   el('build-bar').innerHTML =
     '<div class="tabs">' +
@@ -81,11 +88,11 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     const button = e.target.closest('[data-tool], [data-category]');
     if (!button) return;
     if (button.dataset.tool) onSelectTool(button.dataset.tool);
-    else category = button.dataset.category;
+    else setCategory(button.dataset.category);
   });
   const cycleCategory = (step) => {
     const ids = data.categories.map((c) => c.id);
-    category = ids[(ids.indexOf(category) + step + ids.length) % ids.length];
+    setCategory(ids[(ids.indexOf(category) + step + ids.length) % ids.length]);
   };
   el('building-info').addEventListener('pointerdown', (e) => {
     const button = e.target.closest('[data-action]');

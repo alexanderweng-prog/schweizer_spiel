@@ -57,9 +57,9 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
 ### Nebel
-- Die Ränder sind eckig (Felder zu 8×8 Kacheln, `fogCell` in data/rules.json). Feinere Felder machen den Spielstand grösser.
-- Der Nebel kehrt nicht zurück, wenn ein Schiff wegfährt. Erkundetes Meer bleibt immer offen.
-- Eine unentdeckte Insel liegt als rechteckiger Nebelblock im offenen Meer und verrät so ihre Lage.
+- Der Nebel kehrt nicht zurück, wenn ein Schiff wegfährt. Erkundetes Meer bleibt immer offen (wie in Anno; offen, ob gewünscht).
+- Die weichen Ränder lassen bis zu einem halben Nebelfeld (4 Kacheln) Meer durchscheinen, das noch nicht erkundet ist.
+- Schiffe fahren um unentdeckte Inseln herum, obwohl dort scheinbar Meer ist. Die Wegfindung kennt das Land schon.
 
 ### Hafen, Lager, Anlegestellen
 - Der Hafen ist 2×2 wie das alte Lager (wegen der Testkarten). Grösse, Kosten und Bewohnerzahl (10 Bauern) sind Platzhalter.
@@ -67,10 +67,9 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Laden und Entladen geschieht sofort, eine Ladezeit gibt es nicht.
 
 ### Schiffe und Karte
-- Die Fahrten auf der grossen Karte sind lang (Startboot quer über die Karte etwa 2 Minuten bei 1×, geschätzt). Anlegestellen verkürzen sie nur etwas.
+- Schiffe sind doppelt so schnell (Boot 6, Handelsschiff 8 Kacheln/s). Quer über die Karte dauert es mit dem Boot noch etwa 1 Minute bei 1×. Ob das passt, zeigt erst das Probespielen.
 
 ### Bauleiste und Bedienung
-- Die gewählte Kategorie wird nicht gespeichert.
 - Die Kategorie «Werkstoffe» nähert sich der Grenze von 10 Gebäuden.
 - Kopierte Häuser sind wieder Stufe 1. Das ist gewollt, sonst liesse sich der Aufstieg umgehen; trotzdem im Blick behalten.
 

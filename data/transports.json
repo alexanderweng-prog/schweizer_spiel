@@ -4,7 +4,7 @@
     "name": "Boot",
     "kind": "ship",
     "capacity": 20,
-    "speed": 3,
+    "speed": 6,
     "sight": 10,
     "color": "#f1e3c6"
   },
@@ -13,7 +13,7 @@
     "name": "Handelsschiff",
     "kind": "ship",
     "capacity": 80,
-    "speed": 4,
+    "speed": 8,
     "sight": 12,
     "cost": { "coins": 500, "wood": 20, "boards": 20 },
     "buildTime": 60,

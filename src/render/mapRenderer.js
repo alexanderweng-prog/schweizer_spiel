@@ -6,6 +6,7 @@ const MARKER = { notConnected: '#e63946', idle: '#f4a261', ready: '#ffd166', pau
 
 export function createMapRenderer(canvas, data) {
   const ctx = canvas.getContext('2d');
+  const fogImage = document.createElement('canvas');
   const terrainColor = Object.fromEntries(data.terrain.map((t) => [t.id, t.color]));
   const resourceColor = Object.fromEntries(data.resources.map((r) => [r.id, r.color]));
 
@@ -163,17 +164,24 @@ export function createMapRenderer(canvas, data) {
     }
 
     // Nebel über nicht erkundeten Feldern und über noch nicht entdeckten Gebieten (Schiffe bleiben sichtbar).
+    // Nebel mit weichen Rändern: ein Bildpunkt je Nebelfeld, beim Vergrössern geglättet.
+    // Unentdeckte Inseln werden gar nicht gezeichnet (siehe oben), dort zeigt die Karte Meer.
     function drawFog() {
       const size = data.rules.fogCell;
       const { cols, rows, explored } = game.fog;
-      for (let r = Math.max(0, Math.floor(top / size)); r <= Math.min(rows - 1, Math.floor(bottom / size)); r++) {
-        for (let c = Math.max(0, Math.floor(left / size)); c <= Math.min(cols - 1, Math.floor(right / size)); c++) {
-          if (!explored[r * cols + c]) rect(c * size, r * size, 0, FOG_COLOR, size, size);
-        }
+      if (fogImage.width !== cols || fogImage.height !== rows) {
+        fogImage.width = cols;
+        fogImage.height = rows;
       }
-      for (const t of world.territories) {
-        if (!game.discovered.includes(t.id)) rect(t.x, t.y, 0, FOG_COLOR, t.width, t.height);
+      const fctx = fogImage.getContext('2d');
+      const pixels = fctx.createImageData(cols, rows);
+      const [red, green, blue] = [1, 3, 5].map((i) => parseInt(FOG_COLOR.slice(i, i + 2), 16));
+      for (let i = 0; i < explored.length; i++) {
+        pixels.data.set([red, green, blue, explored[i] ? 0 : 255], i * 4);
       }
+      fctx.putImageData(pixels, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(fogImage, sx(0), sy(0), cols * size * zoom, rows * size * zoom);
     }
 
     function drawGrid(x0, y0, x1, y1) {
