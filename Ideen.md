@@ -83,6 +83,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Gebäude sind farbige Rechtecke mit Buchstaben (siehe Abschnitt Grafik).
 
 ### Spielbalance
+- Forschung auf 25 % verlangsamt (Schreibstube 1 Punkt alle 120 s). Jede Schreibstube zählt weiter voll; mit vielen Schreibstuben bleibt die Forschung schnell. Nicht durchgespielt.
 - Die Ware «Stein» wird weder hergestellt noch gebraucht (in der Hilfe unter «Waren» sichtbar).
 - Alle Mengen, Preise, Zeiten, Arbeitskräfte und Forschungskosten sind Platzhalter.
 - Niemand hat das Spiel bis zur Industrialisierung durchgespielt. Ob der Weg dorthin zu lang oder zu kurz ist, ist unbekannt.

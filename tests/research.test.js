@@ -29,7 +29,9 @@ test('Schreibstube macht aus Holz Forschungspunkte', () => {
   const study = placeBuilding(game, 'study', 4, 2);
   assert.ok(study.ok, study.reason);
   const wood = game.stock.test.wood;
-  run(game, 30);
+  run(game, data.buildingById.study.production.time - 1);
+  assert.equal(game.researchPoints, 0);
+  run(game, 1);
   assert.equal(game.researchPoints, 1);
   assert.equal(game.stock.test.wood, wood - 2);
 });
