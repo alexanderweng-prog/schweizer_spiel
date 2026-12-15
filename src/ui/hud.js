@@ -12,7 +12,7 @@ const STATUS_TEXT = {
   working: 'Arbeitet',
   noInputs: 'Wartet auf Eingangsware',
   storageFull: 'Lager voll',
-  notConnected: 'Keine Wegverbindung zum Lager',
+  notConnected: 'Keine Wegverbindung zu Hafen oder Lager',
   paused: 'Stillgelegt',
   disrupted: 'Gestört durch Ereignis',
   noWorkers: 'Keine Arbeitskräfte',
@@ -45,7 +45,8 @@ function balancePerMinute(game) {
   for (const b of game.buildings) {
     const type = game.data.buildingById[b.type];
     sum -= (type.upkeep || 0) * (b.paused ? game.data.rules.pausedUpkeepShare : 1);
-    if (b.tier && b.connected) sum += b.residents * game.data.tierById[b.tier].tax;
+    const tier = b.tier || type.residents?.tier;
+    if (tier && b.connected) sum += b.residents * game.data.tierById[tier].tax;
   }
   return sum;
 }
@@ -119,9 +120,11 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     const type = data.buildingById[b.type];
     const lines = [`<h3>${type.name}</h3>`];
     if (!type.road && !type.warehouse) {
-      lines.push(`<p>${b.connected ? 'Mit dem Lager verbunden' : '<span class="bad">Keine Wegverbindung zum Lager</span>'}</p>`);
+      lines.push(`<p>${b.connected ? 'Mit Hafen/Lager verbunden' : '<span class="bad">Keine Wegverbindung zu Hafen oder Lager</span>'}</p>`);
     }
     if (type.warehouse) lines.push(`<p>Lagerplatz: ${type.storage} je Ware</p>`);
+    if (type.residents) lines.push(`<p>${data.tierById[type.residents.tier].name} · Bewohner ${b.residents} (fest, ohne Bedürfnisse)</p>`);
+    if (type.dock) lines.push(`<p>${b.connected ? 'Schiffe können hier anlegen' : 'Schiffe legen erst mit Wegverbindung an'}</p>`);
     if (type.defends) lines.push(`<p>Schützt in der Nähe vor: ${type.defends}</p>`);
     for (const ev of eventsFor(game, b)) {
       const def = data.eventById[ev.type];

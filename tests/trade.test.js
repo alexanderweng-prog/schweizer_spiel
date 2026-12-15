@@ -19,12 +19,12 @@ function setup(second) {
   return { game, boat: game.transports[0] };
 }
 
-test('das Startboot liegt am Lager an', () => {
+test('das Startboot liegt am Hafen an', () => {
   const { game, boat } = setup();
   assert.equal(dockedAt(game, boat).territory.id, 'test');
 });
 
-test('laden und entladen am eigenen Lager, begrenzt durch Vorrat und Laderaum', () => {
+test('laden und entladen am eigenen Hafen, begrenzt durch Vorrat und Laderaum', () => {
   const { game, boat } = setup();
   assert.equal(loadGood(game, boat, 'wood', 5).moved, 5);
   assert.equal(game.stock.test.wood, 25);
@@ -40,36 +40,36 @@ test('unterwegs kann nicht geladen werden', () => {
   assert.equal(loadGood(game, boat, 'wood', 5).ok, false);
 });
 
-test('auf einer fremden Insel ohne Lager darf nur ein Lager gegründet werden', () => {
+test('auf einer fremden Insel ohne Hafen darf nur ein Hafen gebaut werden', () => {
   const { game, boat } = setup();
   sail(game, boat, 27, 0); // vor die zweite Insel
   assert.ok(game.discovered.includes('zweite'));
-  assert.match(canPlace(game, 'house', 26, 4).reason, /Zuerst ein Lager/);
+  assert.match(canPlace(game, 'house', 26, 4).reason, /Zuerst einen Hafen/);
 });
 
-test('Lager gründen: Baumaterial kommt aus dem Schiff, Münzen aus der Kasse', () => {
+test('Hafen bauen: Baumaterial kommt aus dem Schiff, Münzen aus der Kasse', () => {
   const { game, boat } = setup();
   loadGood(game, boat, 'wood', 10);
   sail(game, boat, 27, 0);
   const coins = game.coins;
-  const result = placeBuilding(game, 'warehouse', 26, 3);
+  const result = placeBuilding(game, 'harbor', 26, 3);
   assert.ok(result.ok, result.reason);
   assert.equal(boat.cargo.wood || 0, 0, '10 Holz verbraucht');
-  assert.equal(game.coins, coins - 200);
+  assert.equal(game.coins, coins - 300);
   assert.equal(game.stock.zweite.wood, 0, 'neue Insel hat eigenen, leeren Vorrat');
   assert.equal(dockedAt(game, boat).territory.id, 'zweite');
   assert.equal(unloadGood(game, boat, 'wood', 1).ok, false);
 });
 
-test('ohne Schiff in der Nähe oder ohne Ladung kein Lager', () => {
+test('ohne Schiff in der Nähe oder ohne Ladung kein Hafen', () => {
   const { game, boat } = setup();
   game.discovered.push('zweite');
-  assert.match(canPlace(game, 'warehouse', 26, 3).reason, /Schiff muss in der Nähe/);
+  assert.match(canPlace(game, 'harbor', 26, 3).reason, /Schiff muss in der Nähe/);
   sail(game, boat, 27, 0);
-  assert.match(canPlace(game, 'warehouse', 26, 3).reason, /Es fehlen 10 Holz/);
+  assert.match(canPlace(game, 'harbor', 26, 3).reason, /Es fehlen 10 Holz/);
 });
 
-test('Lager vom Schiff aus gründen: sucht selbst einen Platz, nennt sonst den Grund', () => {
+test('Hafen vom Schiff aus bauen: sucht selbst einen Platz, nennt sonst den Grund', () => {
   const { game, boat } = setup();
   sail(game, boat, 27, 0);
   assert.deepEqual(settleTargets(game, boat).map((t) => t.id), ['zweite']);
@@ -83,7 +83,7 @@ test('Lager vom Schiff aus gründen: sucht selbst einen Platz, nennt sonst den G
 
 test('unentdeckte Inseln können nicht bebaut werden', () => {
   const { game } = setup();
-  assert.match(canPlace(game, 'warehouse', 26, 3).reason, /nicht entdeckt/);
+  assert.match(canPlace(game, 'harbor', 26, 3).reason, /nicht entdeckt/);
 });
 
 test('beim Händler kaufen und verkaufen zu festen Preisen', () => {
@@ -105,5 +105,5 @@ test('die Händlerinsel kann nicht bebaut werden', () => {
   const { game, boat } = setup(TRADER);
   loadGood(game, boat, 'wood', 10);
   sail(game, boat, 25, 0);
-  assert.match(canPlace(game, 'warehouse', 27, 3).reason, /gehört nicht dir/);
+  assert.match(canPlace(game, 'harbor', 27, 3).reason, /gehört nicht dir/);
 });

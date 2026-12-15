@@ -80,14 +80,24 @@ export function pay(game, goods, cost, share = 1) {
   }
 }
 
-export const hasWarehouse = (game, territoryId) =>
-  game.buildings.some((b) => b.territoryId === territoryId && game.data.buildingById[b.type].warehouse);
+// Jede besiedelte Insel hat genau einen Hafen (Lager, Wohnraum, Anlegeplatz).
+export const hasHarbor = (game, territoryId) =>
+  game.buildings.some((b) => b.territoryId === territoryId && game.data.buildingById[b.type].harbor);
+
+// Wo Schiffe anlegen: Häfen und Anlegestellen mit Wegverbindung (optional nur eines Gebiets).
+export function dockPoints(game, territoryId = null) {
+  return game.buildings.filter((b) => {
+    if (territoryId && b.territoryId !== territoryId) return false;
+    const type = game.data.buildingById[b.type];
+    return type.harbor || (type.dock && b.connected);
+  });
+}
 
 // Woher kommt das Baumaterial? Auf besiedelten Inseln aus dem Vorrat, beim Gründen aus einem
 // Schiff, das nahe der Baustelle liegt. Ergebnis: { goods } oder { reason }.
 function materialSource(game, type, territory, area) {
-  if (hasWarehouse(game, territory.id)) return { goods: game.stock[territory.id] };
-  if (!type.warehouse) return { reason: 'Zuerst ein Lager vom Schiff aus gründen' };
+  if (hasHarbor(game, territory.id)) return { goods: game.stock[territory.id] };
+  if (!type.harbor) return { reason: 'Zuerst einen Hafen vom Schiff aus bauen' };
   const ships = shipsNear(game, area);
   if (!ships.length) return { reason: 'Ein Schiff muss in der Nähe liegen, um die Insel zu besiedeln' };
   const ship = ships.find((t) => !Object.keys(missingFor(game, t.cargo, type.cost)).length) || ships[0];
@@ -120,6 +130,7 @@ export function canPlace(game, typeId, x, y, rotated = false, { free = false } =
     return { ok: false, reason: `${type.name} muss an ${game.data.terrainById[type.touchesTerrain].name} liegen` };
   }
   if (tilesOf(x, y, w, h).some((t) => buildingAt(game, t.x, t.y))) return { ok: false, reason: 'Platz ist belegt' };
+  if (type.harbor && hasHarbor(game, territory.id)) return { ok: false, reason: 'Pro Insel ist nur ein Hafen möglich' };
   const source = free ? { goods: {} } : materialSource(game, type, territory, { x, y, w, h });
   if (source.reason) return { ok: false, reason: source.reason };
   const missing = free ? {} : missingFor(game, source.goods, type.cost);
@@ -135,7 +146,7 @@ export function settleTargets(game, transport) {
   const px = transport.x - 0.5;
   const py = transport.y - 0.5;
   return game.world.territories.filter((t) => {
-    if (t.owner || hasWarehouse(game, t.id) || !game.discovered.includes(t.id)) return false;
+    if (t.owner || hasHarbor(game, t.id) || !game.discovered.includes(t.id)) return false;
     for (let y = Math.floor(py) - range; y <= py + range; y++) {
       for (let x = Math.floor(px) - range; x <= px + range; x++) {
         const tile = game.tileAt(x, y);
@@ -146,10 +157,10 @@ export function settleTargets(game, transport) {
   });
 }
 
-// Gründet ein Lager auf dem nächsten passenden Platz neben dem Transportmittel.
+// Baut einen Hafen auf dem nächsten passenden Platz neben dem Transportmittel.
 // Gibt sonst den aussagekräftigsten Grund zurück (z. B. fehlende Ladung).
 export function settleFrom(game, transport) {
-  const typeId = game.data.buildings.find((b) => b.warehouse).id;
+  const typeId = game.data.buildings.find((b) => b.harbor).id;
   const range = game.data.rules.dockRange;
   const cx = Math.floor(transport.x);
   const cy = Math.floor(transport.y);
@@ -197,6 +208,7 @@ function addBuilding(game, typeId, x, y, rotated = false) {
   const building = { id: game.nextId++, type: typeId, x, y, connected: false, efficiency: 1 };
   if (rotated) building.rotated = true;
   if (type.production) Object.assign(building, { working: false, progress: 0, status: 'idle' });
+  if (type.residents) building.residents = type.residents.count;
   if (type.tier) {
     const tier = game.data.tierById[type.tier];
     Object.assign(building, { tier: tier.id, residents: tier.baseResidents, growTimer: 0, satisfaction: {} });
@@ -217,12 +229,7 @@ export function demolish(game, x, y) {
   const building = buildingAt(game, x, y);
   if (!building) return { ok: false, reason: 'Hier steht nichts' };
   const type = game.data.buildingById[building.type];
-  if (type.warehouse) {
-    const warehouses = game.buildings.filter(
-      (b) => b.territoryId === building.territoryId && game.data.buildingById[b.type].warehouse,
-    );
-    if (warehouses.length === 1) return { ok: false, reason: 'Das letzte Lager kann nicht abgerissen werden' };
-  }
+  if (type.harbor) return { ok: false, reason: 'Der Hafen kann nicht abgerissen werden' };
   removeBuilding(game, building);
   pay(game, game.stock[building.territoryId], type.cost, -game.data.rules.refundShare);
   return { ok: true };

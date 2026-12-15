@@ -2,7 +2,7 @@
   "id": "free",
   "name": "Freier Modus",
   "region": "home",
-  "startBuilding": "warehouse",
+  "startBuilding": "harbor",
   "start": {
     "coins": 1000,
     "goods": { "wood": 30, "fish": 10 }

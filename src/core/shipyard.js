@@ -6,7 +6,7 @@ export function orderTransport(game, shipyard, typeId) {
   const type = game.data.transportById[typeId];
   if (!game.data.buildingById[shipyard.type].shipyard || !type.buildTime) return { ok: false, reason: 'Hier kann das nicht gebaut werden' };
   if (shipyard.order) return { ok: false, reason: 'Die Werft baut bereits' };
-  if (!shipyard.connected) return { ok: false, reason: 'Keine Wegverbindung zum Lager' };
+  if (!shipyard.connected) return { ok: false, reason: 'Keine Wegverbindung zu Hafen oder Lager' };
   const stock = game.stock[shipyard.territoryId];
   if (Object.keys(missingFor(game, stock, type.cost)).length) return { ok: false, reason: 'Baumaterial fehlt' };
   pay(game, stock, type.cost);

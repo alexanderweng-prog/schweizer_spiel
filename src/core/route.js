@@ -4,24 +4,25 @@ import { nearestPassable } from './pathfinding.js';
 import { distanceToRect } from './footprint.js';
 import { isMoving, passableFor, sendTransport } from './transport.js';
 import { dockedAt, loadGood, traderPost, unloadGood } from './trade.js';
+import { dockPoints } from './game.js';
 
 const territoryById = (game, id) => game.world.territories.find((t) => t.id === id);
 
-// Kann man an diesem Gebiet anlegen? (eigenes Lager oder entdeckter Händler)
+// Kann man an diesem Gebiet anlegen? (eigener Hafen oder Anlegestelle, entdeckter Händler)
 export function canDockAt(game, territoryId) {
   const territory = territoryById(game, territoryId);
   if (territory.trader) return game.discovered.includes(territoryId);
-  return game.buildings.some((b) => b.territoryId === territoryId && game.data.buildingById[b.type].warehouse);
+  return dockPoints(game, territoryId).length > 0;
 }
 
-// Wasserkachel in Anlegeweite eines Lagers bzw. des Händlerpostens.
-export function dockSpot(game, territoryId, kind = 'ship') {
+// Wasserkachel in Anlegeweite des Hafens, einer Anlegestelle oder des Händlerpostens.
+// Mit `from` (z. B. Position des Schiffs) wird der nächstgelegene Anlegepunkt gewählt.
+export function dockSpot(game, territoryId, kind = 'ship', from = null) {
   const territory = territoryById(game, territoryId);
   const passable = passableFor(game, kind);
   const range = game.data.rules.dockRange;
-  const areas = territory.trader
-    ? [{ ...traderPost(territory), w: 1, h: 1 }]
-    : game.buildings.filter((b) => b.territoryId === territoryId && game.data.buildingById[b.type].warehouse);
+  const areas = territory.trader ? [{ ...traderPost(territory), w: 1, h: 1 }] : dockPoints(game, territoryId);
+  if (from) areas.sort((a, b) => Math.hypot(a.x - from.x, a.y - from.y) - Math.hypot(b.x - from.x, b.y - from.y));
   for (const a of areas) {
     const spot = nearestPassable(passable, Math.floor(a.x + a.w / 2), Math.floor(a.y + a.h / 2), range + 2);
     if (spot && distanceToRect(spot.x, spot.y, a.x, a.y, a.w, a.h) <= range) return spot;
@@ -30,7 +31,7 @@ export function dockSpot(game, territoryId, kind = 'ship') {
 }
 
 export function addStop(game, transport, territoryId) {
-  if (!canDockAt(game, territoryId)) return { ok: false, reason: 'Dort gibt es kein Lager und keinen Händler' };
+  if (!canDockAt(game, territoryId)) return { ok: false, reason: 'Dort gibt es keinen Hafen, keine Anlegestelle und keinen Händler' };
   transport.route ??= { stops: [], index: 0, active: false };
   transport.route.stops.push({ territoryId, orders: {} });
   return { ok: true };
@@ -79,7 +80,7 @@ export function updateRoutes(game) {
       route.index = (route.index + 1) % route.stops.length;
       continue;
     }
-    const spot = dockSpot(game, stop.territoryId);
+    const spot = dockSpot(game, stop.territoryId, 'ship', transport);
     const sent = spot && sendTransport(game, transport, spot.x, spot.y);
     if (!sent?.ok || !isMoving(transport)) {
       route.active = false;

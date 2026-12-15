@@ -13,7 +13,9 @@ export function workforceOf(game, territoryId) {
   const entry = (tier) => (result[tier] ??= { available: 0, needed: 0 });
   for (const b of game.buildings) {
     if (b.territoryId !== territoryId) continue;
+    const fixed = game.data.buildingById[b.type].residents; // z. B. Bewohner im Hafen
     if (b.tier && b.connected) entry(b.tier).available += b.residents;
+    else if (fixed && b.connected) entry(fixed.tier).available += b.residents;
     const workers = needsWorkers(game, b);
     if (workers) entry(workers.tier).needed += workers.count;
   }

@@ -1,5 +1,5 @@
 // Anlegen, Laden und Entladen am eigenen Lager, Kaufen und Verkaufen beim Händler.
-import { storageCapacity } from './game.js';
+import { dockPoints, storageCapacity } from './game.js';
 import { isMoving } from './transport.js';
 import { distanceToRect } from './footprint.js';
 
@@ -12,8 +12,8 @@ export function dockedAt(game, transport) {
   const range = game.data.rules.dockRange;
   const px = transport.x - 0.5;
   const py = transport.y - 0.5;
-  for (const b of game.buildings) {
-    if (game.data.buildingById[b.type].warehouse && distanceToRect(px, py, b.x, b.y, b.w, b.h) <= range) {
+  for (const b of dockPoints(game)) {
+    if (distanceToRect(px, py, b.x, b.y, b.w, b.h) <= range) {
       return { territory: game.world.territories.find((t) => t.id === b.territoryId), trader: false };
     }
   }
@@ -36,7 +36,7 @@ function addCargo(transport, good, n) {
 // Waren an Bord nehmen: am eigenen Lager laden, beim Händler kaufen. Ergebnis: { ok, moved, reason }.
 export function loadGood(game, transport, good, amount) {
   const dock = dockedAt(game, transport);
-  if (!dock) return { ok: false, moved: 0, reason: 'Das Schiff liegt nicht an einem Lager' };
+  if (!dock) return { ok: false, moved: 0, reason: 'Das Schiff liegt nicht an Hafen oder Anlegestelle' };
   let n = Math.min(amount, freeSpace(game, transport));
   if (dock.trader) {
     const price = dock.territory.trader.sells[good];
@@ -55,7 +55,7 @@ export function loadGood(game, transport, good, amount) {
 // Waren von Bord geben: am eigenen Lager entladen, beim Händler verkaufen.
 export function unloadGood(game, transport, good, amount) {
   const dock = dockedAt(game, transport);
-  if (!dock) return { ok: false, moved: 0, reason: 'Das Schiff liegt nicht an einem Lager' };
+  if (!dock) return { ok: false, moved: 0, reason: 'Das Schiff liegt nicht an Hafen oder Anlegestelle' };
   let n = Math.min(amount, transport.cargo[good] || 0);
   if (dock.trader) {
     const price = dock.territory.trader.buys[good];

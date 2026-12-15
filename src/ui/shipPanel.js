@@ -8,7 +8,7 @@ const option = (value, label, selected = false) => `<option value="${value}"${se
 
 function statusText(game, transport, dock) {
   if (isMoving(transport)) return 'Unterwegs';
-  if (dock) return dock.trader ? `Liegt beim ${dock.territory.trader.name} (${dock.territory.name})` : `Liegt am Lager (${dock.territory.name})`;
+  if (dock) return dock.trader ? `Liegt beim ${dock.territory.trader.name} (${dock.territory.name})` : `Liegt am Hafen/an der Anlegestelle (${dock.territory.name})`;
   return 'Wartet auf See';
 }
 
@@ -76,16 +76,16 @@ function routeEditor(game, transport, goods, capacity) {
 function settleSection(game, transport) {
   const targets = settleTargets(game, transport);
   if (!targets.length || isMoving(transport)) {
-    return '<p class="hint">Besiedeln: Holz laden, an eine entdeckte, unbesiedelte Insel fahren, dann hier «Lager gründen».</p>';
+    return '<p class="hint">Besiedeln: Holz laden, an eine entdeckte, unbesiedelte Insel fahren, dann hier «Hafen bauen».</p>';
   }
-  const warehouse = game.data.buildings.find((b) => b.warehouse);
-  const cost = Object.entries(warehouse.cost)
+  const harbor = game.data.buildings.find((b) => b.harbor);
+  const cost = Object.entries(harbor.cost)
     .map(([id, n]) => `${n} ${id === 'coins' ? 'Münzen' : game.data.goodById[id].name}`)
     .join(', ');
   return (
     `<h4>Insel besiedeln</h4><p>${targets.map((t) => t.name).join(', ')} ist noch unbesiedelt. ` +
-    `Ein Lager kostet ${cost}; Waren kommen aus der Ladung, Münzen aus der Kasse.</p>` +
-    '<button data-action="settle">Lager hier gründen</button>'
+    `Ein Hafen kostet ${cost}; Waren kommen aus der Ladung, Münzen aus der Kasse.</p>` +
+    '<button data-action="settle">Hafen hier bauen</button>'
   );
 }
 

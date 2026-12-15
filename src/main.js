@@ -244,13 +244,13 @@ function transportAt(tile) {
 }
 
 // Rechtsklick: Mit gewähltem Schiff ist das ein Fahrbefehl, sonst Abbrechen.
-// Auf einer Insel mit Lager oder Händler fährt das Schiff an deren Anlegeplatz.
+// Auf einer eigenen Insel fährt das Schiff zum nächsten Hafen oder zur nächsten Anlegestelle, sonst zum Händler.
 function onRightClick(tile) {
   const t = ui.selectedTransport;
   if (!t || ui.tool || !tile) return cancel();
   if (t.route) setRouteActive(t, false);
   const territory = game.tileAt(tile.x, tile.y)?.territory;
-  const target = (territory && canDockAt(game, territory.id) && dockSpot(game, territory.id)) || tile;
+  const target = (territory && canDockAt(game, territory.id) && dockSpot(game, territory.id, 'ship', t)) || tile;
   const result = sendTransport(game, t, target.x, target.y);
   if (!result.ok) showMessage(result.reason);
   dirty = true;
@@ -316,7 +316,7 @@ function shipAction(t, action, button) {
     result = settleFrom(game, t);
     if (result.ok) {
       const name = game.world.territories.find((x) => x.id === result.building.territoryId).name;
-      showMessage(`Lager auf ${name} gegründet. Jetzt Waren entladen und weiterbauen.`);
+      showMessage(`Hafen auf ${name} gebaut. Jetzt Waren entladen und weiterbauen.`);
     }
   } else if (action === 'load') result = loadGood(game, t, good, amount);
   else if (action === 'unload') result = unloadGood(game, t, good, amount);

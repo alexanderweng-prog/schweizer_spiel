@@ -21,12 +21,13 @@ const build = (game, type, x, y) => {
   return result.building;
 };
 
-// Sägewerk (6 Bauern) direkt am Lager, Holz genug; `residents` Bauern in einem verbundenen Haus.
+// Sägewerk (6 Bauern) direkt am Hafen, Holz genug; `residents` Bauern in einem verbundenen Haus.
 function sawmillGame(residents) {
   const game = startGame(makeWorld(), data);
   game.unlocked.push('sawmill');
   game.coins = 10000;
   Object.assign(game.stock.test, { wood: 49 });
+  game.buildings[0].residents = 0; // Hafenbewohner hier nicht mitzählen
   const mill = build(game, 'sawmill', 4, 2);
   if (residents) build(game, 'house', 2, 4).residents = residents;
   return { game, mill };
@@ -63,4 +64,15 @@ test('Arbeitskräfte zählen je Stufe und Insel; stillgelegte Betriebe brauchen 
   assert.deepEqual(workforceOf(game, 'test'), { tier1: { available: 5, needed: 6 } });
   mill.paused = true;
   assert.deepEqual(workforceOf(game, 'test'), { tier1: { available: 5, needed: 0 } });
+});
+
+test('der Hafen bringt 10 Bauern mit: Arbeitskräfte und Steuern ohne Bedürfnisse', () => {
+  const game = startGame(makeWorld(), data);
+  const harbor = game.buildings[0];
+  assert.equal(harbor.residents, 10);
+  assert.deepEqual(workforceOf(game, 'test'), { tier1: { available: 10, needed: 0 } });
+  const coins = game.coins;
+  run(game, 60);
+  assert.equal(harbor.residents, 10, 'feste Belegung');
+  assert.ok(Math.abs(game.coins - (coins + 10 * data.tierById.tier1.tax)) < 1e-6);
 });

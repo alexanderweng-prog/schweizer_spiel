@@ -6,7 +6,7 @@ import { loadData } from './helpers.js';
 import { makeWorld } from './testMap.js';
 
 // Aufbau auf der Testkarte (linke obere Ecken):
-// Lager 2×2 bei (2,2), Weg auf Zeile 4, Fischer (4,2), Holzfäller (4,5), Kartoffelfeld (11,5)
+// Hafen 2×2 bei (2,2), Weg auf Zeile 4, Fischer (4,2), Holzfäller (4,5), Kartoffelfeld (11,5)
 const data = loadData();
 const newGame = () => startGame(makeWorld(), data);
 const stock = (game) => game.stock.test;
@@ -22,23 +22,23 @@ const buildRoad = (game, fromX = 2, toX = 16) => {
   for (let x = fromX; x <= toX; x++) build(game, 'road', x, 4);
 };
 
-test('Spielstart: Lager auf dem Startplatz, Startwaren und Startgeld', () => {
+test('Spielstart: Hafen auf dem Startplatz, Startwaren und Startgeld', () => {
   const game = newGame();
-  const warehouse = buildingAt(game, 2, 2);
-  assert.equal(warehouse.type, 'warehouse');
-  assert.deepEqual([warehouse.x, warehouse.y, warehouse.w, warehouse.h], [2, 2, 2, 2]);
-  assert.equal(buildingAt(game, 3, 3), warehouse, 'alle 4 Kacheln gehören zum Lager');
+  const harbor = buildingAt(game, 2, 2);
+  assert.equal(harbor.type, 'harbor');
+  assert.deepEqual([harbor.x, harbor.y, harbor.w, harbor.h], [2, 2, 2, 2]);
+  assert.equal(buildingAt(game, 3, 3), harbor, 'alle 4 Kacheln gehören zum Hafen');
   assert.equal(stock(game).wood, data.mode.start.goods.wood);
   assert.equal(game.coins, data.mode.start.coins);
 });
 
 for (let s = 0; s < 10; s++) {
-  test(`Spielstart auf generierter Karte ${s}: Lager in Startnähe`, () => {
+  test(`Spielstart auf generierter Karte ${s}: Hafen in Startnähe`, () => {
     const game = createGame(`start-${s}`, data);
     const t = game.world.territories[0];
-    const warehouse = game.buildings[0];
-    assert.equal(warehouse.type, 'warehouse');
-    assert.ok(Math.abs(warehouse.x - (t.x + t.start.x)) <= 8 && Math.abs(warehouse.y - (t.y + t.start.y)) <= 8);
+    const harbor = game.buildings[0];
+    assert.equal(harbor.type, 'harbor');
+    assert.ok(Math.abs(harbor.x - (t.x + t.start.x)) <= 8 && Math.abs(harbor.y - (t.y + t.start.y)) <= 8);
   });
 }
 
@@ -46,7 +46,7 @@ test('Bauregeln: nur auf Land, nicht auf belegtem Platz, ganze Grundfläche zäh
   const game = newGame();
   assert.equal(canPlace(game, 'house', 0, 0).ok, false);
   assert.equal(canPlace(game, 'house', 1, 1).ok, false, 'teilweise im Meer');
-  assert.equal(canPlace(game, 'house', 3, 3).reason, 'Platz ist belegt', 'überlappt das Lager');
+  assert.equal(canPlace(game, 'house', 3, 3).reason, 'Platz ist belegt', 'überlappt den Hafen');
   assert.equal(canPlace(game, 'house', 4, 3).ok, true);
 });
 
@@ -138,7 +138,7 @@ test('Unterhalt kostet Geld pro Minute', () => {
   assert.ok(Math.abs(before - 40 - game.coins) < 1e-6);
 });
 
-test('Abreissen über eine beliebige Kachel der Grundfläche; halbe Kosten zurück; letztes Lager bleibt', () => {
+test('Abreissen über eine beliebige Kachel der Grundfläche; halbe Kosten zurück; der Hafen bleibt', () => {
   const game = newGame();
   build(game, 'distillery', 10, 5);
   assert.ok(demolish(game, 11, 7).ok);

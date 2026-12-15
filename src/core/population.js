@@ -56,6 +56,15 @@ export function updateHouses(game, dt) {
       if (h.connected) game.coins += (h.residents * tierOf(game, h).tax * dt) / 60;
     }
   }
+  taxFixedResidents(game, dt);
+}
+
+// Feste Bewohner (z. B. im Hafen) zahlen Steuern, brauchen aber keine Waren.
+function taxFixedResidents(game, dt) {
+  for (const b of game.buildings) {
+    const fixed = game.data.buildingById[b.type].residents;
+    if (fixed && b.connected) game.coins += (b.residents * game.data.tierById[fixed.tier].tax * dt) / 60;
+  }
 }
 
 export function upgradeStatus(game, house) {

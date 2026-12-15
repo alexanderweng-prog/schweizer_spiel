@@ -24,14 +24,14 @@ function settledArchipelago(second) {
   loadGood(game, boat, 'wood', 10);
   sendTransport(game, boat, 27, 0);
   run(game, 60);
-  if (!second?.owner) assert.ok(placeBuilding(game, 'warehouse', 26, 3).ok);
+  if (!second?.owner) assert.ok(placeBuilding(game, 'harbor', 26, 3).ok);
   return { game, boat };
 }
 
-test('Route braucht mindestens zwei Halte mit Lager oder Händler', () => {
+test('Route braucht mindestens zwei Halte mit Hafen oder Händler', () => {
   const game = startGame(makeArchipelago(), data);
   const boat = game.transports[0];
-  assert.equal(addStop(game, boat, 'zweite').ok, false, 'dort gibt es noch kein Lager');
+  assert.equal(addStop(game, boat, 'zweite').ok, false, 'dort gibt es noch keinen Hafen');
   addStop(game, boat, 'test');
   assert.equal(setRouteActive(boat, true).ok, false);
 });
@@ -94,7 +94,7 @@ test('Werft: ab 100 Einwohnern, baut ein Handelsschiff aus dem Inselvorrat', () 
   game.unlocked.push('shipyard');
   Object.assign(game.stock.test, { wood: 50, boards: 40 });
   const shipyard = placeBuilding(game, 'shipyard', 4, 2).building;
-  assert.ok(shipyard, 'Werft an der Küste neben dem Lager');
+  assert.ok(shipyard, 'Werft an der Küste neben dem Hafen');
   assert.ok(orderTransport(game, shipyard, 'merchant_ship').ok);
   assert.equal(orderTransport(game, shipyard, 'merchant_ship').reason, 'Die Werft baut bereits');
   const { built } = run(game, 61);
