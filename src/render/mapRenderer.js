@@ -1,6 +1,7 @@
 // Zeichnet Weltkarte, Gebäude und Bauvorschau auf ein Canvas. Enthält keine Spielregeln.
 
 const OUTSIDE_COLOR = '#1b2a38';
+const FOG_COLOR = '#2c4257';
 const MARKER = { notConnected: '#e63946', idle: '#f4a261', ready: '#ffd166', paused: '#b0b0b0', fire: '#ff5400', animals: '#6d4c41' };
 
 export function createMapRenderer(canvas, data) {
@@ -110,6 +111,7 @@ export function createMapRenderer(canvas, data) {
       }
     }
 
+    drawFog();
     if (zoom >= 20) drawGrid(left, top, right, bottom);
 
     drawTransports();
@@ -157,6 +159,20 @@ export function createMapRenderer(canvas, data) {
         ctx.ellipse(sx(t.x), sy(t.y), radius * (type.capacity > 40 ? 1.4 : 1), radius * 0.7, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+      }
+    }
+
+    // Nebel über nicht erkundeten Feldern und über noch nicht entdeckten Gebieten (Schiffe bleiben sichtbar).
+    function drawFog() {
+      const size = data.rules.fogCell;
+      const { cols, rows, explored } = game.fog;
+      for (let r = Math.max(0, Math.floor(top / size)); r <= Math.min(rows - 1, Math.floor(bottom / size)); r++) {
+        for (let c = Math.max(0, Math.floor(left / size)); c <= Math.min(cols - 1, Math.floor(right / size)); c++) {
+          if (!explored[r * cols + c]) rect(c * size, r * size, 0, FOG_COLOR, size, size);
+        }
+      }
+      for (const t of world.territories) {
+        if (!game.discovered.includes(t.id)) rect(t.x, t.y, 0, FOG_COLOR, t.width, t.height);
       }
     }
 

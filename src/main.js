@@ -18,6 +18,7 @@ import { orderTransport } from './core/shipyard.js';
 import { homeTerritory } from './core/world.js';
 import { lockedText, startResearch } from './core/progress.js';
 import { setDifficulty } from './core/events.js';
+import { isVisible } from './core/fog.js';
 
 const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
 const MESSAGE_SECONDS = 4;
@@ -280,7 +281,7 @@ function hoverText() {
   }
   const tile = ui.hover && game.tileAt(ui.hover.x, ui.hover.y);
   if (!tile) return '';
-  if (tile.territory && !game.discovered.includes(tile.territory.id)) return data.terrainById.sea.name;
+  if (!isVisible(game, ui.hover.x, ui.hover.y)) return 'Unerforscht';
   let text = data.terrainById[tile.terrain].name;
   const res = data.resourceById[tile.resource];
   if (res) text += ` · ${res.name}`;
@@ -487,6 +488,7 @@ function buildLegend() {
     ['#7b2cbf', 'Händler'],
     ['#ff5400', 'Brand'],
     ['#6d4c41', 'Wilde Tiere'],
+    ['#2c4257', 'Nebel (unerforscht)'],
   ];
   document.getElementById('legend').innerHTML = items
     .map(([color, name]) => `<li><span class="swatch" style="background:${color}"></span>${name}</li>`)

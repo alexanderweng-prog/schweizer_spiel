@@ -2,8 +2,9 @@
 import { createWorld } from './world.js';
 import { attachBuilding, createState } from './game.js';
 import { refresh } from './network.js';
+import { fogFromString, fogToString } from './fog.js';
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 // Diese Felder eines Gebäudes gehören in den Spielstand; alles andere wird beim Laden neu berechnet.
 const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'order'];
@@ -27,6 +28,7 @@ export function serialize(game) {
     researched: [...game.researched],
     available: [...game.available],
     discovered: [...game.discovered],
+    fog: fogToString(game),
     transports: structuredClone(game.transports),
     stock: structuredClone(game.stock),
     buildings: game.buildings.map((b) => structuredClone(pick(b, BUILDING_FIELDS))),
@@ -51,6 +53,7 @@ export function deserialize(save, data, world = null) {
   game.researched = [...save.researched];
   game.available = [...save.available];
   game.discovered = [...save.discovered];
+  fogFromString(game, save.fog);
   game.transports = structuredClone(save.transports);
   for (const [territoryId, goods] of Object.entries(save.stock)) Object.assign(game.stock[territoryId], goods);
   for (const saved of save.buildings) {

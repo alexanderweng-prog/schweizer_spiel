@@ -1,7 +1,8 @@
-// Transportmittel (vorerst Schiffe): fahren, Inseln entdecken.
+// Transportmittel (vorerst Schiffe): fahren, Nebel lichten, Inseln entdecken.
 import { findPath, nearestPassable } from './pathfinding.js';
 import { distanceToRect } from './footprint.js';
 import { speedFactor } from './events.js';
+import { revealTerritory, updateFog } from './fog.js';
 
 const PASSABLE_TERRAIN = { ship: ['sea'] };
 
@@ -74,6 +75,7 @@ function discover(game) {
     );
     if (seen) {
       game.discovered.push(territory.id);
+      revealTerritory(game, territory);
       found.push(territory);
     }
   }
@@ -82,5 +84,6 @@ function discover(game) {
 
 export function updateTransports(game, dt) {
   for (const t of game.transports) move(t, typeOf(game, t).speed * speedFactor(game, t) * dt);
+  updateFog(game);
   return discover(game);
 }

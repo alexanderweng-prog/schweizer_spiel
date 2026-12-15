@@ -5,6 +5,7 @@ import { sizeOf, tilesOf } from './footprint.js';
 import { isUnlocked, lockedText } from './progress.js';
 import { addTransport, shipsNear } from './transport.js';
 import { initEvents } from './events.js';
+import { initFog, revealTerritory, updateFog } from './fog.js';
 import { countResources } from './fairness.js';
 
 export function createGame(seed, data, difficulty = data.mode.difficulty) {
@@ -33,6 +34,7 @@ export function createState(world, data, difficulty = data.mode.difficulty) {
     tileAt: (x, y) => tileAt(world, x, y),
   };
   initEvents(game, difficulty);
+  initFog(game);
   for (const t of world.territories) {
     game.stock[t.id] = Object.fromEntries(data.goods.map((g) => [g.id, 0]));
   }
@@ -48,7 +50,9 @@ export function startGame(world, data, difficulty = data.mode.difficulty) {
   if (!spot) throw new Error('Kein Platz für das Startlager');
   addBuilding(game, data.mode.startBuilding, spot.x, spot.y, spot.rotated);
   game.discovered.push(home.id);
+  revealTerritory(game, home);
   for (const typeId of data.mode.startTransports || []) addTransport(game, typeId, spot.x, spot.y);
+  updateFog(game);
   refresh(game);
   return game;
 }

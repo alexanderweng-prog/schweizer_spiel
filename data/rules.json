@@ -1,5 +1,6 @@
 {
   "refundShare": 0.5,
   "pausedUpkeepShare": 0.5,
-  "dockRange": 4
+  "dockRange": 4,
+  "fogCell": 8
 }
