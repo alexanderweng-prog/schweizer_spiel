@@ -256,7 +256,10 @@ const SECTIONS = {
       group('Wohnhäuser (Farben im ersten Zeitalter; sie ändern sich mit jedem Zeitalter)', data.tiers.map((t) => [t.color, t.name])) +
       group('Zustand von Gebäuden', states) +
       '<p>Formen ab mittlerem Zoom: Wohnhäuser mit Satteldach, Felder mit Reihen und Scheune, Betriebe mit heller Dachkante. ' +
-      'Werkstätten und Fabriken haben einen Schornstein; Rauch heisst: der Betrieb läuft.</p>' +
+      'Werkstätten und Fabriken haben einen Schornstein; Rauch heisst: der Betrieb läuft. ' +
+      'Wichtige Gebäude haben eine eigene Form (Mühle mit Flügeln, Mine mit Stollen, Grube, Fischer mit Steg, Holzfäller mit Holzstapel, ' +
+      'Sägewerk, Brauerei mit Fässern, Brennerei mit Kessel, Lager mit Kisten, Hafen mit Kran, Werft, Feuerwache, Schreibstube); ' +
+      'ihr Kürzel steht klein oben links. Drehende Flügel und Sägen zeigen: der Betrieb läuft.</p>' +
       group('Karte', map) +
       '<h4>Pfeile bei Waren</h4><p><span class="good">▲ +2.0/min</span> Vorrat steigt · <span class="bad">▼ -1.5/min</span> Vorrat fällt · → gleichbleibend</p>'
     );

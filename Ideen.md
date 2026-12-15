@@ -17,6 +17,7 @@ Grafikstil ist ein offener Punkt (Spielkonzept Abschnitt 13). Die Darstellung st
 
 **Stufe 1 umgesetzt** (src/render/sprites.js): Farbtöne je Kachel, Bäume, Ackerfurchen, Fische, Gestein, Gipfel, Wellen,
 Satteldächer, Felder mit Scheune, Schornsteine mit Rauch, verbundene Wege, Schiffe mit Bug und Kielwasser.
+Eigene Formen für die wichtigsten Gebäude (src/render/buildingShapes.js, Feld `look` in data/buildings.json).
 Die Formen erscheinen ab Zoom 6 Pixel je Kachel, darunter bleiben einfache Flächen.
 
 Zusätzlich, unabhängig vom Stil: Animationen (Rauch über Betrieben, Wellen, Kielwasser, sichtbare Träger auf Wegen).
@@ -148,7 +149,10 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
 ### Grafik
 - Häuser aller Stufen haben dieselbe Form (Satteldach); die Stufe zeigt nur die Farbe.
-- Betriebe sind weiter Rechtecke mit Buchstaben, nur mit Dachkante und Schornstein. Eigene Formen je Gebäude fehlen.
+- Eigene Formen haben bisher: Mühle, Minen, Gruben, Fischer, Holzfäller, Sägewerk, Brauerei, Mälzerei, Brennerei, Lager, Hafen, Werft, Feuerwache, Schreibstube (src/render/buildingShapes.js). Alle übrigen Betriebe (z. B. Bäckerei, Giesserei, Schmiede, Fabriken der Industrialisierung) sind weiter Rechtecke mit Buchstaben, Dachkante und Schornstein.
+- Minen sehen alle gleich aus; nur die Farbe der Ladung in der Lore unterscheidet das Erz, und die ist klein.
+- Die Mälzerei hat dieselbe Form wie die Brauerei.
+- Gedrehte rechteckige Gebäude zeichnen ihre Form einfach gestreckt, nicht gedreht.
 - Die Küste ist kantig (Kachel für Kachel), es gibt keine weichen Uferlinien oder Brandung.
 - Rauch und Wellen bewegen sich nur, wenn das Spiel läuft; Wellen sind fest, nicht animiert.
 - Wege sind schmale Bänder; Kreuzungen und Anschlüsse an Gebäude sind einfache Rechtecke.

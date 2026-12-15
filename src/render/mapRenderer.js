@@ -1,5 +1,6 @@
 // Zeichnet Weltkarte, Gebäude und Bauvorschau auf ein Canvas. Enthält keine Spielregeln.
 import { buildingAt } from '../core/game.js';
+import { drawBadge, drawShape, hasShape } from './buildingShapes.js';
 import { drawBuilding, drawResource, drawRoad, drawShip, drawTerrainDetail, drawWave, hash, tones } from './sprites.js';
 
 const OUTSIDE_COLOR = '#1b2a38';
@@ -119,11 +120,17 @@ export function createMapRenderer(canvas, data) {
       if (!detail) {
         rect(b.x, b.y, 0.06, houseColor || type.color, b.w, b.h);
       } else {
-        const kind = houseColor ? 'house' : lookOf(type);
-        const smoke = kind === 'industry' && !marker && !b.paused ? (game.time / 3 + b.id * 0.37) % 1 : 0;
-        drawBuilding(ctx, kind, houseColor || type.color, sx(b.x), sy(b.y), b.w * zoom, b.h * zoom, zoom, smoke);
+        // Bewegung (Rauch, Mühlenflügel, Säge) nur, wenn der Betrieb läuft
+        const phase = !marker && !b.paused ? (game.time / 3 + b.id * 0.37) % 1 : 0;
+        if (hasShape(type.look)) {
+          drawShape(ctx, type.look, type.color, sx(b.x), sy(b.y), b.w * zoom, b.h * zoom, zoom, phase);
+          if (type.symbol && zoom >= 12) drawBadge(ctx, type.symbol, sx(b.x), sy(b.y), zoom);
+        } else {
+          const kind = houseColor ? 'house' : lookOf(type);
+          drawBuilding(ctx, kind, houseColor || type.color, sx(b.x), sy(b.y), b.w * zoom, b.h * zoom, zoom, kind === 'industry' ? phase : 0);
+        }
       }
-      if (type.symbol && zoom >= 8 && !houseColor) {
+      if (type.symbol && zoom >= 8 && !houseColor && !(detail && hasShape(type.look))) {
         ctx.fillStyle = 'rgba(0,0,0,0.55)';
         ctx.fillText(type.symbol, sx(b.x + b.w / 2) + 1, sy(b.y + b.h / 2) + 1);
         ctx.fillStyle = '#fff';

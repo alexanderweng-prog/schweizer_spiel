@@ -23,7 +23,7 @@ export function shade(hex, f) {
 // Vier leicht verschiedene Töne je Geländefarbe, damit Flächen nicht eintönig wirken.
 export const tones = (hex) => [-0.06, -0.02, 0.02, 0.05].map((f) => shade(hex, f));
 
-function circle(ctx, x, y, r, color) {
+export function circle(ctx, x, y, r, color) {
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -188,7 +188,7 @@ export function drawBuilding(ctx, kind, color, x, y, w, h, s, smoke = 0) {
 }
 
 // Satteldach von oben: zwei Dachflächen und ein heller First.
-function gableRoof(ctx, color, x, y, w, h) {
+export function gableRoof(ctx, color, x, y, w, h) {
   ctx.fillStyle = shade(color, -0.12);
   ctx.fillRect(x, y, w, h / 2);
   ctx.fillStyle = shade(color, 0.12);
