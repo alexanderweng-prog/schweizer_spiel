@@ -40,55 +40,56 @@ Nötig wären in jedem Fall:
 - Waren, die nur dort wachsen, mit Bedarf in der Heimat,
 - eine Forschung, die die Fahrt freischaltet.
 
-### Idee des Nutzers: Die Schweiz als neue Region
+### Etappe 7: Schweiz als zweite Karte (Auftrag des Nutzers, Planung)
 
-Man fährt mit dem Schiff und gelangt über die vier grossen Flüsse in die Schweiz: Ticino (Tessin), Inn (zur Donau),
-Rhein und Rhone. In der Schweiz sind die Landesteile durch die Alpen getrennt. Jeder Teil hat eigene Spezialitäten,
-Waren werden über die Pässe getauscht. Die Spezialitäten (genannt: Schokolade, Käse, Uhren) sind Luxusgüter,
-die in die Heimat gebracht werden.
+Seekarte bleibt Hauptkarte (fiktives Meer). Die Schweiz ist eine zweite Karte mit Landlogik: Täler wie Inseln,
+Pässe als Handelsrouten (Gotthard, Simplon, Bernina). Schiffe sind das Scharnier. Regionen als Daten.
 
-**Einschätzung (Claude):**
-- Passt zum Konzept: Gebiet = Tal, Verbindung = Pass/Saumpfad, Transportmittel = Säumer/Karren. Die Begriffe sind seit Beginn so angelegt.
-- Täler mit Stärke und Mangel ergeben Handel über die Pässe. Das ist der spielerisch stärkste Teil.
-- Gross: neue Karte mit Umschalten, Flüsse (werden bisher nicht erzeugt), Pässe, neue Transportmittel, neue Ketten. Grösste Etappe bisher, deshalb in spielbare Schritte schneiden.
+**Entschieden (siehe CLAUDE.md):** echte zweite Karte; Uhrenwerkstatt wandert in die Westschweiz
+(Ware «Taschenuhren» bleibt, Rezept Metall → Zahnräder → Uhr); dieselbe Warenliste überall, getrennte Vorräte je Gebiet.
 
-**Probleme, die vor dem Bauen zu klären sind:**
-- Überschneidung mit Etappe 8 (historische Schweizer Kampagne, handgebaute Karte, Pässe, Sprachregionen).
-  - A (Empfehlung): Schweiz als Region in Etappe 7 im freien Spiel mit erzeugter Karte. Die Kampagne in Etappe 8 nutzt dieselben Regeln mit handgebauter Karte.
-  - B: Etappe 7 und 8 zusammenlegen.
-- Uhren gibt es schon: Taschenuhren sind Bedürfnis der Ingenieure und werden in der Heimat gemacht (Goldschmelze → Uhrenwerkstatt). Sollen Uhren eine Schweizer Spezialität sein, müsste die Uhrenwerkstatt in die Schweiz wandern.
-- Die Schweiz hat kein Meer, die vier Flüsse münden in verschiedene Meere; die Heimatkarte hat nur eines. Möglichkeiten:
-  - Abstrakt (Empfehlung): Verbindung «Fahrt in die Schweiz» vom Heimathafen mit Fahrzeit; auf der Schweizer Karte vier Flussmündungen am Kartenrand, jede führt in einen anderen Landesteil.
-  - Zuerst nur ein Fluss (z. B. Rhein), die anderen später.
-  - Echt modelliert auf der Heimatkarte (aufwendig, geografisch nicht stimmig).
-- Neue Fortbewegung: Flussschiffe (klein, nur Flüsse und Seen) und Säumer/Karren über die Pässe (wenig Ladung, langsam).
+**Vier Tore auf der Seekarte** (Märkte, nicht spielbar; Startwaren je Tor):
+- Rhein (Deutschland): Wein, Bier, Getreide, Eisenwaren, süddeutsches Salz
+- Rhone (Frankreich): Salz, Wein, französische Waren
+- Süden, Ticino/Po (Italien): Wein, Olivenöl, Reis, italienische Waren. Im Spiel einfach «Zugang von Süden».
+- Inn/Donau (Österreich): Salz, Vieh, Holz
+Das erste angelaufene Tor deckt «seinen» Landesteil auf. Die Schweiz wird erkundet, nicht erobert.
 
-**Ideen zur Spielmechanik:**
-- Jedes Tal hat eine Stärke und einen Mangel (z. B. Weiden, aber kein Holz), sonst entsteht kein Handel.
-- Pässe als Engpass: wenig Tragkraft. Später ausbaubar per Forschung (Saumpfad → Fahrstrasse → Tunnel).
-- Winter sperrt Pässe (bräuchte Jahreszeiten, gibt es noch nicht).
-- Schokolade braucht Kakao von aussen (Händler oder später eine weitere Region) plus Milch aus einem Schweizer Tal. Verbindet die Regionen.
-- Käse über Alpwirtschaft: Kühe im Sommer auf der Alp, im Winter im Tal (passt zu Jahreszeiten, geht auch ohne).
-- Bewohner: eigene Siedlungen mit eigenen Stufen (wie Anno, mehr Arbeit) oder reine Produktionsstandorte. Die Sprachregionen aus dem Konzept könnten die Täler unterscheiden.
-- Welche Spezialität aus welchem Tal kommt und ab wann, wird nicht aus dem Gedächtnis ergänzt: Vorgabe des Nutzers oder bewusste Recherche mit Quellen. Für das freie Spiel genügt eine grobe, nicht historische Aufteilung.
+**Landesteile und Spezialitäten** (Vorgabe des Nutzers, aus dem Gedächtnis, vor festem Einbau prüfen):
+- Tessin: Merlot, Kastanien, Mais/Polenta, Granit, Salami
+- Westschweiz: Wein, Uhren, Schokolade, Greyerzer
+- Graubünden: Bündnerfleisch, Roggen, Alpkäse, Holz, Wasserkraft
+- Deutschschweiz: Emmentaler, Getreide, Obst/Most, Textilien, später Maschinen
+Lange Ketten: Schokolade (Milch + importierter Kakao), Uhren (Metall → Zahnräder → Uhr). Luxusgüter für die Seekarte.
 
-**Mögliche Reihenfolge (jeder Schritt spielbar):**
-1. Zweite Region mit Umschalten: Karte «Schweiz», Fahrt dorthin per Forschung, ein Tal am Rhein, eine Spezialität (z. B. Käse), Rückfahrt mit Ware in die Heimat.
-2. Flüsse und Flussschiffe innerhalb der Schweiz.
-3. Zweites Tal und erster Pass mit Säumern.
-4. Weitere Täler, Mündungen und Spezialitäten (Schokolade, Uhren).
-5. Eigene Stufen oder Sprachregionen, falls gewünscht.
-6. Winter und Passausbau, falls gewünscht.
+**Anschluss an den Bestand:**
+- Gebiet = Tal, eigener Vorrat und Seed; Hafen ist nur das Datenmerkmal `harbor` → Handelsposten für Täler ohne Umbau.
+- Transportmittel haben `kind`; Säumer als neue Art. Routen (Halte, Anweisungen, Mindestbestand) beziehen sich auf Gebiete und lassen sich für Säumer nutzen.
+- Tore = Händler-Einträge mit eigenen Preisen. Granit kann die bisher unbenutzte Ware «Stein» füllen.
+- Freischaltung per Forschung (Konzept Abschnitt 9), Schweizer Gebäude per Forschung und Zeitalter wie bisher.
+- Scharnier: Ein Tor erscheint auf beiden Karten und teilt seinen Vorrat. Schiffe entladen auf der Seeseite, Säumer holen auf der Schweizer Seite ab. Die Flussfahrt wird nicht dargestellt.
 
-**Offene Fragen an den Nutzer:**
-1. Variante A oder B (Verhältnis zu Etappe 8)?
-2. Flüsse: abstrakt mit vier Mündungen, zuerst ein Fluss, oder echt modelliert?
-3. Uhrenwerkstatt aus der Heimat in die Schweiz verlegen?
-4. Eigene Bewohner und Stufen in der Schweiz oder nur Produktionsstandorte?
-5. Kakao vom Händler oder aus einer späteren Region (z. B. Karibik)?
-6. Jahreszeiten mit Winter-Passsperre: ja, später oder nein?
-7. Wie viele Täler am Ende (z. B. 4 bis 6)?
-8. Welche Spezialität in welchem Landesteil?
+**Vorschläge (noch nicht umgesetzt):**
+- Spielmodus nennt eine Liste von Regionen statt genau einer (`data.region`).
+- Befahrbares Gelände je Transportart aus dem Code (`PASSABLE_TERRAIN` in src/core/transport.js) in die Daten verschieben.
+- Geländeerzeugung: Variante «Land mit Bergrand, Seen statt Meer» für Täler; Inseln bleiben unverändert.
+- Eigene Bauleisten-Kategorien für die Schweiz; Bauleiste zeigt nur Gebäude der angezeigten Karte.
+
+**Schritte (jeder spielbar):**
+1. Zweite Karte + Rheintor (Markt Deutschland) + Deutschschweiz mit Handelsposten + Kette Kühe → Milch → Käse, Forschung «Fahrt in die Schweiz», Taste zum Umschalten.
+2. Säumer und erster Pass, zweiter Landesteil.
+3. Alle vier Tore und Landesteile.
+4. Schokolade und Uhren (Verlegung der Uhrenwerkstatt).
+5. Abnehmer der Luxusgüter auf der Seekarte.
+6. Später: Sprachregionen, Passausbau, Winter, Wasserkraft, Sonderereignisse, spielbare Nachbarländer.
+
+**Noch offen:**
+- Wer arbeitet in den Tälern (eigene Bewohner, feste Leute im Handelsposten, keine Arbeitskräfte)?
+- Ab welchem Zeitalter ist die Schweiz erreichbar?
+- Wer verbraucht Schokolade, Käse, Wein auf der Seekarte (Ingenieure, Stufe 6, nur Verkauf)?
+- Ein Käse oder mehrere? Ein Wein oder Merlot extra? Was sind «französische» und «italienische Waren»?
+- Welche Landesteile verbinden die drei Pässe? Ab welchem Zeitalter passen Schokolade, Uhren, Maschinen? (Recherche mit Quellen)
+- Wasserkraft (neue Mechanik) auf später?
 
 ### Weitere offene Punkte für andere Regionen
 - Welche Waren und Ketten (Produktionsketten-PDF des Nutzers)?
