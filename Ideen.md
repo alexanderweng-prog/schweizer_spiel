@@ -75,7 +75,9 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
 ### Warenverlauf
 - Der Pfeil misst die tatsächliche Veränderung der letzten Minute. Einmalige Ereignisse (Bauen, Laden aufs Schiff) wirken eine Minute lang wie ein Dauertrend.
-- Er zeigt nicht, welcher Betrieb wie viel herstellt oder verbraucht. Eine Aufschlüsselung (Produktion gegen Verbrauch) fehlt.
+- Die Warenübersicht zeigt nicht, welche Betriebe wie viel beitragen (Summe Produktion gegen Verbrauch der Bewohner). Das Gebäudefenster zeigt die Leistung nur je Betrieb.
+- «Jetzt» im Gebäudefenster ist eine Momentaufnahme: Wartet ein Betrieb kurz auf Eingangsware, steht dort 0, auch wenn er im Schnitt fast voll arbeitet.
+- Zahlen erscheinen mit Punkt statt Komma (2.0 statt 2,0).
 - Ist das Lager voll, zeigt der Pfeil «→», obwohl mehr hergestellt würde.
 
 ### Spielhilfe

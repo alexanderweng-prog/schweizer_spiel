@@ -47,6 +47,24 @@ function runProduction(game, building, production, dt, workforce) {
   }
 }
 
+// Leistung eines Betriebs pro Minute: `full` bei vollem Betrieb (Rohstoffe in Reichweite eingerechnet),
+// `factor` ist der Anteil, mit dem er gerade arbeitet (Arbeitskräfte, Ereignisse; 0 wenn er steht).
+export function productionRate(game, building, workforce = workforceOf(game, building.territoryId)) {
+  const type = game.data.buildingById[building.type];
+  const p = type.production;
+  if (!p) return null;
+  const perMinute = (60 / p.time) * building.efficiency;
+  const scale = (goods) => Object.fromEntries(Object.entries(goods || {}).map(([id, n]) => [id, n * perMinute]));
+  const stopped = !building.connected || building.paused || ['noInputs', 'storageFull'].includes(building.status);
+  return {
+    inputs: scale(p.inputs),
+    outputs: scale(p.outputs),
+    research: (p.research || 0) * perMinute,
+    coins: (p.coins || 0) * perMinute,
+    factor: stopped ? 0 : productionFactor(game, building) * workforceFactor(workforce, type),
+  };
+}
+
 // Gibt zurück, was in diesem Schritt neu passiert ist (für Meldungen in der Oberfläche).
 export function simulate(game, dt) {
   game.time += dt;

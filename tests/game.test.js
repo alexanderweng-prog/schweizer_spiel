@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildingAt, canPlace, createGame, demolish, placeBuilding, startGame } from '../src/core/game.js';
-import { simulate } from '../src/core/economy.js';
+import { productionRate, simulate } from '../src/core/economy.js';
 import { loadData } from './helpers.js';
 import { makeWorld } from './testMap.js';
 
@@ -155,4 +155,18 @@ test('Gebäude auf Rohstoffkacheln verringern die Effizienz anderer', () => {
   build(game, 'house', 6, 5);
   build(game, 'house', 2, 7);
   assert.ok(woodcutter.efficiency < 1);
+});
+
+test('Leistung pro Minute: voll und jetzt', () => {
+  const game = newGame();
+  buildRoad(game);
+  const distillery = build(game, 'distillery', 7, 2, true);
+  stock(game).potatoes = 5;
+  run(game, 1);
+  const rate = productionRate(game, distillery);
+  assert.equal(rate.outputs.schnapps, 2); // 1 Schnaps je 30 s
+  assert.equal(rate.inputs.potatoes, 2);
+  assert.equal(rate.factor, 1);
+  distillery.paused = true;
+  assert.equal(productionRate(game, distillery).factor, 0);
 });

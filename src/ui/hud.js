@@ -7,6 +7,7 @@ import { researchInfo } from './researchPanel.js';
 import { eventsFor } from '../core/events.js';
 import { shipInfo } from './shipPanel.js';
 import { workforceOf } from '../core/workforce.js';
+import { productionRate } from '../core/economy.js';
 
 const STATUS_TEXT = {
   idle: 'Bereit',
@@ -25,6 +26,25 @@ export function formatCost(data, cost) {
 }
 
 const percent = (v) => `${Math.round(v * 100)} %`;
+
+// «2,0 Fisch/min»; mehrere Waren mit Komma
+const perMinute = (data, goods) =>
+  Object.entries(goods).map(([id, n]) => `${n.toFixed(1)} ${id === 'coins' ? 'Münzen' : id === 'research' ? 'Forschungspunkte' : data.goodById[id].name}`);
+
+// Leistung im Gebäudefenster: bei vollem Betrieb und jetzt.
+function rateHtml(data, rate) {
+  const outputs = { ...rate.outputs };
+  if (rate.research) outputs.research = rate.research;
+  if (rate.coins) outputs.coins = rate.coins;
+  const scaled = (goods) => Object.fromEntries(Object.entries(goods).map(([id, n]) => [id, n * rate.factor]));
+  const uses = Object.keys(rate.inputs).length ? `<br>Verbraucht: ${perMinute(data, rate.inputs).join(', ')} pro Minute` : '';
+  const nowUses = Object.keys(rate.inputs).length ? ` · verbraucht ${perMinute(data, scaled(rate.inputs)).join(', ')}` : '';
+  return (
+    `<p><b>Leistung bei vollem Betrieb:</b> ${perMinute(data, outputs).join(', ')} pro Minute${uses}<br>` +
+    `<b>Jetzt:</b> <span class="${rate.factor >= 1 ? 'good' : 'bad'}">${perMinute(data, scaled(outputs)).join(', ')} pro Minute` +
+    ` (${percent(rate.factor)})</span>${nowUses}</p>`
+  );
+}
 
 // «6 Bauern» für den Personalbedarf eines Gebäudes.
 const workersText = (data, type) => `${type.workers.count} ${data.tierById[type.workers.tier].name}`;
@@ -165,6 +185,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         );
       }
       if (type.nearResource) lines.push(`<p>Rohstoffe in Reichweite: ${percent(b.efficiency)}</p>`);
+      lines.push(rateHtml(data, productionRate(game, b)));
       lines.push(`<p>Fortschritt: ${percent(Math.floor(b.progress * 10) / 10)}</p>`);
     }
     if (type.upkeep) {
