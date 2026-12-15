@@ -65,13 +65,24 @@
     #goods td { padding: 1px 8px 1px 0; }
     #goods td.n { text-align: right; font-variant-numeric: tabular-nums; }
     #goods tr.empty { opacity: 0.45; }
-    #legend-panel { right: 12px; bottom: 12px; font-size: 12px; }
-    #legend-panel summary { cursor: pointer; font-size: 13px; }
-    #legend-panel[open] { z-index: 2; }
-    #legend-panel ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 16px; }
-    #legend-panel li { display: flex; align-items: center; gap: 6px; line-height: 1.6; }
-    .swatch { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
-    #legend-panel p { margin: 6px 0 0; opacity: 0.75; }
+    #legend-panel { right: 12px; bottom: 12px; font-size: 13px; }
+    #legend-panel summary { cursor: pointer; }
+    #legend-panel[open] { z-index: 2; width: min(620px, calc(100vw - 24px)); }
+    #legend-panel .help-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+    #legend-panel .help-body { height: min(560px, calc(100vh - 230px)); overflow-y: auto; padding-right: 6px; }
+    #legend-panel h4 { margin: 10px 0 4px; display: flex; align-items: center; gap: 6px; }
+    #legend-panel p { margin: 4px 0; line-height: 1.4; }
+    #legend-panel small { opacity: 0.75; }
+    #legend-panel ul.legend { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 16px; }
+    #legend-panel ul.legend li { display: flex; align-items: center; gap: 6px; line-height: 1.6; }
+    #legend-panel ul.chain { margin: 2px 0; padding-left: 18px; }
+    #legend-panel ul.chain li { margin: 2px 0; }
+    #legend-panel ul.chain ul { padding-left: 16px; border-left: 1px solid rgba(255,255,255,0.2); }
+    #legend-panel .building { color: #ffd166; }
+    #legend-panel .goal { margin: 6px 0; }
+    #legend-panel .help-table { border-collapse: collapse; width: 100%; font-size: 12px; }
+    #legend-panel .help-table td, #legend-panel .help-table th { padding: 3px 6px 3px 0; text-align: left; vertical-align: top; border-top: 1px solid rgba(255,255,255,0.12); }
+    .swatch { width: 11px; height: 11px; border-radius: 2px; display: inline-block; flex: none; }
     #server-hint { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 2em; }
   </style>
 </head>
@@ -107,12 +118,9 @@
     <div id="research" class="panel" hidden></div>
     <div id="goods" class="panel" hidden></div>
     <details id="legend-panel" class="panel">
-      <summary>Legende und Tasten</summary>
-      <ul id="legend"></ul>
-      <p>Linksklick: bauen / auswählen · Ziehen: Wege bauen<br>
-        Rechts ziehen oder WASD: verschieben · Mausrad: zoomen<br>
-        Rechtsklick / Esc: abbrechen · R: drehen · C: Gebäude kopieren (klicken oder Rechteck ziehen) · P: Pause · Q/E: Baukategorie · T: Forschung · G: Waren · H: zum Hafen · F: speichern<br>
-        Automatisch gespeichert alle 30 s und beim Schliessen</p>
+      <summary>Hilfe und Legende (I)</summary>
+      <div class="help-tabs"></div>
+      <div class="help-body"></div>
     </details>
     <div id="server-hint">
       Das Spiel muss über einen lokalen Server geöffnet werden:<br>

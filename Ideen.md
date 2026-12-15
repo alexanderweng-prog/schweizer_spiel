@@ -73,11 +73,17 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Die Kategorie «Werkstoffe» nähert sich der Grenze von 10 Gebäuden.
 - Kopierte Häuser sind wieder Stufe 1. Das ist gewollt, sonst liesse sich der Aufstieg umgehen; trotzdem im Blick behalten.
 
+### Spielhilfe
+- Der Text «Spielablauf» ist von Hand geschrieben (src/ui/helpPanel.js). Ändern sich Regeln, muss er nachgeführt werden. Ketten, Gebäude, Waren und Stufen kommen dagegen aus den Daten.
+- Das Hilfefenster deckt einen grossen Teil der Karte ab.
+- Aus dem Gebäudefenster führt noch kein Knopf direkt zur passenden Kette in der Hilfe.
+
 ### Grafik
 - Stufe-4-Häuser (Handwerker) unterscheiden sich nur durch die Farbe.
 - Gebäude sind farbige Rechtecke mit Buchstaben (siehe Abschnitt Grafik).
 
 ### Spielbalance
+- Die Ware «Stein» wird weder hergestellt noch gebraucht (in der Hilfe unter «Waren» sichtbar).
 - Alle Mengen, Preise, Zeiten, Arbeitskräfte und Forschungskosten sind Platzhalter.
 - Niemand hat das Spiel bis zur Industrialisierung durchgespielt. Ob der Weg dorthin zu lang oder zu kurz ist, ist unbekannt.
 - Mit den Arbeitskräften ist der Spielbeginn härter geworden. Der Hafen mildert das, aber das ist nicht durchgespielt.

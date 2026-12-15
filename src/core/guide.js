@@ -1,0 +1,49 @@
+// Spielhilfe: Produktionsketten und Warenbezüge, berechnet aus den Spieldaten. Enthält keine Darstellung.
+
+// Gebäude, die eine Ware herstellen.
+export const producersOf = (data, goodId) => data.buildings.filter((b) => b.production?.outputs?.[goodId]);
+
+// Gebäude, die eine Ware verbrauchen (als Rohstoff im Betrieb).
+export const consumersOf = (data, goodId) => data.buildings.filter((b) => b.production?.inputs?.[goodId]);
+
+// Kette einer Ware rückwärts: { good, building, inputs: [Kette...] } je Hersteller.
+// `seen` verhindert Endlosschleifen, falls eine Kette einmal im Kreis läuft.
+export function chainOf(data, goodId, seen = new Set()) {
+  if (seen.has(goodId)) return [];
+  const next = new Set(seen).add(goodId);
+  return producersOf(data, goodId).map((building) => ({
+    good: goodId,
+    building,
+    inputs: Object.keys(building.production.inputs || {}).map((input) => ({
+      good: input,
+      producers: chainOf(data, input, next),
+    })),
+  }));
+}
+
+// Wofür eine Ware gebraucht wird: Betriebe, Bedürfnisse, Baukosten, Aufstiegskosten.
+export function usesOf(data, goodId) {
+  return {
+    buildings: consumersOf(data, goodId),
+    needs: data.tiers.filter((t) => t.needs.some((n) => n.good === goodId)),
+    construction: [...data.buildings, ...(data.transports || [])].filter((b) => b.cost?.[goodId]),
+    upgrades: data.tiers.filter((t) => t.upgrade?.cost?.[goodId]),
+  };
+}
+
+// Ziele der Ketten: zuerst die Bedürfnisse je Stufe (nur neue), dann Baumaterial.
+export function chainGoals(data) {
+  const goals = [];
+  const known = new Set();
+  for (const tier of data.tiers) {
+    const goods = tier.needs.map((n) => n.good).filter((g) => !known.has(g));
+    goods.forEach((g) => known.add(g));
+    if (goods.length) goals.push({ title: `Bedürfnisse ${tier.name}`, goods });
+  }
+  const material = new Set();
+  for (const item of [...data.buildings, ...(data.transports || []), ...data.tiers.map((t) => t.upgrade || {})]) {
+    for (const good of Object.keys(item.cost || {})) if (good !== 'coins' && !known.has(good)) material.add(good);
+  }
+  if (material.size) goals.push({ title: 'Baumaterial', goods: data.goods.map((g) => g.id).filter((g) => material.has(g)) });
+  return goals;
+}

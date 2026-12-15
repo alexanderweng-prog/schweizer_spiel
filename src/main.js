@@ -19,6 +19,7 @@ import { homeTerritory } from './core/world.js';
 import { lockedText, startResearch } from './core/progress.js';
 import { setDifficulty } from './core/events.js';
 import { isVisible } from './core/fog.js';
+import { createHelpPanel } from './ui/helpPanel.js';
 
 const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
 const MESSAGE_SECONDS = 4;
@@ -407,6 +408,7 @@ attachControls(canvas, {
       updatePreview();
     }
     else if (key === 'h') centerOnStart();
+    else if (key === 'i') help.toggle();
     else if (key === 'n') confirmNewGame(randomSeed());
     else if (key === 'f') saveGame();
   },
@@ -477,24 +479,6 @@ function eventText({ kind, event, building }) {
   return `${def.name}: ${where} (${def.duration} s)`;
 }
 
-function buildLegend() {
-  const items = [
-    ...data.terrain.map((t) => [t.color, t.name]),
-    ...data.resources.map((r) => [r.color, r.name]),
-    ['#e63946', 'Keine Wegverbindung'],
-    ['#f4a261', 'Stillstand'],
-    ['#ffd166', 'Aufstieg möglich'],
-    ['#b0b0b0', 'Stillgelegt'],
-    ['#7b2cbf', 'Händler'],
-    ['#ff5400', 'Brand'],
-    ['#6d4c41', 'Wilde Tiere'],
-    ['#2c4257', 'Nebel (unerforscht)'],
-  ];
-  document.getElementById('legend').innerHTML = items
-    .map(([color, name]) => `<li><span class="swatch" style="background:${color}"></span>${name}</li>`)
-    .join('');
-}
-
 document.getElementById('server-hint').remove();
 difficultySelect.innerHTML = data.difficulties.map((d) => `<option value="${d.id}">${d.name}</option>`).join('');
 difficultySelect.value = data.mode.difficulty;
@@ -502,7 +486,7 @@ difficultySelect.addEventListener('change', () => {
   setDifficulty(game, difficultySelect.value);
   showMessage(`Schwierigkeit: ${data.difficultyById[game.difficulty].name}`);
 });
-buildLegend();
+const help = createHelpPanel(data, document.getElementById('legend-panel'));
 renderer.resize();
 await startup();
 requestAnimationFrame(frame);
