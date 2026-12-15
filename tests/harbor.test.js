@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canPlace, demolish, placeBuilding, startGame, storageCapacity } from '../src/core/game.js';
+import { canPlace, demolish, placeBuilding, startGame, storageCapacity, territoryBlock } from '../src/core/game.js';
 import { dockedAt } from '../src/core/trade.js';
 import { dockSpot } from '../src/core/route.js';
 import { loadData } from './helpers.js';
@@ -51,4 +51,13 @@ test('Anlegestelle: nur an der Küste; mit Wegverbindung legen Schiffe dort an',
   assert.ok(Math.abs(spot.x - 15) <= 4, `nächster Anlegepunkt ist die Anlegestelle: ${spot.x}`);
   park(boat, 3, 0);
   assert.ok(Math.abs(dockSpot(game, 'test', 'ship', boat).x - 3) <= 4, 'von Westen her der Hafen');
+});
+
+test('Bauleisten-Hinweis: zweiter Hafen und fehlende Vorkommen auf dieser Insel', () => {
+  const game = startGame(makeWorld(), data);
+  const block = (id) => territoryBlock(game, data.buildingById[id], 'test');
+  assert.equal(block('harbor'), 'Diese Insel hat schon einen Hafen');
+  assert.equal(block('iron_mine'), 'Kein Eisenvorkommen auf Testinsel');
+  assert.equal(block('woodcutter'), null);
+  assert.equal(block('sawmill'), null);
 });

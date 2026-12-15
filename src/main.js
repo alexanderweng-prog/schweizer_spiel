@@ -6,10 +6,10 @@ import { upgradeHouse, upgradeStatus } from './core/population.js';
 import { deserialize, serialize } from './core/save.js';
 import { clampToWorld } from './core/camera.js';
 import { sizeOf } from './core/footprint.js';
-import { checkBlueprint, copyArea, placeBlueprint, rotateBlueprint } from './core/blueprint.js';
+import { blueprintCost, checkBlueprint, copyArea, placeBlueprint, rotateBlueprint } from './core/blueprint.js';
 import { createMapRenderer } from './render/mapRenderer.js';
 import { attachControls } from './input/controls.js';
-import { createHud } from './ui/hud.js';
+import { createHud, formatCost } from './ui/hud.js';
 import { readOrderForm } from './ui/shipPanel.js';
 import { sendTransport } from './core/transport.js';
 import { loadGood, unloadGood } from './core/trade.js';
@@ -172,9 +172,10 @@ function updatePreview() {
     const area = placementAt(hover);
     const parts = checkBlueprint(game, ui.blueprint, area.x, area.y);
     const failed = parts.filter((p) => !p.ok);
+    const cost = `Kosten gesamt: ${formatCost(data, blueprintCost(data, ui.blueprint))}`;
     const reason = failed.length
-      ? `${failed.length} von ${parts.length} Gebäuden nicht baubar: ${failed[0].reason}`
-      : `${parts.length} Gebäude bauen · R drehen · Rechtsklick beendet`;
+      ? `${failed.length} von ${parts.length} Gebäuden nicht baubar: ${failed[0].reason} · ${cost}`
+      : `${parts.length} Gebäude bauen · ${cost} · R drehen · Rechtsklick beendet`;
     ui.preview = { parts, reason };
   } else if (tool === 'demolish') {
     const b = buildingAt(game, hover.x, hover.y);
@@ -279,7 +280,7 @@ function hoverText() {
   }
   const tile = ui.hover && game.tileAt(ui.hover.x, ui.hover.y);
   if (!tile) return '';
-  if (tile.territory && !game.discovered.includes(tile.territory.id)) return 'Unentdeckt';
+  if (tile.territory && !game.discovered.includes(tile.territory.id)) return data.terrainById.sea.name;
   let text = data.terrainById[tile.terrain].name;
   const res = data.resourceById[tile.resource];
   if (res) text += ` · ${res.name}`;
@@ -486,7 +487,6 @@ function buildLegend() {
     ['#7b2cbf', 'Händler'],
     ['#ff5400', 'Brand'],
     ['#6d4c41', 'Wilde Tiere'],
-    ['#2c4257', 'Unentdeckt'],
   ];
   document.getElementById('legend').innerHTML = items
     .map(([color, name]) => `<li><span class="swatch" style="background:${color}"></span>${name}</li>`)

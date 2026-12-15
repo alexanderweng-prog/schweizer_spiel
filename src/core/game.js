@@ -5,6 +5,7 @@ import { sizeOf, tilesOf } from './footprint.js';
 import { isUnlocked, lockedText } from './progress.js';
 import { addTransport, shipsNear } from './transport.js';
 import { initEvents } from './events.js';
+import { countResources } from './fairness.js';
 
 export function createGame(seed, data, difficulty = data.mode.difficulty) {
   return startGame(createWorld(seed, data.region, data), data, difficulty);
@@ -91,6 +92,23 @@ export function dockPoints(game, territoryId = null) {
     const type = game.data.buildingById[b.type];
     return type.harbor || (type.dock && b.connected);
   });
+}
+
+// Rohstoffzählung je Gebiet (die Karte ändert sich nicht, daher einmal rechnen).
+const resourceCounts = new WeakMap();
+function resourcesOf(territory) {
+  if (!resourceCounts.has(territory)) resourceCounts.set(territory, countResources(territory));
+  return resourceCounts.get(territory);
+}
+
+// Warum ein Gebäude auf diesem Gebiet grundsätzlich nicht geht (für die Bauleiste), sonst null.
+export function territoryBlock(game, type, territoryId) {
+  const territory = game.world.territories.find((t) => t.id === territoryId);
+  if (type.harbor && hasHarbor(game, territoryId)) return 'Diese Insel hat schon einen Hafen';
+  if (type.nearResource && !resourcesOf(territory)[type.nearResource.id]) {
+    return `Kein ${game.data.resourceById[type.nearResource.id].name} auf ${territory.name}`;
+  }
+  return null;
 }
 
 // Woher kommt das Baumaterial? Auf besiedelten Inseln aus dem Vorrat, beim Gründen aus einem

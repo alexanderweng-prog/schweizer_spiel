@@ -54,17 +54,12 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 
 ## Bekannte Schwächen
 
-- **Kopieren:**
-  - Die Gesamtkosten werden nicht vorab geprüft (Vorschau grün, trotzdem kann Material ausgehen).
-  - Kopierte Häuser sind wieder Stufe 1.
-  - Lager werden mitkopiert.
-- **Nebel:** verrät Lage und Grösse unentdeckter Inseln (dunkle Rechtecke).
+- **Kopieren:** Kopierte Häuser sind wieder Stufe 1. Das ist gewollt, sonst liesse sich der Aufstieg umgehen.
 - **Bauleiste:**
-  - Sie zeigt Gebäude, die auf der aktuellen Insel nicht baubar sind (z. B. Minen ohne Gebirge).
   - Die gewählte Kategorie wird nicht gespeichert.
-  - Kategorie «Werkstoffe» nähert sich der Grenze von 10 Gebäuden.
+  - Die Kategorie «Werkstoffe» nähert sich der Grenze von 10 Gebäuden.
 - **Stufe 4:** Handwerker-Häuser unterscheiden sich nur durch die Farbe.
-- **Lange Fahrten:** auf der grossen Karte (Startboot quer über die Karte etwa 2 Minuten bei 1×, geschätzt).
-- **Arbeitskräfte:**
-  - Härterer Spielbeginn (zuerst Häuser bauen).
-  - Neu besiedelte Inseln brauchen eigene Bewohner.
+- **Lange Fahrten** auf der grossen Karte; Anlegestellen verkürzen sie etwas.
+- **Neu besiedelte Inseln:** Sie haben nur die 10 Bauern des Hafens als Arbeitskräfte.
+- **Tests:** Hafenbewohner und Arbeitskräfte sind in den meisten Tests abgeschaltet (tests/helpers.js).
+- **Hafen:** Er ist 2×2 wie das alte Lager (wegen der Testkarten). Grösse, Kosten und Bewohnerzahl sind Platzhalter.

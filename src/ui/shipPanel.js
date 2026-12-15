@@ -8,7 +8,8 @@ const option = (value, label, selected = false) => `<option value="${value}"${se
 
 function statusText(game, transport, dock) {
   if (isMoving(transport)) return 'Unterwegs';
-  if (dock) return dock.trader ? `Liegt beim ${dock.territory.trader.name} (${dock.territory.name})` : `Liegt am Hafen/an der Anlegestelle (${dock.territory.name})`;
+  if (dock?.trader) return `Liegt beim ${dock.territory.trader.name} (${dock.territory.name})`;
+  if (dock) return `Liegt an: ${game.data.buildingById[dock.building.type].name} (${dock.territory.name})`;
   return 'Wartet auf See';
 }
 

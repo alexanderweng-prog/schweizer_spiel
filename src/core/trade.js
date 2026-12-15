@@ -6,7 +6,7 @@ import { distanceToRect } from './footprint.js';
 export const cargoTotal = (transport) => Object.values(transport.cargo).reduce((sum, n) => sum + n, 0);
 const freeSpace = (game, transport) => game.data.transportById[transport.type].capacity - cargoTotal(transport);
 
-// Wo liegt das Transportmittel an? { territory, trader: bool } oder null.
+// Wo liegt das Transportmittel an? { territory, trader: bool, building } oder null.
 export function dockedAt(game, transport) {
   if (isMoving(transport)) return null;
   const range = game.data.rules.dockRange;
@@ -14,7 +14,7 @@ export function dockedAt(game, transport) {
   const py = transport.y - 0.5;
   for (const b of dockPoints(game)) {
     if (distanceToRect(px, py, b.x, b.y, b.w, b.h) <= range) {
-      return { territory: game.world.territories.find((t) => t.id === b.territoryId), trader: false };
+      return { territory: game.world.territories.find((t) => t.id === b.territoryId), trader: false, building: b };
     }
   }
   for (const territory of game.world.territories) {

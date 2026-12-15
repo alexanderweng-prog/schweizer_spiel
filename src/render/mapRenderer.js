@@ -1,7 +1,6 @@
 // Zeichnet Weltkarte, Gebäude und Bauvorschau auf ein Canvas. Enthält keine Spielregeln.
 
 const OUTSIDE_COLOR = '#1b2a38';
-const FOG_COLOR = '#2c4257';
 const MARKER = { notConnected: '#e63946', idle: '#f4a261', ready: '#ffd166', paused: '#b0b0b0', fire: '#ff5400', animals: '#6d4c41' };
 
 export function createMapRenderer(canvas, data) {
@@ -58,11 +57,8 @@ export function createMapRenderer(canvas, data) {
     const resourceInset = zoom >= 6 ? 0.2 : 0;
 
     for (const t of world.territories) {
-      // Unentdeckte Gebiete liegen im Nebel.
-      if (!game.discovered.includes(t.id)) {
-        rect(t.x, t.y, 0, FOG_COLOR, t.width, t.height);
-        continue;
-      }
+      // Unentdeckte Gebiete sind nicht zu sehen (dort liegt offenes Meer).
+      if (!game.discovered.includes(t.id)) continue;
       for (let ly = Math.max(0, top - t.y); ly < Math.min(t.height, bottom - t.y); ly++) {
         for (let lx = Math.max(0, left - t.x); lx < Math.min(t.width, right - t.x); lx++) {
           const i = ly * t.width + lx;

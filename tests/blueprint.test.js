@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { placeBuilding, startGame } from '../src/core/game.js';
-import { checkBlueprint, copyArea, placeBlueprint, rotateBlueprint } from '../src/core/blueprint.js';
+import { blueprintCost, checkBlueprint, copyArea, placeBlueprint, rotateBlueprint } from '../src/core/blueprint.js';
 import { loadData } from './helpers.js';
 import { makeWorld } from './testMap.js';
 
@@ -54,4 +54,15 @@ test('Bauplan an neuer Stelle bauen; jedes Gebäude kostet normal', () => {
   const blocked = placeBlueprint(game, plan, 11, 3);
   assert.equal(blocked.placed, 0);
   assert.equal(blocked.reason, 'Platz ist belegt');
+});
+
+test('Vorschau rechnet das Material für alle Gebäude zusammen; der Hafen wird nicht kopiert', () => {
+  const game = gameWithGroup();
+  const plan = copyArea(game, { x: 2, y: 2 }, { x: 8, y: 6 });
+  assert.ok(!plan.items.some((i) => i.type === 'harbor'));
+  assert.deepEqual(blueprintCost(data, plan), { wood: 7, coins: 150 });
+  game.stock.test.wood = 5; // reicht für das Haus (2), nicht mehr für die Brennerei (5)
+  const parts = checkBlueprint(game, plan, 11, 3);
+  assert.equal(parts.filter((p) => !p.ok).length, 1);
+  assert.equal(parts.find((p) => !p.ok).reason, 'Material reicht nicht für alle Gebäude');
 });

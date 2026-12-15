@@ -1,5 +1,5 @@
 // Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
-import { storageCapacity } from '../core/game.js';
+import { storageCapacity, territoryBlock } from '../core/game.js';
 import { upgradeStatus } from '../core/population.js';
 import { isUnlocked, lockedText } from '../core/progress.js';
 import { researchInfo } from './researchPanel.js';
@@ -245,7 +245,8 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     for (const button of el('build-bar').querySelectorAll('.tools [data-tool]')) {
       const tool = data.buildingById[button.dataset.tool];
       const locked = !!tool && !isUnlocked(game, tool);
-      button.classList.toggle('locked', locked);
+      const blocked = !locked && territoryBlock(game, tool, territoryId); // geht auf dieser Insel nicht
+      button.classList.toggle('locked', locked || !!blocked);
       // Gebäude eines späteren Zeitalters erst zeigen, wenn es erreicht ist.
       const era = tool?.unlock && data.researchById[tool.unlock.research].era;
       button.hidden =
@@ -257,7 +258,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       if (tool && small) {
         small.textContent = locked
           ? lockedText(game, tool)
-          : [(tool.size || [1, 1]).join('×'), tool.workers && workersText(data, tool), formatCost(data, tool.cost)].filter(Boolean).join(' · ');
+          : blocked || [(tool.size || [1, 1]).join('×'), tool.workers && workersText(data, tool), formatCost(data, tool.cost)].filter(Boolean).join(' · ');
       }
       button.classList.toggle('active', ui.tool === button.dataset.tool);
       button.classList.toggle('unaffordable', !!tool && Object.entries(tool.cost).some(([id, n]) => (id === 'coins' ? game.coins : stock[id]) < n));
