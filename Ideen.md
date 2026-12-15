@@ -83,9 +83,7 @@ Lange Ketten: Schokolade (Milch + importierter Kakao), Uhren (Metall → Zahnrä
 5. Abnehmer der Luxusgüter auf der Seekarte.
 6. Später: Sprachregionen, Passausbau, Winter, Wasserkraft, Sonderereignisse, spielbare Nachbarländer.
 
-**Noch offen:**
-- Wer arbeitet in den Tälern (eigene Bewohner, feste Leute im Handelsposten, keine Arbeitskräfte)?
-- Ab welchem Zeitalter ist die Schweiz erreichbar?
+**Noch offen** (vor Schritt 1 will der Nutzer weitere Fragen klären):
 - Wer verbraucht Schokolade, Käse, Wein auf der Seekarte (Ingenieure, Stufe 6, nur Verkauf)?
 - Ein Käse oder mehrere? Ein Wein oder Merlot extra? Was sind «französische» und «italienische Waren»?
 - Welche Landesteile verbinden die drei Pässe? Ab welchem Zeitalter passen Schokolade, Uhren, Maschinen? (Recherche mit Quellen)
