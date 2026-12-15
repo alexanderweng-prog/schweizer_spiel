@@ -110,4 +110,5 @@ test('Spezialinseln haben ihren Schwerpunkt', () => {
   assert.ok(count('ore').iron >= 40 && count('ore').coal >= 40);
   assert.ok(count('fields').farmland >= 500);
   assert.ok(count('fishers').fish >= 30);
+  assert.ok(count('rock').copper >= 20 && count('rock').zinc >= 20 && count('rock').cement >= 20);
 });

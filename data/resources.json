@@ -55,6 +55,45 @@
     }
   },
   {
+    "id": "copper",
+    "name": "Kupfervorkommen",
+    "yields": "copper",
+    "color": "#b87333",
+    "terrain": [
+      "mountain"
+    ],
+    "noise": {
+      "scale": 0.25,
+      "threshold": 0.6
+    }
+  },
+  {
+    "id": "zinc",
+    "name": "Zinkvorkommen",
+    "yields": "zinc",
+    "color": "#8fa3ad",
+    "terrain": [
+      "mountain"
+    ],
+    "noise": {
+      "scale": 0.25,
+      "threshold": 0.6
+    }
+  },
+  {
+    "id": "cement",
+    "name": "Zementvorkommen",
+    "yields": "cement",
+    "color": "#d8d2c0",
+    "terrain": [
+      "hill"
+    ],
+    "noise": {
+      "scale": 0.2,
+      "threshold": 0.6
+    }
+  },
+  {
     "id": "stone",
     "name": "Steinbruch",
     "yields": "stone",

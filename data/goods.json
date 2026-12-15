@@ -27,5 +27,16 @@
   {"id": "work_clothes", "name": "Arbeitskleidung"},
   {"id": "steam_engine", "name": "Dampfmaschine"},
   {"id": "tallow", "name": "Talg"},
-  {"id": "soap", "name": "Seife"}
+  {"id": "soap", "name": "Seife"},
+  {"id": "copper", "name": "Kupfer"},
+  {"id": "zinc", "name": "Zink"},
+  {"id": "brass", "name": "Messing"},
+  {"id": "glasses", "name": "Brillen"},
+  {"id": "filaments", "name": "Glühfäden"},
+  {"id": "light_bulbs", "name": "Glühbirnen"},
+  {"id": "gold_bars", "name": "Goldbarren"},
+  {"id": "pocket_watches", "name": "Taschenuhren"},
+  {"id": "sewing_machines", "name": "Nähmaschinen"},
+  {"id": "cement", "name": "Zement"},
+  {"id": "reinforced_concrete", "name": "Stahlbeton"}
 ]

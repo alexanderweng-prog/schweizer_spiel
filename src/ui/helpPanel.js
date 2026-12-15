@@ -105,7 +105,8 @@ const SECTIONS = {
       <p>Schiff anklicken, dann Rechtsklick aufs Meer: Das Schiff fährt dorthin und lichtet den Nebel. Inseln in Sichtweite
       werden entdeckt. Waren lädst du im Schiffsfenster, wenn das Schiff am ${harbor.name} oder an einer Anlegestelle liegt.
       Für eine neue Insel Baumaterial laden, hinfahren und im Schiffsfenster «${harbor.name} hier bauen» wählen.
-      Jede Insel hat ihren eigenen Vorrat. Der Händler (lila Feld) kauft und verkauft Waren.
+      Jede Insel hat ihren eigenen Vorrat. Manche Vorkommen gibt es nur auf bestimmten Inseln
+      (Gold auf der Waldinsel; Kupfer, Zink und Zement für die Ingenieure auf der Felseninsel). Der Händler (lila Feld) kauft und verkauft Waren.
       Weitere Schiffe baut die Werft. Jedes Schiff hat einen Namen, den du im Schiffsfenster ändern kannst.</p>
       <h4>9. Handelsrouten</h4>
       <p>Im Fenster «Handelsrouten» (U): «Neue Route», Halte hinzufügen (mindestens zwei), je Halt festlegen, welche Ware

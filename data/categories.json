@@ -24,6 +24,10 @@
     "name": "Industrie"
   },
   {
+    "id": "factories",
+    "name": "Fabriken"
+  },
+  {
     "id": "public",
     "name": "Öffentlich"
   }

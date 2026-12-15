@@ -77,6 +77,8 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
 ### Bauleiste und Bedienung
 - Die Kategorie «Werkstoffe» nähert sich der Grenze von 10 Gebäuden.
+- Die Kategorie «Rohstoffe» ist mit Kupfermine, Zinkmine und Zementgrube voll (10 Gebäude). Weitere Rohstoffbetriebe brauchen eine neue Kategorie.
+- Die Bauleiste hat jetzt 9 Kategorien und bricht in zwei Zeilen um. Kategorien ohne baubares Gebäude (z. B. «Fabriken» im Mittelalter) werden trotzdem angezeigt.
 - Kopierte Häuser sind wieder Stufe 1. Das ist gewollt, sonst liesse sich der Aufstieg umgehen; trotzdem im Blick behalten.
 
 ### Warenverlauf
@@ -93,7 +95,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Aus dem Gebäudefenster führt noch kein Knopf direkt zur passenden Kette in der Hilfe.
 
 ### Grafik
-- Stufe-4-Häuser (Handwerker) unterscheiden sich nur durch die Farbe.
+- Stufe-4- und Stufe-5-Häuser (Handwerker, Ingenieure) unterscheiden sich nur durch die Farbe.
 - Gebäude sind farbige Rechtecke mit Buchstaben (siehe Abschnitt Grafik).
 
 ### Spielbalance
@@ -101,6 +103,8 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Die Ware «Stein» wird weder hergestellt noch gebraucht (in der Hilfe unter «Waren» sichtbar).
 - Alle Mengen, Preise, Zeiten, Arbeitskräfte und Forschungskosten sind Platzhalter.
 - Niemand hat das Spiel bis zur Industrialisierung durchgespielt. Ob der Weg dorthin zu lang oder zu kurz ist, ist unbekannt.
+- Stufe 5 Ingenieure: Bedürfnisse sind alle Handwerker-Waren plus Brillen, Glühbirnen, Taschenuhren, Nähmaschinen. Die neuen Fabriken arbeiten mit Handwerkern; Ingenieure arbeiten noch in keinem Gebäude. Forschungsnamen (Betonbau, Messingguss, Glühlicht, Feinmechanik), Rezepte und alle Werte sind von mir gesetzte Platzhalter, nicht durchgespielt.
+- Messing braucht Kupfer und Zink, beides gibt es nur auf der Felseninsel. Ohne Besiedlung dort bleiben nur Händlerkäufe.
 - Mit den Arbeitskräften ist der Spielbeginn härter geworden. Der Hafen mildert das, aber das ist nicht durchgespielt.
 
 ### Tests und Prüfung

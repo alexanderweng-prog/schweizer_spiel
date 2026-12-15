@@ -73,5 +73,5 @@ test('Aufstieg zu den Handwerkern: braucht Glasherstellung, kostet Fenster und Z
   assert.equal(house.tier, 'tier4');
   assert.equal(data.tierById.tier4.name, 'Handwerker');
   assert.equal(game.stock.test.windows, 0);
-  assert.equal(upgradeHouse(game, house).reason, 'Höchste Stufe erreicht');
+  assert.equal(upgradeHouse(game, house).reason, 'Braucht Forschung «Betonbau»');
 });

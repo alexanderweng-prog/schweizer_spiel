@@ -130,5 +130,47 @@
     "requires": [
       "steam_power"
     ]
+  },
+  {
+    "id": "concrete",
+    "name": "Betonbau",
+    "era": "industrial",
+    "residents": 400,
+    "points": 12,
+    "requires": [
+      "steam_power"
+    ]
+  },
+  {
+    "id": "brass",
+    "name": "Messingguss",
+    "era": "industrial",
+    "residents": 500,
+    "points": 12,
+    "requires": [
+      "glassmaking"
+    ]
+  },
+  {
+    "id": "electric_light",
+    "name": "Glühlicht",
+    "era": "industrial",
+    "residents": 500,
+    "points": 14,
+    "requires": [
+      "glassmaking",
+      "steam_power"
+    ]
+  },
+  {
+    "id": "precision",
+    "name": "Feinmechanik",
+    "era": "industrial",
+    "residents": 500,
+    "points": 14,
+    "requires": [
+      "steam_power",
+      "coinage"
+    ]
   }
 ]

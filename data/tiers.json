@@ -139,6 +139,70 @@
         "good": "soap",
         "perResidentPerMinute": 0.015
       }
+    ],
+    "upgrade": {
+      "to": "tier5",
+      "research": "concrete",
+      "cost": {
+        "reinforced_concrete": 2,
+        "windows": 2
+      }
+    }
+  },
+  {
+    "id": "tier5",
+    "name": "Ingenieure",
+    "note": "Verbrauchsmengen sind Platzhalter",
+    "color": "#2f7f6f",
+    "baseResidents": 40,
+    "maxResidents": 50,
+    "growInterval": 5,
+    "tax": 7,
+    "needs": [
+      {
+        "good": "fish",
+        "perResidentPerMinute": 0.05
+      },
+      {
+        "good": "schnapps",
+        "perResidentPerMinute": 0.033
+      },
+      {
+        "good": "bread",
+        "perResidentPerMinute": 0.033
+      },
+      {
+        "good": "beer",
+        "perResidentPerMinute": 0.025
+      },
+      {
+        "good": "sausage",
+        "perResidentPerMinute": 0.025
+      },
+      {
+        "good": "work_clothes",
+        "perResidentPerMinute": 0.015
+      },
+      {
+        "good": "soap",
+        "perResidentPerMinute": 0.015
+      },
+      {
+        "good": "glasses",
+        "perResidentPerMinute": 0.01
+      },
+      {
+        "good": "light_bulbs",
+        "perResidentPerMinute": 0.01
+      },
+      {
+        "good": "pocket_watches",
+        "perResidentPerMinute": 0.008
+      },
+      {
+        "good": "sewing_machines",
+        "perResidentPerMinute": 0.01
+      }
     ]
   }
 ]
