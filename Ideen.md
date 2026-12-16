@@ -94,6 +94,14 @@ Lange Ketten: Schokolade (Milch + importierter Kakao), Uhren (Metall → Zahnrä
 - Welche Landesteile verbinden die drei Pässe? Ab welchem Zeitalter passen Schokolade, Uhren, Maschinen? (Recherche mit Quellen)
 - Wasserkraft (neue Mechanik) auf später?
 
+### To-do: Schweizer Karte verbessern (Vorschläge nach Schritt 1)
+
+Ausgangslage: Die Karte ist ein zufälliges Tal in einer grauen Fläche und sieht nicht nach der Schweiz aus (siehe «Bekannte Schwächen → Schweiz»). Empfohlene Reihenfolge: erst 3, dann 2; 1 nur mit Vorlage.
+
+3. **Kleine Verbesserungen (schnell):** Handelsposten weiter ins Tal setzen statt an den Rand; Gebirge ausserhalb der Täler mit Gipfeln zeichnen statt grauer Fläche; die Karte enger um das Tal legen.
+2. **Anordnung der Landesteile (mittel):** Die Täler als eigene Gebiete grob an der richtigen Stelle: Deutschschweiz im Norden, Westschweiz im Westen, Tessin im Süden, Graubünden im Osten; dazwischen Gebirge, Verbindung über Pässe. Passt zur bestehenden Technik (Gebiete mit `map: swiss`).
+1. **Von Hand gezeichnete Grundkarte (aufwendig):** Landesteile, Alpenkette, Flüsse (Rhein, Rhone, Ticino, Inn) und Pässe als grobes Raster in einer Datei; das Gelände wird darauf im Detail erzeugt. Umrisse und Flussläufe nicht aus dem Gedächtnis: braucht eine Vorlage des Nutzers oder eine gemeinsam geprüfte Quelle.
+
 ### Weitere offene Punkte für andere Regionen
 - Welche Waren und Ketten (Produktionsketten-PDF des Nutzers)?
 - Piraten jetzt oder erst mit dem Krieg (Etappe 9)?
