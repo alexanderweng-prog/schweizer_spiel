@@ -89,10 +89,8 @@ Lange Ketten: Schokolade (Milch + importierter Kakao), Uhren (Metall → Zahnrä
 6. Später: Sprachregionen, Passausbau, Winter, Wasserkraft, Sonderereignisse, spielbare Nachbarländer.
 
 **Noch offen** (vor Schritt 1 klären; der Nutzer will das später tun):
-- Kette Schritt 1: Kühe → Milch → Käse, oder mit Alp (Kühe auf der Alp, Käserei im Tal)?
-- Markt Rheintor: Welche Waren verkauft und kauft Deutschland (Preise als Platzhalter)?
 - Wer verbraucht Schokolade, Käse, Wein auf der Seekarte (Ingenieure, Stufe 6, nur Verkauf)?
-- Ein Käse oder mehrere? Ein Wein oder Merlot extra? Was sind «französische» und «italienische Waren»?
+- Ein Wein oder Merlot extra? (Käse: mehrere Sorten, entschieden) Was sind «französische» und «italienische Waren»?
 - Welche Landesteile verbinden die drei Pässe? Ab welchem Zeitalter passen Schokolade, Uhren, Maschinen? (Recherche mit Quellen)
 - Wasserkraft (neue Mechanik) auf später?
 
@@ -131,8 +129,20 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 ### Bauleiste und Bedienung
 - Die Kategorie «Werkstoffe» nähert sich der Grenze von 10 Gebäuden.
 - Die Kategorie «Rohstoffe» ist mit Kupfermine, Zinkmine und Zementgrube voll (10 Gebäude). Weitere Rohstoffbetriebe brauchen eine neue Kategorie.
-- Die Bauleiste hat jetzt 9 Kategorien und bricht in zwei Zeilen um. Kategorien ohne baubares Gebäude (z. B. «Fabriken» im Mittelalter) werden trotzdem angezeigt.
+- Die Bauleiste hat jetzt 10 Kategorien (neu «Schweiz») und bricht in zwei Zeilen um. Kategorien ohne baubares Gebäude (z. B. «Fabriken» im Mittelalter) werden trotzdem angezeigt.
 - Kopierte Häuser sind wieder Stufe 1. Das ist gewollt, sonst liesse sich der Aufstieg umgehen; trotzdem im Blick behalten.
+
+### Schweiz (Schritt 1)
+- Das Rheintor öffnet das Tal schon, wenn ein Schiff es sichtet, nicht erst beim Anlegen.
+- Waren gelangen vom Schiff am Rheintor sofort ins Tal. Einen Weg vom Tor ins Tal (Fluss, Säumer) gibt es noch nicht.
+- Handelsrouten mit Halt am Rheintor laden und entladen immer am Lager des Tals, nie am Markt. Kaufen und Verkaufen am Markt geht nur von Hand.
+- Der Handelsposten steht am Talrand nahe dem Gebirge; der Talrand ist Gebirge mit viel Stein.
+- Ausserhalb des Tals zeigt die Schweizer Karte nur eine graue Fläche ohne Gelände. Beim Überfahren steht dort «Unerforscht».
+- In der Schweiz gibt es keine Wohnhäuser. Arbeitskräfte sind nur die 20 festen Leute des Handelspostens (Alp 6 + Käserei 8).
+- Das Rheintor sieht auf der Karte aus wie der Händler (lila Feld).
+- Die Kamera je Karte wird nicht gespeichert; nach dem Laden zeigt das Spiel die Seekarte.
+- Beim Öffnen eines Tors nimmt das Spiel das erste Hafen-Gebäude, das auf dieser Karte erlaubt ist. Mit mehreren Talarten (Posten unterschiedlich) neu prüfen.
+- Preise am Rheintor, Startwaren, Mengen von Alp und Käserei sind Platzhalter.
 
 ### Warenverlauf
 - Der Pfeil misst die tatsächliche Veränderung der letzten Minute. Einmalige Ereignisse (Bauen, Laden aufs Schiff) wirken eine Minute lang wie ein Dauertrend.
