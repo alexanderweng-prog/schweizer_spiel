@@ -1,6 +1,8 @@
 // Störfaktoren: zufällige Ereignisse aus data/events.json, Häufigkeit nach Schwierigkeit
 // (data/difficulties.json). Der Zufall hängt am Seed und wird mitgespeichert.
-// Aktives Ereignis: { type, territoryId | buildingId, endsAt, defended }
+// Aktives Ereignis: { type, territoryId | buildingId, endsAt, defended, spreadAt }
+// Ein Ereignis mit `spread` (Brand) springt alle `interval` s auf ein Nachbargebäude über
+// (Lücke höchstens `distance` Kacheln), solange es nicht gelöscht wird.
 import { deriveSeed, randomStep } from './rng.js';
 import { distanceToRect } from './footprint.js';
 import { removeBuilding } from './game.js';
@@ -82,6 +84,29 @@ function defended(game, def, target) {
   );
 }
 
+// Reichweite, in der ein Gebäudetyp ein Ereignis abwehrt (Feuerwache, Jäger), sonst null.
+// Gemessen von der Mitte des Abwehrgebäudes bis zum Rand des Ziels.
+export function defenseRadius(data, typeId) {
+  return data.events.find((def) => def.defense?.building === typeId)?.defense.radius ?? null;
+}
+
+// Freie Kacheln zwischen zwei Grundflächen (0 = sie berühren sich).
+const gap = (a, b) =>
+  Math.max(0, b.x - (a.x + a.w), a.x - (b.x + b.w), b.y - (a.y + a.h), a.y - (b.y + b.h));
+
+// Nachbargebäude, auf die ein Ereignis überspringen kann.
+function spreadTargets(game, def, building) {
+  return game.buildings.filter(
+    (b) =>
+      b !== building &&
+      !b.site &&
+      b.territoryId === building.territoryId &&
+      gap(building, b) <= def.spread.distance &&
+      matches(typeOf(game, b), def.filter) &&
+      !game.events.some((ev) => ev.type === def.id && ev.buildingId === b.id),
+  );
+}
+
 function weightedPick(game, options) {
   let r = random(game) * options.reduce((sum, o) => sum + o.def.weight, 0);
   for (const o of options) {
@@ -101,6 +126,7 @@ export function triggerEvent(game, typeId = null, target = null) {
   const { def, targets } = weightedPick(game, options);
   const chosen = targets[Math.floor(random(game) * targets.length)];
   const ev = { type: def.id, ...chosen, endsAt: game.time + def.duration, defended: false };
+  if (def.spread) ev.spreadAt = game.time + def.spread.interval;
   if (defended(game, def, chosen)) {
     ev.defended = true;
     ev.endsAt = game.time + def.defense.duration;
@@ -119,9 +145,19 @@ export function updateEvents(game) {
       game.events = game.events.filter((e) => e !== ev); // Gebäude wurde abgerissen
       continue;
     }
+    const def = eventDef(game, ev);
+    if (def.spread && !ev.defended && game.time >= (ev.spreadAt ?? Infinity)) {
+      ev.spreadAt += def.spread.interval;
+      const targets = spreadTargets(game, def, building);
+      if (targets.length) {
+        const target = targets[Math.floor(random(game) * targets.length)];
+        const report = triggerEvent(game, def.id, { buildingId: target.id });
+        if (report) reports.push({ ...report, kind: report.kind === 'started' ? 'spread' : report.kind, building: target, from: building });
+      }
+    }
     if (game.time < ev.endsAt) continue;
     game.events = game.events.filter((e) => e !== ev);
-    if (eventDef(game, ev).destroys && !ev.defended) {
+    if (def.destroys && !ev.defended) {
       removeBuilding(game, building);
       reports.push({ kind: 'destroyed', event: ev, building });
     } else {

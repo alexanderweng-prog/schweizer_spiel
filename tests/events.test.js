@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
-import { productionFactor, setDifficulty, speedFactor, triggerEvent } from '../src/core/events.js';
+import { defenseRadius, productionFactor, setDifficulty, speedFactor, triggerEvent } from '../src/core/events.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { loadData } from './helpers.js';
 import { makeWorld } from './testMap.js';
@@ -103,6 +103,36 @@ test('Brand zerstört das Gebäude, ausser eine Feuerwache löscht', () => {
   assert.equal(other.events[0].defended, true);
   assert.equal(run(other, 11).at(-1).kind, 'ended');
   assert.ok(other.buildings.includes(saved));
+});
+
+test('Brand greift auf Nachbarn über, nicht auf entfernte Gebäude', () => {
+  const game = richGame();
+  const first = build(game, 'house', 4, 2);
+  const neighbour = build(game, 'house', 6, 2);
+  const far = build(game, 'house', 12, 2);
+  triggerEvent(game, 'fire', { buildingId: first.id });
+  const reports = run(game, 16);
+  const spread = reports.find((r) => r.kind === 'spread');
+  assert.ok(spread, reports.map((r) => r.kind).join());
+  assert.equal(spread.building, neighbour);
+  assert.ok(game.events.some((ev) => ev.buildingId === neighbour.id));
+  assert.ok(!game.events.some((ev) => ev.buildingId === far.id));
+  run(game, 60);
+  assert.ok(!game.buildings.includes(first) && !game.buildings.includes(neighbour));
+  assert.ok(game.buildings.includes(far));
+});
+
+test('Gelöschter Brand greift nicht über; Feuerwache hat eine Reichweite', () => {
+  assert.equal(defenseRadius(data, 'fire_station'), data.eventById.fire.defense.radius);
+  assert.equal(defenseRadius(data, 'house'), null);
+  const game = richGame();
+  const first = build(game, 'house', 4, 2);
+  const neighbour = build(game, 'house', 6, 2);
+  build(game, 'fire_station', 2, 4);
+  triggerEvent(game, 'fire', { buildingId: first.id });
+  const reports = run(game, 30);
+  assert.ok(!reports.some((r) => r.kind === 'spread'));
+  assert.ok(game.buildings.includes(first) && game.buildings.includes(neighbour));
 });
 
 test('Lager brennen nicht', () => {
