@@ -19,7 +19,7 @@ import { readOrderForm } from './ui/routePanel.js';
 import { orderTransport } from './core/shipyard.js';
 import { homeTerritory, mapAt, mapById } from './core/world.js';
 import { lockedText, startResearch } from './core/progress.js';
-import { setDifficulty } from './core/events.js';
+import { defenseRadius, setDifficulty } from './core/events.js';
 import { isVisible } from './core/fog.js';
 import { createHelpPanel } from './ui/helpPanel.js';
 import { atMapEdge, isAway, startVoyage } from './core/voyage.js';
@@ -246,7 +246,7 @@ function updatePreview() {
   } else {
     const area = placementAt(hover);
     const check = canPlace(game, tool, area.x, area.y, ui.rotated);
-    ui.preview = { ...area, ok: check.ok, radius: data.buildingById[tool].nearResource?.radius, reason: check.reason, efficiency: check.efficiency };
+    ui.preview = { ...area, ok: check.ok, radius: data.buildingById[tool].nearResource?.radius, defense: defenseRadius(data, tool), type: tool, reason: check.reason, efficiency: check.efficiency };
   }
   dirty = true;
 }
@@ -728,6 +728,7 @@ function eventText({ kind, event, building }) {
     : game.world.territories.find((t) => t.id === event.territoryId).name;
   if (kind === 'prevented') return `${def.name} bei ${where} abgewehrt`;
   if (kind === 'destroyed') return `${where} ist abgebrannt`;
+  if (kind === 'spread') return `${def.name} greift auf ${where} über! Ohne Feuerwache in ${def.duration} s zerstört`;
   if (kind === 'ended') return event.defended ? `${def.name} bei ${where} gelöscht` : `${def.name} (${where}) ist vorbei`;
   if (def.destroys && !event.defended) return `${def.name}: ${where} brennt! Ohne Feuerwache in ${def.duration} s zerstört`;
   return `${def.name}: ${where} (${def.duration} s)`;

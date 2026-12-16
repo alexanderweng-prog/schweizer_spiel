@@ -1,5 +1,6 @@
 // Spielhilfe im Fenster «Hilfe und Legende»: Spielablauf, Bevölkerung, Produktionsketten, Gebäude,
 // Legende und Tasten. Zahlen und Ketten kommen aus den Spieldaten, damit die Hilfe aktuell bleibt.
+import { defenseRadius } from '../core/events.js';
 import { chainGoals, chainOf, producersOf, usesOf } from '../core/guide.js';
 import { formatCost } from './hud.js';
 
@@ -21,6 +22,7 @@ const list = (items) => (items.length ? items.join(', ') : '–');
 function requirements(data, b) {
   const parts = [];
   if (b.nearResource) parts.push(`${data.resourceById[b.nearResource.id].name} in Reichweite ${b.nearResource.radius}`);
+  if (defenseRadius(data, b.id)) parts.push(`schützt im Umkreis ${defenseRadius(data, b.id)}`);
   if (b.touchesTerrain) parts.push(`an ${data.terrainById[b.touchesTerrain].name}`);
   if (b.unlock?.research) parts.push(`Forschung «${data.researchById[b.unlock.research].name}»`);
   return parts;
@@ -184,7 +186,9 @@ const SECTIONS = {
       ${swissText(data)}
       <h4>11. Ereignisse</h4>
       <p>Je nach Schwierigkeit kommen Sturm, Missernte, wilde Tiere und Brände. Ein Jäger in der Nähe schützt vor wilden Tieren,
-      eine Feuerwache löscht Brände. Bei «Friedlich» gibt es keine Ereignisse.</p>
+      eine Feuerwache löscht Brände. Ein Brand ohne Feuerwache greift nach einiger Zeit auf ein Nachbargebäude über (auch über einen Weg hinweg),
+      von dort auf das nächste. Beim Bauen und Anwählen von Feuerwache oder Jäger zeigt ein gestrichelter Kreis die Reichweite;
+      beim Bauen siehst du auch die Kreise der schon stehenden. Bei «Friedlich» gibt es keine Ereignisse.</p>
       <h4>12. Speichern</h4>
       <p>Das Spiel speichert automatisch alle 30 s und beim Schliessen im Browser. «Export» lädt den Spielstand als Datei herunter,
       «Import» lädt ihn wieder. Derselbe Seed ergibt immer dieselbe Karte.</p>
@@ -319,7 +323,8 @@ const SECTIONS = {
       ['rgba(80, 220, 120, 0.8)', 'Bauvorschau: hier möglich'],
       ['rgba(230, 57, 70, 0.8)', 'Bauvorschau: nicht möglich'],
       ['rgba(255, 209, 102, 0.6)', 'Kopierbereich'],
-      ['#ffffff', 'Weisser Rahmen: gewählt; weisser Kreis: Reichweite'],
+      ['#ffffff', 'Weisser Rahmen: gewählt; weisser Kreis: Reichweite für Rohstoffe'],
+      ['#a0d2ff', 'Blau gestrichelter Kreis: Schutzbereich von Feuerwache oder Jäger'],
       ['rgba(196, 160, 110, 1)', 'Baustelle (Bretter mit Kreuz); Balken unten: braun = Material geliefert, grün = Bauzeit'],
       ['#9a6a3a', 'Karren auf dem Weg; heller Fleck = beladen'],
       ['rgba(60, 70, 90, 0.9)', 'Dunkler Schleier: Sturm'],

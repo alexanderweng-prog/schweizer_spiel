@@ -1,5 +1,6 @@
 // Zeichnet Weltkarte, Gebäude und Bauvorschau auf ein Canvas. Enthält keine Spielregeln.
 import { buildingAt } from '../core/game.js';
+import { defenseRadius } from '../core/events.js';
 import { drawBadge, drawShape, hasShape } from './buildingShapes.js';
 import { drawBuilding, drawCart, drawResource, drawRoad, drawShip, drawSite, drawTerrainDetail, drawWave, hash, tones } from './sprites.js';
 
@@ -58,6 +59,19 @@ export function createMapRenderer(canvas, data) {
       ctx.beginPath();
       ctx.roundRect(sx(area.x - r + 0.5), sy(area.y - r + 0.5), (area.w - 1 + 2 * r) * zoom, (area.h - 1 + 2 * r) * zoom, r * zoom);
       ctx.stroke();
+    };
+
+    // Schutzbereich (Feuerwache, Jäger): Kreis um die Mitte des Gebäudes.
+    const protection = (area, radius) => {
+      ctx.beginPath();
+      ctx.arc(sx(area.x + area.w / 2), sy(area.y + area.h / 2), radius * zoom, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(120, 190, 255, 0.12)';
+      ctx.fill();
+      ctx.setLineDash([8, 5]);
+      ctx.strokeStyle = 'rgba(160, 210, 255, 0.95)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
     };
 
     // Nur die angezeigte Karte wird gezeichnet; alles ausserhalb bleibt dunkel.
@@ -208,6 +222,8 @@ export function createMapRenderer(canvas, data) {
       outline(b.x, b.y, '#ffffff', 3, b.w, b.h);
       const near = data.buildingById[b.type].nearResource;
       if (near) range(b, near.radius);
+      const guard = defenseRadius(data, b.type);
+      if (guard) protection(b, guard);
     }
     const previewColor = (ok) => (ok ? 'rgba(80, 220, 120, 0.55)' : 'rgba(230, 57, 70, 0.55)');
     if (ui.area) {
@@ -220,6 +236,11 @@ export function createMapRenderer(canvas, data) {
       const p = ui.preview;
       rect(p.x, p.y, 0, previewColor(p.ok), p.w, p.h);
       if (p.radius) range(p, p.radius);
+      if (p.defense) {
+        // Bestehende Gebäude derselben Art zeigen, welche Bereiche schon geschützt sind.
+        for (const b of game.buildings) if (b.type === p.type) protection(b, p.defense);
+        protection(p, p.defense);
+      }
     } else if (ui.hover) {
       outline(ui.hover.x, ui.hover.y, '#ffffff', 2);
     }

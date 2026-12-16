@@ -115,6 +115,11 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 
 Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
+### Ereignisse
+- Brände springen auch über einen Weg (Lücke 1 Kachel). In dichten Wohnvierteln ohne Feuerwache kann so ein ganzes Viertel abbrennen. Werte (alle 15 s, Lücke 1) sind Platzhalter.
+- Brände aus Spielständen vor der Ausbreitung springen nicht über.
+- Eine Feuerwache, die nach dem Ausbruch gebaut wird, löscht den laufenden Brand nicht.
+
 ### Statistik
 - Der Verlauf wird nicht gespeichert; nach dem Laden beginnt er leer.
 - Höchstens 3 Waren gleichzeitig im Liniendiagramm; Waren mit sehr verschiedenen Mengen teilen sich eine Achse (kleine Werte liegen flach unten).
