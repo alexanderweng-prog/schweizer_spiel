@@ -2,7 +2,7 @@
 import { DATA_FILES, indexData } from './core/data.js';
 import { buildingAt, canPlace, createGame, demolish, placeBuilding, setPaused, settleFrom } from './core/game.js';
 import { simulate } from './core/economy.js';
-import { upgradeHouse, upgradeStatus } from './core/population.js';
+import { downgradeHouse, previousTier, upgradeHouse, upgradeStatus } from './core/population.js';
 import { deserialize, serialize } from './core/save.js';
 import { clampToWorld } from './core/camera.js';
 import { sizeOf } from './core/footprint.js';
@@ -497,6 +497,14 @@ const hud = createHud(data, {
     } else if (action === 'upgrade') {
       const result = upgradeHouse(game, b);
       if (!result.ok) showMessage(result.reason);
+    } else if (action === 'downgrade') {
+      const name = previousTier(game, b)?.name;
+      ask(`Haus zu ${name} zurückbauen? Das Baumaterial des Aufstiegs gibt es nicht zurück.`, 'Zurückbauen', 'Abbrechen').then((yes) => {
+        if (!yes) return;
+        const result = downgradeHouse(game, b);
+        showMessage(result.ok ? `Zurückgebaut zu ${name}` : result.reason);
+        dirty = true;
+      });
     } else if (action === 'demolish') {
       const result = demolish(game, b.x, b.y);
       if (result.ok) ui.selected = null;

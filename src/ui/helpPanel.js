@@ -147,7 +147,8 @@ const SECTIONS = {
       <b>Kopieren (C)</b>: Gebäude anklicken oder ein Rechteck ziehen, dann den Bauplan beliebig oft setzen. R dreht ihn.</p>
       <h4>6. Aufsteigen</h4>
       <p>Sind alle Bedürfnisse eines Hauses erfüllt, erscheint ein gelbes Viereck. Haus anklicken und «Aufsteigen» wählen.
-      Der Aufstieg kostet Baumaterial und braucht teils eine Forschung.</p>
+      Der Aufstieg kostet Baumaterial und braucht teils eine Forschung.<br>
+      «Zurückbauen» setzt ein Haus eine Stufe zurück (z. B. wenn Waren für die höhere Stufe fehlen). Überzählige Bewohner ziehen aus, das Baumaterial des Aufstiegs gibt es nicht zurück.</p>
       <h4>7. Forschung und Zeitalter</h4>
       <p>Die ${study.name} macht aus ${goodName(data, Object.keys(study.production.inputs)[0])} Forschungspunkte
       (${study.production.research} Punkt alle ${study.production.time} s; mehrere ${study.name}n forschen schneller).

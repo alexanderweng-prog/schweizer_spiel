@@ -90,3 +90,21 @@ export function upgradeHouse(game, house) {
   house.residents = Math.max(house.residents, game.data.tierById[house.tier].baseResidents);
   return { ok: true };
 }
+
+// Rückbau: eine Stufe zurück (die Stufe, deren Aufstieg zu dieser führt). Das Baumaterial des Aufstiegs gibt es nicht zurück.
+export function previousTier(game, house) {
+  return game.data.tiers.find((t) => t.upgrade?.to === house.tier) || null;
+}
+
+export function downgradeHouse(game, house) {
+  const previous = house.tier && previousTier(game, house);
+  if (!previous) return { ok: false, reason: 'Niedrigste Stufe, Rückbau nicht möglich' };
+  if (house.site) return { ok: false, reason: 'Noch im Bau' };
+  house.tier = previous.id;
+  house.residents = Math.min(house.residents, previous.maxResidents);
+  house.growTimer = 0;
+  // Bedürfnisse der höheren Stufe fallen weg.
+  const needs = new Set(previous.needs.map((n) => n.good));
+  for (const good of Object.keys(house.satisfaction || {})) if (!needs.has(good)) delete house.satisfaction[good];
+  return { ok: true };
+}

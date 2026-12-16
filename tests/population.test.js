@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
-import { targetResidents, upgradeHouse, upgradeStatus } from '../src/core/population.js';
+import { downgradeHouse, targetResidents, upgradeHouse, upgradeStatus } from '../src/core/population.js';
 import { loadData } from './helpers.js';
 import { makeWorld } from './testMap.js';
 
@@ -75,4 +75,20 @@ test('Aufstieg: erst wenn das Haus voll ist und Baumaterial vorhanden ist', () =
   assert.equal(house.tier, 'tier2');
   assert.equal(game.stock.test.bricks, 10 - tier1.upgrade.cost.bricks);
   assert.equal(upgradeStatus(game, house).ok, false);
+});
+
+test('Rückbau: Haus geht eine Stufe zurück, Bewohner passen sich an, kein Material zurück', () => {
+  const game = startGame(makeWorld(), data);
+  const house = placeBuilding(game, 'house', 4, 2).building;
+  assert.equal(downgradeHouse(game, house).ok, false, 'Bauern sind die unterste Stufe');
+  Object.assign(house, { tier: 'tier3', residents: data.tierById.tier3.maxResidents, satisfaction: { beer: 1, fish: 1 } });
+  const bricks = game.stock.test.bricks;
+  assert.ok(downgradeHouse(game, house).ok);
+  assert.equal(house.tier, 'tier2');
+  assert.ok(house.residents <= data.tierById.tier2.maxResidents);
+  assert.equal(house.satisfaction.beer, undefined, 'Bier ist kein Bedürfnis der Bürger');
+  assert.equal(house.satisfaction.fish, 1);
+  assert.equal(game.stock.test.bricks, bricks);
+  assert.ok(downgradeHouse(game, house).ok);
+  assert.equal(house.tier, 'tier1');
 });

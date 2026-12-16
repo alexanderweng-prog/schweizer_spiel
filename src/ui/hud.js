@@ -1,6 +1,6 @@
 // Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
 import { storageCapacity, territoryBlock } from '../core/game.js';
-import { upgradeStatus } from '../core/population.js';
+import { previousTier, upgradeStatus } from '../core/population.js';
 import { trendOf } from '../core/trend.js';
 import { isUnlocked, lockedText } from '../core/progress.js';
 import { researchInfo } from './researchPanel.js';
@@ -287,6 +287,8 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         );
         if (!status.ok) lines.push(`<p class="hint">${status.reason}</p>`);
       }
+      const previous = previousTier(game, b);
+      if (previous) lines.push(`<button data-action="downgrade">Zurückbauen zu ${previous.name}</button>`);
     }
     lines.push('<button data-action="demolish">Abreissen</button> <button data-action="close">Schliessen</button>');
     return lines.join('');

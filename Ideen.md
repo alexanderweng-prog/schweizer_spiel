@@ -155,6 +155,10 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Das Tal ist nach Seed zufällig, nicht von Hand gestaltet; Weide, Acker und Wald liegen verstreut.
 - ~~Der Handelsposten steht am Nordrand, H zeigt leere Fläche~~ (behoben). Die Kamera bleibt auf der Schweizer Karte nahe den entdeckten Tälern (12 Kacheln Rand); ganz herausgezoomt sieht man trotzdem die ganze Karte.
 
+### Wohnhäuser
+- Beim Rückbau gibt es das Baumaterial des Aufstiegs nicht zurück (von mir so gesetzt, nicht entschieden). Rückbau geht nur Haus für Haus, nicht für mehrere auf einmal.
+- Es gibt keine Sperre gegen den Aufstieg (wie in Anno); wer eine Stufe halten will, muss nach jedem Aufstieg zurückbauen.
+
 ### Übersicht und Gebäudefenster
 - Effizienz im Fenster «Gebäude» ist ein Mittelwert der Betriebe in Betrieb; stillgelegte zählen nicht, stehende mit 0 %. Wohnhäuser, Hafen und Lager haben keine Effizienz («–»).
 - «zeigen» springt nur zum ersten betroffenen Gebäude eines Typs, nicht der Reihe nach durch alle.
