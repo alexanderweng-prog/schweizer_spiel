@@ -88,5 +88,14 @@ export function generateTerrain(seed, width, height, params) {
   const toLand = distanceFrom(width, height, (i) => terrain[i] !== 'sea' && terrain[i] !== 'lake');
   const coastDistance = terrain.map((t, i) => (t === 'sea' ? toLand[i] : toSea[i]));
 
+  // Tal statt Insel: das Meer rundherum wird Gebirge, die Küste wird Hang.
+  // Erst nach dem Küstenabstand, damit Regeln wie «Wald im Inneren» weiter gelten.
+  if (params.landlocked) {
+    for (let i = 0; i < terrain.length; i++) {
+      if (terrain[i] === 'sea') terrain[i] = 'mountain';
+      else if (terrain[i] === 'coast') terrain[i] = 'hill';
+    }
+  }
+
   return { width, height, elevation, terrain, coastDistance };
 }

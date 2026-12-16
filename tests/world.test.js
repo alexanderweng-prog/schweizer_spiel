@@ -24,7 +24,8 @@ test('verschiedene Seeds ergeben verschiedene Welten', () => {
 
 test('die Welt enthält alle Gebiete aus den Regionsdaten', () => {
   const world = createWorld('x', region, data);
-  assert.equal(world.territories.length, region.territories.length);
+  const extra = data.extraRegions.flatMap((r) => r.territories);
+  assert.equal(world.territories.length, region.territories.length + extra.length);
   assert.equal(world.width, region.world.width);
 });
 
@@ -68,9 +69,10 @@ test('tileAt: Gebiet, offenes Meer und ausserhalb der Karte', () => {
 
 test('alle Gebiete aus den Daten werden erzeugt, mit Besitzer und Händler', () => {
   const world = createWorld('inseln', region, data);
-  assert.deepEqual(world.territories.map((t) => t.id), region.territories.map((e) => e.id));
+  const ids = [...region.territories, ...data.extraRegions.flatMap((r) => r.territories)].map((e) => e.id);
+  assert.deepEqual(world.territories.map((t) => t.id), ids);
   assert.equal(world.territories.filter((t) => t.home).length, 1);
-  const trader = world.territories.find((t) => t.owner === 'trader');
+  const trader = world.territories.find((t) => t.id === 'trader');
   assert.ok(trader.trader.sells);
 });
 
@@ -111,4 +113,22 @@ test('Spezialinseln haben ihren Schwerpunkt', () => {
   assert.ok(count('fields').farmland >= 500);
   assert.ok(count('fishers').fish >= 30);
   assert.ok(count('rock').copper >= 20 && count('rock').zinc >= 20 && count('rock').cement >= 20);
+});
+
+test('Schweiz: eigene Karte rechts der Seekarte, Täler mit Gebirge rundherum und Eingang', () => {
+  const world = createWorld('schweiz', region, data);
+  const swiss = world.maps.find((m) => m.id === 'swiss');
+  assert.ok(swiss.x >= world.width, 'liegt rechts der Seekarte');
+  const valley = world.territories.find((t) => t.id === 'deutschschweiz');
+  assert.equal(valley.map, 'swiss');
+  assert.ok(valley.x >= swiss.x && valley.x + valley.width <= swiss.x + swiss.width);
+  assert.ok(!valley.terrain.includes('sea') && !valley.terrain.includes('coast'), 'kein Meer, keine Küste');
+  assert.equal(valley.terrain[0], 'mountain', 'Rand ist Gebirge');
+  assert.equal(valley.terrain[valley.start.y * valley.width + valley.start.x], 'plains');
+  const counts = countResources(valley);
+  assert.ok(counts.pasture >= 30 && counts.forest >= 30 && counts.farmland >= 30);
+  // Zwischen den Tälern liegt Gebirge, ausserhalb aller Karten nichts.
+  assert.equal(tileAt(world, swiss.x + 1, swiss.y + 1).terrain, 'mountain');
+  assert.equal(tileAt(world, world.width + 5, 5), null);
+  assert.equal(tileAt(world, 5, 5).terrain, 'sea');
 });

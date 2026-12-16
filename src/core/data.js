@@ -17,6 +17,8 @@ export const DATA_FILES = {
   shipNames: 'shipNames.json',
   mode: 'modes/free.json',
   region: 'regions/home.json',
+  // Weitere Karten neben der Seekarte (Liste von Dateien)
+  extraRegions: ['regions/swiss.json'],
 };
 
 const byId = (list) => Object.fromEntries(list.map((item) => [item.id, item]));

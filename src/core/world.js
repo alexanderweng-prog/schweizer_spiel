@@ -1,4 +1,7 @@
 // Weltkarte: Meer mit Gebieten. Jedes Gebiet hat einen eigenen, aus dem Welt-Seed abgeleiteten Seed.
+// Weitere Karten (z. B. die Schweiz, data.extraRegions) liegen rechts neben der Seekarte im selben
+// Koordinatenraum; so bleiben alle Kachelkoordinaten eindeutig. Jede Karte hat ihren eigenen Hintergrund
+// (Meer bzw. Gebirge) und wird für sich angezeigt.
 import { createRng, deriveSeed } from './rng.js';
 import { generateTerrain } from './territory.js';
 import { placeResources } from './resources.js';
@@ -26,7 +29,9 @@ export function generateTerritory(seed, entry, region, data) {
     territory.resource = placeResources(territory, rules, entry.resources || region.resources, attemptSeed);
 
     if (!meetsRequirements(countResources(territory), entry.requires || {})) continue;
-    const start = findStart(territory, startRules, createRng(deriveSeed(attemptSeed, 'start')));
+    const start = terrainParams.landlocked
+      ? findEntry(territory, entry.entry)
+      : findStart(territory, startRules, createRng(deriveSeed(attemptSeed, 'start')));
     if (!start) continue;
 
     return {
@@ -35,7 +40,10 @@ export function generateTerritory(seed, entry, region, data) {
       name: entry.name,
       x: entry.x,
       y: entry.y,
+      map: entry.map || region.id,
       home: !!entry.home,
+      gate: entry.gate || null,
+      unlock: entry.unlock || null,
       owner: entry.owner || null,
       trader: entry.trader || null,
       seed,
@@ -46,18 +54,55 @@ export function generateTerritory(seed, entry, region, data) {
   throw new Error(`Gebiet ${entry.id}: keine passende Karte nach ${fairness.maxAttempts} Versuchen`);
 }
 
+// Tal ohne Küste: Eingang ist die Flachland-Kachel, die der genannten Seite am nächsten liegt.
+const SIDES = { north: (x, y) => y, south: (x, y, w, h) => h - y, west: (x) => x, east: (x, y, w) => w - x };
+function findEntry(territory, side = 'north') {
+  const distance = SIDES[side];
+  let best = null;
+  territory.terrain.forEach((t, i) => {
+    if (t !== 'plains') return;
+    const x = i % territory.width;
+    const y = (i - x) / territory.width;
+    const d = distance(x, y, territory.width, territory.height);
+    if (!best || d < best.d) best = { x, y, d };
+  });
+  return best && { x: best.x, y: best.y };
+}
+
+const MAP_GAP = 40;
+
 export function createWorld(seed, region, data) {
   const territories = region.territories.map((entry) =>
     generateTerritory(deriveSeed(seed, 'territory', entry.id), entry, region, data),
   );
-  return { seed: String(seed), regionId: region.id, ...region.world, territories };
+  const maps = [{ id: region.id, name: region.name, x: 0, y: 0, ...region.world, background: 'sea' }];
+  let offsetX = region.world.width + MAP_GAP;
+  for (const extra of data.extraRegions || []) {
+    maps.push({ id: extra.id, name: extra.name, x: offsetX, y: 0, ...extra.world, background: extra.background });
+    for (const entry of extra.territories) {
+      const placed = { ...entry, x: entry.x + offsetX };
+      territories.push(generateTerritory(deriveSeed(seed, 'territory', entry.id), placed, extra, data));
+    }
+    offsetX += extra.world.width + MAP_GAP;
+  }
+  return { seed: String(seed), regionId: region.id, ...region.world, territories, maps };
 }
+
+// Welche Karte enthält die Weltkachel? Welten ohne Kartenliste (Testkarten) sind eine einzige Meereskarte.
+export function mapAt(world, wx, wy) {
+  const maps = world.maps || [{ id: 'home', x: 0, y: 0, width: world.width, height: world.height, background: 'sea' }];
+  return maps.find((m) => wx >= m.x && wy >= m.y && wx < m.x + m.width && wy < m.y + m.height) || null;
+}
+
+export const mapById = (world, id) => (world.maps || []).find((m) => m.id === id) || null;
+export const territoryById = (world, id) => world.territories.find((t) => t.id === id) || null;
 
 export const homeTerritory = (world) => world.territories.find((t) => t.home) || world.territories[0];
 
-// Was liegt auf der Weltkachel (wx, wy)? Ausserhalb der Gebiete ist offenes Meer.
+// Was liegt auf der Weltkachel (wx, wy)? Ausserhalb der Gebiete liegt der Hintergrund der Karte (Meer, Gebirge).
 export function tileAt(world, wx, wy) {
-  if (wx < 0 || wy < 0 || wx >= world.width || wy >= world.height) return null;
+  const map = mapAt(world, wx, wy);
+  if (!map) return null;
   for (const t of world.territories) {
     const lx = wx - t.x;
     const ly = wy - t.y;
@@ -66,5 +111,5 @@ export function tileAt(world, wx, wy) {
       return { territory: t, terrain: t.terrain[i], resource: t.resource[i] };
     }
   }
-  return { territory: null, terrain: 'sea', resource: null };
+  return { territory: null, terrain: map.background, resource: null };
 }

@@ -34,7 +34,10 @@ const loadJson = async (path) => {
   return response.json();
 };
 const entries = await Promise.all(
-  Object.entries(DATA_FILES).map(async ([key, path]) => [key, await loadJson(`data/${path}`)]),
+  Object.entries(DATA_FILES).map(async ([key, path]) => [
+    key,
+    Array.isArray(path) ? await Promise.all(path.map((p) => loadJson(`data/${p}`))) : await loadJson(`data/${path}`),
+  ]),
 );
 const data = indexData(Object.fromEntries(entries));
 

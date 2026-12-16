@@ -1,0 +1,44 @@
+{
+  "id": "swiss",
+  "name": "Schweiz",
+  "climate": "alpin",
+  "note": "Täler statt Inseln, Gebirge rundherum. Grösse und Werte sind Platzhalter.",
+  "background": "mountain",
+  "resources": ["forest", "farmland", "pasture", "stone"],
+  "world": {
+    "width": 160,
+    "height": 120
+  },
+  "terrainGeneration": {
+    "noiseScale": 0.06,
+    "octaves": 4,
+    "contrast": 2.0,
+    "shapeWeight": 0.5,
+    "seaLevel": 0.4,
+    "hillLevel": 0.62,
+    "mountainLevel": 0.8,
+    "seaMargin": 3,
+    "landlocked": true
+  },
+  "fairness": {
+    "maxAttempts": 50,
+    "startRadius": 0,
+    "nearStart": {}
+  },
+  "territories": [
+    {
+      "id": "deutschschweiz",
+      "name": "Deutschschweiz",
+      "x": 30,
+      "y": 20,
+      "width": 90,
+      "height": 70,
+      "entry": "north",
+      "requires": {
+        "pasture": 30,
+        "farmland": 30,
+        "forest": 30
+      }
+    }
+  ]
+}
