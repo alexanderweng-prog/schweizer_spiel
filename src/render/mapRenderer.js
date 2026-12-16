@@ -178,7 +178,7 @@ export function createMapRenderer(canvas, data) {
 
     // Händlerposten
     for (const t of world.territories) {
-      if (!t.trader || !game.discovered.includes(t.id)) continue;
+      if (!t.trader || t.offMap || !game.discovered.includes(t.id)) continue;
       const px = t.x + t.start.x;
       const py = t.y + t.start.y;
       rect(px - 0.5, py - 0.5, 0, '#7b2cbf', 2, 2);
@@ -243,6 +243,7 @@ export function createMapRenderer(canvas, data) {
         ctx.setLineDash([]);
       }
       for (const t of game.transports) {
+        if (t.away || t.voyage) continue; // ausserhalb der Karte
         const type = data.transportById[t.type];
         const length = Math.max(10, zoom * (type.capacity > 40 ? 2 : 1.5));
         const next = t.path[0];

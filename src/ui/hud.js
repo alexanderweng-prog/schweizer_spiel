@@ -12,6 +12,7 @@ import { workforceOf } from '../core/workforce.js';
 import { productionRate } from '../core/economy.js';
 import { problemsOf } from '../core/overview.js';
 import { overviewInfo } from './overviewPanel.js';
+import { worldInfo } from './worldPanel.js';
 
 const STATUS_TEXT = {
   idle: 'Bereit',
@@ -103,7 +104,7 @@ function trendText(rate) {
     : `<small class="trend bad">▼ ${shown}/min</small>`;
 }
 
-export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch, onToggleGoods, onToggleRoutes, onRouteAction, onOverview }) {
+export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch, onToggleGoods, onToggleRoutes, onRouteAction, onOverview, onWorld }) {
   const goods = relevantGoods(data);
   const el = (id) => document.getElementById(id);
 
@@ -172,6 +173,15 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     if (e.target.closest('[data-goods-close]')) onToggleGoods();
   });
   el('overview-toggle').addEventListener('click', () => onOverview('toggle'));
+  el('world-toggle').addEventListener('click', () => onWorld('toggle'));
+  el('world').addEventListener('pointerdown', (e) => {
+    const button = e.target.closest('[data-world-ship], [data-world-go], [data-world-close]');
+    if (!button || button.disabled) return;
+    e.preventDefault();
+    if (button.dataset.worldShip) onWorld('ship', Number(button.dataset.worldShip));
+    else if (button.dataset.worldGo !== undefined) onWorld('go', button.dataset.worldGo);
+    else onWorld('close');
+  });
   el('overview').addEventListener('pointerdown', (e) => {
     const button = e.target.closest('[data-overview-territory], [data-overview-show], [data-overview-close]');
     if (!button) return;
@@ -190,6 +200,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   let lastGoodsHtml = '';
   let lastRoutesHtml = '';
   let lastOverviewHtml = '';
+  let lastWorldHtml = '';
 
   // Mindestbestand je Ware: so viel bleibt auf der Insel, Schiffe laden nur den Rest.
   function reserveEditor(game, territoryId) {
@@ -433,6 +444,14 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       el('overview').innerHTML = overviewHtml;
       el('overview').hidden = !overviewHtml;
       lastOverviewHtml = overviewHtml;
+    }
+
+    const worldShip = game.transports.find((t) => t.id === ui.worldShipId) || null;
+    const worldHtml = ui.showWorld ? worldInfo(game, worldShip) : '';
+    if (worldHtml !== lastWorldHtml) {
+      el('world').innerHTML = worldHtml;
+      el('world').hidden = !worldHtml;
+      lastWorldHtml = worldHtml;
     }
 
     const panel = el('building-info');

@@ -92,12 +92,13 @@ export function simulate(game, dt) {
   updateHouses(game, dt);
   const built = updateShipyards(game, dt);
   updateRoutes(game);
-  const discovered = [...updateTransports(game, dt), ...updateVoyages(game, dt)];
+  const arrived = [];
+  const discovered = [...updateTransports(game, dt), ...updateVoyages(game, dt, arrived)];
   for (const territory of [...discovered]) {
     const valley = territory.gate && openGate(game, territory);
     if (valley) discovered.push(valley);
   }
   const events = updateEvents(game);
   recordTrend(game);
-  return { available: checkResearch(game), discovered, built, events };
+  return { available: checkResearch(game), discovered, built, events, arrived };
 }

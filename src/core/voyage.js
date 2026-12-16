@@ -70,8 +70,9 @@ export function startVoyage(game, transport, toId) {
   return { ok: true };
 }
 
-// Reisen voranbringen. Gibt die Orte zurück, die dabei zum ersten Mal erreicht wurden.
-export function updateVoyages(game, dt) {
+// Reisen voranbringen. Gibt die Orte zurück, die dabei zum ersten Mal erreicht wurden;
+// alle angekommenen Schiffe kommen in `arrived` ({ transport, to }, to = null: zurück auf der Seekarte).
+export function updateVoyages(game, dt, arrived = []) {
   const found = [];
   for (const t of game.transports) {
     if (!t.voyage) continue;
@@ -79,6 +80,7 @@ export function updateVoyages(game, dt) {
     if (t.voyage.left > 0) continue;
     const to = t.voyage.to;
     delete t.voyage;
+    arrived.push({ transport: t, to });
     if (!to) continue;
     t.away = to;
     if (!game.discovered.includes(to)) {

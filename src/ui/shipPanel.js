@@ -4,10 +4,14 @@ import { cargoTotal, dockedAt, reserveOf } from '../core/trade.js';
 import { routeById } from '../core/route.js';
 import { esc } from './routePanel.js';
 import { settleTargets } from '../core/game.js';
+import { atMapEdge, travelTime } from '../core/voyage.js';
 
 const option = (value, label, selected = false) => `<option value="${value}"${selected ? ' selected' : ''}>${label}</option>`;
 
+const placeName = (game, id) => (id ? game.world.territories.find((t) => t.id === id).name : (game.world.maps || [])[0]?.name || 'Meer');
+
 function statusText(game, transport, dock) {
+  if (transport.voyage) return `Reist nach ${placeName(game, transport.voyage.to)}, noch ${Math.ceil(transport.voyage.left)} s`;
   if (isMoving(transport)) return 'Unterwegs';
   if (dock?.trader) return `Liegt beim ${dock.territory.trader.name} (${dock.territory.name})`;
   if (dock) return `Liegt an: ${game.data.buildingById[dock.building.type].name} (${dock.territory.name})`;
@@ -86,6 +90,19 @@ function settleSection(game, transport) {
   );
 }
 
+// Reisen über den Kartenrand: am Rand zur Weltkarte, an einem Ort ausserhalb zurück aufs Meer.
+function voyageSection(game, transport) {
+  if (transport.voyage) return '';
+  if (transport.away) {
+    const seconds = travelTime(game, transport.away, null);
+    return `<div><button data-action="voyage-home">Zurück aufs Meer (${seconds} s)</button> <button data-action="world">Weltkarte (K)</button></div>`;
+  }
+  if (!isMoving(transport) && atMapEdge(game, transport)) {
+    return '<p><b>Am Kartenrand.</b> <button data-action="world">In andere Region fahren</button></p>';
+  }
+  return '';
+}
+
 export function shipInfo(game, transport, goods) {
   const type = game.data.transportById[transport.type];
   const dock = dockedAt(game, transport);
@@ -98,9 +115,12 @@ export function shipInfo(game, transport, goods) {
     `<div><input class="ship-name" value="${esc(transport.name)}" maxlength="24"> <button class="small" data-action="rename">Umbenennen</button></div>` +
     `<p>${statusText(game, transport, dock)}</p>` +
     `<p>Ladung ${cargoTotal(transport)}/${type.capacity}${cargo ? `: ${cargo}` : ''}</p>` +
-    (dock ? tradeTable(game, transport, dock, goods) : settleSection(game, transport)) +
+    voyageSection(game, transport) +
+    (dock ? tradeTable(game, transport, dock, goods) : transport.voyage ? '' : settleSection(game, transport)) +
     routeSection(game, transport) +
-    '<p class="hint">Rechtsklick aufs Meer: dorthin fahren (nimmt das Schiff aus seiner Route)</p>' +
+    (transport.away || transport.voyage
+      ? ''
+      : '<p class="hint">Rechtsklick aufs Meer: dorthin fahren (nimmt das Schiff aus seiner Route). Am Kartenrand geht es in andere Regionen.</p>') +
     '<button data-action="close">Schliessen</button>'
   );
 }

@@ -141,17 +141,23 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Kopierte Häuser sind wieder Stufe 1. Das ist gewollt, sonst liesse sich der Aufstieg umgehen; trotzdem im Blick behalten.
 
 ### Schweiz (Schritt 1)
-- Das Rheintor öffnet das Tal schon, wenn ein Schiff es sichtet, nicht erst beim Anlegen.
+- ~~Das Rheintor öffnet das Tal schon, wenn ein Schiff es sichtet~~ (behoben: Das Tal öffnet sich beim ersten Ankommen am Rheintor).
 - Waren gelangen vom Schiff am Rheintor sofort ins Tal. Einen Weg vom Tor ins Tal (Fluss, Säumer) gibt es noch nicht.
 - Handelsrouten mit Halt am Rheintor laden und entladen immer am Lager des Tals, nie am Markt. Kaufen und Verkaufen am Markt geht nur von Hand.
 - ~~Der Handelsposten steht am Talrand nahe dem Gebirge~~ (behoben: steht jetzt ein Viertel tief im Tal, `entryDepth`). Der Talrand ist Gebirge mit viel Stein.
 - ~~Ausserhalb des Tals nur graue Fläche, «Unerforscht»~~ (behoben: Gebirge mit Gipfeln, abgedunkelt; Anzeige «Gebirge»). Der rechteckige Rand des Tals ist in der Übersicht noch sichtbar.
 - In der Schweiz gibt es keine Wohnhäuser. Arbeitskräfte sind nur die 20 festen Leute des Handelspostens (Alp 6 + Käserei 8).
-- Das Rheintor sieht auf der Karte aus wie der Händler (lila Feld).
-- Das Rheintor ist vor der Forschung «Fahrt in die Schweiz» unsichtbar, auch wenn das Meer dort schon erkundet ist. Nach der Forschung muss ein Schiff nochmals hinfahren; es gibt keinen Hinweis, wo das Tor liegt (nordwestlich der Startinsel, Kachel 96–124 / 104–132).
+- ~~Das Rheintor sieht auf der Karte aus wie der Händler~~ (behoben: liegt nicht mehr auf der Seekarte, erreichbar über den Kartenrand und die Weltkarte).
+- ~~Das Rheintor ist vor der Forschung unsichtbar und ohne Hinweis auf die Lage~~ (behoben: Weltkarte, Taste K; vor der Forschung grau mit Hinweis).
 - Die Kamera je Karte wird nicht gespeichert; nach dem Laden zeigt das Spiel die Seekarte.
 - Beim Öffnen eines Tors nimmt das Spiel das erste Hafen-Gebäude, das auf dieser Karte erlaubt ist. Mit mehreren Talarten (Posten unterschiedlich) neu prüfen.
 - Preise am Rheintor, Startwaren, Mengen von Alp und Käserei sind Platzhalter.
+- Die Weltkarte ist eine schematische Übersicht (Kästen für Seekarte und Rheintor), keine gezeichnete Karte.
+- Ein Schiff kommt zurück, wo es die Karte verlassen hat. Schiffe auf Routen fahren zum nächstgelegenen Rand, auch wenn ein anderer Rand näher am nächsten Halt läge.
+- Die Rückfrage am Kartenrand kommt nur bei Schiffen ohne Route und erst wieder, wenn das Schiff den Rand verlassen hat («Hierbleiben»).
+- Die Reise ist ohne Risiko und kostet nichts; unterwegs ist das Schiff nicht steuerbar und nicht abzubrechen.
+- In alten Spielständen mit schon geöffnetem Tal bleibt der Handelsposten im Norden stehen; nur neue Spiele haben ihn im Süden.
+- Ein Schiff am Rheintor findet man nur über die Weltkarte (K) oder das Schiffsfenster, nicht auf einer Karte.
 - Die Schweizer Karte sieht nicht nach der Schweiz aus: ein zufällig erzeugtes Tal (90×70) als Rechteck in einer grauen Fläche (160×120). Keine Umrisse, keine Alpen als Kette, keine Flüsse, keine anderen Landesteile.
 - Das Tal ist nach Seed zufällig, nicht von Hand gestaltet; Weide, Acker und Wald liegen verstreut.
 - ~~Der Handelsposten steht am Nordrand, H zeigt leere Fläche~~ (behoben). Die Kamera bleibt auf der Schweizer Karte nahe den entdeckten Tälern (12 Kacheln Rand); ganz herausgezoomt sieht man trotzdem die ganze Karte.

@@ -76,6 +76,18 @@
     #research li { padding: 5px 0; border-top: 1px solid rgba(255,255,255,0.15); }
     #research li button { margin-top: 3px; }
     #research li small { opacity: 0.8; }
+    #world { left: 50%; top: 60px; transform: translateX(-50%); width: min(640px, calc(100vw - 40px)); z-index: 3; font-size: 13px; }
+    #world h3 { margin: 0 0 6px; }
+    #world .world-map { display: flex; gap: 0; align-items: center; margin: 8px 0; padding: 10px; border-radius: 6px;
+      background: repeating-linear-gradient(135deg, rgba(40,80,120,0.35) 0 14px, rgba(40,80,120,0.2) 14px 28px); }
+    #world .region { flex: 1; border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 6px 8px; background: rgba(20,30,40,0.85); }
+    #world .region.locked { opacity: 0.6; }
+    #world .region h4 { margin: 0 0 4px; }
+    #world .region p { margin: 3px 0; }
+    #world .places { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    #world .place-row { display: flex; align-items: center; }
+    #world .voyage-line { width: 70px; text-align: center; font-size: 12px; border-top: 2px dashed rgba(255,255,255,0.6); padding-top: 2px; flex: none; }
+    #world button.small { margin: 1px 2px 1px 0; padding: 1px 5px; }
     #overview { width: 420px; max-height: calc(100vh - 400px); overflow-y: auto; font-size: 13px; }
     #overview h3 { margin: 0 0 6px; }
     #overview h4 { margin: 8px 0 4px; }
@@ -144,6 +156,7 @@
     <button id="goods-toggle" title="Alle Waren der Insel (G)">Waren ▾</button>
     <button id="research-toggle" title="Forschung (T)">Forschung</button>
     <button id="routes-toggle" title="Handelsrouten (U)">Routen</button>
+    <button id="world-toggle" title="Weltkarte: Regionen und Reisen (K)">Weltkarte</button>
     <button id="overview-toggle" title="Gebäude je Insel mit Effizienz (B)">Gebäude</button>
     <div class="seed">
       <button id="save" title="Speichern (F)">Speichern</button>
@@ -163,6 +176,7 @@
     <div id="info" class="panel"></div>
     <div id="build-bar" class="panel"></div>
     <div id="building-info" class="panel" hidden></div>
+    <div id="world" class="panel" hidden></div>
     <div id="side-panels">
       <div id="goods" class="panel" hidden></div>
       <div id="research" class="panel" hidden></div>

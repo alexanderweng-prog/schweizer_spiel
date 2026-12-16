@@ -99,16 +99,20 @@ function swissText(data) {
   const sells = Object.keys(gate.trader.sells).map((g) => goodName(data, g));
   const buys = Object.keys(gate.trader.buys).map((g) => goodName(data, g));
   return `
-      <p><b>Anreise:</b> Mit der Forschung «${research.name}» erscheint auf der Seekarte das <b>${gate.name}</b>, ein Markt (lila Feld).
-      Fährt ein Schiff in Sichtweite, öffnet sich die <b>${valley.name}</b> auf der Karte «${swiss.name}».</p>
-      <p><b>Das Tal:</b> Dort steht dann ein ${post.name} mit ${post.residents.count} festen ${data.tierById[post.residents.tier].name}
+      <p><b>Anreise:</b> Das <b>${gate.name}</b> liegt nicht auf der Seekarte. Ein Schiff fährt an den Rand der Seekarte
+      (Rechtsklick nahe am Rand oder daneben). Dort fragt das Spiel, ob es in eine andere Region fahren soll, und zeigt die
+      <b>Weltkarte</b> (auch Taste K). Mit der Forschung «${research.name}» ist das ${gate.name} als Ziel wählbar; die Reise dauert
+      ${gate.travelTime} s, zurück ebenso. Beim ersten Ankommen öffnet sich die <b>${valley.name}</b> auf der Karte «${swiss.name}».
+      Zurück aufs Meer geht es im Schiffsfenster («Zurück aufs Meer») oder über die Weltkarte; das Schiff kommt dort an, wo es die Karte verlassen hat.
+      Unterwegs ist ein Schiff nicht steuerbar. Schiffe am ${gate.name} wählst du in der Weltkarte an.</p>
+      <p><b>Das Tal:</b> Dort steht dann im Süden ein ${post.name} mit ${post.residents.count} festen ${data.tierById[post.residents.tier].name}
       (Arbeitskräfte, brauchen keine Waren) und den Startwaren ${formatCost(data, gate.gate.startGoods)}. Wohnhäuser gibt es in der Schweiz noch nicht.
       Rundherum liegt abgedunkeltes Gebirge, dort kann man nicht bauen. <b>Taste M</b> wechselt zwischen den Karten, <b>H</b> springt zum ${post.name}.</p>
       <p><b>Bauen:</b> Nur in der Schweiz: ${list(only)}. Auf beiden Karten: ${list(both)}. Was auf der angezeigten Karte nicht geht,
       ist in der Bauleiste grau mit «Nicht auf dieser Karte».</p>
       <p><b>Waren hin und her:</b> Am ${gate.name} zeigt das Schiffsfenster oben den Markt (kauft: ${list(buys)}; verkauft: ${list(sells)})
       und darunter das Lager der ${valley.name}. Dort bringst du Waren ins Tal (−) oder holst sie heraus (+). Handelsrouten mit Halt am
-      ${gate.name} laden und entladen immer am Lager des Tals. Ins Tal selbst fährt kein Schiff.</p>
+      ${gate.name} laden und entladen immer am Lager des Tals; das Schiff reist dafür selbst über den Kartenrand. Ins Tal selbst fährt kein Schiff.</p>
       <p><b>Käse:</b> Die Alp steht an einer Weide (hellgrün) und liefert Milch; die Käserei macht aus Milch und Salz Emmentaler.
       Emmentaler ist eine Handelsware: Du verkaufst ihn am ${gate.name} oder beim Händler. Ketten im Reiter «Produktionsketten» unter «Handelswaren».</p>`;
 }
@@ -305,7 +309,7 @@ const SECTIONS = {
     ];
     const map = [
       ['#2c4257', 'Nebel (unerforscht)'],
-      ['#7b2cbf', 'Händler und Markt (auch das Rheintor)'],
+      ['#7b2cbf', 'Händler'],
       ['#616161', 'Landkarte (Schweiz): abgedunkeltes Gebirge ausserhalb der Täler, dort kein Bau; kein Nebel, keine Schiffe'],
       ['#f1e3c6', 'Schiff: Bug zeigt die Fahrtrichtung, weisse Spur beim Fahren (gewählt: gestrichelter Fahrweg)'],
       ['rgba(80, 220, 120, 0.8)', 'Bauvorschau: hier möglich'],
@@ -360,6 +364,7 @@ const SECTIONS = {
       <tr><td>U</td><td>Handelsrouten</td></tr>
       <tr><td>B</td><td>Gebäude je Insel mit Effizienz und Problemen</td></tr>
       <tr><td>H</td><td>zum Hafen (in der Schweiz: zum Handelsposten)</td></tr>
+      <tr><td>K</td><td>Weltkarte: Regionen, Schiffe dort, Reise über den Kartenrand</td></tr>
       <tr><td>M</td><td>Karte wechseln (Seekarte / Schweiz), sobald die Schweiz erreicht ist</td></tr>
       <tr><td>I</td><td>diese Hilfe</td></tr>
       <tr><td>F</td><td>speichern (automatisch alle 30 s und beim Schliessen)</td></tr>

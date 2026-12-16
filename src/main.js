@@ -22,6 +22,7 @@ import { lockedText, startResearch } from './core/progress.js';
 import { setDifficulty } from './core/events.js';
 import { isVisible } from './core/fog.js';
 import { createHelpPanel } from './ui/helpPanel.js';
+import { atMapEdge, isAway, startVoyage } from './core/voyage.js';
 
 const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
 const MESSAGE_SECONDS = 4;
@@ -53,6 +54,7 @@ const ui = {
   tool: null, rotated: false, blueprint: null, area: null, selected: null, selectedTransport: null, hover: null, preview: null,
   speed: 1, paused: false, message: null, territoryId: null, showResearch: false, showGoods: false,
   showRoutes: false, editRouteId: null, mapId: null, showOverview: false, overviewTerritoryId: null,
+  showWorld: false, worldShipId: null,
 };
 let dirty = true;
 
@@ -296,7 +298,9 @@ function onArea(from, to, done) {
 function transportAt(tile) {
   let best = null;
   let bestDistance = 1.2;
+  if ((viewedMap().background || 'sea') !== 'sea') return null;
   for (const t of game.transports) {
+    if (isAway(t)) continue; // nicht auf der Seekarte
     const d = Math.hypot(t.x - (tile.x + 0.5), t.y - (tile.y + 0.5));
     if (d < bestDistance) [best, bestDistance] = [t, d];
   }
@@ -308,6 +312,10 @@ function transportAt(tile) {
 function onRightClick(tile) {
   const t = ui.selectedTransport;
   if (!t || ui.tool || !tile) return cancel();
+  if (isAway(t)) return showMessage(`${t.name} ist nicht auf der Seekarte. Zurück geht es im Schiffsfenster oder über die Weltkarte (K).`);
+  // Klick neben die Seekarte: Ziel an den Rand legen, so fährt das Schiff an den Kartenrand.
+  if ((viewedMap().background || 'sea') !== 'sea') return showMessage('Schiffe fahren nur auf der Seekarte (M wechselt die Karte)');
+  tile = { x: Math.min(game.world.width - 1, Math.max(0, tile.x)), y: Math.min(game.world.height - 1, Math.max(0, tile.y)) };
   if (t.routeId != null) {
     showMessage(`${t.name} fährt nicht mehr auf ${routeById(game, t.routeId).name}`);
     assignTransport(game, t, null);
@@ -394,11 +402,79 @@ function shipAction(t, action, button) {
   else if (action === 'assign-route') {
     const value = button.parentElement.querySelector('.ship-route').value;
     result = assignTransport(game, t, value === '' ? null : Number(value));
+  } else if (action === 'world') {
+    Object.assign(ui, { showWorld: true, worldShipId: t.id });
+  } else if (action === 'voyage-home') {
+    result = voyage(t, null);
   } else if (action === 'open-routes') {
     ui.showRoutes = true;
     ui.editRouteId = t.routeId ?? ui.editRouteId;
   }
   if (!result.ok) showMessage(result.reason);
+}
+
+// Reise über den Kartenrand von Hand: nimmt das Schiff aus seiner Route.
+function voyage(t, to) {
+  const route = t.routeId != null && routeById(game, t.routeId);
+  const result = startVoyage(game, t, to);
+  if (result.ok && route) {
+    assignTransport(game, t, null);
+    showMessage(`${t.name} fährt nicht mehr auf ${route.name}`);
+  }
+  dirty = true;
+  return result;
+}
+
+// Fenster «Weltkarte»: Ziel wählen, Schiff wählen, schliessen.
+function worldAction(action, value) {
+  if (action === 'close') Object.assign(ui, { showWorld: false, worldShipId: null });
+  else if (action === 'toggle') Object.assign(ui, { showWorld: !ui.showWorld, worldShipId: ui.showWorld ? null : ui.selectedTransport?.id ?? null });
+  else if (action === 'ship') {
+    const t = game.transports.find((x) => x.id === value);
+    if (!t) return;
+    Object.assign(ui, { selectedTransport: t, selected: null, worldShipId: t.id });
+    if (!isAway(t)) focusShip(t);
+  } else if (action === 'go') {
+    const t = game.transports.find((x) => x.id === ui.worldShipId);
+    if (!t) return;
+    const result = voyage(t, value || null);
+    if (!result.ok) showMessage(result.reason);
+    else {
+      const name = value ? game.world.territories.find((x) => x.id === value).name : 'aufs Meer';
+      showMessage(`${t.name} reist ${value ? `zum ${name}` : name} (${Math.ceil(t.voyage.left)} s)`);
+      Object.assign(ui, { showWorld: false, worldShipId: null });
+    }
+  }
+  dirty = true;
+}
+
+// Kamera auf ein Schiff der Seekarte.
+function focusShip(t) {
+  const sea = (game.world.maps || [])[0];
+  if (sea && sea.id !== ui.mapId) {
+    cameras[ui.mapId] = camera;
+    ui.mapId = sea.id;
+  }
+  camera = clampToWorld({ ...camera, x: t.x, y: t.y }, viewArea());
+  updateViewTerritory(true);
+}
+
+// Fährt ein Schiff (von Hand gesteuert, nicht auf einer Route) an den Kartenrand, fragt das Spiel nach einer Reise.
+const edgeAsked = new Set();
+function checkMapEdge() {
+  for (const t of game.transports) {
+    const atEdge = t.routeId == null && !isAway(t) && t.path.length === 0 && atMapEdge(game, t);
+    if (!atEdge) {
+      edgeAsked.delete(t.id);
+      continue;
+    }
+    if (edgeAsked.has(t.id) || document.getElementById('ask').open) continue;
+    edgeAsked.add(t.id);
+    ask(`${t.name} hat den Rand der Karte erreicht. In eine andere Region fahren?`, 'Weltkarte öffnen', 'Hierbleiben').then((yes) => {
+      if (yes) Object.assign(ui, { showWorld: true, worldShipId: t.id, selectedTransport: t, selected: null });
+    });
+    return;
+  }
 }
 
 // Knöpfe im Fenster «Handelsrouten».
@@ -466,6 +542,7 @@ const hud = createHud(data, {
   },
   onRouteAction: routeAction,
   onOverview: overviewAction,
+  onWorld: worldAction,
   onSelectTool: selectTool,
   onToggleGoods: () => {
     ui.showGoods = !ui.showGoods;
@@ -545,6 +622,7 @@ attachControls(canvas, {
     else if (key === 'g') ui.showGoods = !ui.showGoods;
     else if (key === 'u') ui.showRoutes = !ui.showRoutes;
     else if (key === 'b') overviewAction('toggle');
+    else if (key === 'k') worldAction('toggle');
     else if (key === 'q') hud.cycleCategory(-1);
     else if (key === 'e') hud.cycleCategory(1);
     else if (key === 'r' && ui.tool === 'blueprint') {
@@ -592,7 +670,11 @@ function frame(now) {
   lastFrame = now;
   if (!ui.paused) pending += elapsed * ui.speed;
   while (pending >= STEP) {
-    const { available, discovered, built, events } = simulate(game, STEP);
+    const { available, discovered, built, events, arrived } = simulate(game, STEP);
+    for (const { transport, to } of arrived) {
+      const where = to ? `am ${game.world.territories.find((x) => x.id === to).name}` : 'zurück auf dem Meer';
+      showMessage(`${transport.name} ist ${where} angekommen`);
+    }
     for (const report of events) showMessage(eventText(report));
     if (available.length) showMessage(`Neue Forschung möglich: ${available.map((r) => r.name).join(', ')} (T)`);
     if (discovered.length) {
@@ -610,6 +692,7 @@ function frame(now) {
   }
   if (now - lastHud > 200) {
     updateViewTerritory();
+    checkMapEdge();
     hud.update(game, ui);
     info.textContent = hoverText();
     lastHud = now;
