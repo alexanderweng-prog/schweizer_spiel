@@ -143,6 +143,9 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Die Kamera je Karte wird nicht gespeichert; nach dem Laden zeigt das Spiel die Seekarte.
 - Beim Öffnen eines Tors nimmt das Spiel das erste Hafen-Gebäude, das auf dieser Karte erlaubt ist. Mit mehreren Talarten (Posten unterschiedlich) neu prüfen.
 - Preise am Rheintor, Startwaren, Mengen von Alp und Käserei sind Platzhalter.
+- Die Schweizer Karte sieht nicht nach der Schweiz aus: ein zufällig erzeugtes Tal (90×70) als Rechteck in einer grauen Fläche (160×120). Keine Umrisse, keine Alpen als Kette, keine Flüsse, keine anderen Landesteile.
+- Das Tal ist nach Seed zufällig, nicht von Hand gestaltet; Weide, Acker und Wald liegen verstreut.
+- Der Handelsposten steht am Nordrand. Taste H zeigt deshalb vor allem leere graue Fläche oberhalb.
 
 ### Warenverlauf
 - Der Pfeil misst die tatsächliche Veränderung der letzten Minute. Einmalige Ereignisse (Bauen, Laden aufs Schiff) wirken eine Minute lang wie ein Dauertrend.
