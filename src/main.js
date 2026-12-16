@@ -21,7 +21,7 @@ import { homeTerritory, mapAt, mapById } from './core/world.js';
 import { lockedText, startResearch } from './core/progress.js';
 import { defenseRadius, setDifficulty } from './core/events.js';
 import { isVisible } from './core/fog.js';
-import { createHelpPanel } from './ui/helpPanel.js';
+import { createHelpPanel, difficultyText } from './ui/helpPanel.js';
 import { atMapEdge, isAway, startVoyage } from './core/voyage.js';
 import { chosenGoods } from './ui/statsPanel.js';
 
@@ -735,7 +735,7 @@ function eventText({ kind, event, building }) {
 }
 
 document.getElementById('server-hint').remove();
-difficultySelect.innerHTML = data.difficulties.map((d) => `<option value="${d.id}">${d.name}</option>`).join('');
+difficultySelect.innerHTML = data.difficulties.map((d) => `<option value="${d.id}" title="${difficultyText(d)}">${d.name}</option>`).join('');
 difficultySelect.value = data.mode.difficulty;
 difficultySelect.addEventListener('change', () => {
   setDifficulty(game, difficultySelect.value);

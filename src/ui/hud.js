@@ -13,7 +13,8 @@ import { productionRate } from '../core/economy.js';
 import { problemsOf } from '../core/overview.js';
 import { overviewInfo } from './overviewPanel.js';
 import { worldInfo } from './worldPanel.js';
-import { moneyFlow } from '../core/money.js';
+import { isIdle, moneyFlow, upkeepOf } from '../core/money.js';
+import { supplyOf } from '../core/guide.js';
 import { statsInfo } from './statsPanel.js';
 import { chartData } from './charts.js';
 
@@ -52,6 +53,20 @@ const percent = (v) => `${Math.round(v * 100)} %`;
 // «2,0 Fisch/min»; mehrere Waren mit Komma
 const perMinute = (data, goods) =>
   Object.entries(goods).map(([id, n]) => `${n.toFixed(1)} ${id === 'coins' ? 'Münzen' : id === 'research' ? 'Forschungspunkte' : data.goodById[id].name}`);
+
+// Wen ein Betrieb bei vollem Betrieb versorgt, als Text (Gebäudefenster und Hilfe); leer, wenn nichts.
+const about = (n) => (n >= 10 ? String(Math.round(n)) : n.toFixed(1).replace('.0', '').replace('.', ','));
+export function supplyText(data, type) {
+  const supply = supplyOf(data, type);
+  const parts = [
+    ...supply.residents.map((r) => {
+      const houses = r.tiers.map((id) => `${about(r.residents / data.tierById[id].maxResidents)} ${data.tierById[id].name}`);
+      return `${about(r.residents)} Bewohner mit ${data.goodById[r.good].name} (volle Häuser: ${houses.join(' oder ')})`;
+    }),
+    ...supply.buildings.map((s) => `${about(s.count)} × ${data.buildingById[s.building].name}`),
+  ];
+  return parts.length ? `Versorgt etwa ${parts.join('; ')}` : '';
+}
 
 // Leistung im Gebäudefenster: bei vollem Betrieb und jetzt.
 function rateHtml(data, rate) {
@@ -314,12 +329,14 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         lines.push(`<p>Rohstoffe in Reichweite: <b class="${b.efficiency >= 1 ? 'good' : b.efficiency >= 0.75 ? 'warn' : 'bad'}">${percent(b.efficiency)}</b></p>`);
       }
       lines.push(rateHtml(data, productionRate(game, b)));
+      const supply = supplyText(data, type);
+      if (supply) lines.push(`<p class="hint">${supply} (bei vollem Betrieb).</p>`);
       lines.push(`<p>Fortschritt: ${percent(Math.floor(b.progress * 10) / 10)}</p>`);
       if (b.input || b.output) lines.push(buffersHtml(game, type, b));
     }
     if (type.upkeep) {
-      const upkeep = type.upkeep * (b.paused ? data.rules.pausedUpkeepShare : 1);
-      lines.push(`<p>Unterhalt: ${upkeep} Münzen/min</p>`);
+      const note = b.paused ? ' (stillgelegt)' : isIdle(game, b) ? ' (steht still, zahlt weniger)' : '';
+      lines.push(`<p>Unterhalt: ${Math.round(upkeepOf(game, b) * 10) / 10} Münzen/min${note}</p>`);
     }
     if (type.shipyard) {
       const ships = data.transports.filter((t) => t.buildTime);

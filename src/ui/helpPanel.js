@@ -2,7 +2,7 @@
 // Legende und Tasten. Zahlen und Ketten kommen aus den Spieldaten, damit die Hilfe aktuell bleibt.
 import { defenseRadius } from '../core/events.js';
 import { chainGoals, chainOf, producersOf, usesOf } from '../core/guide.js';
-import { formatCost } from './hud.js';
+import { formatCost, supplyText } from './hud.js';
 
 const TABS = [
   ['start', 'Spielablauf'],
@@ -119,6 +119,17 @@ function swissText(data) {
       Emmentaler ist eine Handelsware: Du verkaufst ihn am ${gate.name} oder beim Händler. Ketten im Reiter «Produktionsketten» unter «Handelswaren».</p>`;
 }
 
+// «Ereignisse alle 360 s · Steuern ×1,25 · …» für eine Schwierigkeit.
+export function difficultyText(d) {
+  const factor = (n) => `×${String(n ?? 1).replace('.', ',')}`;
+  return [
+    d.eventInterval ? `Ereignisse etwa alle ${d.eventInterval} s` : 'keine Ereignisse',
+    `Steuern ${factor(d.taxFactor)}`,
+    `Unterhalt ${factor(d.upkeepFactor)}`,
+    `Startgeld ${factor(d.startCoinsFactor)}`,
+  ].join(' · ');
+}
+
 const SECTIONS = {
   start: (data) => {
     const harbor = data.buildings.find((b) => b.harbor);
@@ -186,6 +197,12 @@ const SECTIONS = {
       nach dem Laden beginnt der Verlauf neu.</p>
       <h4>10. Die Schweiz</h4>
       ${swissText(data)}
+      <h4>Schwierigkeit</h4>
+      <p>Die Schwierigkeit (Auswahl oben) bestimmt, wie oft Ereignisse kommen, und verändert Steuern, Unterhalt und Startgeld:</p>
+      <table class="help-table">${data.difficulties.map((d) => `<tr><td><b>${d.name}</b></td><td>${difficultyText(d)}</td></tr>`).join('')}</table>
+      <p>Startgeld gilt bei einer neuen Karte; Steuern und Unterhalt ändern sich sofort, auch mitten im Spiel.</p>
+      <p><b>Wie viele Betriebe?</b> Im Gebäudefenster und im Reiter «Gebäude» steht, wie viele Bewohner oder Abnehmer ein Betrieb
+      bei vollem Betrieb versorgt. Ist das Lager der Insel bei einer Ware voll, meldet der Betrieb «Zu viel …»: Stilllegen spart Unterhalt.</p>
       <h4>11. Ereignisse</h4>
       <p>Je nach Schwierigkeit kommen Sturm, Missernte, wilde Tiere und Brände. Ein Jäger in der Nähe schützt vor wilden Tieren,
       eine Feuerwache löscht Brände. Ein Brand ohne Feuerwache greift nach einiger Zeit auf ein Nachbargebäude über (auch über einen Weg hinweg),
@@ -283,6 +300,7 @@ const SECTIONS = {
               b.upkeep && `Unterhalt ${b.upkeep}/min`,
               b.workers && `${b.workers.count} ${data.tierById[b.workers.tier].name}`,
               productionText(data, b),
+              supplyText(data, b),
               ...requirements(data, b),
               b.storage && `Lager +${b.storage}`,
               b.residents && `${b.residents.count} feste ${data.tierById[b.residents.tier].name}`,

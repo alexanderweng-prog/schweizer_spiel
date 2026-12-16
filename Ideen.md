@@ -119,7 +119,9 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Das Spiel war zu schwer (Rückmeldung Nutzer). Steuern angehoben (Bauern 3, Bürger 5 …) und Unterhalt der Grundbetriebe um etwa ein Drittel gesenkt; ob das reicht, zeigt erst das Probespielen.
 - Betriebe, die nur langsamer arbeiten (zu wenig Arbeitskräfte, wenig Rohstoffe), zahlen weiter vollen Unterhalt; nur ganz stehende zahlen die Hälfte.
 - Die Münzprägerei erscheint nicht als Einnahme in der Aufschlüsselung (Statistik «Münzen»), nur Steuern.
-- Wie viele Betriebe man je Haus braucht, steht nirgends. Überproduktion merkt man nur am vollen Ausgangslager.
+- Die Versorgungsangabe gilt bei vollem Betrieb; Rohstoffe in Reichweite und fehlende Arbeitskräfte senken sie. Waren als Baumaterial (Ziegel, Bretter) haben keine solche Angabe.
+- «Zu viel …» erscheint erst, wenn das Inselllager bei dieser Ware ganz voll ist.
+- Die Schwierigkeit lässt sich mitten im Spiel ändern; das verändert Steuern und Unterhalt sofort (lädt zum Umschalten ein).
 
 ### Ereignisse
 - Brände springen auch über einen Weg (Lücke 1 Kachel). In dichten Wohnvierteln ohne Feuerwache kann so ein ganzes Viertel abbrennen. Werte (alle 15 s, Lücke 1) sind Platzhalter.
