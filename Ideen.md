@@ -115,6 +115,12 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 
 Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
+### Schwierigkeit und Geld
+- Das Spiel ist zu schwer (Rückmeldung Nutzer). Steuern sind niedrig im Verhältnis zum Unterhalt: Ein volles Bauernhaus zahlt 20 Münzen/min, die Schnapskette (Kartoffelfeld + Brennerei) kostet 60/min Unterhalt. 60 Bauern bringen etwa 120/min, ihre Versorgung kostet etwa 90/min. Baumaterial (Lehmgrube, Ziegelei, Sägewerk: 80/min) bringt gar nichts ein.
+- Betriebe kosten vollen Unterhalt, auch wenn sie mangels Eingangsware oder Arbeitskräften stillstehen oder langsamer arbeiten.
+- Man sieht nicht, wofür das Geld ausgegeben wird (Einnahmen und Ausgaben nicht aufgeschlüsselt).
+- Wie viele Betriebe man je Haus braucht, steht nirgends. Überproduktion merkt man nur am vollen Ausgangslager.
+
 ### Ereignisse
 - Brände springen auch über einen Weg (Lücke 1 Kachel). In dichten Wohnvierteln ohne Feuerwache kann so ein ganzes Viertel abbrennen. Werte (alle 15 s, Lücke 1) sind Platzhalter.
 - Brände aus Spielständen vor der Ausbreitung springen nicht über.
