@@ -6,7 +6,7 @@
     "baseResidents": 2,
     "maxResidents": 10,
     "growInterval": 5,
-    "tax": 2,
+    "tax": 3,
     "needs": [
       {
         "good": "fish",
@@ -32,7 +32,7 @@
     "baseResidents": 10,
     "maxResidents": 20,
     "growInterval": 5,
-    "tax": 3,
+    "tax": 5,
     "needs": [
       {
         "good": "fish",
@@ -65,7 +65,7 @@
     "baseResidents": 20,
     "maxResidents": 30,
     "growInterval": 5,
-    "tax": 4,
+    "tax": 7,
     "needs": [
       {
         "good": "fish",
@@ -109,7 +109,7 @@
     "baseResidents": 30,
     "maxResidents": 40,
     "growInterval": 5,
-    "tax": 5,
+    "tax": 9,
     "needs": [
       {
         "good": "fish",
@@ -157,7 +157,7 @@
     "baseResidents": 40,
     "maxResidents": 50,
     "growInterval": 5,
-    "tax": 7,
+    "tax": 12,
     "needs": [
       {
         "good": "fish",
