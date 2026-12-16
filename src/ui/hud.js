@@ -13,6 +13,8 @@ import { productionRate } from '../core/economy.js';
 import { problemsOf } from '../core/overview.js';
 import { overviewInfo } from './overviewPanel.js';
 import { worldInfo } from './worldPanel.js';
+import { statsInfo } from './statsPanel.js';
+import { chartData } from './charts.js';
 
 const STATUS_TEXT = {
   idle: 'Bereit',
@@ -104,7 +106,7 @@ function trendText(rate) {
     : `<small class="trend bad">▼ ${shown}/min</small>`;
 }
 
-export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch, onToggleGoods, onToggleRoutes, onRouteAction, onOverview, onWorld }) {
+export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch, onToggleGoods, onToggleRoutes, onRouteAction, onOverview, onWorld, onStats }) {
   const goods = relevantGoods(data);
   const el = (id) => document.getElementById(id);
 
@@ -174,6 +176,66 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   });
   el('overview-toggle').addEventListener('click', () => onOverview('toggle'));
   el('world-toggle').addEventListener('click', () => onWorld('toggle'));
+  el('stats-toggle').addEventListener('click', () => onStats('toggle'));
+  el('statistics').addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('[data-stats-tab], [data-stats-territory], [data-stats-add], [data-stats-remove], [data-stats-close]');
+    if (!b) return;
+    e.preventDefault();
+    if (b.dataset.statsTab) onStats('tab', b.dataset.statsTab);
+    else if (b.dataset.statsTerritory) onStats('territory', b.dataset.statsTerritory);
+    else if (b.dataset.statsRemove) onStats('remove', b.dataset.statsRemove);
+    else if (b.dataset.statsAdd !== undefined) onStats('add', el('statistics').querySelector('.stats-good')?.value);
+    else onStats('toggle');
+    if (el('statistics').contains(document.activeElement)) document.activeElement.blur();
+  });
+  // Tooltip: Liniendiagramme mit Fadenkreuz (Werte aller Linien am nächsten Zeitpunkt), Balken mit ihrem Text.
+  const tip = el('chart-tip');
+  el('statistics').addEventListener('pointermove', (e) => {
+    const svg = e.target.closest('svg[data-chart]');
+    const bar = e.target.closest('[data-tip]');
+    if (svg) {
+      const c = chartData.get(svg.dataset.chart);
+      const box = svg.getBoundingClientRect();
+      const scale = box.width / svg.viewBox.baseVal.width;
+      const px = (e.clientX - box.left) / scale;
+      const t0 = c.times[0];
+      const t1 = c.times.at(-1);
+      const tAt = t0 + ((px - c.left) / c.width) * (t1 - t0);
+      let i = 0;
+      c.times.forEach((t, k) => { if (Math.abs(t - tAt) < Math.abs(c.times[i] - tAt)) i = k; });
+      const cross = svg.querySelector('.crosshair');
+      const cx = c.left + ((c.times[i] - t0) / (t1 - t0)) * c.width;
+      cross.setAttribute('x1', cx);
+      cross.setAttribute('x2', cx);
+      cross.setAttribute('visibility', 'visible');
+      const ago = Math.round(t1 - c.times[i]);
+      tip.replaceChildren();
+      const head = document.createElement('div');
+      head.textContent = ago ? `vor ${ago >= 60 ? `${Math.floor(ago / 60)} min ${ago % 60} s` : `${ago} s`}` : 'jetzt';
+      tip.append(head);
+      for (const s of c.series) {
+        const row = document.createElement('div');
+        const key = document.createElement('i');
+        key.style.background = s.color;
+        const value = document.createElement('b');
+        value.textContent = `${Math.round(s.values[i])} `;
+        row.append(key, value, document.createTextNode(s.name));
+        tip.append(row);
+      }
+    } else if (bar) {
+      tip.textContent = bar.dataset.tip;
+    } else {
+      tip.hidden = true;
+      return;
+    }
+    tip.hidden = false;
+    tip.style.left = `${e.clientX + 14}px`;
+    tip.style.top = `${e.clientY + 14}px`;
+  });
+  el('statistics').addEventListener('pointerleave', () => {
+    tip.hidden = true;
+    el('statistics').querySelectorAll('.crosshair').forEach((c) => c.setAttribute('visibility', 'hidden'));
+  });
   el('world').addEventListener('pointerdown', (e) => {
     const button = e.target.closest('[data-world-ship], [data-world-go], [data-world-close]');
     if (!button || button.disabled) return;
@@ -201,6 +263,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   let lastRoutesHtml = '';
   let lastOverviewHtml = '';
   let lastWorldHtml = '';
+  let lastStatsHtml = '';
 
   // Mindestbestand je Ware: so viel bleibt auf der Insel, Schiffe laden nur den Rest.
   function reserveEditor(game, territoryId) {
@@ -452,6 +515,17 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       el('world').innerHTML = worldHtml;
       el('world').hidden = !worldHtml;
       lastWorldHtml = worldHtml;
+    }
+
+    // Statistik: nicht neu zeichnen, während die Warenauswahl offen ist.
+    const statsPanel = el('statistics');
+    const choosing = statsPanel.contains(document.activeElement) && document.activeElement.matches('select');
+    const statsHtml = ui.stats.show ? statsInfo(game, ui.stats, territoryId) : '';
+    if (!choosing && statsHtml !== lastStatsHtml) {
+      statsPanel.innerHTML = statsHtml;
+      statsPanel.hidden = !statsHtml;
+      tip.hidden = true;
+      lastStatsHtml = statsHtml;
     }
 
     const panel = el('building-info');

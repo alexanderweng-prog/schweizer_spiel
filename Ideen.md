@@ -115,6 +115,13 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 
 Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
+### Statistik
+- Der Verlauf wird nicht gespeichert; nach dem Laden beginnt er leer.
+- Höchstens 3 Waren gleichzeitig im Liniendiagramm; Waren mit sehr verschiedenen Mengen teilen sich eine Achse (kleine Werte liegen flach unten).
+- Ein Wert alle 10 s, höchstens 1 Stunde. Längere Spielverläufe sind nicht sichtbar.
+- Keine Produktion/Verbrauch je Ware getrennt, nur die Netto-Veränderung des Vorrats.
+- Keine Tabellenansicht der Werte (nur Hover).
+
 ### Nebel
 - Der Nebel kehrt nicht zurück, wenn ein Schiff wegfährt. Erkundetes Meer bleibt immer offen (wie in Anno; offen, ob gewünscht).
 - Die weichen Ränder lassen bis zu einem halben Nebelfeld (4 Kacheln) Meer durchscheinen, das noch nicht erkundet ist.

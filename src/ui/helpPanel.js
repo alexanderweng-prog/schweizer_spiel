@@ -176,6 +176,10 @@ const SECTIONS = {
       wenig Rohstoffe in Reichweite, volles Ausgangslager, fehlendes Baumaterial, unerfüllte Bedürfnisse.<br>
       Das Fenster «Gebäude» (B) listet je Insel alle Gebäude mit Anzahl, Effizienz und Problemen. «zeigen» springt zu einem
       betroffenen Gebäude. Effizienz = Rohstoffe in Reichweite × Arbeitstempo; stehende Betriebe zählen mit 0 %.</p>
+      <p>Das Fenster «Statistik» (L) zeigt Diagramme: den Vorrat von bis zu drei Waren über die Zeit (Waren wählen und mit × entfernen),
+      die Veränderung pro Minute aller Waren, Anzahl und Effizienz der Gebäude, die Bewohner je Stufe und die Münzen.
+      Fährt die Maus über ein Diagramm, stehen die genauen Werte daneben. Alle 10 s wird ein Wert festgehalten, höchstens eine Stunde lang;
+      nach dem Laden beginnt der Verlauf neu.</p>
       <h4>10. Die Schweiz</h4>
       ${swissText(data)}
       <h4>11. Ereignisse</h4>
@@ -342,7 +346,9 @@ const SECTIONS = {
       '<h4>Bauleiste</h4><p>Grau mit Begründung: auf der angezeigten Insel oder Karte nicht möglich (z. B. «Nicht auf dieser Karte», ' +
       'fehlendes Vorkommen, schon ein Hafen). Grau mit Hinweis auf eine Forschung: noch nicht freigeschaltet. Gebäude späterer Zeitalter erscheinen erst, wenn das Zeitalter erreicht ist.</p>' +
       panel +
-      '<h4>Pfeile bei Waren</h4><p><span class="good">▲ +2.0/min</span> Vorrat steigt · <span class="bad">▼ -1.5/min</span> Vorrat fällt · → gleichbleibend</p>'
+      '<h4>Pfeile bei Waren</h4><p><span class="good">▲ +2.0/min</span> Vorrat steigt · <span class="bad">▼ -1.5/min</span> Vorrat fällt · → gleichbleibend</p>' +
+      '<h4>Diagramme (Statistik)</h4><p>Linien: je Ware oder Stufe eine Farbe, Name am Linienende. Balken «Veränderung pro Minute»: ' +
+      '<span style="color:#338ced">blau nach rechts</span> = Vorrat steigt, <span style="color:#eb6263">rot nach links</span> = Vorrat fällt.</p>'
     );
   },
 
@@ -365,6 +371,7 @@ const SECTIONS = {
       <tr><td>B</td><td>Gebäude je Insel mit Effizienz und Problemen</td></tr>
       <tr><td>H</td><td>zum Hafen (in der Schweiz: zum Handelsposten)</td></tr>
       <tr><td>K</td><td>Weltkarte: Regionen, Schiffe dort, Reise über den Kartenrand</td></tr>
+      <tr><td>L</td><td>Statistik mit Diagrammen</td></tr>
       <tr><td>M</td><td>Karte wechseln (Seekarte / Schweiz), sobald die Schweiz erreicht ist</td></tr>
       <tr><td>I</td><td>diese Hilfe</td></tr>
       <tr><td>F</td><td>speichern (automatisch alle 30 s und beim Schliessen)</td></tr>

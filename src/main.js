@@ -23,6 +23,7 @@ import { setDifficulty } from './core/events.js';
 import { isVisible } from './core/fog.js';
 import { createHelpPanel } from './ui/helpPanel.js';
 import { atMapEdge, isAway, startVoyage } from './core/voyage.js';
+import { chosenGoods } from './ui/statsPanel.js';
 
 const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
 const MESSAGE_SECONDS = 4;
@@ -55,6 +56,7 @@ const ui = {
   speed: 1, paused: false, message: null, territoryId: null, showResearch: false, showGoods: false,
   showRoutes: false, editRouteId: null, mapId: null, showOverview: false, overviewTerritoryId: null,
   showWorld: false, worldShipId: null,
+  stats: { show: false, tab: 'goods', territoryId: null, goods: [] },
 };
 let dirty = true;
 
@@ -425,6 +427,22 @@ function voyage(t, to) {
   return result;
 }
 
+// Fenster «Statistik»: Reiter, Insel, Waren im Liniendiagramm.
+function statsAction(action, value) {
+  const s = ui.stats;
+  if (action === 'toggle') Object.assign(s, { show: !s.show, territoryId: null });
+  else if (action === 'tab') s.tab = value;
+  else if (action === 'territory') Object.assign(s, { territoryId: value, goods: [] });
+  else if (action === 'add' && value) {
+    const territoryId = s.territoryId || ui.territoryId;
+    s.goods = [...chosenGoods(game, territoryId, s.goods), value];
+  } else if (action === 'remove') {
+    const territoryId = s.territoryId || ui.territoryId;
+    const left = chosenGoods(game, territoryId, s.goods).filter((id) => id !== value);
+    s.goods = left.length ? left : [];
+  }
+}
+
 // Fenster «Weltkarte»: Ziel wählen, Schiff wählen, schliessen.
 function worldAction(action, value) {
   if (action === 'close') Object.assign(ui, { showWorld: false, worldShipId: null });
@@ -543,6 +561,7 @@ const hud = createHud(data, {
   onRouteAction: routeAction,
   onOverview: overviewAction,
   onWorld: worldAction,
+  onStats: statsAction,
   onSelectTool: selectTool,
   onToggleGoods: () => {
     ui.showGoods = !ui.showGoods;
@@ -623,6 +642,7 @@ attachControls(canvas, {
     else if (key === 'u') ui.showRoutes = !ui.showRoutes;
     else if (key === 'b') overviewAction('toggle');
     else if (key === 'k') worldAction('toggle');
+    else if (key === 'l') statsAction('toggle');
     else if (key === 'q') hud.cycleCategory(-1);
     else if (key === 'e') hud.cycleCategory(1);
     else if (key === 'r' && ui.tool === 'blueprint') {
