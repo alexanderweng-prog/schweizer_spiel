@@ -1,0 +1,147 @@
+// Übersicht: Probleme eines Gebäudes und Gebäude je Insel mit Effizienz.
+// Reine Logik, die Darstellung steht in src/ui/hud.js und src/ui/overviewPanel.js.
+import { productionRate } from './economy.js';
+import { workforceOf } from './workforce.js';
+import { inputTarget, logisticsOn } from './logistics.js';
+import { eventsFor } from './events.js';
+
+// Unter diesem Anteil gelten Rohstoffe in Reichweite als Problem.
+const LOW_RESOURCES = 0.75;
+// Bedürfnisse darunter gelten als nicht erfüllt (wie im Hausfenster).
+const NEED_MET = 0.9;
+
+const goodName = (data, id) => data.goodById[id].name;
+const list = (data, ids) => ids.map((id) => goodName(data, id)).join(', ');
+
+// Eingangswaren, die für den nächsten Arbeitsgang fehlen.
+function missingInputs(game, b, inputs) {
+  const store = logisticsOn(game) ? b.input || {} : game.stock[b.territoryId];
+  return Object.entries(inputs).filter(([id, n]) => (store[id] || 0) < n).map(([id]) => id);
+}
+
+// Probleme eines Gebäudes: [{ level: 'bad' | 'warn', key, text }]. key fasst gleiche Probleme in der Übersicht zusammen.
+// bad = steht still oder fehlt etwas Wichtiges, warn = läuft eingeschränkt.
+export function problemsOf(game, b, workforce = workforceOf(game, b.territoryId)) {
+  const data = game.data;
+  const type = data.buildingById[b.type];
+  const result = [];
+  const add = (level, key, text) => result.push({ level, key, text });
+  const needsRoad = !type.road && !type.warehouse;
+
+  if (b.site) {
+    if (!b.connected) add('bad', 'notConnected', 'Keine Wegverbindung: Karren kommen nicht hin');
+    const missing = Object.entries(b.site.goods).filter(([id, n]) => (b.site.delivered[id] || 0) < n);
+    if (missing.length) {
+      const stock = game.stock[b.territoryId];
+      const empty = missing.filter(([id, n]) => (stock[id] || 0) < n - (b.site.delivered[id] || 0)).map(([id]) => id);
+      if (empty.length) add('bad', 'siteNoMaterial', `Material fehlt im Lager: ${list(data, empty)}`);
+      else add('warn', 'siteWaiting', `Material unterwegs: ${list(data, missing.map(([id]) => id))}`);
+    }
+    return result;
+  }
+
+  if (needsRoad && !b.connected) add('bad', 'notConnected', 'Keine Wegverbindung zu Hafen oder Lager');
+  for (const ev of eventsFor(game, b)) add('bad', 'event', `Ereignis: ${data.eventById[ev.type].name}`);
+
+  if (type.production && b.connected) {
+    if (b.paused) add('warn', 'paused', 'Stillgelegt');
+    else {
+      const p = type.production;
+      if (b.status === 'noInputs') {
+        const ids = missingInputs(game, b, p.inputs || {});
+        const stock = game.stock[b.territoryId];
+        // Fehlt die Ware auch im Inselvorrat, muss der Spieler etwas tun; sonst bringen die Karren sie.
+        const none = ids.filter((id) => (stock[id] || 0) < inputTarget(game, p.inputs[id]) || !logisticsOn(game));
+        if (none.length) add('bad', 'noInputs', `Eingangsware fehlt: ${list(data, none)}`);
+        else add('warn', 'inputsComing', `Wartet auf Lieferung: ${list(data, ids)}`);
+      }
+      if (b.status === 'outputFull') add('warn', 'outputFull', 'Ausgangslager voll, Karren holen nicht schnell genug ab');
+      if (b.status === 'storageFull') add('warn', 'storageFull', 'Lager der Insel voll');
+      if (type.workers) {
+        const w = workforce[type.workers.tier] || { available: 0, needed: 0 };
+        const tier = data.tierById[type.workers.tier].name;
+        if (!w.available) add('bad', 'noWorkers', `Keine Arbeitskräfte (${tier})`);
+        else if (w.available < w.needed) {
+          add('warn', 'fewWorkers', `Zu wenig Arbeitskräfte: ${w.available} von ${w.needed} ${tier} auf der Insel`);
+        }
+      }
+      if (type.nearResource && b.efficiency < LOW_RESOURCES) {
+        add(b.efficiency <= 0 ? 'bad' : 'warn', 'resources', `Rohstoffe in Reichweite: ${Math.round(b.efficiency * 100)} %`);
+      }
+    }
+  }
+
+  if (b.tier && b.connected) {
+    const tier = data.tierById[b.tier];
+    const unmet = tier.needs.filter((n) => (b.satisfaction[n.good] ?? 0) < NEED_MET).map((n) => n.good);
+    if (unmet.length) add('warn', 'needs', `Bedürfnisse nicht erfüllt: ${list(data, unmet)}`);
+  }
+  return result;
+}
+
+// Effizienz eines Betriebs 0..1: Rohstoffe in Reichweite × Anteil, mit dem er arbeitet (0 wenn er steht).
+export function efficiencyOf(game, b, workforce) {
+  const rate = productionRate(game, b, workforce);
+  return rate ? b.efficiency * rate.factor : null;
+}
+
+// Gebäude eines Gebiets, gruppiert nach Typ (ohne Wege).
+// Zeilen: { type, count, sites, paused, efficiency (Durchschnitt der Betriebe in Betrieb oder null),
+//           problems: [{ key, level, text, count }], firstProblem (Gebäude mit dem ersten Problem) }.
+// Häuser zusätzlich je Stufe: { tier, count, residents, maxResidents }.
+export function territorySummary(game, territoryId) {
+  const data = game.data;
+  const workforce = workforceOf(game, territoryId);
+  const rows = new Map();
+  const houses = new Map();
+  for (const b of game.buildings) {
+    if (b.territoryId !== territoryId) continue;
+    const type = data.buildingById[b.type];
+    if (type.road) continue;
+    const row = rows.get(b.type) || { type: b.type, count: 0, sites: 0, paused: 0, effSum: 0, effCount: 0, problems: new Map(), firstProblem: null };
+    rows.set(b.type, row);
+    row.count++;
+    if (b.site) row.sites++;
+    else if (b.paused) row.paused++;
+    else if (type.production) {
+      row.effSum += efficiencyOf(game, b, workforce);
+      row.effCount++;
+    }
+    for (const p of problemsOf(game, b, workforce)) {
+      const entry = row.problems.get(p.key) || { key: p.key, level: p.level, text: p.text, count: 0 };
+      entry.count++;
+      if (p.level === 'bad') entry.level = 'bad';
+      row.problems.set(p.key, entry);
+      // Zum Anspringen: bevorzugt ein Gebäude mit schwerem Problem.
+      if (!row.firstProblem || (p.level === 'bad' && row.firstLevel !== 'bad')) {
+        row.firstProblem = b;
+        row.firstLevel = p.level;
+      }
+    }
+    if (b.tier && !b.site) {
+      const tier = data.tierById[b.tier];
+      const h = houses.get(b.tier) || { tier: b.tier, count: 0, residents: 0, maxResidents: 0 };
+      houses.set(b.tier, h);
+      h.count++;
+      h.residents += b.residents;
+      h.maxResidents += tier.maxResidents;
+    }
+  }
+  const order = (id) => data.buildings.findIndex((t) => t.id === id);
+  const buildings = [...rows.values()]
+    .sort((a, b) => order(a.type) - order(b.type))
+    .map(({ effSum, effCount, problems, firstLevel, ...row }) => ({
+      ...row,
+      efficiency: effCount ? effSum / effCount : null,
+      problems: [...problems.values()],
+    }));
+  const tierOrder = (id) => data.tiers.findIndex((t) => t.id === id);
+  return { buildings, houses: [...houses.values()].sort((a, b) => tierOrder(a.tier) - tierOrder(b.tier)), workforce };
+}
+
+// Gebiete mit eigenem Lager (besiedelt), in der Reihenfolge der Weltdaten.
+export function settledTerritories(game) {
+  return game.world.territories.filter((t) =>
+    game.buildings.some((b) => b.territoryId === t.id && !b.site && game.data.buildingById[b.type].warehouse),
+  );
+}
