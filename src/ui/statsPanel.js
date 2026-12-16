@@ -3,7 +3,8 @@
 import { coinSeries, goodsSeen, residentsByTier, sampleTimes, stockSeries, tierSeries } from '../core/stats.js';
 import { settledTerritories, territorySummary } from '../core/overview.js';
 import { trendOf } from '../core/trend.js';
-import { SERIES, barChart, compact, lineChart, statTile } from './charts.js';
+import { isIdle, moneyFlow } from '../core/money.js';
+import { DOWN, SERIES, UP, barChart, compact, lineChart, statTile } from './charts.js';
 
 const TABS = [
   ['goods', 'Waren'],
@@ -90,8 +91,38 @@ function moneyTab(game) {
   const perMinute = span ? ((coins.at(-1) - coins[back]) * 60) / span : 0;
   const sign = perMinute >= 0 ? '+' : '';
   return (
-    `<div class="tiles">${statTile('Münzen', compact(Math.floor(game.coins)))}${statTile('Letzte Minute', `${sign}${Math.round(perMinute)}/min`)}</div>` +
-    `<h4>Münzen im Verlauf</h4>${lineChart('coins', times, [{ name: 'Münzen', color: SERIES[0], values: coins }])}`
+    `<div class="tiles">${statTile('Münzen', compact(Math.floor(game.coins)))}${statTile('Letzte Minute', span >= 55 ? `${sign}${Math.round(perMinute)}/min` : '–', span >= 55 ? 'mit Baukosten und Handel' : 'noch keine Minute aufgezeichnet')}</div>` +
+    `<h4>Münzen im Verlauf</h4>${lineChart('coins', times, [{ name: 'Münzen', color: SERIES[0], values: coins }])}` +
+    flowSection(game)
+  );
+}
+
+// Einnahmen je Stufe und Ausgaben je Gebäudetyp, jetzt, pro Minute. Beide Diagramme mit demselben Massstab.
+function flowSection(game) {
+  const { data } = game;
+  const flow = moneyFlow(game);
+  const perMin = (n) => `${Math.round(n)}/min`;
+  const income = data.tiers
+    .filter((t) => flow.income[t.id])
+    .map((t) => ({ label: t.name, value: flow.income[t.id], text: perMin(flow.income[t.id]), tip: `Steuern der ${t.name}: ${perMin(flow.income[t.id])}` }));
+  const expenses = Object.entries(flow.expenses)
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, value]) => {
+      const all = game.buildings.filter((b) => b.type === id && !b.site);
+      const idle = all.filter((b) => b.paused || isIdle(game, b)).length;
+      const name = data.buildingById[id].name;
+      const note = idle ? `, ${idle} stehen still und zahlen weniger` : '';
+      return { label: `${name} ×${all.length}`, value, text: perMin(value), tip: `${name}: ${all.length} Stück, ${perMin(value)}${note}` };
+    });
+  const max = Math.max(1e-9, ...income.map((r) => r.value), ...expenses.map((r) => r.value));
+  const total = (rows) => rows.reduce((sum, r) => sum + r.value, 0);
+  const sign = flow.net >= 0 ? '+' : '';
+  return (
+    '<h4>Einnahmen und Ausgaben jetzt</h4>' +
+    `<div class="tiles">${statTile('Steuern', perMin(total(income)))}${statTile('Unterhalt', perMin(total(expenses)))}${statTile('Saldo', `${sign}${perMin(flow.net)}`)}</div>` +
+    `<h4>Steuern je Stufe</h4>${barChart(income, { color: UP, max })}` +
+    `<h4>Unterhalt je Gebäude</h4><p class="hint">Stillstehende Betriebe zahlen ${Math.round((data.rules.idleUpkeepShare ?? 1) * 100)} %, stillgelegte ${Math.round(data.rules.pausedUpkeepShare * 100)} % des Unterhalts.</p>` +
+    barChart(expenses, { color: DOWN, max })
   );
 }
 

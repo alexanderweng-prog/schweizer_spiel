@@ -116,9 +116,9 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
 ### Schwierigkeit und Geld
-- Das Spiel ist zu schwer (Rückmeldung Nutzer). Steuern sind niedrig im Verhältnis zum Unterhalt: Ein volles Bauernhaus zahlt 20 Münzen/min, die Schnapskette (Kartoffelfeld + Brennerei) kostet 60/min Unterhalt. 60 Bauern bringen etwa 120/min, ihre Versorgung kostet etwa 90/min. Baumaterial (Lehmgrube, Ziegelei, Sägewerk: 80/min) bringt gar nichts ein.
-- Betriebe kosten vollen Unterhalt, auch wenn sie mangels Eingangsware oder Arbeitskräften stillstehen oder langsamer arbeiten.
-- Man sieht nicht, wofür das Geld ausgegeben wird (Einnahmen und Ausgaben nicht aufgeschlüsselt).
+- Das Spiel war zu schwer (Rückmeldung Nutzer). Steuern angehoben (Bauern 3, Bürger 5 …) und Unterhalt der Grundbetriebe um etwa ein Drittel gesenkt; ob das reicht, zeigt erst das Probespielen.
+- Betriebe, die nur langsamer arbeiten (zu wenig Arbeitskräfte, wenig Rohstoffe), zahlen weiter vollen Unterhalt; nur ganz stehende zahlen die Hälfte.
+- Die Münzprägerei erscheint nicht als Einnahme in der Aufschlüsselung (Statistik «Münzen»), nur Steuern.
 - Wie viele Betriebe man je Haus braucht, steht nirgends. Überproduktion merkt man nur am vollen Ausgangslager.
 
 ### Ereignisse
