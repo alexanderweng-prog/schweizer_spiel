@@ -165,6 +165,12 @@ const SECTIONS = {
       geladen («laden bis» Menge) oder entladen wird, Schiffe zuteilen und «Route starten». Eine Route kann mehrere Schiffe haben.
       Mit ↑ und ↓ änderst du die Reihenfolge der Halte. Zuteilen geht auch im Schiffsfenster. Ein Rechtsklick-Fahrbefehl nimmt ein Schiff aus seiner Route.<br>
       <b>Mindestbestand:</b> Im Fenster des Hafens legst du je Ware fest, wie viel auf der Insel bleiben muss. Schiffe laden dort nur, was darüber liegt.</p>
+      <h4>9a. Überblick behalten</h4>
+      <p>Das Gebäudefenster zeigt oben den Zustand als farbiges Feld (grün läuft, gelb eingeschränkt, rot steht) und darunter
+      einen Kasten mit allem, was fehlt oder stört: fehlende Wegverbindung, fehlende Eingangsware, zu wenig Arbeitskräfte,
+      wenig Rohstoffe in Reichweite, volles Ausgangslager, fehlendes Baumaterial, unerfüllte Bedürfnisse.<br>
+      Das Fenster «Gebäude» (B) listet je Insel alle Gebäude mit Anzahl, Effizienz und Problemen. «zeigen» springt zu einem
+      betroffenen Gebäude. Effizienz = Rohstoffe in Reichweite × Arbeitstempo; stehende Betriebe zählen mit 0 %.</p>
       <h4>10. Die Schweiz</h4>
       ${swissText(data)}
       <h4>11. Ereignisse</h4>
@@ -310,6 +316,12 @@ const SECTIONS = {
       ['rgba(60, 70, 90, 0.9)', 'Dunkler Schleier: Sturm'],
       ['rgba(150, 120, 40, 0.6)', 'Brauner Schleier: Missernte'],
     ];
+    const panel =
+      '<h4>Gebäudefenster und Fenster «Gebäude»</h4><p>' +
+      '<span class="status good">Arbeitet</span> läuft · <span class="status warn">Ausgangslager voll</span> eingeschränkt · ' +
+      '<span class="status bad">Keine Arbeitskräfte</span> steht still.<br>' +
+      '<span class="alert bad">✖ rot</span> fehlt, der Betrieb steht · <span class="alert warn">⚠ gelb</span> läuft, aber eingeschränkt.<br>' +
+      'Effizienz-Balken: <span class="good">grün</span> ab 90 %, <span class="warn">gelb</span> ab 50 %, <span class="bad">rot</span> darunter.</p>';
     return (
       group('Gelände', data.terrain.map((t) => [t.color, t.name])) +
       group('Vorkommen', data.resources.map((r) => [r.color, r.name])) +
@@ -324,6 +336,7 @@ const SECTIONS = {
       group('Karte', map) +
       '<h4>Bauleiste</h4><p>Grau mit Begründung: auf der angezeigten Insel oder Karte nicht möglich (z. B. «Nicht auf dieser Karte», ' +
       'fehlendes Vorkommen, schon ein Hafen). Grau mit Hinweis auf eine Forschung: noch nicht freigeschaltet. Gebäude späterer Zeitalter erscheinen erst, wenn das Zeitalter erreicht ist.</p>' +
+      panel +
       '<h4>Pfeile bei Waren</h4><p><span class="good">▲ +2.0/min</span> Vorrat steigt · <span class="bad">▼ -1.5/min</span> Vorrat fällt · → gleichbleibend</p>'
     );
   },
@@ -344,6 +357,7 @@ const SECTIONS = {
       <tr><td>T</td><td>Forschung</td></tr>
       <tr><td>G</td><td>Waren und Arbeitskräfte</td></tr>
       <tr><td>U</td><td>Handelsrouten</td></tr>
+      <tr><td>B</td><td>Gebäude je Insel mit Effizienz und Problemen</td></tr>
       <tr><td>H</td><td>zum Hafen (in der Schweiz: zum Handelsposten)</td></tr>
       <tr><td>M</td><td>Karte wechseln (Seekarte / Schweiz), sobald die Schweiz erreicht ist</td></tr>
       <tr><td>I</td><td>diese Hilfe</td></tr>

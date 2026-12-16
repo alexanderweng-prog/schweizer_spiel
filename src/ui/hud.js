@@ -10,6 +10,8 @@ import { shipInfo } from './shipPanel.js';
 import { routeInfo } from './routePanel.js';
 import { workforceOf } from '../core/workforce.js';
 import { productionRate } from '../core/economy.js';
+import { problemsOf } from '../core/overview.js';
+import { overviewInfo } from './overviewPanel.js';
 
 const STATUS_TEXT = {
   idle: 'Bereit',
@@ -22,6 +24,19 @@ const STATUS_TEXT = {
   disrupted: 'Gestört durch Ereignis',
   noWorkers: 'Keine Arbeitskräfte',
 };
+// Farbe des Status: grün läuft, gelb eingeschränkt, rot steht.
+const STATUS_LEVEL = {
+  idle: '', working: 'good', noInputs: 'bad', storageFull: 'warn', outputFull: 'warn',
+  notConnected: 'bad', paused: 'warn', disrupted: 'bad', noWorkers: 'bad',
+};
+
+// Kasten oben im Gebäudefenster: was fehlt oder stört (rot = steht still, gelb = eingeschränkt).
+function problemBox(problems) {
+  if (!problems.length) return '';
+  const bad = problems.some((p) => p.level === 'bad');
+  const items = problems.map((p) => `<li class="${p.level}">${p.level === 'bad' ? '✖' : '⚠'} ${p.text}</li>`);
+  return `<div class="alert ${bad ? 'bad' : 'warn'}"><b>${bad ? 'Es fehlt etwas' : 'Achtung'}</b><ul>${items.join('')}</ul></div>`;
+}
 
 export function formatCost(data, cost) {
   const parts = Object.entries(cost).map(([id, n]) => `${n} ${id === 'coins' ? 'Münzen' : data.goodById[id].name}`);
@@ -88,7 +103,7 @@ function trendText(rate) {
     : `<small class="trend bad">▼ ${shown}/min</small>`;
 }
 
-export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch, onToggleGoods, onToggleRoutes, onRouteAction }) {
+export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch, onToggleGoods, onToggleRoutes, onRouteAction, onOverview }) {
   const goods = relevantGoods(data);
   const el = (id) => document.getElementById(id);
 
@@ -156,6 +171,15 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   el('goods').addEventListener('pointerdown', (e) => {
     if (e.target.closest('[data-goods-close]')) onToggleGoods();
   });
+  el('overview-toggle').addEventListener('click', () => onOverview('toggle'));
+  el('overview').addEventListener('pointerdown', (e) => {
+    const button = e.target.closest('[data-overview-territory], [data-overview-show], [data-overview-close]');
+    if (!button) return;
+    e.preventDefault();
+    if (button.dataset.overviewTerritory) onOverview('territory', button.dataset.overviewTerritory);
+    else if (button.dataset.overviewShow) onOverview('show', Number(button.dataset.overviewShow));
+    else onOverview('toggle');
+  });
   el('speed').addEventListener('pointerdown', (e) => {
     const button = e.target.closest('[data-speed]');
     if (button) onSpeed(Number(button.dataset.speed));
@@ -165,6 +189,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   let lastResearchHtml = '';
   let lastGoodsHtml = '';
   let lastRoutesHtml = '';
+  let lastOverviewHtml = '';
 
   // Mindestbestand je Ware: so viel bleibt auf der Insel, Schiffe laden nur den Rest.
   function reserveEditor(game, territoryId) {
@@ -187,10 +212,16 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   function buildingInfo(game, b) {
     const type = data.buildingById[b.type];
     const lines = [`<h3>${type.name}</h3>`];
-    if (b.site) return siteInfo(game, b, type, lines);
-    if (!type.road && !type.warehouse) {
-      lines.push(`<p>${b.connected ? 'Mit Hafen/Lager verbunden' : '<span class="bad">Keine Wegverbindung zu Hafen oder Lager</span>'}</p>`);
+    if (type.production && !b.site) {
+      const status = b.paused ? 'paused' : b.status;
+      // Wegverbindung steht im Kasten darunter, hier nur der Zustand.
+      const text = status === 'notConnected' ? 'Steht still' : STATUS_TEXT[status] || 'Bereit';
+      lines.push(`<p class="status ${STATUS_LEVEL[status] || ''}">${text}</p>`);
     }
+    if (b.site) lines.push('<p class="status warn">Baustelle</p>');
+    lines.push(problemBox(problemsOf(game, b)));
+    if (b.site) return siteInfo(game, b, type, lines);
+    if (!type.road && !type.warehouse && b.connected) lines.push('<p class="good">Mit Hafen/Lager verbunden</p>');
     if (type.warehouse) lines.push(`<p>Lagerplatz: ${type.storage} je Ware</p>`);
     if (type.residents) lines.push(`<p>${data.tierById[type.residents.tier].name} · Bewohner ${b.residents} (fest, ohne Bedürfnisse)</p>`);
     if (type.harbor) lines.push(reserveEditor(game, b.territoryId));
@@ -207,7 +238,6 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       const inputs = p.inputs ? `${formatCost(data, p.inputs)} → ` : '';
       const outputs = p.research ? `${p.research} Forschungspunkt` : p.coins ? `${p.coins} Münzen` : formatCost(data, p.outputs);
       lines.push(`<p>${inputs}${outputs} in ${p.time} s</p>`);
-      lines.push(`<p>Status: ${STATUS_TEXT[b.status]}</p>`);
       if (type.workers) {
         const w = workforceOf(game, b.territoryId)[type.workers.tier] || { available: 0, needed: 0 };
         const share = w.needed ? Math.min(1, w.available / w.needed) : w.available ? 1 : 0;
@@ -216,7 +246,9 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
             `<span class="${share >= 1 ? 'good' : 'bad'}">${percent(share)} Tempo</span></p>`,
         );
       }
-      if (type.nearResource) lines.push(`<p>Rohstoffe in Reichweite: ${percent(b.efficiency)}</p>`);
+      if (type.nearResource) {
+        lines.push(`<p>Rohstoffe in Reichweite: <b class="${b.efficiency >= 1 ? 'good' : b.efficiency >= 0.75 ? 'warn' : 'bad'}">${percent(b.efficiency)}</b></p>`);
+      }
       lines.push(rateHtml(data, productionRate(game, b)));
       lines.push(`<p>Fortschritt: ${percent(Math.floor(b.progress * 10) / 10)}</p>`);
       if (b.input || b.output) lines.push(buffersHtml(game, type, b));
@@ -240,7 +272,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     }
     if (b.tier) {
       const tier = data.tierById[b.tier];
-      lines.push(`<p>${tier.name} · Bewohner ${b.residents}/${tier.maxResidents}</p>`);
+      lines.push(`<p>${tier.name} · Bewohner <b>${b.residents}</b>/${tier.maxResidents}</p>`);
       lines.push('<ul>');
       for (const n of tier.needs) {
         const s = b.satisfaction[n.good] ?? 0;
@@ -263,10 +295,9 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   // Baustelle: geliefertes Material, dann Bauzeit.
   function siteInfo(game, b, type, lines) {
     const { goods: need, delivered, progress } = b.site;
-    lines.push(`<p><b>Baustelle</b>${b.connected ? '' : ' · <span class="bad">Keine Wegverbindung: Karren kommen nicht hin</span>'}</p>`);
     const rows = Object.entries(need).map(([id, n]) => {
       const got = delivered[id] || 0;
-      return `<li>${data.goodById[id].name}: <span class="${got >= n ? 'good' : 'bad'}">${got}/${n}</span></li>`;
+      return `<li>${data.goodById[id].name}: <b class="${got >= n ? 'good' : 'bad'}">${got}/${n}</b></li>`;
     });
     if (rows.length) lines.push(`<p>Material (bringen die Karren):</p><ul>${rows.join('')}</ul>`);
     const time = buildTime(game, type);
@@ -283,7 +314,12 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   function buffersHtml(game, type, b) {
     const p = type.production;
     const part = (title, goods, store, size) => {
-      const items = Object.entries(goods || {}).map(([id, n]) => `${data.goodById[id].name} ${Math.floor((store || {})[id] || 0)}/${size(n)}`);
+      const items = Object.entries(goods || {}).map(([id, n]) => {
+        const have = Math.floor((store || {})[id] || 0);
+        // Eingang leer bzw. Ausgang voll hervorheben.
+        const cls = title === 'Eingang' ? (have < n ? 'bad' : 'good') : have >= size(n) ? 'warn' : '';
+        return `${data.goodById[id].name} <b class="${cls}">${have}/${size(n)}</b>`;
+      });
       return items.length ? `${title}: ${items.join(', ')}` : '';
     };
     const text = [part('Eingang', p.inputs, b.input, (n) => inputTarget(game, n)), part('Ausgang', p.outputs, b.output, (n) => outputCapacity(game, n))]
@@ -388,6 +424,13 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       routesPanel.innerHTML = routesHtml;
       routesPanel.hidden = !routesHtml;
       lastRoutesHtml = routesHtml;
+    }
+
+    const overviewHtml = ui.showOverview ? overviewInfo(game, ui.overviewTerritoryId || territoryId) : '';
+    if (overviewHtml !== lastOverviewHtml) {
+      el('overview').innerHTML = overviewHtml;
+      el('overview').hidden = !overviewHtml;
+      lastOverviewHtml = overviewHtml;
     }
 
     const panel = el('building-info');

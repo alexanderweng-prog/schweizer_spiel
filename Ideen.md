@@ -155,6 +155,13 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Das Tal ist nach Seed zufällig, nicht von Hand gestaltet; Weide, Acker und Wald liegen verstreut.
 - ~~Der Handelsposten steht am Nordrand, H zeigt leere Fläche~~ (behoben). Die Kamera bleibt auf der Schweizer Karte nahe den entdeckten Tälern (12 Kacheln Rand); ganz herausgezoomt sieht man trotzdem die ganze Karte.
 
+### Übersicht und Gebäudefenster
+- Effizienz im Fenster «Gebäude» ist ein Mittelwert der Betriebe in Betrieb; stillgelegte zählen nicht, stehende mit 0 %. Wohnhäuser, Hafen und Lager haben keine Effizienz («–»).
+- «zeigen» springt nur zum ersten betroffenen Gebäude eines Typs, nicht der Reihe nach durch alle.
+- Ein Bedürfnis gilt unter 90 % als nicht erfüllt (gelb). Bei vielen Häusern meldet die Übersicht das fast immer, das kann zu viel Gelb werden.
+- Das Fenster «Gebäude» zeigt keine Schiffe und keine Karren. Es merkt sich die gewählte Insel nur, solange es offen ist.
+- Grenzen der Farben (Rohstoffe unter 75 % gelb, Effizienz ab 90 % grün, ab 50 % gelb) sind gesetzt, nicht erprobt.
+
 ### Logistik (Baustellen und Karren)
 - Karren nehmen pro Fahrt nur eine Ware mit und fahren danach immer zum eigenen Lager zurück. Sammelfahrten gibt es nicht.
 - Karren fahren nur über Wege, nicht durch Lager oder Hafen hindurch. Gebäude, die nur über ein anderes Lager verbunden sind, erreicht nur dessen Karren.

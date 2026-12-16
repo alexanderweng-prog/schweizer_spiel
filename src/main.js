@@ -52,7 +52,7 @@ let cameras = {}; // gemerkte Kamera je Karte (Seekarte, Schweiz)
 const ui = {
   tool: null, rotated: false, blueprint: null, area: null, selected: null, selectedTransport: null, hover: null, preview: null,
   speed: 1, paused: false, message: null, territoryId: null, showResearch: false, showGoods: false,
-  showRoutes: false, editRouteId: null, mapId: null,
+  showRoutes: false, editRouteId: null, mapId: null, showOverview: false, overviewTerritoryId: null,
 };
 let dirty = true;
 
@@ -434,11 +434,38 @@ function routeAction(action, button) {
   dirty = true;
 }
 
+// Kamera auf ein Gebäude setzen (auch auf der anderen Karte) und es auswählen.
+function focusBuilding(b) {
+  const map = mapAt(game.world, b.x, b.y);
+  if (map && map.id !== ui.mapId) {
+    cameras[ui.mapId] = camera;
+    ui.mapId = map.id;
+  }
+  camera = clampToWorld({ ...camera, x: b.x + b.w / 2, y: b.y + b.h / 2 }, viewArea());
+  Object.assign(ui, { selected: b, selectedTransport: null, tool: null, blueprint: null });
+  updateViewTerritory(true);
+  updatePreview();
+  dirty = true;
+}
+
+// Fenster «Gebäude»: ein- und ausblenden, Insel wählen, Gebäude mit Problem anzeigen.
+function overviewAction(action, value) {
+  if (action === 'toggle') {
+    ui.showOverview = !ui.showOverview;
+    ui.overviewTerritoryId = null; // beim Öffnen die angezeigte Insel
+  } else if (action === 'territory') ui.overviewTerritoryId = value;
+  else if (action === 'show') {
+    const b = game.buildings.find((x) => x.id === value);
+    if (b) focusBuilding(b);
+  }
+}
+
 const hud = createHud(data, {
   onToggleRoutes: () => {
     ui.showRoutes = !ui.showRoutes;
   },
   onRouteAction: routeAction,
+  onOverview: overviewAction,
   onSelectTool: selectTool,
   onToggleGoods: () => {
     ui.showGoods = !ui.showGoods;
@@ -509,6 +536,7 @@ attachControls(canvas, {
     else if (key === 't') ui.showResearch = !ui.showResearch;
     else if (key === 'g') ui.showGoods = !ui.showGoods;
     else if (key === 'u') ui.showRoutes = !ui.showRoutes;
+    else if (key === 'b') overviewAction('toggle');
     else if (key === 'q') hud.cycleCategory(-1);
     else if (key === 'e') hud.cycleCategory(1);
     else if (key === 'r' && ui.tool === 'blueprint') {

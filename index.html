@@ -52,6 +52,20 @@
     .good { color: #8fd694; }
     .bad { color: #ff8a8a; }
     .hint { opacity: 0.75; font-size: 12px; }
+    .warn { color: #ffd166; }
+    /* Hervorhebung im Gebäudefenster: Status als farbiges Feld, Kasten mit allem, was fehlt. */
+    .status { display: inline-block; margin: 2px 0 6px; padding: 2px 8px; border-radius: 10px; font-weight: bold; background: rgba(255,255,255,0.12); color: #fff; }
+    .status.good { color: #fff; background: rgba(60, 150, 70, 0.55); }
+    .status.warn { color: #fff; background: rgba(200, 150, 20, 0.6); }
+    .status.bad { color: #fff; background: rgba(200, 50, 50, 0.7); }
+    .alert { border-radius: 4px; padding: 5px 8px; margin: 4px 0 8px; color: #fff; }
+    .alert.bad { background: rgba(170, 40, 40, 0.55); border-left: 4px solid #ff6b6b; }
+    .alert.warn { background: rgba(160, 120, 20, 0.45); border-left: 4px solid #ffd166; }
+    span.alert { display: inline-block; padding: 0 6px; margin: 0; }
+    .alert ul { list-style: none; padding: 0; margin: 3px 0 0; }
+    .alert li { margin: 2px 0; }
+    .alert li.bad { color: #ffd0d0; font-weight: bold; }
+    .alert li.warn { color: #ffe9b0; }
     /* Waren am linken Rand, Forschung rechts daneben; ist eines zu, rückt das andere nach. */
     #side-panels { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; align-items: flex-start; z-index: 1; pointer-events: none; }
     #side-panels .panel { position: static; pointer-events: auto; }
@@ -62,6 +76,22 @@
     #research li { padding: 5px 0; border-top: 1px solid rgba(255,255,255,0.15); }
     #research li button { margin-top: 3px; }
     #research li small { opacity: 0.8; }
+    #overview { width: 420px; max-height: calc(100vh - 400px); overflow-y: auto; font-size: 13px; }
+    #overview h3 { margin: 0 0 6px; }
+    #overview h4 { margin: 8px 0 4px; }
+    #overview .tabs { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 6px; }
+    #overview .tabs button.active { background: #ffd166; color: #222; }
+    #overview table.overview { border-collapse: collapse; width: 100%; }
+    #overview table.overview td, #overview table.overview th { padding: 3px 4px; text-align: left; vertical-align: top; border-top: 1px solid rgba(255,255,255,0.12); }
+    #overview td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #overview td div { font-size: 12px; }
+    #overview td div.bad { color: #ff8a8a; font-weight: bold; }
+    #overview td div.warn { color: #ffd166; }
+    .effbar { display: inline-block; width: 40px; height: 7px; background: rgba(255,255,255,0.15); border-radius: 3px; vertical-align: middle; overflow: hidden; }
+    .effbar i { display: block; height: 100%; }
+    .effbar i.good { background: #8fd694; }
+    .effbar i.warn { background: #ffd166; }
+    .effbar i.bad { background: #ff8a8a; }
     #routes { width: 340px; max-height: calc(100vh - 400px); overflow-y: auto; font-size: 13px; }
     #routes h3 { margin: 0 0 6px; }
     #routes h4 { margin: 8px 0 4px; }
@@ -114,6 +144,7 @@
     <button id="goods-toggle" title="Alle Waren der Insel (G)">Waren ▾</button>
     <button id="research-toggle" title="Forschung (T)">Forschung</button>
     <button id="routes-toggle" title="Handelsrouten (U)">Routen</button>
+    <button id="overview-toggle" title="Gebäude je Insel mit Effizienz (B)">Gebäude</button>
     <div class="seed">
       <button id="save" title="Speichern (F)">Speichern</button>
       <button id="export" title="Spielstand als Datei herunterladen">Export</button>
@@ -136,6 +167,7 @@
       <div id="goods" class="panel" hidden></div>
       <div id="research" class="panel" hidden></div>
       <div id="routes" class="panel" hidden></div>
+      <div id="overview" class="panel" hidden></div>
     </div>
     <details id="legend-panel" class="panel">
       <summary>Hilfe und Legende (I)</summary>
