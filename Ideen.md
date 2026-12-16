@@ -148,6 +148,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - ~~Ausserhalb des Tals nur graue Fläche, «Unerforscht»~~ (behoben: Gebirge mit Gipfeln, abgedunkelt; Anzeige «Gebirge»). Der rechteckige Rand des Tals ist in der Übersicht noch sichtbar.
 - In der Schweiz gibt es keine Wohnhäuser. Arbeitskräfte sind nur die 20 festen Leute des Handelspostens (Alp 6 + Käserei 8).
 - Das Rheintor sieht auf der Karte aus wie der Händler (lila Feld).
+- Das Rheintor ist vor der Forschung «Fahrt in die Schweiz» unsichtbar, auch wenn das Meer dort schon erkundet ist. Nach der Forschung muss ein Schiff nochmals hinfahren; es gibt keinen Hinweis, wo das Tor liegt (nordwestlich der Startinsel, Kachel 96–124 / 104–132).
 - Die Kamera je Karte wird nicht gespeichert; nach dem Laden zeigt das Spiel die Seekarte.
 - Beim Öffnen eines Tors nimmt das Spiel das erste Hafen-Gebäude, das auf dieser Karte erlaubt ist. Mit mehreren Talarten (Posten unterschiedlich) neu prüfen.
 - Preise am Rheintor, Startwaren, Mengen von Alp und Käserei sind Platzhalter.
