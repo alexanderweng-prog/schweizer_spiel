@@ -75,6 +75,7 @@ export function storageCapacity(game, territoryId) {
 export function missingFor(game, goods, cost) {
   const missing = {};
   for (const [id, amount] of Object.entries(cost)) {
+    if (amount <= 0) continue; // nichts zu zahlen, auch nicht bei Schulden
     const have = id === 'coins' ? game.coins : goods[id] || 0;
     if (have < amount) missing[id] = amount - have;
   }

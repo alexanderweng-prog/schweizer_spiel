@@ -75,6 +75,15 @@ test('Bauregeln: Kosten werden geprüft und bezahlt', () => {
   assert.match(canPlace(game, 'distillery', 10, 5).reason, /Es fehlen 140 Münzen/);
 });
 
+test('Gebäude ohne Münzkosten gehen auch bei Schulden, mit und ohne Baustellen', () => {
+  for (const logistics of [false, true]) {
+    const game = startGame(makeWorld(), loadData({ logistics }));
+    game.coins = -1304;
+    assert.equal(canPlace(game, 'house', 4, 2).ok, true, `Logistik ${logistics}`);
+    assert.match(canPlace(game, 'distillery', 10, 5).reason, /Münzen/);
+  }
+});
+
 test('Produktionsgebäude brauchen Rohstoffe in Reichweite, gemessen vom Gebäuderand', () => {
   const game = newGame();
   assert.equal(canPlace(game, 'woodcutter', 14, 2).ok, false);
