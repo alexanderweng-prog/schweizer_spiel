@@ -50,8 +50,10 @@ export function isExplored(game, x, y) {
 
 // Ist die Kachel zu sehen? Gebiete nur, wenn entdeckt; offenes Meer, wenn erkundet.
 export function isVisible(game, x, y) {
-  const territory = game.tileAt(x, y)?.territory;
-  if (territory) return game.discovered.includes(territory.id);
+  const tile = game.tileAt(x, y);
+  if (tile?.territory) return game.discovered.includes(tile.territory.id);
+  // Nebel gibt es nur auf der Seekarte; ausserhalb (Gebirge einer Landkarte) ist alles sichtbar.
+  if (x >= game.world.width || y >= game.world.height) return !!tile;
   return isExplored(game, x, y);
 }
 

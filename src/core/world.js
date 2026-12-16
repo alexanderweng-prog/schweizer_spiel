@@ -30,7 +30,7 @@ export function generateTerritory(seed, entry, region, data) {
 
     if (!meetsRequirements(countResources(territory), entry.requires || {})) continue;
     const start = terrainParams.landlocked
-      ? findEntry(territory, entry.entry)
+      ? findEntry(territory, entry.entry, entry.entryDepth)
       : findStart(territory, startRules, createRng(deriveSeed(attemptSeed, 'start')));
     if (!start) continue;
 
@@ -55,15 +55,22 @@ export function generateTerritory(seed, entry, region, data) {
 }
 
 // Tal ohne Küste: Eingang ist die Flachland-Kachel, die der genannten Seite am nächsten liegt.
-const SIDES = { north: (x, y) => y, south: (x, y, w, h) => h - y, west: (x) => x, east: (x, y, w) => w - x };
-function findEntry(territory, side = 'north') {
-  const distance = SIDES[side];
+// Talstart: die Ebene, die einem Punkt auf der Mittellinie am nächsten liegt, `depth` (Anteil) vom Rand `side` entfernt.
+// So steht der Handelsposten im Tal und nicht am Gebirgsrand.
+const ENTRY_POINT = {
+  north: (w, h, d) => [w / 2, h * d],
+  south: (w, h, d) => [w / 2, h * (1 - d)],
+  west: (w, h, d) => [w * d, h / 2],
+  east: (w, h, d) => [w * (1 - d), h / 2],
+};
+function findEntry(territory, side = 'north', depth = 0.25) {
+  const [px, py] = ENTRY_POINT[side](territory.width, territory.height, depth);
   let best = null;
   territory.terrain.forEach((t, i) => {
-    if (t !== 'plains') return;
+    if (t !== 'plains' || territory.resource[i]) return;
     const x = i % territory.width;
     const y = (i - x) / territory.width;
-    const d = distance(x, y, territory.width, territory.height);
+    const d = Math.hypot(x - px, y - py);
     if (!best || d < best.d) best = { x, y, d };
   });
   return best && { x: best.x, y: best.y };

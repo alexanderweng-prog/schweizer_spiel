@@ -73,11 +73,6 @@ export function createMapRenderer(canvas, data) {
     ctx.clip();
     ctx.fillStyle = terrainColor[map.background || 'sea'];
     ctx.fillRect(sx(mx), sy(my), sx(mx + map.width) - sx(mx), sy(my + map.height) - sy(my));
-    if (!sea) {
-      // Unbekanntes Land einer Landkarte: abgedunkelt
-      ctx.fillStyle = 'rgba(20, 30, 40, 0.35)';
-      ctx.fillRect(sx(mx), sy(my), sx(mx + map.width) - sx(mx), sy(my + map.height) - sy(my));
-    }
 
     // Sichtbarer Bereich in Weltkoordinaten
     const left = Math.floor(camera.x - view.width / 2 / zoom);
@@ -85,6 +80,19 @@ export function createMapRenderer(canvas, data) {
     const right = Math.ceil(camera.x + view.width / 2 / zoom);
     const bottom = Math.ceil(camera.y + view.height / 2 / zoom);
     const detail = zoom >= DETAIL_ZOOM;
+
+    if (!sea) {
+      // Landkarte ausserhalb der Täler: Gebirge mit Gipfeln, leicht abgedunkelt (dort kann man nicht bauen)
+      const ground = map.background;
+      for (let wy = Math.max(my, top); wy < Math.min(my + map.height, bottom); wy++) {
+        for (let wx = Math.max(mx, left); wx < Math.min(mx + map.width, right); wx++) {
+          rect(wx, wy, 0, terrainTones[ground][Math.floor(hash(wx, wy) * 4)]);
+          if (detail) drawTerrainDetail(ctx, ground, sx(wx), sy(wy), zoom, wx, wy);
+        }
+      }
+      ctx.fillStyle = 'rgba(20, 30, 40, 0.3)';
+      ctx.fillRect(sx(mx), sy(my), sx(mx + map.width) - sx(mx), sy(my + map.height) - sy(my));
+    }
 
     if (detail && sea) {
       for (let wy = Math.max(my, top); wy < Math.min(my + map.height, bottom); wy++) {

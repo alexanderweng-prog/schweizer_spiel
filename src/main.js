@@ -156,6 +156,20 @@ async function startup() {
 // Angezeigte Karte (ohne Kartenliste, z. B. alte Testwelten: die ganze Welt).
 const viewedMap = () => mapById(game.world, ui.mapId) || game.world;
 const mapOf = (territory) => territory.map || game.world.regionId || 'home';
+const VIEW_MARGIN = 12; // Kacheln Gebirge, die man auf einer Landkarte um die Täler herum sieht
+
+// Bereich, in dem die Bildmitte liegen darf: Seekarte ganz, Landkarte nur um die entdeckten Täler.
+function viewArea() {
+  const map = viewedMap();
+  if ((map.background || 'sea') === 'sea') return map;
+  const valleys = game.world.territories.filter((t) => mapOf(t) === map.id && game.discovered.includes(t.id));
+  if (!valleys.length) return map;
+  const x0 = Math.max(map.x, Math.min(...valleys.map((t) => t.x)) - VIEW_MARGIN);
+  const y0 = Math.max(map.y, Math.min(...valleys.map((t) => t.y)) - VIEW_MARGIN);
+  const x1 = Math.min(map.x + map.width, Math.max(...valleys.map((t) => t.x + t.width)) + VIEW_MARGIN);
+  const y1 = Math.min(map.y + map.height, Math.max(...valleys.map((t) => t.y + t.height)) + VIEW_MARGIN);
+  return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+}
 
 // Mitte auf den ersten Hafen (bzw. Handelsposten) der angezeigten Karte.
 function centerOnStart() {
@@ -474,7 +488,7 @@ const hud = createHud(data, {
 attachControls(canvas, {
   getCamera: () => camera,
   setCamera: (next) => {
-    camera = clampToWorld(next, viewedMap());
+    camera = clampToWorld(next, viewArea());
     dirty = true;
   },
   canPaint: () => ui.tool === 'road' || ui.tool === 'demolish',

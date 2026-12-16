@@ -142,3 +142,12 @@ test('Das Tal ist kein Halt für Schiffe; Emmentaler erscheint bei den Handelswa
   assert.ok(!canDockAt(game, 'deutschschweiz'));
   assert.ok(chainGoals(data).some((g) => g.title === 'Handelswaren' && g.goods.includes('emmentaler')));
 });
+
+test('Der Handelsposten steht im Tal, nicht am Gebirgsrand', () => {
+  for (const seed of ['a', 'b', 'c']) {
+    const game = createGame(seed, data);
+    const valley = byId(game, 'deutschschweiz');
+    assert.ok(valley.start.y >= valley.height * 0.15, `${seed}: y ${valley.start.y}`);
+    assert.ok(valley.start.x > valley.width * 0.2 && valley.start.x < valley.width * 0.8, `${seed}: x ${valley.start.x}`);
+  }
+});

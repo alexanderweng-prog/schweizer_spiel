@@ -98,7 +98,7 @@ Lange Ketten: Schokolade (Milch + importierter Kakao), Uhren (Metall → Zahnrä
 
 Ausgangslage: Die Karte ist ein zufälliges Tal in einer grauen Fläche und sieht nicht nach der Schweiz aus (siehe «Bekannte Schwächen → Schweiz»). Empfohlene Reihenfolge: erst 3, dann 2; 1 nur mit Vorlage.
 
-3. **Kleine Verbesserungen (schnell):** Handelsposten weiter ins Tal setzen statt an den Rand; Gebirge ausserhalb der Täler mit Gipfeln zeichnen statt grauer Fläche; die Karte enger um das Tal legen.
+3. ~~**Kleine Verbesserungen (schnell):**~~ (erledigt) Handelsposten weiter ins Tal setzen statt an den Rand; Gebirge ausserhalb der Täler mit Gipfeln zeichnen statt grauer Fläche; die Karte enger um das Tal legen.
 2. **Anordnung der Landesteile (mittel):** Die Täler als eigene Gebiete grob an der richtigen Stelle: Deutschschweiz im Norden, Westschweiz im Westen, Tessin im Süden, Graubünden im Osten; dazwischen Gebirge, Verbindung über Pässe. Passt zur bestehenden Technik (Gebiete mit `map: swiss`).
 1. **Von Hand gezeichnete Grundkarte (aufwendig):** Landesteile, Alpenkette, Flüsse (Rhein, Rhone, Ticino, Inn) und Pässe als grobes Raster in einer Datei; das Gelände wird darauf im Detail erzeugt. Umrisse und Flussläufe nicht aus dem Gedächtnis: braucht eine Vorlage des Nutzers oder eine gemeinsam geprüfte Quelle.
 
@@ -144,8 +144,8 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Das Rheintor öffnet das Tal schon, wenn ein Schiff es sichtet, nicht erst beim Anlegen.
 - Waren gelangen vom Schiff am Rheintor sofort ins Tal. Einen Weg vom Tor ins Tal (Fluss, Säumer) gibt es noch nicht.
 - Handelsrouten mit Halt am Rheintor laden und entladen immer am Lager des Tals, nie am Markt. Kaufen und Verkaufen am Markt geht nur von Hand.
-- Der Handelsposten steht am Talrand nahe dem Gebirge; der Talrand ist Gebirge mit viel Stein.
-- Ausserhalb des Tals zeigt die Schweizer Karte nur eine graue Fläche ohne Gelände. Beim Überfahren steht dort «Unerforscht».
+- ~~Der Handelsposten steht am Talrand nahe dem Gebirge~~ (behoben: steht jetzt ein Viertel tief im Tal, `entryDepth`). Der Talrand ist Gebirge mit viel Stein.
+- ~~Ausserhalb des Tals nur graue Fläche, «Unerforscht»~~ (behoben: Gebirge mit Gipfeln, abgedunkelt; Anzeige «Gebirge»). Der rechteckige Rand des Tals ist in der Übersicht noch sichtbar.
 - In der Schweiz gibt es keine Wohnhäuser. Arbeitskräfte sind nur die 20 festen Leute des Handelspostens (Alp 6 + Käserei 8).
 - Das Rheintor sieht auf der Karte aus wie der Händler (lila Feld).
 - Die Kamera je Karte wird nicht gespeichert; nach dem Laden zeigt das Spiel die Seekarte.
@@ -153,7 +153,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Preise am Rheintor, Startwaren, Mengen von Alp und Käserei sind Platzhalter.
 - Die Schweizer Karte sieht nicht nach der Schweiz aus: ein zufällig erzeugtes Tal (90×70) als Rechteck in einer grauen Fläche (160×120). Keine Umrisse, keine Alpen als Kette, keine Flüsse, keine anderen Landesteile.
 - Das Tal ist nach Seed zufällig, nicht von Hand gestaltet; Weide, Acker und Wald liegen verstreut.
-- Der Handelsposten steht am Nordrand. Taste H zeigt deshalb vor allem leere graue Fläche oberhalb.
+- ~~Der Handelsposten steht am Nordrand, H zeigt leere Fläche~~ (behoben). Die Kamera bleibt auf der Schweizer Karte nahe den entdeckten Tälern (12 Kacheln Rand); ganz herausgezoomt sieht man trotzdem die ganze Karte.
 
 ### Warenverlauf
 - Der Pfeil misst die tatsächliche Veränderung der letzten Minute. Einmalige Ereignisse (Bauen, Laden aufs Schiff) wirken eine Minute lang wie ein Dauertrend.
