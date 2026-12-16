@@ -13,6 +13,7 @@ import { productionRate } from '../core/economy.js';
 import { problemsOf } from '../core/overview.js';
 import { overviewInfo } from './overviewPanel.js';
 import { worldInfo } from './worldPanel.js';
+import { moneyFlow } from '../core/money.js';
 import { statsInfo } from './statsPanel.js';
 import { chartData } from './charts.js';
 
@@ -81,17 +82,6 @@ function relevantGoods(data) {
   return data.goods.filter((g) => ids.has(g.id));
 }
 
-// Steuern minus Unterhalt pro Minute.
-function balancePerMinute(game) {
-  let sum = 0;
-  for (const b of game.buildings) {
-    const type = game.data.buildingById[b.type];
-    sum -= (type.upkeep || 0) * (b.paused ? game.data.rules.pausedUpkeepShare : 1);
-    const tier = b.tier || type.residents?.tier;
-    if (tier && b.connected) sum += b.residents * game.data.tierById[tier].tax;
-  }
-  return sum;
-}
 
 // Baumaterial bleibt in der Kopfzeile sichtbar, alle Waren stehen in der aufklappbaren Übersicht.
 const HEADER_GOODS = ['wood', 'boards', 'bricks', 'tools'];
@@ -428,7 +418,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     const capacity = storageCapacity(game, territoryId);
     const trend = trendOf(game, territoryId);
     const residents = game.buildings.reduce((sum, b) => sum + (b.residents || 0), 0);
-    const balance = Math.round(balancePerMinute(game));
+    const balance = Math.round(moneyFlow(game).net);
     el('stats').innerHTML =
       `<span>Münzen <b>${Math.floor(game.coins)}</b> <small>(${balance >= 0 ? '+' : ''}${balance}/min)</small></span>` +
       `<span>Einwohner <b>${residents}</b></span>` +

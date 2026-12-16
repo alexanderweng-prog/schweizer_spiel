@@ -139,12 +139,22 @@ test('Produktion stoppt bei vollem Lager', () => {
   assert.equal(fisher.status, 'storageFull');
 });
 
-test('Unterhalt kostet Geld pro Minute', () => {
+test('Unterhalt kostet Geld pro Minute; stillstehende Betriebe zahlen weniger', () => {
   const game = newGame();
-  build(game, 'distillery', 10, 5);
-  const before = game.coins;
+  const cutter = build(game, 'woodcutter', 3, 4);
+  assert.ok(cutter.connected);
+  let before = game.coins;
   run(game, 60);
-  assert.ok(Math.abs(before - 40 - game.coins) < 1e-6);
+  assert.equal(cutter.status, 'working');
+  assert.ok(Math.abs(before - data.buildingById.woodcutter.upkeep - game.coins) < 1e-6);
+
+  const idle = newGame();
+  const still = build(idle, 'distillery', 10, 5); // ohne Weg und ohne Kartoffeln
+  before = idle.coins;
+  run(idle, 60);
+  assert.notEqual(still.status, 'working');
+  const expected = data.buildingById.distillery.upkeep * data.rules.idleUpkeepShare;
+  assert.ok(Math.abs(before - expected - idle.coins) < 0.5, `${before - idle.coins}`);
 });
 
 test('Abreissen über eine beliebige Kachel der Grundfläche; halbe Kosten zurück; der Hafen bleibt', () => {

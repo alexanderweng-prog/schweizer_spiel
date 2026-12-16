@@ -1,0 +1,41 @@
+// Geldhaushalt: Steuern je Stufe und Unterhalt je Gebäudetyp, jeweils pro Minute.
+// Dieselben Regeln nutzt die Simulation (economy.js, population.js) und die Anzeige.
+
+// Betriebe, die gerade nichts herstellen, zahlen nur den Anteil `idleUpkeepShare` (data/rules.json).
+const IDLE = ['notConnected', 'noInputs', 'storageFull', 'outputFull', 'noWorkers', 'disrupted'];
+
+export const isIdle = (game, b) => !!game.data.buildingById[b.type].production && IDLE.includes(b.status);
+
+// Anteil des Unterhalts, den ein Gebäude gerade zahlt (Baustellen: nichts).
+export function upkeepShare(game, b) {
+  const rules = game.data.rules;
+  if (b.site) return 0;
+  if (b.paused) return rules.pausedUpkeepShare;
+  if (isIdle(game, b)) return rules.idleUpkeepShare ?? 1;
+  return 1;
+}
+
+// Steuern eines Gebäudes pro Minute (Wohnhaus oder feste Bewohner wie im Hafen).
+export function taxOf(game, b) {
+  const tier = b.tier || game.data.buildingById[b.type].residents?.tier;
+  if (!tier || !b.connected || b.site) return 0;
+  return (b.residents || 0) * game.data.tierById[tier].tax;
+}
+
+// { income: { stufe: n }, expenses: { gebäudetyp: n }, net } pro Minute.
+export function moneyFlow(game) {
+  const income = {};
+  const expenses = {};
+  for (const b of game.buildings) {
+    const type = game.data.buildingById[b.type];
+    const tax = taxOf(game, b);
+    if (tax) {
+      const tier = b.tier || type.residents.tier;
+      income[tier] = (income[tier] || 0) + tax;
+    }
+    const cost = (type.upkeep || 0) * upkeepShare(game, b);
+    if (cost) expenses[b.type] = (expenses[b.type] || 0) + cost;
+  }
+  const sum = (o) => Object.values(o).reduce((a, n) => a + n, 0);
+  return { income, expenses, net: sum(income) - sum(expenses) };
+}

@@ -11,6 +11,7 @@ import { workforceFactor, workforceOf } from './workforce.js';
 import { logisticsOn, outputCapacity, updateCarts, updateSites } from './logistics.js';
 import { refresh } from './network.js';
 import { updateVoyages } from './voyage.js';
+import { upkeepShare } from './money.js';
 import { recordStats } from './stats.js';
 
 const hasAll = (stock, goods) => Object.entries(goods).every(([id, n]) => (stock[id] || 0) >= n);
@@ -78,8 +79,7 @@ export function simulate(game, dt) {
   for (const b of game.buildings) {
     const type = game.data.buildingById[b.type];
     if (b.site) continue; // Baustellen kosten nichts und arbeiten nicht
-    const upkeepShare = b.paused ? game.data.rules.pausedUpkeepShare : 1;
-    if (type.upkeep) game.coins -= (type.upkeep * upkeepShare * dt) / 60;
+    if (type.upkeep) game.coins -= (type.upkeep * upkeepShare(game, b) * dt) / 60;
     if (type.production && !b.paused) {
       workforce[b.territoryId] ??= workforceOf(game, b.territoryId);
       runProduction(game, b, type.production, dt, workforce[b.territoryId]);

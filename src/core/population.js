@@ -1,4 +1,5 @@
 // Wohnhäuser: Bedürfnisse decken, Bewohner wachsen lassen, Steuern, Aufstieg.
+import { taxOf } from './money.js';
 import { missingFor, pay } from './game.js';
 
 const SATISFIED = 0.9; // ab diesem Anteil gilt ein Bedürfnis als erfüllt
@@ -53,7 +54,7 @@ export function updateHouses(game, dt) {
     supplyNeeds(game, houses, territory.id, dt);
     for (const h of houses) {
       growOrShrink(game, h, dt);
-      if (h.connected) game.coins += (h.residents * tierOf(game, h).tax * dt) / 60;
+      game.coins += (taxOf(game, h) * dt) / 60;
     }
   }
   taxFixedResidents(game, dt);
@@ -62,8 +63,7 @@ export function updateHouses(game, dt) {
 // Feste Bewohner (z. B. im Hafen) zahlen Steuern, brauchen aber keine Waren.
 function taxFixedResidents(game, dt) {
   for (const b of game.buildings) {
-    const fixed = game.data.buildingById[b.type].residents;
-    if (fixed && b.connected && !b.site) game.coins += (b.residents * game.data.tierById[fixed.tier].tax * dt) / 60;
+    if (game.data.buildingById[b.type].residents) game.coins += (taxOf(game, b) * dt) / 60;
   }
 }
 
