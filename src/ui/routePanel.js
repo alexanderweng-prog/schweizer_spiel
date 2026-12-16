@@ -33,7 +33,7 @@ function stopsEditor(game, route, goods) {
       `<button class="small" data-route-action="add-order" data-stop="${i}">+</button></div>`
     );
   });
-  const dockable = game.world.territories.filter((t) => game.discovered.includes(t.id) && canDockAt(game, t.id));
+  const dockable = game.world.territories.filter((t) => (t.offMap || game.discovered.includes(t.id)) && canDockAt(game, t.id));
   return (
     '<h4>Halte</h4>' +
     (stops.join('') || '<p class="hint">Noch keine Halte. Eine Route braucht mindestens zwei.</p>') +

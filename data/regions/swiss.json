@@ -33,7 +33,8 @@
       "y": 20,
       "width": 90,
       "height": 70,
-      "entry": "north",
+      "entry": "south",
+      "entryDepth": 0.12,
       "requires": {
         "pasture": 30,
         "farmland": 30,

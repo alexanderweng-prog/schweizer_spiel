@@ -6,12 +6,14 @@ import { distanceToRect } from './footprint.js';
 import { isMoving, passableFor, sendTransport } from './transport.js';
 import { dockedAt, loadGood, traderPost, unloadGood } from './trade.js';
 import { dockPoints } from './game.js';
+import { atMapEdge, edgeSpot, isAway, placeStatus, startVoyage } from './voyage.js';
 
 const territoryById = (game, id) => game.world.territories.find((t) => t.id === id);
 
 // Kann man an diesem Gebiet anlegen? (eigener Hafen oder Anlegestelle, entdeckter Händler)
 export function canDockAt(game, territoryId) {
   const territory = territoryById(game, territoryId);
+  if (territory.offMap) return placeStatus(game, territory).ok; // über den Kartenrand erreichbar
   if (territory.map && territory.map !== game.world.regionId) return false; // Täler erreicht man über ihr Tor
   if (territory.trader) return game.discovered.includes(territoryId);
   return dockPoints(game, territoryId).length > 0;
@@ -111,6 +113,19 @@ function workAtStop(game, transport, stop) {
   }
 }
 
+function sail(game, transport, stop) {
+  const spot = dockSpot(game, stop.territoryId, 'ship', transport);
+  return spot && sendTransport(game, transport, spot.x, spot.y);
+}
+
+// Halt ausserhalb der Karte bzw. Schiff ausserhalb der Karte: über den Rand reisen.
+function travel(game, transport, target) {
+  if (isAway(transport)) return startVoyage(game, transport, target.offMap ? target.id : null);
+  if (atMapEdge(game, transport)) return startVoyage(game, transport, target.id);
+  const spot = edgeSpot(game, transport);
+  return spot && sendTransport(game, transport, spot.x, spot.y);
+}
+
 // Ein Schritt für alle Transportmittel auf einer aktiven Route. Jedes Schiff hat seinen eigenen nächsten Halt.
 export function updateRoutes(game) {
   for (const transport of game.transports) {
@@ -123,11 +138,11 @@ export function updateRoutes(game) {
       transport.routeIndex = (transport.routeIndex + 1) % route.stops.length;
       continue;
     }
-    const spot = dockSpot(game, stop.territoryId, 'ship', transport);
-    const sent = spot && sendTransport(game, transport, spot.x, spot.y);
+    const target = territoryById(game, stop.territoryId);
+    const sent = target.offMap || isAway(transport) ? travel(game, transport, target) : sail(game, transport, stop);
     if (!sent?.ok || !isMoving(transport)) {
       route.active = false;
-      route.problem = `Halt ${territoryById(game, stop.territoryId).name} ist für ${transport.name} nicht erreichbar`;
+      route.problem = `Halt ${target.name} ist für ${transport.name} nicht erreichbar`;
     }
   }
 }

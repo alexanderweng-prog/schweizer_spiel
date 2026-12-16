@@ -2,6 +2,7 @@
   "refundShare": 0.5,
   "pausedUpkeepShare": 0.5,
   "dockRange": 4,
+  "mapEdge": 2,
   "fogCell": 8,
   "trendWindow": 60,
   "logistics": {

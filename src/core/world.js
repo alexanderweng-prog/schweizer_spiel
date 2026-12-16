@@ -78,9 +78,18 @@ function findEntry(territory, side = 'north', depth = 0.25) {
 
 const MAP_GAP = 40;
 
+// Ort ausserhalb der Karte (z. B. das Rheintor): kein Gelände, erreichbar nur über den Kartenrand (src/core/voyage.js).
+function offMapPlace(entry) {
+  return {
+    id: entry.id, name: entry.name, offMap: true, description: entry.description || '', travelTime: entry.travelTime || 0,
+    x: 0, y: 0, width: 0, height: 0, terrain: [], resource: [], map: null, start: null,
+    home: false, gate: entry.gate || null, unlock: entry.unlock || null, owner: entry.owner || null, trader: entry.trader || null,
+  };
+}
+
 export function createWorld(seed, region, data) {
   const territories = region.territories.map((entry) =>
-    generateTerritory(deriveSeed(seed, 'territory', entry.id), entry, region, data),
+    entry.offMap ? offMapPlace(entry) : generateTerritory(deriveSeed(seed, 'territory', entry.id), entry, region, data),
   );
   const maps = [{ id: region.id, name: region.name, x: 0, y: 0, ...region.world, background: 'sea' }];
   let offsetX = region.world.width + MAP_GAP;

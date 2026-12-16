@@ -10,6 +10,11 @@ const freeSpace = (game, transport) => game.data.transportById[transport.type].c
 // store: an einem Tor das Tal dahinter, dessen Lager das Schiff hier beliefern kann.
 export function dockedAt(game, transport) {
   if (isMoving(transport)) return null;
+  // An einem Ort ausserhalb der Karte (z. B. Rheintor): Markt und Lager dahinter.
+  if (transport.away) {
+    const territory = game.world.territories.find((t) => t.id === transport.away);
+    return { territory, trader: !!territory.trader, store: storeOf(game, territory) };
+  }
   const range = game.data.rules.dockRange;
   const px = transport.x - 0.5;
   const py = transport.y - 0.5;
@@ -19,7 +24,7 @@ export function dockedAt(game, transport) {
     }
   }
   for (const territory of game.world.territories) {
-    if (!territory.trader || !game.discovered.includes(territory.id)) continue;
+    if (!territory.trader || territory.offMap || !game.discovered.includes(territory.id)) continue;
     const post = traderPost(territory);
     if (distanceToRect(px, py, post.x, post.y, 1, 1) <= range) return { territory, trader: true, store: storeOf(game, territory) };
   }

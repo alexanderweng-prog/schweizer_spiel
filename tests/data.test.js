@@ -48,7 +48,8 @@ test('Spielmodus passt zu Region und Gebäuden', () => {
 });
 
 test('Gebiete liegen innerhalb der Weltkarte und überlappen sich nicht', () => {
-  const { world, territories } = data.region;
+  const { world } = data.region;
+  const territories = data.region.territories.filter((t) => !t.offMap); // Orte ausserhalb der Karte haben keine Fläche
   for (const t of territories) {
     assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.width <= world.width && t.y + t.height <= world.height, t.id);
   }

@@ -4,7 +4,7 @@ import { attachBuilding, createState } from './game.js';
 import { refresh } from './network.js';
 import { fogFromString, fogToString } from './fog.js';
 
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 // Diese Felder eines Gebäudes gehören in den Spielstand; alles andere wird beim Laden neu berechnet.
 const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'order', 'site', 'input', 'output'];
@@ -44,6 +44,8 @@ export function deserialize(save, data, world = null) {
   if (save?.version === 10) save = { ...save, version: 11, reserves: {} };
   // 11 → 12: Logistik. Alle Gebäude gelten als fertig, Karren entstehen beim Lager neu.
   if (save?.version === 11) save = { ...save, version: 12, carts: [] };
+  // 12 → 13: Das Rheintor liegt nicht mehr auf der Seekarte, Schiffe reisen über den Rand dorthin (transport.voyage/away).
+  if (save?.version === 12) save = { ...save, version: 13 };
   if (save?.version !== SAVE_VERSION) {
     throw new Error('Der Spielstand passt nicht zu dieser Spielversion');
   }

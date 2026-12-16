@@ -37,7 +37,7 @@ export function revealTerritory(game, territory) {
 }
 
 export function updateFog(game) {
-  for (const t of game.transports) revealAround(game, t.x, t.y, game.data.transportById[t.type].sight);
+  for (const t of game.transports) if (!t.away && !t.voyage) revealAround(game, t.x, t.y, game.data.transportById[t.type].sight);
 }
 
 export function isExplored(game, x, y) {

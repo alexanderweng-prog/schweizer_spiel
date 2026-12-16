@@ -10,6 +10,7 @@ import { productionFactor, updateEvents } from './events.js';
 import { workforceFactor, workforceOf } from './workforce.js';
 import { logisticsOn, outputCapacity, updateCarts, updateSites } from './logistics.js';
 import { refresh } from './network.js';
+import { updateVoyages } from './voyage.js';
 
 const hasAll = (stock, goods) => Object.entries(goods).every(([id, n]) => (stock[id] || 0) >= n);
 
@@ -91,7 +92,7 @@ export function simulate(game, dt) {
   updateHouses(game, dt);
   const built = updateShipyards(game, dt);
   updateRoutes(game);
-  const discovered = updateTransports(game, dt);
+  const discovered = [...updateTransports(game, dt), ...updateVoyages(game, dt)];
   for (const territory of [...discovered]) {
     const valley = territory.gate && openGate(game, territory);
     if (valley) discovered.push(valley);

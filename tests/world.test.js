@@ -93,7 +93,7 @@ test('jedes Gebiet hat eine eigene Karte (eigener Seed)', () => {
 
 test('Gebiete liegen in der Welt und überlappen nicht (mindestens 6 Kacheln Meer dazwischen)', () => {
   const GAP = 6;
-  const list = region.territories;
+  const list = region.territories.filter((t) => !t.offMap);
   for (const t of list) {
     assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.width <= region.world.width && t.y + t.height <= region.world.height, t.id);
   }

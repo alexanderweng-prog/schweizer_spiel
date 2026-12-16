@@ -44,6 +44,7 @@ export function addTransport(game, typeId, x, y) {
 
 // Fahrbefehl zur Kachel (x, y). Liegt das Ziel an Land, fährt das Schiff an die nächste Wasserkachel.
 export function sendTransport(game, transport, x, y) {
+  if (isAway(transport)) return { ok: false, reason: 'Das Schiff ist nicht auf dieser Karte (zurück über die Weltkarte)' };
   const passable = passableFor(game, typeOf(game, transport).kind);
   const goal = nearestPassable(passable, x, y, 40);
   if (!goal) return { ok: false, reason: 'Dort kann das Schiff nicht hinfahren' };
@@ -53,12 +54,17 @@ export function sendTransport(game, transport, x, y) {
   return { ok: true };
 }
 
-export const isMoving = (transport) => transport.path.length > 0;
+// Unterwegs: auf einem Fahrweg oder auf einer Reise über den Kartenrand (src/core/voyage.js).
+export const isMoving = (transport) => transport.path.length > 0 || !!transport.voyage;
+// Nicht auf der Seekarte: an einem Ort ausserhalb der Karte oder auf der Reise dorthin bzw. zurück.
+export const isAway = (transport) => !!(transport.away || transport.voyage);
+// Schiffe, die gerade auf der Seekarte sind.
+export const onSeaMap = (game) => game.transports.filter((t) => !isAway(t));
 
 // Stehende Schiffe in Anlegeweite einer Fläche { x, y, w, h }.
 export function shipsNear(game, area) {
   const range = game.data.rules.dockRange;
-  return game.transports.filter(
+  return onSeaMap(game).filter(
     (t) => !isMoving(t) && distanceToRect(t.x - 0.5, t.y - 0.5, area.x, area.y, area.w, area.h) <= range,
   );
 }
@@ -89,9 +95,9 @@ function discover(game) {
   for (const territory of game.world.territories) {
     if (game.discovered.includes(territory.id)) continue;
     // Nur Gebiete der Seekarte; Tore erst nach ihrer Forschung (Täler öffnen sich über ihr Tor).
-    if (territory.map && territory.map !== game.world.regionId) continue;
+    if (territory.offMap || (territory.map && territory.map !== game.world.regionId)) continue;
     if (territory.unlock && !game.researched.includes(territory.unlock.research)) continue;
-    const seen = game.transports.some(
+    const seen = onSeaMap(game).some(
       (t) => distanceToRect(t.x, t.y, territory.x, territory.y, territory.width, territory.height) <= typeOf(game, t).sight,
     );
     if (seen) {
@@ -104,7 +110,7 @@ function discover(game) {
 }
 
 export function updateTransports(game, dt) {
-  for (const t of game.transports) move(t, typeOf(game, t).speed * speedFactor(game, t) * dt);
+  for (const t of onSeaMap(game)) move(t, typeOf(game, t).speed * speedFactor(game, t) * dt);
   updateFog(game);
   return discover(game);
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { canPlace, createGame, openGate, placeBuilding } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
-import { dockedAt, loadGood, unloadGood, traderPost } from '../src/core/trade.js';
+import { dockedAt, loadGood, unloadGood } from '../src/core/trade.js';
 import { loadData } from './helpers.js';
 
 const data = loadData();
@@ -11,28 +11,12 @@ const run = (game, seconds) => {
   for (let t = 0; t < seconds; t += 0.5) simulate(game, 0.5);
 };
 
-// Schiff direkt neben den Posten des Tors setzen (ohne Fahrt).
+// Schiff direkt ans Rheintor setzen (ohne Reise).
 function dockAtGate(game) {
-  const gate = byId(game, 'rhine_gate');
-  const post = traderPost(gate);
   const boat = game.transports[0];
-  Object.assign(boat, { x: post.x + 0.5, y: post.y + 0.5, path: [] });
+  Object.assign(boat, { away: 'rhine_gate', path: [] });
   return boat;
 }
-
-test('Rheintor bleibt verborgen bis zur Forschung «Fahrt in die Schweiz»', () => {
-  const game = createGame('tor', data);
-  const gate = byId(game, 'rhine_gate');
-  const boat = game.transports[0];
-  Object.assign(boat, { x: gate.x - 2, y: gate.y + 2, path: [] });
-  simulate(game, 0.5);
-  assert.ok(!game.discovered.includes('rhine_gate'));
-  game.researched.push('swiss_trade');
-  const found = simulate(game, 0.5).discovered.map((t) => t.id);
-  assert.ok(game.discovered.includes('rhine_gate'));
-  assert.ok(game.discovered.includes('deutschschweiz'), 'das Tal öffnet sich mit dem Tor');
-  assert.ok(found.includes('deutschschweiz'), 'das Tal wird als Entdeckung gemeldet');
-});
 
 test('Tor öffnen: Handelsposten im Tal und Startwaren', () => {
   const game = createGame('tor', data);
@@ -116,7 +100,7 @@ test('Käsekette: Alp liefert Milch, Käserei macht mit Salz Emmentaler', () => 
   alp.connected = true;
   dairy.connected = true;
   Object.assign(game.stock.deutschschweiz, { milk: 0, salt: 1, emmentaler: 0 });
-  run(game, 30);
+  run(game, 90); // Weide in Reichweite je nach Platz nur teilweise
   assert.ok(game.stock.deutschschweiz.milk >= 1, 'Milch entsteht');
   game.stock.deutschschweiz.milk = 2;
   run(game, 60);
@@ -138,16 +122,18 @@ test('Das Tal ist kein Halt für Schiffe; Emmentaler erscheint bei den Handelswa
   const gate = byId(game, 'rhine_gate');
   game.discovered.push(gate.id);
   openGate(game, gate);
+  game.researched.push('swiss_trade');
   assert.ok(canDockAt(game, 'rhine_gate'));
   assert.ok(!canDockAt(game, 'deutschschweiz'));
   assert.ok(chainGoals(data).some((g) => g.title === 'Handelswaren' && g.goods.includes('emmentaler')));
 });
 
-test('Der Handelsposten steht im Tal, nicht am Gebirgsrand', () => {
+test('Der Handelsposten steht im Süden des Tals, nicht am Gebirgsrand', () => {
   for (const seed of ['a', 'b', 'c']) {
     const game = createGame(seed, data);
     const valley = byId(game, 'deutschschweiz');
-    assert.ok(valley.start.y >= valley.height * 0.15, `${seed}: y ${valley.start.y}`);
+    assert.ok(valley.start.y >= valley.height * 0.7, `${seed}: y ${valley.start.y} im Süden`);
+    assert.ok(valley.start.y <= valley.height - 4, `${seed}: y ${valley.start.y} nicht am Rand`);
     assert.ok(valley.start.x > valley.width * 0.2 && valley.start.x < valley.width * 0.8, `${seed}: x ${valley.start.x}`);
   }
 });

@@ -134,10 +134,9 @@
     {
       "id": "rhine_gate",
       "name": "Rheintor",
-      "x": 96,
-      "y": 104,
-      "width": 28,
-      "height": 28,
+      "offMap": true,
+      "description": "Am Rhein: Markt und Zugang zur Deutschschweiz",
+      "travelTime": 60,
       "unlock": { "research": "swiss_trade" },
       "owner": "trader",
       "gate": {
