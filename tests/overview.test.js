@@ -82,3 +82,13 @@ test('Häuser werden je Stufe mit Bewohnern gezählt', () => {
   assert.equal(tier.maxResidents, 2 * data.tierById.tier1.maxResidents);
   assert.ok(tier.residents > 0);
 });
+
+test('Volles Inselllager bei der eigenen Ware: Hinweis auf zu viele Betriebe', () => {
+  const game = startGame(makeWorld(), data);
+  const cutter = build(game, 'woodcutter', 3, 4);
+  game.stock.test.wood = 10000;
+  simulate(game, 1);
+  const problem = problemsOf(game, cutter).find((p) => p.key === 'oversupply');
+  assert.ok(problem, keys(problemsOf(game, cutter)).join());
+  assert.match(problem.text, /Zu viel Holz.*Stilllegen/);
+});

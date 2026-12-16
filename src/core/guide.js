@@ -52,3 +52,30 @@ export function chainGoals(data) {
   if (trade.length) goals.push({ title: 'Handelswaren', goods: trade });
   return goals;
 }
+
+// Wen ein Betrieb bei vollem Betrieb versorgt, aus den Daten gerechnet:
+// [{ good, tiers: [stufe...], residents, houses }] für Bedürfnisse (Stufen mit gleichem Verbrauch zusammengefasst)
+// und [{ good, building, count }] für Betriebe, die die Ware weiterverarbeiten.
+export function supplyOf(data, type) {
+  const p = type.production;
+  const result = { residents: [], buildings: [] };
+  if (!p?.outputs) return result;
+  for (const [good, amount] of Object.entries(p.outputs)) {
+    const perMinute = (amount * 60) / p.time;
+    const byRate = new Map();
+    for (const tier of data.tiers) {
+      const need = tier.needs.find((n) => n.good === good);
+      if (!need) continue;
+      const residents = perMinute / need.perResidentPerMinute;
+      const key = residents.toFixed(3);
+      if (!byRate.has(key)) byRate.set(key, { good, tiers: [], residents, houses: residents / tier.maxResidents });
+      byRate.get(key).tiers.push(tier.id);
+    }
+    result.residents.push(...byRate.values());
+    for (const c of consumersOf(data, good)) {
+      const uses = (c.production.inputs[good] * 60) / c.production.time;
+      result.buildings.push({ good, building: c.id, count: perMinute / uses });
+    }
+  }
+  return result;
+}

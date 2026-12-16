@@ -1,5 +1,6 @@
 // Übersicht: Probleme eines Gebäudes und Gebäude je Insel mit Effizienz.
 // Reine Logik, die Darstellung steht in src/ui/hud.js und src/ui/overviewPanel.js.
+import { storageCapacity } from './game.js';
 import { productionRate } from './economy.js';
 import { workforceOf } from './workforce.js';
 import { inputTarget, logisticsOn } from './logistics.js';
@@ -55,8 +56,11 @@ export function problemsOf(game, b, workforce = workforceOf(game, b.territoryId)
         if (none.length) add('bad', 'noInputs', `Eingangsware fehlt: ${list(data, none)}`);
         else add('warn', 'inputsComing', `Wartet auf Lieferung: ${list(data, ids)}`);
       }
-      if (b.status === 'outputFull') add('warn', 'outputFull', 'Ausgangslager voll, Karren holen nicht schnell genug ab');
-      if (b.status === 'storageFull') add('warn', 'storageFull', 'Lager der Insel voll');
+      // Volles Lager der Insel bei dieser Ware heisst: Es gibt zu viele solche Betriebe.
+      const full = Object.keys(p.outputs || {}).filter((id) => (game.stock[b.territoryId][id] || 0) >= storageCapacity(game, b.territoryId));
+      const tooMany = `Zu viel ${list(data, full)}: Lager der Insel voll. Stilllegen spart Unterhalt`;
+      if (b.status === 'outputFull') add('warn', full.length ? 'oversupply' : 'outputFull', full.length ? tooMany : 'Ausgangslager voll, Karren holen nicht schnell genug ab');
+      if (b.status === 'storageFull') add('warn', full.length ? 'oversupply' : 'storageFull', full.length ? tooMany : 'Lager der Insel voll');
       if (type.workers) {
         const w = workforce[type.workers.tier] || { available: 0, needed: 0 };
         const tier = data.tierById[type.workers.tier].name;
