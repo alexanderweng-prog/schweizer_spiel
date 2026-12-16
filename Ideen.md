@@ -116,7 +116,7 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
 ### Schwierigkeit und Geld
-- Das Spiel war zu schwer (Rückmeldung Nutzer). Steuern angehoben (Bauern 3, Bürger 5 …) und Unterhalt der Grundbetriebe um etwa ein Drittel gesenkt; ob das reicht, zeigt erst das Probespielen.
+- Geldbalance auf Mittel: erst zu schwer (60 Bauern +30/min), nach Steueranhebung zu leicht (+120/min). Jetzt alte Steuern mit gesenktem Unterhalt: etwa +60/min für 60 Bauern, +70/min für 60 Bürger. Höhere Stufen nicht nachgerechnet.
 - Betriebe, die nur langsamer arbeiten (zu wenig Arbeitskräfte, wenig Rohstoffe), zahlen weiter vollen Unterhalt; nur ganz stehende zahlen die Hälfte.
 - Die Münzprägerei erscheint nicht als Einnahme in der Aufschlüsselung (Statistik «Münzen»), nur Steuern.
 - Die Versorgungsangabe gilt bei vollem Betrieb; Rohstoffe in Reichweite und fehlende Arbeitskräfte senken sie. Waren als Baumaterial (Ziegel, Bretter) haben keine solche Angabe.
