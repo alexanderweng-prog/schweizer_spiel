@@ -26,6 +26,12 @@ function requirements(data, b) {
   return parts;
 }
 
+// Auf welchen Karten das Gebäude geht (ohne Angabe nur auf der Seekarte).
+function mapText(data, b) {
+  const names = (b.maps || [data.region.id]).map((id) => (id === data.region.id ? 'Seekarte' : data.extraRegions?.find((r) => r.id === id)?.name || id));
+  return `Karte: ${names.join(' und ')}`;
+}
+
 // «Weizen + Malz → Bier, 60 s»
 function productionText(data, b) {
   const p = b.production;
@@ -63,6 +69,33 @@ function chainHtml(data, nodes) {
   );
 }
 
+// Abschnitt «Die Schweiz» im Spielablauf; Tor, Startwaren, Posten und Ketten aus den Daten.
+function swissText(data) {
+  const gate = data.region.territories.find((t) => t.gate);
+  const swiss = data.extraRegions?.[0];
+  if (!gate || !swiss) return '<p>Noch keine weitere Karte.</p>';
+  const valley = swiss.territories.find((t) => t.id === gate.gate.territory);
+  const post = data.buildings.find((b) => b.harbor && b.maps?.includes(swiss.id));
+  const research = data.researchById[gate.unlock.research];
+  const only = data.buildings.filter((b) => b.maps?.length === 1 && b.maps[0] === swiss.id && !b.harbor).map((b) => b.name);
+  const both = data.buildings.filter((b) => b.maps?.includes(swiss.id) && b.maps.length > 1).map((b) => b.name);
+  const sells = Object.keys(gate.trader.sells).map((g) => goodName(data, g));
+  const buys = Object.keys(gate.trader.buys).map((g) => goodName(data, g));
+  return `
+      <p><b>Anreise:</b> Mit der Forschung «${research.name}» erscheint auf der Seekarte das <b>${gate.name}</b>, ein Markt (lila Feld).
+      Fährt ein Schiff in Sichtweite, öffnet sich die <b>${valley.name}</b> auf der Karte «${swiss.name}».</p>
+      <p><b>Das Tal:</b> Dort steht dann ein ${post.name} mit ${post.residents.count} festen ${data.tierById[post.residents.tier].name}
+      (Arbeitskräfte, brauchen keine Waren) und den Startwaren ${formatCost(data, gate.gate.startGoods)}. Wohnhäuser gibt es in der Schweiz noch nicht.
+      Rundherum liegt abgedunkeltes Gebirge, dort kann man nicht bauen. <b>Taste M</b> wechselt zwischen den Karten, <b>H</b> springt zum ${post.name}.</p>
+      <p><b>Bauen:</b> Nur in der Schweiz: ${list(only)}. Auf beiden Karten: ${list(both)}. Was auf der angezeigten Karte nicht geht,
+      ist in der Bauleiste grau mit «Nicht auf dieser Karte».</p>
+      <p><b>Waren hin und her:</b> Am ${gate.name} zeigt das Schiffsfenster oben den Markt (kauft: ${list(buys)}; verkauft: ${list(sells)})
+      und darunter das Lager der ${valley.name}. Dort bringst du Waren ins Tal (−) oder holst sie heraus (+). Handelsrouten mit Halt am
+      ${gate.name} laden und entladen immer am Lager des Tals. Ins Tal selbst fährt kein Schiff.</p>
+      <p><b>Käse:</b> Die Alp steht an einer Weide (hellgrün) und liefert Milch; die Käserei macht aus Milch und Salz Emmentaler.
+      Emmentaler ist eine Handelsware: Du verkaufst ihn am ${gate.name} oder beim Händler. Ketten im Reiter «Produktionsketten» unter «Handelswaren».</p>`;
+}
+
 const SECTIONS = {
   start: (data) => {
     const harbor = data.buildings.find((b) => b.harbor);
@@ -71,7 +104,8 @@ const SECTIONS = {
     return `
       <h4>Ziel</h4>
       <p>Baue eine Siedlung auf, versorge die Bewohner mit Waren und lass sie aufsteigen. Höhere Stufen zahlen mehr Steuern
-      und schalten neue Betriebe frei. Später besiedelst du weitere Inseln und verbindest sie mit Schiffen.</p>
+      und schalten neue Betriebe frei. Später besiedelst du weitere Inseln, verbindest sie mit Schiffen
+      und erreichst in der Frühen Neuzeit die Schweiz, eine eigene Landkarte.</p>
       <h4>1. Der Anfang</h4>
       <p>Du startest mit einem <b>${harbor.name}</b> an der Küste und einem Boot. Der ${harbor.name} ist Lager und bringt
       ${fixed} als feste Arbeitskräfte; sie zahlen Steuern, brauchen aber keine Waren. Pro Insel gibt es genau einen ${harbor.name}.</p>
@@ -114,12 +148,7 @@ const SECTIONS = {
       Mit ↑ und ↓ änderst du die Reihenfolge der Halte. Zuteilen geht auch im Schiffsfenster. Ein Rechtsklick-Fahrbefehl nimmt ein Schiff aus seiner Route.<br>
       <b>Mindestbestand:</b> Im Fenster des Hafens legst du je Ware fest, wie viel auf der Insel bleiben muss. Schiffe laden dort nur, was darüber liegt.</p>
       <h4>10. Die Schweiz</h4>
-      <p>Mit der Forschung «${data.researchById.swiss_trade?.name}» (Frühe Neuzeit) erscheint auf der Seekarte das Rheintor, ein Markt.
-      Fährt ein Schiff hin, öffnet sich die Deutschschweiz: eine eigene Landkarte mit einem Handelsposten, festen Leuten und ein paar Startwaren.
-      <b>Taste M</b> wechselt zwischen den Karten. Am Rheintor zeigt das Schiffsfenster den Markt (kaufen, verkaufen) und darunter das Lager
-      des Tals: Dort bringst du Waren ins Tal oder holst sie heraus. Handelsrouten mit Halt am Rheintor laden und entladen immer am Lager des Tals.
-      Im Tal: Alp an der Weide liefert Milch, die Käserei macht aus Milch und Salz Emmentaler. Emmentaler verkaufst du am Rheintor oder beim Händler.
-      Wohnhäuser gibt es in der Schweiz noch nicht.</p>
+      ${swissText(data)}
       <h4>11. Ereignisse</h4>
       <p>Je nach Schwierigkeit kommen Sturm, Missernte, wilde Tiere und Brände. Ein Jäger in der Nähe schützt vor wilden Tieren,
       eine Feuerwache löscht Brände. Bei «Friedlich» gibt es keine Ereignisse.</p>
@@ -158,10 +187,11 @@ const SECTIONS = {
             (t.upgrade.research ? `, Forschung «${data.researchById[t.upgrade.research].name}»` : '')
           : 'Höchste Stufe';
         const work = data.buildings.filter((b) => b.workers?.tier === t.id).map((b) => b.name);
+        const fixed = data.buildings.filter((b) => b.residents?.tier === t.id).map((b) => `${b.name} (${b.residents.count})`);
         return `<h4><span class="swatch" style="background:${t.color}"></span> ${t.name}</h4>
           <p>Bewohner je Haus: ${t.baseResidents} bis ${t.maxResidents} · Steuer: ${t.tax} Münzen je Bewohner und Minute<br>
           Bedürfnisse: ${list(needs)}<br>${upgrade}<br>
-          <small>Arbeiten in: ${list(work)}</small></p>`;
+          <small>Arbeiten in: ${list(work)}</small>${fixed.length ? `<br><small>Feste Leute (brauchen keine Waren): ${fixed.join(', ')}</small>` : ''}</p>`;
       })
       .join(''),
 
@@ -216,6 +246,8 @@ const SECTIONS = {
               productionText(data, b),
               ...requirements(data, b),
               b.storage && `Lager +${b.storage}`,
+              b.residents && `${b.residents.count} feste ${data.tierById[b.residents.tier].name}`,
+              mapText(data, b),
             ].filter(Boolean);
             return `<tr><td><b>${b.name}</b><br><small>${b.size.join('×')}</small></td><td>${details.join(' · ')}</td></tr>`;
           })
@@ -249,7 +281,7 @@ const SECTIONS = {
     const map = [
       ['#2c4257', 'Nebel (unerforscht)'],
       ['#7b2cbf', 'Händler und Markt (auch das Rheintor)'],
-      ['#616161', 'Landkarte (Schweiz): unbekanntes Gebirge ausserhalb der Täler'],
+      ['#616161', 'Landkarte (Schweiz): abgedunkeltes Gebirge ausserhalb der Täler, dort kein Bau; kein Nebel, keine Schiffe'],
       ['#f1e3c6', 'Schiff: Bug zeigt die Fahrtrichtung, weisse Spur beim Fahren (gewählt: gestrichelter Fahrweg)'],
       ['rgba(80, 220, 120, 0.8)', 'Bauvorschau: hier möglich'],
       ['rgba(230, 57, 70, 0.8)', 'Bauvorschau: nicht möglich'],
@@ -266,10 +298,12 @@ const SECTIONS = {
       '<p>Formen ab mittlerem Zoom: Wohnhäuser mit Satteldach, Felder mit Reihen und Scheune, Betriebe mit heller Dachkante. ' +
       'Werkstätten und Fabriken haben einen Schornstein; Rauch heisst: der Betrieb läuft. ' +
       'Wichtige Gebäude haben eine eigene Form (Mühle mit Flügeln, Mine mit Stollen, Grube, Fischer mit Steg, Holzfäller mit Holzstapel, ' +
-      'Sägewerk, Brauerei mit Fässern, Alp mit Kühen, Käserei mit Käselaiben, Brennerei mit Kessel, Lager mit Kisten, Hafen mit Kran, Werft, Feuerwache, Schreibstube, Bäckerei mit Ofen, Giesserei mit Tiegel, Schmiede mit Amboss). ' +
+      'Sägewerk, Brauerei mit Fässern, Alp mit Zaun und Kühen, Käserei mit Käselaiben, Handelsposten wie ein Lager mit Kisten, Brennerei mit Kessel, Lager mit Kisten, Hafen mit Kran, Werft, Feuerwache, Schreibstube, Bäckerei mit Ofen, Giesserei mit Tiegel, Schmiede mit Amboss). ' +
       'Fabriken sind Hallen mit Sägezahndach; ein Zeichen im Hof zeigt, was sie herstellen (Zahnrad, Fenster, Stoffballen, Glühbirne, Uhr …); ' +
       'ihr Kürzel steht klein oben links. Drehende Flügel und Sägen zeigen: der Betrieb läuft.</p>' +
       group('Karte', map) +
+      '<h4>Bauleiste</h4><p>Grau mit Begründung: auf der angezeigten Insel oder Karte nicht möglich (z. B. «Nicht auf dieser Karte», ' +
+      'fehlendes Vorkommen, schon ein Hafen). Grau mit Hinweis auf eine Forschung: noch nicht freigeschaltet. Gebäude späterer Zeitalter erscheinen erst, wenn das Zeitalter erreicht ist.</p>' +
       '<h4>Pfeile bei Waren</h4><p><span class="good">▲ +2.0/min</span> Vorrat steigt · <span class="bad">▼ -1.5/min</span> Vorrat fällt · → gleichbleibend</p>'
     );
   },
