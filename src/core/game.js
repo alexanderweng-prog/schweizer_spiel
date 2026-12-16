@@ -169,6 +169,8 @@ export function canPlace(game, typeId, x, y, rotated = false, { free = false } =
   const cost = immediateCost(game, type, territory.id);
   const missing = free ? {} : missingFor(game, source.goods, cost);
   if (Object.keys(missing).length) return { ok: false, reason: `Es fehlen ${describeMissing(game, missing)}` };
+  // Bei Schulden wird nichts gebaut, auch nichts ohne Münzkosten (Wohnhaus); Wege bleiben frei.
+  if (!free && !type.road && game.coins < 0) return { ok: false, reason: 'Keine Münzen: Bei Schulden kann man nichts bauen' };
   const efficiency = efficiencyAt(game, type, { x, y, w, h });
   if (efficiency === 0) return { ok: false, reason: 'Kein passender Rohstoff in Reichweite', efficiency };
   return { ok: true, efficiency, goods: source.goods };

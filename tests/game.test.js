@@ -75,6 +75,16 @@ test('Bauregeln: Kosten werden geprüft und bezahlt', () => {
   assert.match(canPlace(game, 'distillery', 10, 5).reason, /Es fehlen 140 Münzen/);
 });
 
+test('Bei Schulden lässt sich nichts bauen, auch kein Wohnhaus; Wege gehen', () => {
+  const game = newGame();
+  assert.equal(canPlace(game, 'house', 4, 2).ok, true);
+  game.coins = -1;
+  assert.match(canPlace(game, 'house', 4, 2).reason, /Schulden/);
+  assert.equal(canPlace(game, 'road', 4, 2).ok, true);
+  game.coins = 0;
+  assert.equal(canPlace(game, 'house', 4, 2).ok, true);
+});
+
 test('Produktionsgebäude brauchen Rohstoffe in Reichweite, gemessen vom Gebäuderand', () => {
   const game = newGame();
   assert.equal(canPlace(game, 'woodcutter', 14, 2).ok, false);

@@ -137,6 +137,7 @@ const SECTIONS = {
       Ein rotes Viereck auf einem Gebäude heisst: keine Verbindung. Lager erhöhen die Lagerkapazität der Insel und verbinden Wege;
       alle Lager einer Insel teilen sich einen Vorrat. Anlegestellen an der Küste sind zusätzliche Anlegeplätze für Schiffe.</p>
       ${logisticsText(data)}
+      <p><b>Schulden:</b> Sinken die Münzen unter 0, lässt sich nichts mehr bauen, auch kein Wohnhaus. Nur Wege gehen weiter.</p>
       <h4>3. Wohnhäuser und Bedürfnisse</h4>
       <p>Wohnhäuser bringen Bewohner. Sie zahlen Steuern und arbeiten in den Betrieben. Jedes erfüllte Bedürfnis
       (siehe «Bevölkerung») lässt mehr Bewohner einziehen. Fehlen Waren, ziehen Bewohner aus.</p>
