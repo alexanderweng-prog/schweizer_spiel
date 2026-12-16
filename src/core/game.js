@@ -20,7 +20,7 @@ export function createState(world, data, difficulty = data.mode.difficulty) {
     world,
     data,
     time: 0,
-    coins: data.mode.start.coins,
+    coins: Math.round(data.mode.start.coins * (data.difficultyById[difficulty]?.startCoinsFactor ?? 1)),
     stock: {},
     buildings: [],
     nextId: 1,

@@ -22,3 +22,25 @@ test('Geldhaushalt: Steuern je Stufe, Unterhalt je Typ, Saldo passt zur Kasse', 
   for (let t = 0; t < 60; t += 0.5) simulate(game, 0.5);
   assert.ok(Math.abs(game.coins - before - flow.net) < 1, `${game.coins - before} statt ${flow.net}`);
 });
+
+test('Schwierigkeit verändert Steuern, Unterhalt und Startgeld', () => {
+  const rich = loadData({ economy: true });
+  const play = (difficulty) => {
+    const game = startGame(makeWorld(), rich, difficulty);
+    const start = game.coins;
+    assert.ok(placeBuilding(game, 'woodcutter', 3, 4).ok);
+    const house = placeBuilding(game, 'house', 4, 2).building;
+    house.residents = 10;
+    simulate(game, 0.5);
+    return { start, flow: moneyFlow(game) };
+  };
+  const easy = play('easy');
+  const normal = play('normal');
+  const hard = play('hard');
+  const { easy: e, normal: n, hard: h } = rich.difficultyById;
+  assert.equal(normal.start, rich.mode.start.coins);
+  assert.equal(easy.start, Math.round(rich.mode.start.coins * e.startCoinsFactor));
+  assert.ok(Math.abs(easy.flow.income.tier1 - normal.flow.income.tier1 * e.taxFactor) < 1e-9);
+  assert.ok(Math.abs(hard.flow.expenses.woodcutter - normal.flow.expenses.woodcutter * h.upkeepFactor) < 1e-9);
+  assert.equal(n.taxFactor, 1);
+});

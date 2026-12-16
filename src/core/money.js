@@ -15,11 +15,18 @@ export function upkeepShare(game, b) {
   return 1;
 }
 
+// Faktoren der Schwierigkeit (data/difficulties.json); fehlt einer, gilt 1.
+const difficulty = (game) => game.data.difficultyById[game.difficulty] || {};
+
+// Unterhalt eines Gebäudes pro Minute, wie er gerade anfällt.
+export const upkeepOf = (game, b) =>
+  (game.data.buildingById[b.type].upkeep || 0) * upkeepShare(game, b) * (difficulty(game).upkeepFactor ?? 1);
+
 // Steuern eines Gebäudes pro Minute (Wohnhaus oder feste Bewohner wie im Hafen).
 export function taxOf(game, b) {
   const tier = b.tier || game.data.buildingById[b.type].residents?.tier;
   if (!tier || !b.connected || b.site) return 0;
-  return (b.residents || 0) * game.data.tierById[tier].tax;
+  return (b.residents || 0) * game.data.tierById[tier].tax * (difficulty(game).taxFactor ?? 1);
 }
 
 // { income: { stufe: n }, expenses: { gebäudetyp: n }, net } pro Minute.
@@ -33,7 +40,7 @@ export function moneyFlow(game) {
       const tier = b.tier || type.residents.tier;
       income[tier] = (income[tier] || 0) + tax;
     }
-    const cost = (type.upkeep || 0) * upkeepShare(game, b);
+    const cost = upkeepOf(game, b);
     if (cost) expenses[b.type] = (expenses[b.type] || 0) + cost;
   }
   const sum = (o) => Object.values(o).reduce((a, n) => a + n, 0);

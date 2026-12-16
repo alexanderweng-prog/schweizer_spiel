@@ -2,21 +2,33 @@
   {
     "id": "peaceful",
     "name": "Friedlich",
-    "eventInterval": null
+    "eventInterval": null,
+    "taxFactor": 1.5,
+    "upkeepFactor": 0.75,
+    "startCoinsFactor": 2
   },
   {
     "id": "easy",
     "name": "Leicht",
-    "eventInterval": 600
+    "eventInterval": 600,
+    "taxFactor": 1.25,
+    "upkeepFactor": 0.9,
+    "startCoinsFactor": 1.5
   },
   {
     "id": "normal",
     "name": "Mittel",
-    "eventInterval": 360
+    "eventInterval": 360,
+    "taxFactor": 1,
+    "upkeepFactor": 1,
+    "startCoinsFactor": 1
   },
   {
     "id": "hard",
     "name": "Schwer",
-    "eventInterval": 180
+    "eventInterval": 180,
+    "taxFactor": 0.85,
+    "upkeepFactor": 1.15,
+    "startCoinsFactor": 0.75
   }
 ]
