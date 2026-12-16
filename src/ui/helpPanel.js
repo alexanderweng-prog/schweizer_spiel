@@ -113,10 +113,17 @@ const SECTIONS = {
       geladen («laden bis» Menge) oder entladen wird, Schiffe zuteilen und «Route starten». Eine Route kann mehrere Schiffe haben.
       Mit ↑ und ↓ änderst du die Reihenfolge der Halte. Zuteilen geht auch im Schiffsfenster. Ein Rechtsklick-Fahrbefehl nimmt ein Schiff aus seiner Route.<br>
       <b>Mindestbestand:</b> Im Fenster des Hafens legst du je Ware fest, wie viel auf der Insel bleiben muss. Schiffe laden dort nur, was darüber liegt.</p>
-      <h4>10. Ereignisse</h4>
+      <h4>10. Die Schweiz</h4>
+      <p>Mit der Forschung «${data.researchById.swiss_trade?.name}» (Frühe Neuzeit) erscheint auf der Seekarte das Rheintor, ein Markt.
+      Fährt ein Schiff hin, öffnet sich die Deutschschweiz: eine eigene Landkarte mit einem Handelsposten, festen Leuten und ein paar Startwaren.
+      <b>Taste M</b> wechselt zwischen den Karten. Am Rheintor zeigt das Schiffsfenster den Markt (kaufen, verkaufen) und darunter das Lager
+      des Tals: Dort bringst du Waren ins Tal oder holst sie heraus. Handelsrouten mit Halt am Rheintor laden und entladen immer am Lager des Tals.
+      Im Tal: Alp an der Weide liefert Milch, die Käserei macht aus Milch und Salz Emmentaler. Emmentaler verkaufst du am Rheintor oder beim Händler.
+      Wohnhäuser gibt es in der Schweiz noch nicht.</p>
+      <h4>11. Ereignisse</h4>
       <p>Je nach Schwierigkeit kommen Sturm, Missernte, wilde Tiere und Brände. Ein Jäger in der Nähe schützt vor wilden Tieren,
       eine Feuerwache löscht Brände. Bei «Friedlich» gibt es keine Ereignisse.</p>
-      <h4>11. Speichern</h4>
+      <h4>12. Speichern</h4>
       <p>Das Spiel speichert automatisch alle 30 s und beim Schliessen im Browser. «Export» lädt den Spielstand als Datei herunter,
       «Import» lädt ihn wieder. Derselbe Seed ergibt immer dieselbe Karte.</p>
       <p class="hint">Alle Mengen, Preise und Zeiten sind vorläufig.</p>`;
@@ -241,7 +248,8 @@ const SECTIONS = {
     ];
     const map = [
       ['#2c4257', 'Nebel (unerforscht)'],
-      ['#7b2cbf', 'Händler'],
+      ['#7b2cbf', 'Händler und Markt (auch das Rheintor)'],
+      ['#616161', 'Landkarte (Schweiz): unbekanntes Gebirge ausserhalb der Täler'],
       ['#f1e3c6', 'Schiff: Bug zeigt die Fahrtrichtung, weisse Spur beim Fahren (gewählt: gestrichelter Fahrweg)'],
       ['rgba(80, 220, 120, 0.8)', 'Bauvorschau: hier möglich'],
       ['rgba(230, 57, 70, 0.8)', 'Bauvorschau: nicht möglich'],
@@ -258,7 +266,7 @@ const SECTIONS = {
       '<p>Formen ab mittlerem Zoom: Wohnhäuser mit Satteldach, Felder mit Reihen und Scheune, Betriebe mit heller Dachkante. ' +
       'Werkstätten und Fabriken haben einen Schornstein; Rauch heisst: der Betrieb läuft. ' +
       'Wichtige Gebäude haben eine eigene Form (Mühle mit Flügeln, Mine mit Stollen, Grube, Fischer mit Steg, Holzfäller mit Holzstapel, ' +
-      'Sägewerk, Brauerei mit Fässern, Brennerei mit Kessel, Lager mit Kisten, Hafen mit Kran, Werft, Feuerwache, Schreibstube, Bäckerei mit Ofen, Giesserei mit Tiegel, Schmiede mit Amboss). ' +
+      'Sägewerk, Brauerei mit Fässern, Alp mit Kühen, Käserei mit Käselaiben, Brennerei mit Kessel, Lager mit Kisten, Hafen mit Kran, Werft, Feuerwache, Schreibstube, Bäckerei mit Ofen, Giesserei mit Tiegel, Schmiede mit Amboss). ' +
       'Fabriken sind Hallen mit Sägezahndach; ein Zeichen im Hof zeigt, was sie herstellen (Zahnrad, Fenster, Stoffballen, Glühbirne, Uhr …); ' +
       'ihr Kürzel steht klein oben links. Drehende Flügel und Sägen zeigen: der Betrieb läuft.</p>' +
       group('Karte', map) +
@@ -282,7 +290,8 @@ const SECTIONS = {
       <tr><td>T</td><td>Forschung</td></tr>
       <tr><td>G</td><td>Waren und Arbeitskräfte</td></tr>
       <tr><td>U</td><td>Handelsrouten</td></tr>
-      <tr><td>H</td><td>zum Hafen</td></tr>
+      <tr><td>H</td><td>zum Hafen (in der Schweiz: zum Handelsposten)</td></tr>
+      <tr><td>M</td><td>Karte wechseln (Seekarte / Schweiz), sobald die Schweiz erreicht ist</td></tr>
       <tr><td>I</td><td>diese Hilfe</td></tr>
       <tr><td>F</td><td>speichern (automatisch alle 30 s und beim Schliessen)</td></tr>
       <tr><td>N</td><td>neue Karte (fragt nach)</td></tr>

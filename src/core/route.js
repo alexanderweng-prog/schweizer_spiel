@@ -12,6 +12,7 @@ const territoryById = (game, id) => game.world.territories.find((t) => t.id === 
 // Kann man an diesem Gebiet anlegen? (eigener Hafen oder Anlegestelle, entdeckter Händler)
 export function canDockAt(game, territoryId) {
   const territory = territoryById(game, territoryId);
+  if (territory.map && territory.map !== game.world.regionId) return false; // Täler erreicht man über ihr Tor
   if (territory.trader) return game.discovered.includes(territoryId);
   return dockPoints(game, territoryId).length > 0;
 }

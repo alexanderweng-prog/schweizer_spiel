@@ -35,7 +35,9 @@ export function zoomAt(camera, factor, sx, sy, view, limits = ZOOM_LIMITS) {
   };
 }
 
-// Mittelpunkt innerhalb der Weltkarte halten.
-export function clampToWorld(camera, world) {
-  return { ...camera, x: clamp(camera.x, 0, world.width), y: clamp(camera.y, 0, world.height) };
+// Mittelpunkt innerhalb einer Karte halten (Welt oder eine Karte aus world.maps mit x, y).
+export function clampToWorld(camera, area) {
+  const x0 = area.x || 0;
+  const y0 = area.y || 0;
+  return { ...camera, x: clamp(camera.x, x0, x0 + area.width), y: clamp(camera.y, y0, y0 + area.height) };
 }

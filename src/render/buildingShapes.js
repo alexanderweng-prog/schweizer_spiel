@@ -44,6 +44,32 @@ function crate(ctx, x, y, size, s) {
   ctx.strokeRect(x, y, size, size);
 }
 
+// Kuh von oben: weisser Körper mit Flecken, dunkler Kopf
+function cow(ctx, cx, cy, s) {
+  ctx.fillStyle = '#f4f1e8';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, s * 0.26, s * 0.15, 0, 0, Math.PI * 2);
+  ctx.fill();
+  circle(ctx, cx - s * 0.06, cy - s * 0.03, s * 0.07, '#7a4a2a');
+  circle(ctx, cx + s * 0.1, cy + s * 0.05, s * 0.05, '#7a4a2a');
+  circle(ctx, cx + s * 0.3, cy, s * 0.08, '#5a3a22');
+}
+
+// Käselaib von oben: gelbe Scheibe mit Rinde, ein Stück fehlt
+function cheese(ctx, cx, cy, r, s) {
+  ctx.fillStyle = '#e8c547';
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.arc(cx, cy, r, 0.35, Math.PI * 2 - 0.35);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#b08a1e';
+  ctx.lineWidth = Math.max(1, s * 0.04);
+  ctx.stroke();
+  circle(ctx, cx - r * 0.35, cy - r * 0.2, r * 0.12, '#c9a32e');
+  circle(ctx, cx - r * 0.1, cy + r * 0.4, r * 0.1, '#c9a32e');
+}
+
 const SHAPES = {
   ...FACTORY_SHAPES,
   // Windmühle: runder Turm, vier Flügel (drehen sich, solange gemahlen wird)
@@ -183,6 +209,28 @@ const SHAPES = {
     circle(ctx, cx, cy, s * 0.4, '#b87333');
     circle(ctx, cx - s * 0.12, cy - s * 0.12, s * 0.14, '#e0a070');
     line(ctx, '#7a4a20', Math.max(1, s * 0.08), [[cx, cy], [cx - w * 0.35, cy - s * 0.1]]);
+  },
+
+  // Alp: Weide mit Zaun, Hütte und Kühen
+  alp(ctx, color, x, y, w, h, s) {
+    ctx.fillStyle = '#9cc46a';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#6b4423';
+    ctx.lineWidth = Math.max(1, s * 0.05);
+    ctx.setLineDash([s * 0.25, s * 0.12]);
+    ctx.strokeRect(x + s * 0.08, y + s * 0.08, w - s * 0.16, h - s * 0.16);
+    ctx.setLineDash([]);
+    gableRoof(ctx, color, x + s * 0.25, y + s * 0.25, w * 0.42, h * 0.32);
+    const cows = [[0.68, 0.32], [0.3, 0.72], [0.62, 0.7], [0.82, 0.55]];
+    for (const [ox, oy] of cows) cow(ctx, x + w * ox, y + h * oy, s);
+  },
+
+  // Käserei: Haus mit Käselaiben im Hof
+  cheeseDairy(ctx, color, x, y, w, h, s) {
+    yard(ctx, '#a89f80', x, y, w, h, s);
+    gableRoof(ctx, color, x + s * 0.1, y + s * 0.1, w - s * 0.2, h * 0.5);
+    const r = s * 0.24;
+    for (let i = 0; i < 3; i++) cheese(ctx, x + w * 0.22 + i * r * 2.4, y + h * 0.78, r, s);
   },
 
   // Lager: Platz mit Kisten und Säcken

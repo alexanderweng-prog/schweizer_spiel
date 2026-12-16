@@ -15,32 +15,42 @@ function statusText(game, transport, dock) {
 }
 
 // Tabelle zum Laden/Entladen bzw. Kaufen/Verkaufen.
+// Am Tor folgt unter dem Markt das Lager des Tals dahinter (Knöpfe mit data-store).
 function tradeTable(game, transport, dock, goods) {
   const step = 5;
+  const market = dock.trader ? marketTable(transport, dock, goods, step) : '';
+  const store = dock.trader ? dock.store : dock.territory;
+  if (!store) return market;
   const rows = goods.map((g) => {
     const onBoard = transport.cargo[g.id] || 0;
-    if (dock.trader) {
-      const { sells, buys } = dock.territory.trader;
-      if (sells[g.id] === undefined && buys[g.id] === undefined && !onBoard) return '';
-      return (
-        `<tr><td>${g.name}</td><td>${sells[g.id] ?? '–'} / ${buys[g.id] ?? '–'}</td><td>${onBoard}</td><td>` +
-        (sells[g.id] !== undefined ? `<button data-action="load" data-good="${g.id}" data-amount="${step}">Kaufen ${step}</button>` : '') +
-        (buys[g.id] !== undefined && onBoard ? `<button data-action="unload" data-good="${g.id}" data-amount="${step}">Verkaufen ${step}</button>` : '') +
-        '</td></tr>'
-      );
-    }
-    const inStock = Math.floor(game.stock[dock.territory.id][g.id]);
+    const inStock = Math.floor(game.stock[store.id][g.id]);
     if (!inStock && !onBoard) return '';
-    const reserve = reserveOf(game, dock.territory.id, g.id);
+    const reserve = reserveOf(game, store.id, g.id);
+    const flag = dock.trader ? ' data-store="1"' : '';
     return (
       `<tr><td>${g.name}</td><td>${inStock}${reserve ? ` <small title="Mindestbestand">(min ${reserve})</small>` : ''}</td><td>${onBoard}</td><td>` +
-      `<button data-action="load" data-good="${g.id}" data-amount="${step}" ${inStock ? '' : 'disabled'}>+${step}</button>` +
-      `<button data-action="unload" data-good="${g.id}" data-amount="${step}" ${onBoard ? '' : 'disabled'}>−${step}</button>` +
+      `<button data-action="load" data-good="${g.id}" data-amount="${step}"${flag} ${inStock ? '' : 'disabled'}>+${step}</button>` +
+      `<button data-action="unload" data-good="${g.id}" data-amount="${step}"${flag} ${onBoard ? '' : 'disabled'}>−${step}</button>` +
       '</td></tr>'
     );
   });
-  const head = dock.trader ? '<th>Ware</th><th>Preis kaufen / verkaufen</th><th>Schiff</th><th></th>' : '<th>Ware</th><th>Lager</th><th>Schiff</th><th></th>';
-  return `<table class="trade"><tr>${head}</tr>${rows.join('')}</table>`;
+  const title = dock.trader ? `<h4>Lager ${store.name}</h4>` : '';
+  return `${market}${title}<table class="trade"><tr><th>Ware</th><th>Lager</th><th>Schiff</th><th></th></tr>${rows.join('')}</table>`;
+}
+
+function marketTable(transport, dock, goods, step) {
+  const { sells, buys } = dock.territory.trader;
+  const rows = goods.map((g) => {
+    const onBoard = transport.cargo[g.id] || 0;
+    if (sells[g.id] === undefined && buys[g.id] === undefined && !onBoard) return '';
+    return (
+      `<tr><td>${g.name}</td><td>${sells[g.id] ?? '–'} / ${buys[g.id] ?? '–'}</td><td>${onBoard}</td><td>` +
+      (sells[g.id] !== undefined ? `<button data-action="load" data-good="${g.id}" data-amount="${step}">Kaufen ${step}</button>` : '') +
+      (buys[g.id] !== undefined && onBoard ? `<button data-action="unload" data-good="${g.id}" data-amount="${step}">Verkaufen ${step}</button>` : '') +
+      '</td></tr>'
+    );
+  });
+  return `<table class="trade"><tr><th>Ware</th><th>Preis kaufen / verkaufen</th><th>Schiff</th><th></th></tr>${rows.join('')}</table>`;
 }
 
 // Name ändern und Route zuteilen; die Route selbst bearbeitet man im Fenster «Handelsrouten» (U).

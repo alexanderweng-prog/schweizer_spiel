@@ -32,7 +32,7 @@ export function createMapRenderer(canvas, data) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  // ui: { hover, preview: { x, y, w, h, ok, radius } oder { parts: [...] }, area: { x, y, w, h }, selected, selectedTransport, markers: Map(building → Markerart) }
+  // ui: { map: angezeigte Karte { x, y, width, height, background }, hover, preview: { x, y, w, h, ok, radius } oder { parts: [...] }, area: { x, y, w, h }, selected, selectedTransport, markers: Map(building → Markerart) }
   function draw(game, camera, ui) {
     const { world } = game;
     const view = { width: canvas.clientWidth, height: canvas.clientHeight };
@@ -60,10 +60,24 @@ export function createMapRenderer(canvas, data) {
       ctx.stroke();
     };
 
+    // Nur die angezeigte Karte wird gezeichnet; alles ausserhalb bleibt dunkel.
+    const map = ui.map || world;
+    const mx = map.x || 0;
+    const my = map.y || 0;
+    const sea = (map.background || 'sea') === 'sea';
     ctx.fillStyle = OUTSIDE_COLOR;
     ctx.fillRect(0, 0, view.width, view.height);
-    ctx.fillStyle = terrainColor.sea;
-    ctx.fillRect(sx(0), sy(0), sx(world.width) - sx(0), sy(world.height) - sy(0));
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(sx(mx), sy(my), sx(mx + map.width) - sx(mx), sy(my + map.height) - sy(my));
+    ctx.clip();
+    ctx.fillStyle = terrainColor[map.background || 'sea'];
+    ctx.fillRect(sx(mx), sy(my), sx(mx + map.width) - sx(mx), sy(my + map.height) - sy(my));
+    if (!sea) {
+      // Unbekanntes Land einer Landkarte: abgedunkelt
+      ctx.fillStyle = 'rgba(20, 30, 40, 0.35)';
+      ctx.fillRect(sx(mx), sy(my), sx(mx + map.width) - sx(mx), sy(my + map.height) - sy(my));
+    }
 
     // Sichtbarer Bereich in Weltkoordinaten
     const left = Math.floor(camera.x - view.width / 2 / zoom);
@@ -72,9 +86,9 @@ export function createMapRenderer(canvas, data) {
     const bottom = Math.ceil(camera.y + view.height / 2 / zoom);
     const detail = zoom >= DETAIL_ZOOM;
 
-    if (detail) {
-      for (let wy = Math.max(0, top); wy < Math.min(world.height, bottom); wy++) {
-        for (let wx = Math.max(0, left); wx < Math.min(world.width, right); wx++) {
+    if (detail && sea) {
+      for (let wy = Math.max(my, top); wy < Math.min(my + map.height, bottom); wy++) {
+        for (let wx = Math.max(mx, left); wx < Math.min(mx + map.width, right); wx++) {
           const r = hash(wx, wy, 5);
           if (r < 0.04) drawWave(ctx, sx(wx), sy(wy), zoom, r * 3);
         }
@@ -159,10 +173,12 @@ export function createMapRenderer(canvas, data) {
       }
     }
 
-    drawFog();
+    // Nebel und Schiffe gibt es nur auf der Seekarte.
+    if (sea) drawFog();
     if (zoom >= 20) drawGrid(left, top, right, bottom);
 
-    drawTransports();
+    if (sea) drawTransports();
+    ctx.restore();
 
     if (ui.selected) {
       const b = ui.selected;

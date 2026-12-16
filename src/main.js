@@ -17,7 +17,7 @@ import {
 } from './core/route.js';
 import { readOrderForm } from './ui/routePanel.js';
 import { orderTransport } from './core/shipyard.js';
-import { homeTerritory } from './core/world.js';
+import { homeTerritory, mapAt, mapById } from './core/world.js';
 import { lockedText, startResearch } from './core/progress.js';
 import { setDifficulty } from './core/events.js';
 import { isVisible } from './core/fog.js';
@@ -48,10 +48,11 @@ const renderer = createMapRenderer(canvas, data);
 
 let game = null;
 let camera = { x: 0, y: 0, zoom: 16 };
+let cameras = {}; // gemerkte Kamera je Karte (Seekarte, Schweiz)
 const ui = {
   tool: null, rotated: false, blueprint: null, area: null, selected: null, selectedTransport: null, hover: null, preview: null,
   speed: 1, paused: false, message: null, territoryId: null, showResearch: false, showGoods: false,
-  showRoutes: false, editRouteId: null,
+  showRoutes: false, editRouteId: null, mapId: null,
 };
 let dirty = true;
 
@@ -59,7 +60,11 @@ const randomSeed = () => Math.random().toString(36).slice(2, 8);
 
 function setGame(next) {
   game = next;
-  Object.assign(ui, { tool: null, blueprint: null, area: null, selected: null, selectedTransport: null, preview: null, editRouteId: null, territoryId: homeTerritory(game.world).id });
+  Object.assign(ui, {
+    tool: null, blueprint: null, area: null, selected: null, selectedTransport: null, preview: null, editRouteId: null,
+    territoryId: homeTerritory(game.world).id, mapId: game.world.regionId || 'home',
+  });
+  cameras = {};
   seedInput.value = game.seed;
   difficultySelect.value = game.difficulty;
   try {
@@ -148,10 +153,42 @@ async function startup() {
   newGame(requestedSeed || randomSeed());
 }
 
+// Angezeigte Karte (ohne Kartenliste, z. B. alte Testwelten: die ganze Welt).
+const viewedMap = () => mapById(game.world, ui.mapId) || game.world;
+const mapOf = (territory) => territory.map || game.world.regionId || 'home';
+
+// Mitte auf den ersten Hafen (bzw. Handelsposten) der angezeigten Karte.
 function centerOnStart() {
-  const warehouse = game.buildings.find((b) => data.buildingById[b.type].warehouse);
+  const warehouse =
+    game.buildings.find((b) => data.buildingById[b.type].harbor && mapAt(game.world, b.x, b.y)?.id === ui.mapId) ||
+    game.buildings.find((b) => data.buildingById[b.type].warehouse);
   camera = { ...camera, x: warehouse.x + warehouse.w / 2, y: warehouse.y + warehouse.h / 2 };
+  ui.territoryId = warehouse.territoryId;
   dirty = true;
+}
+
+// Karten mit mindestens einem entdeckten Gebiet.
+const reachedMaps = () =>
+  (game.world.maps || []).filter((m) => game.world.territories.some((t) => mapOf(t) === m.id && game.discovered.includes(t.id)));
+
+// Taste M: zur nächsten erreichten Karte wechseln; jede Karte behält ihre Kamera.
+function switchMap() {
+  const maps = reachedMaps();
+  if (maps.length < 2) {
+    const research = data.research.find((r) => r.id === 'swiss_trade');
+    showMessage(`Noch keine zweite Karte erreicht${research ? ` (Forschung «${research.name}», dann das Tor anfahren)` : ''}`);
+    return;
+  }
+  cameras[ui.mapId] = camera;
+  const next = maps[(maps.findIndex((m) => m.id === ui.mapId) + 1) % maps.length];
+  ui.mapId = next.id;
+  Object.assign(ui, { selected: null, selectedTransport: null, tool: null, blueprint: null });
+  if (cameras[next.id]) {
+    camera = cameras[next.id];
+    updateViewTerritory(true);
+  } else centerOnStart();
+  showMessage(`Karte: ${next.name} (M wechselt)`);
+  updatePreview();
 }
 
 // Linke obere Ecke so wählen, dass die Grundfläche mittig unter der Maus liegt.
@@ -277,10 +314,16 @@ function cancel() {
 }
 
 // Gebiet unter der Bildmitte; zeigt dessen Vorrat an, wenn es eines mit eigenem Lager ist.
-function updateViewTerritory() {
+// Nach einem Kartenwechsel (force) fällt die Anzeige auf ein besiedeltes Gebiet dieser Karte zurück.
+function updateViewTerritory(force = false) {
+  const settled = (id) => game.buildings.some((b) => b.territoryId === id && data.buildingById[b.type].warehouse);
   const tile = game.tileAt(Math.floor(camera.x), Math.floor(camera.y));
   const id = tile?.territory?.id;
-  if (id && game.buildings.some((b) => b.territoryId === id && data.buildingById[b.type].warehouse)) ui.territoryId = id;
+  if (id && settled(id)) ui.territoryId = id;
+  else if (force || mapOf(game.world.territories.find((t) => t.id === ui.territoryId)) !== ui.mapId) {
+    const fallback = game.world.territories.find((t) => mapOf(t) === ui.mapId && settled(t.id));
+    if (fallback) ui.territoryId = fallback.id;
+  }
 }
 
 function hoverText() {
@@ -330,8 +373,8 @@ function shipAction(t, action, button) {
       const name = game.world.territories.find((x) => x.id === result.building.territoryId).name;
       showMessage(`Hafen auf ${name} gebaut. Jetzt Waren entladen und weiterbauen.`);
     }
-  } else if (action === 'load') result = loadGood(game, t, good, amount);
-  else if (action === 'unload') result = unloadGood(game, t, good, amount);
+  } else if (action === 'load') result = loadGood(game, t, good, amount, { useStore: button.dataset.store === '1' });
+  else if (action === 'unload') result = unloadGood(game, t, good, amount, { useStore: button.dataset.store === '1' });
   else if (action === 'rename') result = renameTransport(t, button.parentElement.querySelector('.ship-name').value);
   else if (action === 'assign-route') {
     const value = button.parentElement.querySelector('.ship-route').value;
@@ -431,7 +474,7 @@ const hud = createHud(data, {
 attachControls(canvas, {
   getCamera: () => camera,
   setCamera: (next) => {
-    camera = clampToWorld(next, game.world);
+    camera = clampToWorld(next, viewedMap());
     dirty = true;
   },
   canPaint: () => ui.tool === 'road' || ui.tool === 'demolish',
@@ -461,6 +504,7 @@ attachControls(canvas, {
       updatePreview();
     }
     else if (key === 'h') centerOnStart();
+    else if (key === 'm') switchMap();
     else if (key === 'i') help.toggle();
     else if (key === 'n') confirmNewGame(randomSeed());
     else if (key === 'f') saveGame();
@@ -500,14 +544,17 @@ function frame(now) {
     const { available, discovered, built, events } = simulate(game, STEP);
     for (const report of events) showMessage(eventText(report));
     if (available.length) showMessage(`Neue Forschung möglich: ${available.map((r) => r.name).join(', ')} (T)`);
-    if (discovered.length) showMessage(`Neue Insel entdeckt: ${discovered.map((t) => t.name).join(', ')}`);
+    if (discovered.length) {
+      const elsewhere = discovered.some((t) => mapOf(t) !== ui.mapId);
+      showMessage(`Neues Gebiet entdeckt: ${discovered.map((t) => t.name).join(', ')}${elsewhere ? ' · Taste M wechselt die Karte' : ''}`);
+    }
     if (built.length) showMessage(`Fertig gebaut: ${built.map((t) => data.transportById[t.type].name).join(', ')}`);
     pending -= STEP;
     dirty = true;
   }
   if (dirty) {
     if (ui.tool) updatePreview();
-    renderer.draw(game, camera, { ...ui, markers: markers() });
+    renderer.draw(game, camera, { ...ui, map: viewedMap(), markers: markers() });
     dirty = false;
   }
   if (now - lastHud > 200) {

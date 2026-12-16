@@ -45,5 +45,10 @@ export function chainGoals(data) {
     for (const good of Object.keys(item.cost || {})) if (good !== 'coins' && !known.has(good)) material.add(good);
   }
   if (material.size) goals.push({ title: 'Baumaterial', goods: data.goods.map((g) => g.id).filter((g) => material.has(g)) });
+  // Handelswaren: hergestellt, aber weder Bedürfnis noch Baumaterial noch Zutat (z. B. Emmentaler).
+  const trade = data.goods
+    .map((g) => g.id)
+    .filter((g) => !known.has(g) && !material.has(g) && producersOf(data, g).length && !consumersOf(data, g).length);
+  if (trade.length) goals.push({ title: 'Handelswaren', goods: trade });
   return goals;
 }

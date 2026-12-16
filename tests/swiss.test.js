@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { canPlace, createGame, openGate, placeBuilding } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
-import { sendTransport, isMoving } from '../src/core/transport.js';
 import { dockedAt, loadGood, unloadGood, traderPost } from '../src/core/trade.js';
 import { loadData } from './helpers.js';
 
@@ -130,4 +129,16 @@ test('Emmentaler verkauft sich am Rheintor und beim Händler', () => {
   assert.ok(gate.trader.buys.emmentaler > 0);
   assert.ok(trader.trader.buys.emmentaler > 0);
   assert.ok(!gate.trader.sells.emmentaler);
+});
+
+test('Das Tal ist kein Halt für Schiffe; Emmentaler erscheint bei den Handelswaren', async () => {
+  const { canDockAt } = await import('../src/core/route.js');
+  const { chainGoals } = await import('../src/core/guide.js');
+  const game = createGame('tor', data);
+  const gate = byId(game, 'rhine_gate');
+  game.discovered.push(gate.id);
+  openGate(game, gate);
+  assert.ok(canDockAt(game, 'rhine_gate'));
+  assert.ok(!canDockAt(game, 'deutschschweiz'));
+  assert.ok(chainGoals(data).some((g) => g.title === 'Handelswaren' && g.goods.includes('emmentaler')));
 });

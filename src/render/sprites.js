@@ -112,6 +112,20 @@ export function drawResource(ctx, look, color, x, y, s, tx, ty) {
     ctx.lineTo(cx + s * 0.32, cy - s * 0.1);
     ctx.lineTo(cx + s * 0.32, cy + s * 0.1);
     ctx.fill();
+  } else if (look === 'pasture') {
+    // Weide: Grasbüschel und ein paar Blumen
+    ctx.strokeStyle = shade(color, -0.25);
+    ctx.lineWidth = Math.max(1, s * 0.05);
+    for (const [ox, oy] of [[0.25, 0.35], [0.65, 0.3], [0.45, 0.7], [0.8, 0.75]]) {
+      const bx = x + s * ox;
+      const by = y + s * oy;
+      ctx.beginPath();
+      ctx.moveTo(bx - s * 0.06, by - s * 0.1);
+      ctx.lineTo(bx, by);
+      ctx.lineTo(bx + s * 0.06, by - s * 0.1);
+      ctx.stroke();
+    }
+    if (r < 0.5) circle(ctx, x + s * (0.2 + r), y + s * 0.55, s * 0.05, r < 0.25 ? '#ffffff' : '#ffd166');
   } else if (look === 'patch') {
     ctx.fillStyle = color;
     ctx.beginPath();
