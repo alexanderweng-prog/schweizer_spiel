@@ -5,6 +5,7 @@
   "mapEdge": 2,
   "fogCell": 8,
   "trendWindow": 60,
+  "stats": { "interval": 10, "samples": 360 },
   "logistics": {
     "enabled": true,
     "cartSpeed": 2.5,

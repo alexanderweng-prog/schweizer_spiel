@@ -34,6 +34,7 @@ export function createState(world, data, difficulty = data.mode.difficulty) {
     routes: [],
     reserves: {},
     carts: [],
+    stats: { samples: [], next: 0 }, // Verlauf für das Statistikfenster (src/core/stats.js), nicht gespeichert
     occupancy: new Map(),
     tileAt: (x, y) => tileAt(world, x, y),
   };

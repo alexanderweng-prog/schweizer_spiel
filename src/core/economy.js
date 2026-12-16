@@ -11,6 +11,7 @@ import { workforceFactor, workforceOf } from './workforce.js';
 import { logisticsOn, outputCapacity, updateCarts, updateSites } from './logistics.js';
 import { refresh } from './network.js';
 import { updateVoyages } from './voyage.js';
+import { recordStats } from './stats.js';
 
 const hasAll = (stock, goods) => Object.entries(goods).every(([id, n]) => (stock[id] || 0) >= n);
 
@@ -100,5 +101,6 @@ export function simulate(game, dt) {
   }
   const events = updateEvents(game);
   recordTrend(game);
+  recordStats(game);
   return { available: checkResearch(game), discovered, built, events, arrived };
 }
