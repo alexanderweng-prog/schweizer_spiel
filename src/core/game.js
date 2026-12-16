@@ -7,6 +7,7 @@ import { addTransport, shipsNear } from './transport.js';
 import { initEvents } from './events.js';
 import { initFog, revealTerritory, updateFog } from './fog.js';
 import { countResources } from './fairness.js';
+import { logisticsOn, refundSite, startSite } from './logistics.js';
 
 export function createGame(seed, data, difficulty = data.mode.difficulty) {
   return startGame(createWorld(seed, data.region, data), data, difficulty);
@@ -32,6 +33,7 @@ export function createState(world, data, difficulty = data.mode.difficulty) {
     transports: [],
     routes: [],
     reserves: {},
+    carts: [],
     occupancy: new Map(),
     tileAt: (x, y) => tileAt(world, x, y),
   };
@@ -63,7 +65,7 @@ export const buildingAt = (game, x, y) => game.occupancy.get(tileKey(x, y)) || n
 
 export function storageCapacity(game, territoryId) {
   return game.buildings
-    .filter((b) => b.territoryId === territoryId)
+    .filter((b) => b.territoryId === territoryId && !b.site)
     .reduce((sum, b) => sum + (game.data.buildingById[b.type].storage || 0), 0);
 }
 
@@ -96,7 +98,7 @@ export function dockPoints(game, territoryId = null) {
   return game.buildings.filter((b) => {
     if (territoryId && b.territoryId !== territoryId) return false;
     const type = game.data.buildingById[b.type];
-    return type.harbor || (type.dock && b.connected);
+    return type.harbor || (type.dock && b.connected && !b.site);
   });
 }
 
@@ -162,12 +164,21 @@ export function canPlace(game, typeId, x, y, rotated = false, { free = false } =
   if (type.harbor && hasHarbor(game, territory.id)) return { ok: false, reason: 'Pro Insel ist nur ein Hafen möglich' };
   const source = free ? { goods: {} } : materialSource(game, type, territory, { x, y, w, h });
   if (source.reason) return { ok: false, reason: source.reason };
-  const missing = free ? {} : missingFor(game, source.goods, type.cost);
+  // Mit Logistik bringen Karren das Material zur Baustelle; sofort bezahlt werden nur die Münzen.
+  const cost = immediateCost(game, type, territory.id);
+  const missing = free ? {} : missingFor(game, source.goods, cost);
   if (Object.keys(missing).length) return { ok: false, reason: `Es fehlen ${describeMissing(game, missing)}` };
   const efficiency = efficiencyAt(game, type, { x, y, w, h });
   if (efficiency === 0) return { ok: false, reason: 'Kein passender Rohstoff in Reichweite', efficiency };
   return { ok: true, efficiency, goods: source.goods };
 }
+
+// Baustelle statt sofortigem Bau: mit Logistik, auf besiedelten Gebieten, nicht für Wege.
+const deliveredLater = (game, type, territoryId) => logisticsOn(game) && !type.road && hasHarbor(game, territoryId);
+
+// Was beim Setzen sofort bezahlt wird (bei Baustellen nur die Münzen).
+export const immediateCost = (game, type, territoryId) =>
+  deliveredLater(game, type, territoryId) ? { coins: type.cost.coins || 0 } : type.cost;
 
 // Unbesiedelte, entdeckte eigene Gebiete in Anlegeweite eines Transportmittels.
 export function settleTargets(game, transport) {
@@ -262,8 +273,13 @@ export function openGate(game, gate) {
 export function placeBuilding(game, typeId, x, y, rotated = false) {
   const check = canPlace(game, typeId, x, y, rotated);
   if (!check.ok) return check;
+  const type = game.data.buildingById[typeId];
+  const later = deliveredLater(game, type, game.tileAt(x, y).territory.id);
   const building = addBuilding(game, typeId, x, y, rotated);
-  pay(game, check.goods, game.data.buildingById[typeId].cost);
+  if (later) {
+    startSite(game, building);
+    pay(game, check.goods, { coins: type.cost.coins || 0 });
+  } else pay(game, check.goods, type.cost);
   refresh(game);
   return { ok: true, building };
 }
@@ -274,7 +290,11 @@ export function demolish(game, x, y) {
   const type = game.data.buildingById[building.type];
   if (type.harbor) return { ok: false, reason: 'Der Hafen kann nicht abgerissen werden' };
   removeBuilding(game, building);
-  pay(game, game.stock[building.territoryId], type.cost, -game.data.rules.refundShare);
+  if (building.site) {
+    // Baustelle abbrechen: Münzen und geliefertes Material zurück
+    refundSite(game, building);
+    game.coins += type.cost.coins || 0;
+  } else pay(game, game.stock[building.territoryId], type.cost, -game.data.rules.refundShare);
   return { ok: true };
 }
 

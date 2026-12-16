@@ -49,7 +49,7 @@ function growOrShrink(game, house, dt) {
 
 export function updateHouses(game, dt) {
   for (const territory of game.world.territories) {
-    const houses = game.buildings.filter((b) => b.tier && b.territoryId === territory.id);
+    const houses = game.buildings.filter((b) => b.tier && !b.site && b.territoryId === territory.id);
     supplyNeeds(game, houses, territory.id, dt);
     for (const h of houses) {
       growOrShrink(game, h, dt);
@@ -63,7 +63,7 @@ export function updateHouses(game, dt) {
 function taxFixedResidents(game, dt) {
   for (const b of game.buildings) {
     const fixed = game.data.buildingById[b.type].residents;
-    if (fixed && b.connected) game.coins += (b.residents * game.data.tierById[fixed.tier].tax * dt) / 60;
+    if (fixed && b.connected && !b.site) game.coins += (b.residents * game.data.tierById[fixed.tier].tax * dt) / 60;
   }
 }
 

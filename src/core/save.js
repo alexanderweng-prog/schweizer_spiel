@@ -4,10 +4,10 @@ import { attachBuilding, createState } from './game.js';
 import { refresh } from './network.js';
 import { fogFromString, fogToString } from './fog.js';
 
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 // Diese Felder eines Gebäudes gehören in den Spielstand; alles andere wird beim Laden neu berechnet.
-const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'order'];
+const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'order', 'site', 'input', 'output'];
 
 const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
 
@@ -32,6 +32,7 @@ export function serialize(game) {
     transports: structuredClone(game.transports),
     routes: structuredClone(game.routes),
     reserves: structuredClone(game.reserves),
+    carts: structuredClone(game.carts),
     stock: structuredClone(game.stock),
     buildings: game.buildings.map((b) => structuredClone(pick(b, BUILDING_FIELDS))),
   };
@@ -41,6 +42,8 @@ export function serialize(game) {
 export function deserialize(save, data, world = null) {
   if (save?.version === 9) save = migrateRoutes(save, data);
   if (save?.version === 10) save = { ...save, version: 11, reserves: {} };
+  // 11 → 12: Logistik. Alle Gebäude gelten als fertig, Karren entstehen beim Lager neu.
+  if (save?.version === 11) save = { ...save, version: 12, carts: [] };
   if (save?.version !== SAVE_VERSION) {
     throw new Error('Der Spielstand passt nicht zu dieser Spielversion');
   }
@@ -61,6 +64,7 @@ export function deserialize(save, data, world = null) {
   game.transports = structuredClone(save.transports);
   game.routes = structuredClone(save.routes);
   game.reserves = structuredClone(save.reserves);
+  game.carts = structuredClone(save.carts || []);
   for (const [territoryId, goods] of Object.entries(save.stock)) Object.assign(game.stock[territoryId], goods);
   for (const saved of save.buildings) {
     if (!data.buildingById[saved.type]) throw new Error(`Unbekanntes Gebäude im Spielstand: ${saved.type}`);

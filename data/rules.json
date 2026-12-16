@@ -3,5 +3,15 @@
   "pausedUpkeepShare": 0.5,
   "dockRange": 4,
   "fogCell": 8,
-  "trendWindow": 60
+  "trendWindow": 60,
+  "logistics": {
+    "enabled": true,
+    "cartSpeed": 2.5,
+    "cartCapacity": 4,
+    "outputStore": 6,
+    "inputCycles": 2,
+    "buildSecondsPerTile": 3,
+    "minBuildSeconds": 5,
+    "idleRetry": 1
+  }
 }

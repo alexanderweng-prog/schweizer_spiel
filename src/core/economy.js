@@ -8,21 +8,26 @@ import { updateRoutes } from './route.js';
 import { updateShipyards } from './shipyard.js';
 import { productionFactor, updateEvents } from './events.js';
 import { workforceFactor, workforceOf } from './workforce.js';
+import { logisticsOn, outputCapacity, updateCarts, updateSites } from './logistics.js';
+import { refresh } from './network.js';
 
-const hasAll = (stock, goods) => Object.entries(goods).every(([id, n]) => stock[id] >= n);
+const hasAll = (stock, goods) => Object.entries(goods).every(([id, n]) => (stock[id] || 0) >= n);
 
 function runProduction(game, building, production, dt, workforce) {
   if (!building.connected) {
     building.status = 'notConnected';
     return;
   }
-  const stock = game.stock[building.territoryId];
+  // Mit Logistik arbeitet der Betrieb aus seinem Eingangslager in sein Ausgangslager; Karren fahren die Waren.
+  const logistics = logisticsOn(game);
+  const stock = logistics ? (building.input ??= {}) : game.stock[building.territoryId];
+  const out = logistics ? (building.output ??= {}) : stock;
+  const capacityFor = (n) => (logistics ? outputCapacity(game, n) : storageCapacity(game, building.territoryId));
   if (!building.working) {
     const inputs = production.inputs || {};
-    const capacity = storageCapacity(game, building.territoryId);
-    const hasSpace = Object.entries(production.outputs).every(([id, n]) => stock[id] + n <= capacity);
+    const hasSpace = Object.entries(production.outputs).every(([id, n]) => (out[id] || 0) + n <= capacityFor(n));
     if (!hasSpace) {
-      building.status = 'storageFull';
+      building.status = logistics ? 'outputFull' : 'storageFull';
       return;
     }
     if (!hasAll(stock, inputs)) {
@@ -38,8 +43,7 @@ function runProduction(game, building, production, dt, workforce) {
   building.progress += (dt * building.efficiency * factor) / production.time;
   // Kleine Toleranz gegen Rundungsfehler (sonst dauert ein Arbeitsgang einen Schritt zu lange).
   if (building.progress >= 1 - 1e-9) {
-    const capacity = storageCapacity(game, building.territoryId);
-    for (const [id, n] of Object.entries(production.outputs)) stock[id] = Math.min(capacity, stock[id] + n);
+    for (const [id, n] of Object.entries(production.outputs)) out[id] = Math.min(capacityFor(n), (out[id] || 0) + n);
     game.researchPoints += production.research || 0;
     game.coins += production.coins || 0;
     building.working = false;
@@ -55,7 +59,7 @@ export function productionRate(game, building, workforce = workforceOf(game, bui
   if (!p) return null;
   const perMinute = (60 / p.time) * building.efficiency;
   const scale = (goods) => Object.fromEntries(Object.entries(goods || {}).map(([id, n]) => [id, n * perMinute]));
-  const stopped = !building.connected || building.paused || ['noInputs', 'storageFull'].includes(building.status);
+  const stopped = !building.connected || building.paused || building.site || ['noInputs', 'storageFull', 'outputFull'].includes(building.status);
   return {
     inputs: scale(p.inputs),
     outputs: scale(p.outputs),
@@ -71,12 +75,18 @@ export function simulate(game, dt) {
   const workforce = {};
   for (const b of game.buildings) {
     const type = game.data.buildingById[b.type];
+    if (b.site) continue; // Baustellen kosten nichts und arbeiten nicht
     const upkeepShare = b.paused ? game.data.rules.pausedUpkeepShare : 1;
     if (type.upkeep) game.coins -= (type.upkeep * upkeepShare * dt) / 60;
     if (type.production && !b.paused) {
       workforce[b.territoryId] ??= workforceOf(game, b.territoryId);
       runProduction(game, b, type.production, dt, workforce[b.territoryId]);
     }
+  }
+  if (logisticsOn(game)) {
+    const finished = updateSites(game, dt);
+    if (finished.length) refresh(game);
+    updateCarts(game, dt);
   }
   updateHouses(game, dt);
   const built = updateShipyards(game, dt);

@@ -63,7 +63,7 @@ export function speedFactor(game, transport) {
 // Mögliche Ziele eines Ereignistyps (Gebäude bzw. Gebiete mit passenden Gebäuden).
 function candidates(game, def) {
   const fitting = game.buildings.filter(
-    (b) => matches(typeOf(game, b), def.filter) && !game.events.some((ev) => ev.type === def.id && affects(game, ev, b)),
+    (b) => !b.site && matches(typeOf(game, b), def.filter) && !game.events.some((ev) => ev.type === def.id && affects(game, ev, b)),
   );
   if (def.target === 'building') return fitting.map((b) => ({ buildingId: b.id }));
   return [...new Set(fitting.map((b) => b.territoryId))].map((territoryId) => ({ territoryId }));
@@ -77,6 +77,7 @@ function defended(game, def, target) {
     (d) =>
       d.type === def.defense.building &&
       d.connected &&
+      !d.site &&
       distanceToRect(d.x + d.w / 2, d.y + d.h / 2, b.x, b.y, b.w, b.h) <= def.defense.radius,
   );
 }

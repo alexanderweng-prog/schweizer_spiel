@@ -9,7 +9,7 @@ function reachableFromWarehouses(game) {
   const reached = new Set();
   const queue = [];
   for (const b of game.buildings) {
-    if (!typeOf(game, b).warehouse) continue;
+    if (!typeOf(game, b).warehouse || b.site) continue; // Baustellen verbinden noch nichts
     for (const t of tilesOf(b.x, b.y, b.w, b.h)) {
       reached.add(tileKey(t.x, t.y));
       queue.push(t);
@@ -50,10 +50,11 @@ export function efficiencyAt(game, type, rect, self = null) {
 
 // Nach jedem Bauen oder Abreissen aufrufen.
 export function refresh(game) {
+  game.netVersion = (game.netVersion || 0) + 1; // Wegsuche der Karren neu rechnen
   const reached = reachableFromWarehouses(game);
   for (const b of game.buildings) {
     const type = typeOf(game, b);
-    if (type.road || type.warehouse) {
+    if (type.road || (type.warehouse && !b.site)) {
       b.connected = reached.has(tileKey(b.x, b.y));
     } else {
       b.connected = edgeTilesOf(b.x, b.y, b.w, b.h).some((t) => reached.has(tileKey(t.x, t.y)));

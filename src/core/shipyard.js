@@ -5,6 +5,7 @@ import { addTransport } from './transport.js';
 export function orderTransport(game, shipyard, typeId) {
   const type = game.data.transportById[typeId];
   if (!game.data.buildingById[shipyard.type].shipyard || !type.buildTime) return { ok: false, reason: 'Hier kann das nicht gebaut werden' };
+  if (shipyard.site) return { ok: false, reason: 'Die Werft ist noch im Bau' };
   if (shipyard.order) return { ok: false, reason: 'Die Werft baut bereits' };
   if (!shipyard.connected) return { ok: false, reason: 'Keine Wegverbindung zu Hafen oder Lager' };
   const stock = game.stock[shipyard.territoryId];
