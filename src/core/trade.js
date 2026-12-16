@@ -6,7 +6,8 @@ import { distanceToRect } from './footprint.js';
 export const cargoTotal = (transport) => Object.values(transport.cargo).reduce((sum, n) => sum + n, 0);
 const freeSpace = (game, transport) => game.data.transportById[transport.type].capacity - cargoTotal(transport);
 
-// Wo liegt das Transportmittel an? { territory, trader: bool, building } oder null.
+// Wo liegt das Transportmittel an? { territory, trader: bool, building, store } oder null.
+// store: an einem Tor das Tal dahinter, dessen Lager das Schiff hier beliefern kann.
 export function dockedAt(game, transport) {
   if (isMoving(transport)) return null;
   const range = game.data.rules.dockRange;
@@ -20,10 +21,20 @@ export function dockedAt(game, transport) {
   for (const territory of game.world.territories) {
     if (!territory.trader || !game.discovered.includes(territory.id)) continue;
     const post = traderPost(territory);
-    if (distanceToRect(px, py, post.x, post.y, 1, 1) <= range) return { territory, trader: true };
+    if (distanceToRect(px, py, post.x, post.y, 1, 1) <= range) return { territory, trader: true, store: storeOf(game, territory) };
   }
   return null;
 }
+
+// Lager hinter einem Tor: das Tal, sobald es entdeckt ist.
+function storeOf(game, territory) {
+  const id = territory.gate?.territory;
+  return id && game.discovered.includes(id) ? game.world.territories.find((t) => t.id === id) : null;
+}
+
+// Mit wem wird getauscht? Markt (Händler) oder ein Lager (eigenes oder das Tal hinter einem Tor).
+// useStore: an einem Tor ins Lager des Tals laden bzw. aus ihm entladen statt kaufen/verkaufen.
+const storeFor = (dock, useStore) => (dock.trader ? (useStore ? dock.store : null) : dock.territory);
 
 // Der Händlerposten steht am Küstenplatz des Gebiets (Weltkoordinaten).
 export const traderPost = (territory) => ({ x: territory.x + territory.start.x, y: territory.y + territory.start.y });
@@ -44,18 +55,19 @@ export function setReserve(game, territoryId, good, amount) {
   else delete game.reserves[territoryId][good];
 }
 
-export function loadGood(game, transport, good, amount) {
+export function loadGood(game, transport, good, amount, { useStore = false } = {}) {
   const dock = dockedAt(game, transport);
   if (!dock) return { ok: false, moved: 0, reason: 'Das Schiff liegt nicht an Hafen oder Anlegestelle' };
   let n = Math.min(amount, freeSpace(game, transport));
-  if (dock.trader) {
+  const store = storeFor(dock, useStore);
+  if (!store) {
     const price = dock.territory.trader.sells[good];
     if (price === undefined) return { ok: false, moved: 0, reason: 'Der Händler verkauft diese Ware nicht' };
     n = Math.min(n, Math.floor(game.coins / price));
     game.coins -= n * price;
   } else {
-    const stock = game.stock[dock.territory.id];
-    const reserve = reserveOf(game, dock.territory.id, good);
+    const stock = game.stock[store.id];
+    const reserve = reserveOf(game, store.id, good);
     n = Math.min(n, Math.max(0, Math.floor(stock[good] - reserve)));
     stock[good] -= n;
     if (n <= 0 && reserve > 0 && stock[good] > 0) return { ok: false, moved: 0, reason: `Mindestbestand ${reserve} bleibt im Lager` };
@@ -65,17 +77,18 @@ export function loadGood(game, transport, good, amount) {
 }
 
 // Waren von Bord geben: am eigenen Lager entladen, beim Händler verkaufen.
-export function unloadGood(game, transport, good, amount) {
+export function unloadGood(game, transport, good, amount, { useStore = false } = {}) {
   const dock = dockedAt(game, transport);
   if (!dock) return { ok: false, moved: 0, reason: 'Das Schiff liegt nicht an Hafen oder Anlegestelle' };
   let n = Math.min(amount, transport.cargo[good] || 0);
-  if (dock.trader) {
+  const store = storeFor(dock, useStore);
+  if (!store) {
     const price = dock.territory.trader.buys[good];
     if (price === undefined) return { ok: false, moved: 0, reason: 'Der Händler kauft diese Ware nicht' };
     game.coins += n * price;
   } else {
-    const stock = game.stock[dock.territory.id];
-    n = Math.min(n, Math.max(0, storageCapacity(game, dock.territory.id) - Math.floor(stock[good])));
+    const stock = game.stock[store.id];
+    n = Math.min(n, Math.max(0, storageCapacity(game, store.id) - Math.floor(stock[good])));
     stock[good] += n;
   }
   if (n > 0) addCargo(transport, good, -n);

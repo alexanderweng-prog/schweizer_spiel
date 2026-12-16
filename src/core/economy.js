@@ -1,6 +1,6 @@
 // Ein Simulationsschritt: Unterhalt, Produktion, Versorgung der Bewohner.
 import { recordTrend } from './trend.js';
-import { storageCapacity } from './game.js';
+import { openGate, storageCapacity } from './game.js';
 import { updateHouses } from './population.js';
 import { checkResearch } from './progress.js';
 import { updateTransports } from './transport.js';
@@ -82,6 +82,10 @@ export function simulate(game, dt) {
   const built = updateShipyards(game, dt);
   updateRoutes(game);
   const discovered = updateTransports(game, dt);
+  for (const territory of [...discovered]) {
+    const valley = territory.gate && openGate(game, territory);
+    if (valley) discovered.push(valley);
+  }
   const events = updateEvents(game);
   recordTrend(game);
   return { available: checkResearch(game), discovered, built, events };

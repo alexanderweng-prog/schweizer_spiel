@@ -88,6 +88,9 @@ function discover(game) {
   const found = [];
   for (const territory of game.world.territories) {
     if (game.discovered.includes(territory.id)) continue;
+    // Nur Gebiete der Seekarte; Tore erst nach ihrer Forschung (Täler öffnen sich über ihr Tor).
+    if (territory.map && territory.map !== game.world.regionId) continue;
+    if (territory.unlock && !game.researched.includes(territory.unlock.research)) continue;
     const seen = game.transports.some(
       (t) => distanceToRect(t.x, t.y, territory.x, territory.y, territory.width, territory.height) <= typeOf(game, t).sight,
     );

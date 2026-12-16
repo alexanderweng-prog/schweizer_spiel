@@ -1,5 +1,5 @@
 // Spielzustand, Bauen und Abreissen. Koordinaten sind Weltkacheln.
-import { createWorld, homeTerritory, tileAt } from './world.js';
+import { createWorld, homeTerritory, territoryById, tileAt } from './world.js';
 import { efficiencyAt, refresh, tileKey } from './network.js';
 import { sizeOf, tilesOf } from './footprint.js';
 import { isUnlocked, lockedText } from './progress.js';
@@ -107,9 +107,13 @@ function resourcesOf(territory) {
   return resourceCounts.get(territory);
 }
 
+// Auf welchen Karten ein Gebäude stehen darf (Feld `maps`; ohne Angabe nur auf der Seekarte).
+export const onMap = (game, type, mapId) => (type.maps || [game.world.regionId || 'home']).includes(mapId || 'home');
+
 // Warum ein Gebäude auf diesem Gebiet grundsätzlich nicht geht (für die Bauleiste), sonst null.
 export function territoryBlock(game, type, territoryId) {
   const territory = game.world.territories.find((t) => t.id === territoryId);
+  if (!onMap(game, type, territory.map)) return 'Nicht auf dieser Karte';
   if (type.harbor && hasHarbor(game, territoryId)) return 'Diese Insel hat schon einen Hafen';
   if (type.nearResource && !resourcesOf(territory)[type.nearResource.id]) {
     return `Kein ${game.data.resourceById[type.nearResource.id].name} auf ${territory.name}`;
@@ -147,6 +151,7 @@ export function canPlace(game, typeId, x, y, rotated = false, { free = false } =
   }
   const territory = tiles[0].territory;
   if (territory.owner) return { ok: false, reason: `${territory.name}: gehört nicht dir` };
+  if (!onMap(game, type, territory.map)) return { ok: false, reason: `${type.name} geht auf dieser Karte nicht` };
   if (!free && !game.discovered.includes(territory.id)) return { ok: false, reason: 'Diese Insel ist noch nicht entdeckt' };
   const wrong = tiles.find((tile) => !type.terrain.includes(tile.terrain));
   if (wrong) return { ok: false, reason: `${type.name} nicht auf ${game.data.terrainById[wrong.terrain].name} möglich` };
@@ -238,6 +243,20 @@ function addBuilding(game, typeId, x, y, rotated = false) {
     Object.assign(building, { tier: tier.id, residents: tier.baseResidents, growTimer: 0, satisfaction: {} });
   }
   return attachBuilding(game, building);
+}
+
+// Ein Tor (Gebiet mit `gate`) führt in ein Tal einer anderen Karte. Wird das Tor entdeckt, ist auch das Tal
+// entdeckt: Es bekommt einen Handelsposten am Eingang und die Startwaren des Tors. Gibt das Tal zurück.
+export function openGate(game, gate) {
+  const valley = territoryById(game.world, gate.gate.territory);
+  if (!valley || game.discovered.includes(valley.id)) return null;
+  game.discovered.push(valley.id);
+  const post = game.data.buildings.find((b) => b.harbor && onMap(game, b, valley.map));
+  const spot = findFreeSpot(game, post.id, valley.x + valley.start.x, valley.y + valley.start.y, 12);
+  if (spot) addBuilding(game, post.id, spot.x, spot.y, spot.rotated);
+  for (const [good, n] of Object.entries(gate.gate.startGoods || {})) game.stock[valley.id][good] += n;
+  refresh(game);
+  return valley;
 }
 
 export function placeBuilding(game, typeId, x, y, rotated = false) {

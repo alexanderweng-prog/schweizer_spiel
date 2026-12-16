@@ -132,6 +132,25 @@
       "requires": { "copper": 20, "zinc": 20, "cement": 20 }
     },
     {
+      "id": "rhine_gate",
+      "name": "Rheintor",
+      "x": 96,
+      "y": 104,
+      "width": 28,
+      "height": 28,
+      "unlock": { "research": "swiss_trade" },
+      "owner": "trader",
+      "gate": {
+        "territory": "deutschschweiz",
+        "startGoods": { "wood": 20, "boards": 20, "tools": 10, "salt": 10 }
+      },
+      "trader": {
+        "name": "Markt Deutschland",
+        "sells": { "salt": 8, "wine": 25, "beer": 30, "wheat": 6, "tools": 50, "steel": 30 },
+        "buys": { "emmentaler": 45, "milk": 4 }
+      }
+    },
+    {
       "id": "trader",
       "name": "Händlerinsel",
       "x": 284,
@@ -142,7 +161,7 @@
       "trader": {
         "name": "Händler",
         "sells": { "wood": 6, "fish": 10, "schnapps": 25, "clay": 8, "bricks": 20, "boards": 15, "wheat": 6, "flour": 10, "bread": 20, "coal": 10, "iron_ore": 10, "steel": 30, "tools": 50, "beer": 30, "sausage": 30, "sand": 6, "glass": 20, "windows": 40, "wool": 8, "work_clothes": 30, "steam_engine": 120, "tallow": 10, "soap": 30, "copper": 15, "zinc": 15, "brass": 40, "glasses": 80, "filaments": 30, "light_bulbs": 80, "gold_bars": 90, "pocket_watches": 120, "sewing_machines": 90, "cement": 12, "reinforced_concrete": 60 },
-        "buys": { "wood": 2, "fish": 4, "potatoes": 2, "schnapps": 10, "clay": 3, "bricks": 8, "boards": 6, "wheat": 2, "flour": 4, "bread": 8, "coal": 4, "iron_ore": 4, "gold_ore": 40, "steel": 12, "tools": 20, "malt": 4, "hops": 4, "beer": 12, "pigs": 4, "sausage": 12, "sand": 2, "glass": 8, "windows": 16, "wool": 3, "work_clothes": 12, "steam_engine": 50, "tallow": 4, "soap": 12, "copper": 6, "zinc": 6, "brass": 16, "glasses": 32, "filaments": 12, "light_bulbs": 32, "gold_bars": 36, "pocket_watches": 48, "sewing_machines": 36, "cement": 5, "reinforced_concrete": 24 }
+        "buys": { "wood": 2, "fish": 4, "potatoes": 2, "schnapps": 10, "clay": 3, "bricks": 8, "boards": 6, "wheat": 2, "flour": 4, "bread": 8, "coal": 4, "iron_ore": 4, "gold_ore": 40, "steel": 12, "tools": 20, "malt": 4, "hops": 4, "beer": 12, "pigs": 4, "sausage": 12, "sand": 2, "glass": 8, "windows": 16, "wool": 3, "work_clothes": 12, "steam_engine": 50, "tallow": 4, "soap": 12, "copper": 6, "zinc": 6, "brass": 16, "glasses": 32, "filaments": 12, "light_bulbs": 32, "gold_bars": 36, "pocket_watches": 48, "sewing_machines": 36, "cement": 5, "reinforced_concrete": 24, "emmentaler": 30, "salt": 3, "wine": 10, "milk": 2 }
       }
     }
   ]

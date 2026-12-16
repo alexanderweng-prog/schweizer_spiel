@@ -153,5 +153,20 @@
       "scale": 0.12,
       "threshold": 0.5
     }
+  },
+  {
+    "id": "pasture",
+    "name": "Weide",
+    "look": "pasture",
+    "yields": "milk",
+    "color": "#9cc46a",
+    "terrain": [
+      "hill",
+      "mountain"
+    ],
+    "noise": {
+      "scale": 0.12,
+      "threshold": 0.5
+    }
   }
 ]

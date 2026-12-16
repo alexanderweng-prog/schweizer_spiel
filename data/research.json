@@ -82,6 +82,16 @@
     "requires": []
   },
   {
+    "id": "swiss_trade",
+    "name": "Fahrt in die Schweiz",
+    "era": "early_modern",
+    "residents": 200,
+    "points": 10,
+    "requires": [
+      "shipbuilding"
+    ]
+  },
+  {
     "id": "industrial",
     "name": "Aufbruch in die Industrialisierung",
     "era": "early_modern",

@@ -38,5 +38,9 @@
   {"id": "pocket_watches", "name": "Taschenuhren"},
   {"id": "sewing_machines", "name": "Nähmaschinen"},
   {"id": "cement", "name": "Zement"},
-  {"id": "reinforced_concrete", "name": "Stahlbeton"}
+  {"id": "reinforced_concrete", "name": "Stahlbeton"},
+  {"id": "milk", "name": "Milch"},
+  {"id": "salt", "name": "Salz"},
+  {"id": "wine", "name": "Wein"},
+  {"id": "emmentaler", "name": "Emmentaler"}
 ]

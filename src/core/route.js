@@ -98,13 +98,15 @@ export function setRouteActive(route, active) {
   return { ok: true };
 }
 
+// An einem Tor arbeitet die Route mit dem Lager des Tals dahinter, beim Händler mit dem Markt.
 function workAtStop(game, transport, stop) {
+  const options = { useStore: true };
   for (const [good, order] of Object.entries(stop.orders)) {
-    if (order.unload) unloadGood(game, transport, good, Infinity);
+    if (order.unload) unloadGood(game, transport, good, Infinity, options);
   }
   for (const [good, order] of Object.entries(stop.orders)) {
     const missing = (order.load || 0) - (transport.cargo[good] || 0);
-    if (missing > 0) loadGood(game, transport, good, missing);
+    if (missing > 0) loadGood(game, transport, good, missing, options);
   }
 }
 
