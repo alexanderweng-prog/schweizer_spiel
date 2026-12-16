@@ -370,7 +370,8 @@ function markers() {
     if (hit.get(b.id) === 'fire') result.set(b, 'fire');
     else if (hit.get(b.id) === 'animals') result.set(b, 'animals');
     else if (b.paused) result.set(b, 'paused');
-    else if (!b.connected && !type.warehouse) result.set(b, 'notConnected');
+    else if (!b.connected && (!type.warehouse || b.site)) result.set(b, 'notConnected');
+    else if (b.site) continue;
     else if (['noInputs', 'storageFull', 'noWorkers'].includes(b.status)) result.set(b, 'idle');
     else if (b.tier && upgradeStatus(game, b).ok) result.set(b, 'ready');
   }

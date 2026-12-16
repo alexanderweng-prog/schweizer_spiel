@@ -69,6 +69,23 @@ function chainHtml(data, nodes) {
   );
 }
 
+// Abschnitt zu Baustellen und Karren (nur wenn die Logistik eingeschaltet ist).
+function logisticsText(data) {
+  const r = data.rules.logistics;
+  if (!r?.enabled) return '';
+  const carts = data.buildings.filter((b) => b.carts).map((b) => `${b.name} ${b.carts}`);
+  return `
+      <h4>2a. Baustellen und Karren</h4>
+      <p>Ein Klick setzt eine <b>Baustelle</b>. Münzen bezahlst du sofort, das Material bringen <b>Karren</b> über die Wege:
+      aus dem Lager oder direkt von einem Betrieb, wenn der näher liegt. Fehlt Material im Vorrat, wartet die Baustelle.
+      Ist alles da, läuft die Bauzeit (${r.buildSecondsPerTile} s je Kachel, mindestens ${r.minBuildSeconds} s). Wege stehen sofort.
+      Eine Baustelle lässt sich abbrechen; Münzen und geliefertes Material kommen zurück.</p>
+      <p>Karren gehören zu Lagern (${carts.join(', ')}) und fahren ${r.cartSpeed} Kacheln/s mit bis zu ${r.cartCapacity} Waren.
+      Betriebe legen ihre Waren in ein kleines <b>Ausgangslager</b>; Karren holen sie in den Vorrat oder bringen sie direkt
+      zu einem Betrieb, der sie braucht. Zutaten werden ins <b>Eingangslager</b> des Betriebs geliefert. Ist das Ausgangslager voll,
+      steht der Betrieb. Mehr Lager bedeuten mehr Karren und kürzere Wege. Wohnhäuser und Schiffe nehmen direkt aus dem Vorrat.</p>`;
+}
+
 // Abschnitt «Die Schweiz» im Spielablauf; Tor, Startwaren, Posten und Ketten aus den Daten.
 function swissText(data) {
   const gate = data.region.territories.find((t) => t.gate);
@@ -113,6 +130,7 @@ const SECTIONS = {
       <p>Jedes Gebäude braucht eine Wegverbindung zum ${harbor.name} oder zu einem Lager. Wege baust du durch Ziehen.
       Ein rotes Viereck auf einem Gebäude heisst: keine Verbindung. Lager erhöhen die Lagerkapazität der Insel und verbinden Wege;
       alle Lager einer Insel teilen sich einen Vorrat. Anlegestellen an der Küste sind zusätzliche Anlegeplätze für Schiffe.</p>
+      ${logisticsText(data)}
       <h4>3. Wohnhäuser und Bedürfnisse</h4>
       <p>Wohnhäuser bringen Bewohner. Sie zahlen Steuern und arbeiten in den Betrieben. Jedes erfüllte Bedürfnis
       (siehe «Bevölkerung») lässt mehr Bewohner einziehen. Fehlen Waren, ziehen Bewohner aus.</p>
@@ -272,7 +290,7 @@ const SECTIONS = {
       '</ul>';
     const states = [
       ['#e63946', 'Keine Wegverbindung'],
-      ['#f4a261', 'Stillstand (fehlende Zutaten, Lager voll, keine Arbeitskräfte)'],
+      ['#f4a261', 'Stillstand (fehlende Zutaten, Lager oder Ausgangslager voll, keine Arbeitskräfte)'],
       ['#ffd166', 'Aufstieg möglich'],
       ['#b0b0b0', 'Stillgelegt'],
       ['#ff5400', 'Brand (ganzes Gebäude eingefärbt)'],
@@ -287,6 +305,8 @@ const SECTIONS = {
       ['rgba(230, 57, 70, 0.8)', 'Bauvorschau: nicht möglich'],
       ['rgba(255, 209, 102, 0.6)', 'Kopierbereich'],
       ['#ffffff', 'Weisser Rahmen: gewählt; weisser Kreis: Reichweite'],
+      ['rgba(196, 160, 110, 1)', 'Baustelle (Bretter mit Kreuz); Balken unten: braun = Material geliefert, grün = Bauzeit'],
+      ['#9a6a3a', 'Karren auf dem Weg; heller Fleck = beladen'],
       ['rgba(60, 70, 90, 0.9)', 'Dunkler Schleier: Sturm'],
       ['rgba(150, 120, 40, 0.6)', 'Brauner Schleier: Missernte'],
     ];

@@ -5,6 +5,7 @@ import { trendOf } from '../core/trend.js';
 import { isUnlocked, lockedText } from '../core/progress.js';
 import { researchInfo } from './researchPanel.js';
 import { eventsFor } from '../core/events.js';
+import { buildTime, inputTarget, outputCapacity } from '../core/logistics.js';
 import { shipInfo } from './shipPanel.js';
 import { routeInfo } from './routePanel.js';
 import { workforceOf } from '../core/workforce.js';
@@ -15,6 +16,7 @@ const STATUS_TEXT = {
   working: 'Arbeitet',
   noInputs: 'Wartet auf Eingangsware',
   storageFull: 'Lager voll',
+  outputFull: 'Ausgangslager voll, wartet auf Abholung durch Karren',
   notConnected: 'Keine Wegverbindung zu Hafen oder Lager',
   paused: 'Stillgelegt',
   disrupted: 'Gestört durch Ereignis',
@@ -185,6 +187,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   function buildingInfo(game, b) {
     const type = data.buildingById[b.type];
     const lines = [`<h3>${type.name}</h3>`];
+    if (b.site) return siteInfo(game, b, type, lines);
     if (!type.road && !type.warehouse) {
       lines.push(`<p>${b.connected ? 'Mit Hafen/Lager verbunden' : '<span class="bad">Keine Wegverbindung zu Hafen oder Lager</span>'}</p>`);
     }
@@ -216,6 +219,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       if (type.nearResource) lines.push(`<p>Rohstoffe in Reichweite: ${percent(b.efficiency)}</p>`);
       lines.push(rateHtml(data, productionRate(game, b)));
       lines.push(`<p>Fortschritt: ${percent(Math.floor(b.progress * 10) / 10)}</p>`);
+      if (b.input || b.output) lines.push(buffersHtml(game, type, b));
     }
     if (type.upkeep) {
       const upkeep = type.upkeep * (b.paused ? data.rules.pausedUpkeepShare : 1);
@@ -254,6 +258,38 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     }
     lines.push('<button data-action="demolish">Abreissen</button> <button data-action="close">Schliessen</button>');
     return lines.join('');
+  }
+
+  // Baustelle: geliefertes Material, dann Bauzeit.
+  function siteInfo(game, b, type, lines) {
+    const { goods: need, delivered, progress } = b.site;
+    lines.push(`<p><b>Baustelle</b>${b.connected ? '' : ' · <span class="bad">Keine Wegverbindung: Karren kommen nicht hin</span>'}</p>`);
+    const rows = Object.entries(need).map(([id, n]) => {
+      const got = delivered[id] || 0;
+      return `<li>${data.goodById[id].name}: <span class="${got >= n ? 'good' : 'bad'}">${got}/${n}</span></li>`;
+    });
+    if (rows.length) lines.push(`<p>Material (bringen die Karren):</p><ul>${rows.join('')}</ul>`);
+    const time = buildTime(game, type);
+    lines.push(
+      progress > 0
+        ? `<p>Im Bau: ${percent(progress)} (Bauzeit ${time} s)</p>`
+        : `<p>Bauzeit ${time} s, beginnt, sobald alles Material da ist.</p>`,
+    );
+    lines.push('<button data-action="demolish">Baustelle abbrechen</button> <button data-action="close">Schliessen</button>');
+    return lines.join('');
+  }
+
+  // Ein- und Ausgangslager eines Betriebs (Logistik).
+  function buffersHtml(game, type, b) {
+    const p = type.production;
+    const part = (title, goods, store, size) => {
+      const items = Object.entries(goods || {}).map(([id, n]) => `${data.goodById[id].name} ${Math.floor((store || {})[id] || 0)}/${size(n)}`);
+      return items.length ? `${title}: ${items.join(', ')}` : '';
+    };
+    const text = [part('Eingang', p.inputs, b.input, (n) => inputTarget(game, n)), part('Ausgang', p.outputs, b.output, (n) => outputCapacity(game, n))]
+      .filter(Boolean)
+      .join(' · ');
+    return text ? `<p>${text}</p>` : '';
   }
 
   // ui.territoryId: Gebiet, dessen Vorrat oben angezeigt wird.

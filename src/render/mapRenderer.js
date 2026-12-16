@@ -1,7 +1,7 @@
 // Zeichnet Weltkarte, Gebäude und Bauvorschau auf ein Canvas. Enthält keine Spielregeln.
 import { buildingAt } from '../core/game.js';
 import { drawBadge, drawShape, hasShape } from './buildingShapes.js';
-import { drawBuilding, drawResource, drawRoad, drawShip, drawTerrainDetail, drawWave, hash, tones } from './sprites.js';
+import { drawBuilding, drawCart, drawResource, drawRoad, drawShip, drawSite, drawTerrainDetail, drawWave, hash, tones } from './sprites.js';
 
 const OUTSIDE_COLOR = '#1b2a38';
 const FOG_COLOR = '#2c4257';
@@ -137,6 +137,13 @@ export function createMapRenderer(canvas, data) {
         continue;
       }
       const marker = ui.markers.get(b);
+      if (b.site) {
+        const need = Object.values(b.site.goods).reduce((a, n) => a + n, 0);
+        const got = Object.values(b.site.delivered).reduce((a, n) => a + n, 0);
+        drawSite(ctx, sx(b.x), sy(b.y), b.w * zoom, b.h * zoom, zoom, need ? got / need : 1, b.site.progress);
+        if (marker) rect(b.x + b.w - 0.42, b.y + 0.08, 0, MARKER[marker], 0.34, 0.34);
+        continue;
+      }
       // Häuser wechseln ihr Aussehen mit dem Zeitalter.
       const houseColor = b.tier && (data.eraById[game.era].houseColors?.[b.tier] || data.tierById[b.tier].color);
       if (!detail) {
@@ -178,6 +185,14 @@ export function createMapRenderer(canvas, data) {
       if (zoom >= 8) {
         ctx.fillStyle = '#fff';
         ctx.fillText('$', sx(px + 0.5), sy(py + 0.5));
+      }
+    }
+
+    // Karren auf den Wegen
+    if (zoom >= 4) {
+      for (const c of game.carts || []) {
+        if (c.x < left - 1 || c.x > right + 1 || c.y < top - 1 || c.y > bottom + 1) continue;
+        drawCart(ctx, sx(c.x), sy(c.y), zoom, !!c.cargo);
       }
     }
 

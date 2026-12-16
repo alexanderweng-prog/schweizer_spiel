@@ -155,6 +155,17 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Das Tal ist nach Seed zufällig, nicht von Hand gestaltet; Weide, Acker und Wald liegen verstreut.
 - ~~Der Handelsposten steht am Nordrand, H zeigt leere Fläche~~ (behoben). Die Kamera bleibt auf der Schweizer Karte nahe den entdeckten Tälern (12 Kacheln Rand); ganz herausgezoomt sieht man trotzdem die ganze Karte.
 
+### Logistik (Baustellen und Karren)
+- Karren nehmen pro Fahrt nur eine Ware mit und fahren danach immer zum eigenen Lager zurück. Sammelfahrten gibt es nicht.
+- Karren fahren nur über Wege, nicht durch Lager oder Hafen hindurch. Gebäude, die nur über ein anderes Lager verbunden sind, erreicht nur dessen Karren.
+- Der Vorrat ist weiterhin einer je Insel: Ein Karren nimmt Ware «aus dem Lager», auch wenn sie in einem anderen Lager der Insel liegt.
+- Karren behindern sich nicht, es gibt keine Staus und keine Ausweichstellen.
+- Wohnhäuser, Schiffe, Werft und Hausaufstieg nehmen direkt aus dem Vorrat, ohne Karren (so entschieden).
+- Die Produktion ist durch die Fahrten langsamer geworden. Mengen, Karrenzahl, Tempo (2,5 Kacheln/s), Ladung (4), Ausgangslager (6) und Bauzeiten sind Platzhalter, nicht durchgespielt.
+- Die Bauleiste markiert Gebäude weiter als «zu teuer», wenn Material im Vorrat fehlt, obwohl die Baustelle trotzdem gesetzt werden kann.
+- Freie Karren suchen jede Sekunde nach Arbeit. Bei sehr vielen Gebäuden ist die Rechenlast nicht gemessen.
+- Bei «Abreissen» eines fertigen Gebäudes geht der Inhalt seines Ein- und Ausgangslagers verloren.
+
 ### Warenverlauf
 - Der Pfeil misst die tatsächliche Veränderung der letzten Minute. Einmalige Ereignisse (Bauen, Laden aufs Schiff) wirken eine Minute lang wie ein Dauertrend.
 - Die Warenübersicht zeigt nicht, welche Betriebe wie viel beitragen (Summe Produktion gegen Verbrauch der Bewohner). Das Gebäudefenster zeigt die Leistung nur je Betrieb.

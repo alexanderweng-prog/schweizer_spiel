@@ -262,3 +262,37 @@ export function drawShip(ctx, color, x, y, length, angle, moving, selected) {
   ctx.fillRect(-l * 0.08, -b * 1.05, l * 0.22, b * 2.1);
   ctx.restore();
 }
+
+// Baustelle: Bretterboden mit Gerüst; Balken unten zeigt Material (braun) bzw. Bauzeit (grün).
+export function drawSite(ctx, x, y, w, h, s, material, progress) {
+  ctx.fillStyle = 'rgba(196, 160, 110, 0.85)';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = '#6b4423';
+  ctx.lineWidth = Math.max(1, s * 0.06);
+  ctx.strokeRect(x + s * 0.1, y + s * 0.1, w - s * 0.2, h - s * 0.2);
+  ctx.beginPath();
+  ctx.moveTo(x + s * 0.1, y + s * 0.1);
+  ctx.lineTo(x + w - s * 0.1, y + h - s * 0.1);
+  ctx.moveTo(x + w - s * 0.1, y + s * 0.1);
+  ctx.lineTo(x + s * 0.1, y + h - s * 0.1);
+  ctx.stroke();
+  const bar = Math.max(2, s * 0.15);
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.fillRect(x, y + h - bar, w, bar);
+  ctx.fillStyle = progress > 0 ? '#57cc99' : '#c08040';
+  ctx.fillRect(x, y + h - bar, w * (progress > 0 ? progress : material), bar);
+}
+
+// Karren von oben: Kasten mit Rädern; helle Ladung, wenn er etwas fährt.
+export function drawCart(ctx, cx, cy, s, loaded) {
+  const w = Math.max(4, s * 0.45);
+  const h = Math.max(3, s * 0.3);
+  ctx.fillStyle = '#3d2a17';
+  ctx.fillRect(cx - w / 2 - 1, cy - h / 2 - 1, w + 2, h + 2);
+  ctx.fillStyle = '#9a6a3a';
+  ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+  if (loaded) {
+    ctx.fillStyle = '#f2d17a';
+    ctx.fillRect(cx - w / 4, cy - h / 4, w / 2, h / 2);
+  }
+}
