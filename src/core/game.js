@@ -82,6 +82,30 @@ export function missingFor(game, goods, cost) {
   return missing;
 }
 
+// Ausbaustufen (`levels` in data/buildings.json, z. B. beim Lager): b.level 0 = Grundstufe.
+// Jede Stufe überschreibt Werte wie `carts`; bezahlt wird aus dem Vorrat des Gebiets, sofort.
+export const levelOf = (game, b) => (b.level ? game.data.buildingById[b.type].levels[b.level - 1] : null);
+export const nextLevel = (game, b) => game.data.buildingById[b.type].levels?.[b.level || 0] || null;
+export const cartsOf = (game, b) => levelOf(game, b)?.carts ?? game.data.buildingById[b.type].carts ?? 0;
+export const levelName = (game, b) => levelOf(game, b)?.name ?? game.data.buildingById[b.type].name;
+
+export function levelStatus(game, b) {
+  const next = nextLevel(game, b);
+  if (!next) return { ok: false, reason: 'Höchste Ausbaustufe erreicht' };
+  if (b.site) return { ok: false, reason: 'Noch im Bau' };
+  const missing = missingFor(game, game.stock[b.territoryId], next.cost);
+  if (Object.keys(missing).length) return { ok: false, reason: `Es fehlen ${describeMissing(game, missing)}`, next };
+  return { ok: true, next };
+}
+
+export function levelUp(game, b) {
+  const status = levelStatus(game, b);
+  if (!status.ok) return status;
+  pay(game, game.stock[b.territoryId], status.next.cost);
+  b.level = (b.level || 0) + 1;
+  return { ok: true, level: status.next };
+}
+
 // Bezahlt Kosten; ein negativer Anteil erstattet (z. B. beim Abreissen).
 export function pay(game, goods, cost, share = 1) {
   for (const [id, amount] of Object.entries(cost)) {

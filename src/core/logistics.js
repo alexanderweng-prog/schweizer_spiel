@@ -3,7 +3,7 @@
 // Karren gehören zu einem Lager (Feld `carts` in data/buildings.json), starten dort und kehren dorthin zurück.
 import { edgeTilesOf } from './footprint.js';
 import { tileKey } from './network.js';
-import { storageCapacity } from './game.js';
+import { cartsOf, storageCapacity } from './game.js';
 
 export const logisticsOn = (game) => !!game.data.rules.logistics?.enabled;
 const rules = (game) => game.data.rules.logistics;
@@ -121,7 +121,7 @@ const distance = (game, from, to) => route(game, from, to)?.length ?? Infinity;
 
 // Jedes fertige Lager hat seine Karren; Karren verschwundener Lager geben ihre Ladung an den Vorrat.
 function ensureCarts(game) {
-  const homes = new Map(game.buildings.filter((b) => typeOf(game, b).carts && !b.site).map((b) => [b.id, b]));
+  const homes = new Map(game.buildings.filter((b) => cartsOf(game, b) && !b.site).map((b) => [b.id, b]));
   game.carts = game.carts.filter((c) => {
     if (homes.has(c.home)) return true;
     if (c.cargo) game.stock[c.territoryId][c.cargo.good] += c.cargo.n;
@@ -129,7 +129,7 @@ function ensureCarts(game) {
   });
   for (const home of homes.values()) {
     const count = game.carts.filter((c) => c.home === home.id).length;
-    for (let i = count; i < typeOf(game, home).carts; i++) {
+    for (let i = count; i < cartsOf(game, home); i++) {
       game.carts.push({ id: game.nextId++, home: home.id, territoryId: home.territoryId, at: home.id, ...center(home), path: [], legs: [], cargo: null, wait: 0 });
     }
   }
