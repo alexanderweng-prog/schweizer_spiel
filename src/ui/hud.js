@@ -1,5 +1,5 @@
 // Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
-import { storageCapacity, territoryBlock } from '../core/game.js';
+import { cartsOf, levelName, levelStatus, storageCapacity, territoryBlock } from '../core/game.js';
 import { previousTier, upgradeStatus } from '../core/population.js';
 import { trendOf } from '../core/trend.js';
 import { isUnlocked, lockedText, unlockEra } from '../core/progress.js';
@@ -290,7 +290,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
 
   function buildingInfo(game, b) {
     const type = data.buildingById[b.type];
-    const lines = [`<h3>${type.name}</h3>`];
+    const lines = [`<h3>${levelName(game, b)}</h3>`];
     if (type.production && !b.site) {
       const status = b.paused ? 'paused' : b.status;
       // Wegverbindung steht im Kasten darunter, hier nur der Zustand.
@@ -339,6 +339,18 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       lines.push(partners.length
         ? `<p>Fährverbund mit ${partners.map((t) => t.name).join(', ')}: Arbeitskräfte aller Stufen werden geteilt.</p>`
         : '<p>Noch keine andere Insel hat einen Fähranleger.</p>');
+    }
+    if (type.carts && !b.site) {
+      const stage = type.levels ? `Ausbaustufe ${(b.level || 0) + 1} von ${type.levels.length + 1} · ` : '';
+      lines.push(`<p>${stage}${cartsOf(game, b)} Karren</p>`);
+      if (type.levels) {
+        const status = levelStatus(game, b);
+        const next = type.levels[b.level || 0];
+        if (next) {
+          lines.push(`<button data-action="levelUp" ${status.ok ? '' : 'disabled'}>Ausbauen zu ${next.name}: ${next.carts} Karren (${formatCost(data, next.cost)})</button>`);
+          if (!status.ok) lines.push(`<p class="hint">${status.reason}</p>`);
+        } else lines.push('<p class="hint">Höchste Ausbaustufe erreicht.</p>');
+      }
     }
     if (type.upkeep) {
       const note = b.paused ? ' (stillgelegt)' : isIdle(game, b) ? ' (steht still, zahlt weniger)' : '';

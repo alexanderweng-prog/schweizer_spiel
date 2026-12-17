@@ -1,6 +1,6 @@
 // Einstieg: lädt die Daten und verbindet Spiellogik, Darstellung und Eingabe.
 import { DATA_FILES, indexData } from './core/data.js';
-import { buildingAt, canPlace, createGame, demolish, placeBuilding, setPaused, settleFrom } from './core/game.js';
+import { buildingAt, canPlace, createGame, demolish, levelUp, placeBuilding, setPaused, settleFrom } from './core/game.js';
 import { simulate } from './core/economy.js';
 import { downgradeHouse, previousTier, upgradeHouse, upgradeStatus } from './core/population.js';
 import { deserialize, serialize } from './core/save.js';
@@ -593,6 +593,9 @@ const hud = createHud(data, {
     } else if (action === 'upgrade') {
       const result = upgradeHouse(game, b);
       if (!result.ok) showMessage(result.reason);
+    } else if (action === 'levelUp') {
+      const result = levelUp(game, b);
+      showMessage(result.ok ? `Ausgebaut zu ${result.level.name}` : result.reason);
     } else if (action === 'downgrade') {
       const name = previousTier(game, b)?.name;
       ask(`Haus zu ${name} zurückbauen? Das Baumaterial des Aufstiegs gibt es nicht zurück.`, 'Zurückbauen', 'Abbrechen').then((yes) => {

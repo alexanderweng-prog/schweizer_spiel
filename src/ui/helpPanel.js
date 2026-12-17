@@ -86,7 +86,17 @@ function logisticsText(data) {
       <p>Karren gehören zu Lagern (${carts.join(', ')}) und fahren ${r.cartSpeed} Kacheln/s mit bis zu ${r.cartCapacity} Waren.
       Betriebe legen ihre Waren in ein kleines <b>Ausgangslager</b>; Karren holen sie in den Vorrat oder bringen sie direkt
       zu einem Betrieb, der sie braucht. Zutaten werden ins <b>Eingangslager</b> des Betriebs geliefert. Ist das Ausgangslager voll,
-      steht der Betrieb. Mehr Lager bedeuten mehr Karren und kürzere Wege. Wohnhäuser und Schiffe nehmen direkt aus dem Vorrat.</p>`;
+      steht der Betrieb. Mehr Lager bedeuten mehr Karren und kürzere Wege. Wohnhäuser und Schiffe nehmen direkt aus dem Vorrat.</p>
+      ${levelsText(data)}`;
+}
+
+// Ausbaustufen (z. B. Lager) aus den Daten.
+function levelsText(data) {
+  const parts = data.buildings.filter((b) => b.levels).map((b) =>
+    `${b.name} (${b.carts} Karren) → ` + b.levels.map((l) => `${l.name} (${l.carts} Karren, ${formatCost(data, l.cost)})`).join(' → '));
+  if (!parts.length) return '';
+  return `<p><b>Ausbauen:</b> ${parts.join('; ')}. Wähle das Gebäude an und klicke «Ausbauen». Material und Münzen gehen sofort weg,
+      die neuen Karren fahren gleich los. Die Lagerkapazität bleibt gleich.</p>`;
 }
 
 // Abschnitt «Die Schweiz» im Spielablauf; Tor, Startwaren, Posten und Ketten aus den Daten.
@@ -158,7 +168,7 @@ const SECTIONS = {
       <h4>2. Wege, Lager, Anlegestellen</h4>
       <p>Jedes Gebäude braucht eine Wegverbindung zum ${harbor.name} oder zu einem Lager. Wege baust du durch Ziehen.
       Ein rotes Viereck auf einem Gebäude heisst: keine Verbindung. Lager erhöhen die Lagerkapazität der Insel und verbinden Wege;
-      alle Lager einer Insel teilen sich einen Vorrat. Anlegestellen an der Küste sind zusätzliche Anlegeplätze für Schiffe.</p>
+      alle Lager einer Insel teilen sich einen Vorrat. Ein Lager lässt sich im Gebäudefenster zweimal ausbauen und bekommt dann mehr Karren. Anlegestellen an der Küste sind zusätzliche Anlegeplätze für Schiffe.</p>
       ${logisticsText(data)}
       <h4>3. Wohnhäuser und Bedürfnisse</h4>
       <p>Wohnhäuser bringen Bewohner. Sie zahlen Steuern und arbeiten in den Betrieben. Jedes erfüllte Bedürfnis
@@ -317,6 +327,8 @@ const SECTIONS = {
               supplyText(data, b),
               ...requirements(data, b),
               b.storage && `Lager +${b.storage}`,
+              b.carts && `${b.carts} Karren`,
+              ...(b.levels || []).map((l) => `Ausbau zu ${l.name}: ${l.carts} Karren (${formatCost(data, l.cost)})`),
               b.residents && `${b.residents.count} feste ${data.tierById[b.residents.tier].name}`,
               mapText(data, b),
             ].filter(Boolean);
