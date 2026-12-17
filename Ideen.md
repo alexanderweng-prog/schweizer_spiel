@@ -150,7 +150,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Der Hafen ist 2×2 wie das alte Lager (wegen der Testkarten). Grösse, Kosten und Bewohnerzahl (10 Bauern) sind Platzhalter.
 - Neu besiedelte Inseln haben zuerst nur die 10 Bauern des Hafens als Arbeitskräfte.
 - Laden und Entladen geschieht sofort, eine Ladezeit gibt es nicht.
-- Lager-Ausbaustufen (Grosses Lager, Handelslager): Kosten und Karrenzahl sind Platzhalter. Der Ausbau erhöht nur die Karren, nicht den Lagerplatz (offen: soll er das?).
+- Lager-Ausbaustufen (Grosses Lager, Handelslager): Kosten, Karrenzahl und Lagerplatz (+75, +100 statt +50) sind Platzhalter.
 - Ein ausgebautes Lager sieht auf der Karte gleich aus wie ein einfaches; die Stufe steht nur im Gebäudefenster.
 - Abreissen erstattet nur den Anteil der Grundkosten, nicht die Ausbaukosten. Kopieren (C) übernimmt die Ausbaustufe nicht.
 - Der Hafen und der Handelsposten lassen sich nicht ausbauen.

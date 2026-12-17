@@ -67,7 +67,7 @@ export const buildingAt = (game, x, y) => game.occupancy.get(tileKey(x, y)) || n
 export function storageCapacity(game, territoryId) {
   return game.buildings
     .filter((b) => b.territoryId === territoryId && !b.site)
-    .reduce((sum, b) => sum + (game.data.buildingById[b.type].storage || 0), 0);
+    .reduce((sum, b) => sum + storageOf(game, b), 0);
 }
 
 // Fehlende Mengen für Kosten wie { coins: 50, wood: 2 }. Waren kommen aus `goods`
@@ -83,10 +83,11 @@ export function missingFor(game, goods, cost) {
 }
 
 // Ausbaustufen (`levels` in data/buildings.json, z. B. beim Lager): b.level 0 = Grundstufe.
-// Jede Stufe überschreibt Werte wie `carts`; bezahlt wird aus dem Vorrat des Gebiets, sofort.
+// Jede Stufe überschreibt `carts` und `storage`; bezahlt wird aus dem Vorrat des Gebiets, sofort.
 export const levelOf = (game, b) => (b.level ? game.data.buildingById[b.type].levels[b.level - 1] : null);
 export const nextLevel = (game, b) => game.data.buildingById[b.type].levels?.[b.level || 0] || null;
 export const cartsOf = (game, b) => levelOf(game, b)?.carts ?? game.data.buildingById[b.type].carts ?? 0;
+export const storageOf = (game, b) => levelOf(game, b)?.storage ?? game.data.buildingById[b.type].storage ?? 0;
 export const levelName = (game, b) => levelOf(game, b)?.name ?? game.data.buildingById[b.type].name;
 
 export function levelStatus(game, b) {

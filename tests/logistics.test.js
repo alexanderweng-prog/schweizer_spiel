@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { demolish, levelName, levelStatus, levelUp, placeBuilding, startGame } from '../src/core/game.js';
+import { demolish, levelName, storageCapacity, levelStatus, levelUp, placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { buildTime, route } from '../src/core/logistics.js';
@@ -166,6 +166,7 @@ test('Lager lassen sich zweimal ausbauen und bekommen mehr Karren', () => {
   run(game, 1);
   const carts = () => game.carts.filter((c) => c.home === wh.id).length;
   assert.equal(carts(), 2);
+  const base = storageCapacity(game, 'test');
   const stock = game.stock.test;
   stock.boards = 0;
   assert.match(levelStatus(game, wh).reason, /Es fehlen/);
@@ -177,9 +178,11 @@ test('Lager lassen sich zweimal ausbauen und bekommen mehr Karren', () => {
   assert.equal(stock.boards, 14, 'Material bezahlt');
   run(game, 1);
   assert.equal(carts(), 3);
+  assert.equal(storageCapacity(game, 'test'), base + 25, 'mehr Lagerplatz');
   assert.ok(levelUp(game, wh).ok);
   run(game, 1);
   assert.equal(carts(), 4);
+  assert.equal(storageCapacity(game, 'test'), base + 50);
   assert.match(levelStatus(game, wh).reason, /Höchste Ausbaustufe/);
   const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
   assert.equal(loaded.buildings.find((b) => b.id === wh.id).level, 2);

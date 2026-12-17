@@ -1,5 +1,5 @@
 // Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
-import { cartsOf, levelName, levelStatus, storageCapacity, territoryBlock } from '../core/game.js';
+import { cartsOf, levelName, levelStatus, storageCapacity, storageOf, territoryBlock } from '../core/game.js';
 import { previousTier, upgradeStatus } from '../core/population.js';
 import { trendOf } from '../core/trend.js';
 import { isUnlocked, lockedText, unlockEra } from '../core/progress.js';
@@ -301,7 +301,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     lines.push(problemBox(problemsOf(game, b)));
     if (b.site) return siteInfo(game, b, type, lines);
     if (!type.road && !type.warehouse && b.connected) lines.push('<p class="good">Mit Hafen/Lager verbunden</p>');
-    if (type.warehouse) lines.push(`<p>Lagerplatz: ${type.storage} je Ware</p>`);
+    if (type.warehouse) lines.push(`<p>Lagerplatz: +${storageOf(game, b)} je Ware</p>`);
     if (type.residents) lines.push(`<p>${data.tierById[type.residents.tier].name} · Bewohner ${b.residents} (fest, ohne Bedürfnisse)</p>`);
     if (type.harbor) lines.push(reserveEditor(game, b.territoryId));
     if (type.dock) lines.push(`<p>${b.connected ? 'Schiffe können hier anlegen' : 'Schiffe legen erst mit Wegverbindung an'}</p>`);
@@ -347,7 +347,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         const status = levelStatus(game, b);
         const next = type.levels[b.level || 0];
         if (next) {
-          lines.push(`<button data-action="levelUp" ${status.ok ? '' : 'disabled'}>Ausbauen zu ${next.name}: ${next.carts} Karren (${formatCost(data, next.cost)})</button>`);
+          lines.push(`<button data-action="levelUp" ${status.ok ? '' : 'disabled'}>Ausbauen zu ${next.name}: ${next.carts} Karren, Lagerplatz +${next.storage} (${formatCost(data, next.cost)})</button>`);
           if (!status.ok) lines.push(`<p class="hint">${status.reason}</p>`);
         } else lines.push('<p class="hint">Höchste Ausbaustufe erreicht.</p>');
       }

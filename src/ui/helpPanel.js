@@ -93,10 +93,10 @@ function logisticsText(data) {
 // Ausbaustufen (z. B. Lager) aus den Daten.
 function levelsText(data) {
   const parts = data.buildings.filter((b) => b.levels).map((b) =>
-    `${b.name} (${b.carts} Karren) → ` + b.levels.map((l) => `${l.name} (${l.carts} Karren, ${formatCost(data, l.cost)})`).join(' → '));
+    `${b.name} (${b.carts} Karren, Lager +${b.storage}) → ` + b.levels.map((l) => `${l.name} (${l.carts} Karren, Lager +${l.storage}, ${formatCost(data, l.cost)})`).join(' → '));
   if (!parts.length) return '';
   return `<p><b>Ausbauen:</b> ${parts.join('; ')}. Wähle das Gebäude an und klicke «Ausbauen». Material und Münzen gehen sofort weg,
-      die neuen Karren fahren gleich los. Die Lagerkapazität bleibt gleich.</p>`;
+      die neuen Karren fahren gleich los, und die Insel kann mehr von jeder Ware lagern.</p>`;
 }
 
 // Abschnitt «Die Schweiz» im Spielablauf; Tor, Startwaren, Posten und Ketten aus den Daten.
@@ -168,7 +168,7 @@ const SECTIONS = {
       <h4>2. Wege, Lager, Anlegestellen</h4>
       <p>Jedes Gebäude braucht eine Wegverbindung zum ${harbor.name} oder zu einem Lager. Wege baust du durch Ziehen.
       Ein rotes Viereck auf einem Gebäude heisst: keine Verbindung. Lager erhöhen die Lagerkapazität der Insel und verbinden Wege;
-      alle Lager einer Insel teilen sich einen Vorrat. Ein Lager lässt sich im Gebäudefenster zweimal ausbauen und bekommt dann mehr Karren. Anlegestellen an der Küste sind zusätzliche Anlegeplätze für Schiffe.</p>
+      alle Lager einer Insel teilen sich einen Vorrat. Ein Lager lässt sich im Gebäudefenster zweimal ausbauen und bekommt dann mehr Karren und mehr Lagerplatz. Anlegestellen an der Küste sind zusätzliche Anlegeplätze für Schiffe.</p>
       ${logisticsText(data)}
       <h4>3. Wohnhäuser und Bedürfnisse</h4>
       <p>Wohnhäuser bringen Bewohner. Sie zahlen Steuern und arbeiten in den Betrieben. Jedes erfüllte Bedürfnis
@@ -328,7 +328,7 @@ const SECTIONS = {
               ...requirements(data, b),
               b.storage && `Lager +${b.storage}`,
               b.carts && `${b.carts} Karren`,
-              ...(b.levels || []).map((l) => `Ausbau zu ${l.name}: ${l.carts} Karren (${formatCost(data, l.cost)})`),
+              ...(b.levels || []).map((l) => `Ausbau zu ${l.name}: ${l.carts} Karren, Lager +${l.storage} (${formatCost(data, l.cost)})`),
               b.residents && `${b.residents.count} feste ${data.tierById[b.residents.tier].name}`,
               mapText(data, b),
             ].filter(Boolean);
