@@ -2,7 +2,7 @@
 // Reine Logik, die Darstellung steht in src/ui/hud.js und src/ui/overviewPanel.js.
 import { storageCapacity } from './game.js';
 import { productionRate } from './economy.js';
-import { workforceOf } from './workforce.js';
+import { ferryGroup, workforceOf } from './workforce.js';
 import { inputTarget, logisticsOn } from './logistics.js';
 import { eventsFor } from './events.js';
 
@@ -42,6 +42,9 @@ export function problemsOf(game, b, workforce = workforceOf(game, b.territoryId)
   }
 
   if (needsRoad && !b.connected) add('bad', 'notConnected', 'Keine Wegverbindung zu Hafen oder Lager');
+  if (type.ferry && b.connected && !b.site && ferryGroup(game, b.territoryId).length < 2) {
+    add('warn', 'ferryAlone', 'Noch keine andere Insel hat einen Fähranleger');
+  }
   for (const ev of eventsFor(game, b)) add('bad', 'event', `Ereignis: ${data.eventById[ev.type].name}`);
 
   if (type.production && b.connected) {

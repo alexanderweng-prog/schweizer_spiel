@@ -7,12 +7,33 @@ const needsWorkers = (game, b) => {
   return type.workers && b.connected && !b.paused && !b.site ? type.workers : null;
 };
 
-// { [stufe]: { available, needed } } für ein Gebiet. Nur verbundene Häuser stellen Leute.
+// Fähren: Hat ein Gebiet einen fertigen, verbundenen Fähranleger (`ferry` in data/buildings.json),
+// bildet es mit allen anderen solchen Gebieten derselben Karte einen Verbund mit gemeinsamen Arbeitskräften.
+const hasFerry = (game, territoryId) =>
+  game.buildings.some((b) => b.territoryId === territoryId && b.connected && !b.site && game.data.buildingById[b.type].ferry);
+
+// Gebiete, deren Arbeitskräfte zusammengezählt werden (ohne Fähre nur das Gebiet selbst).
+export function ferryGroup(game, territoryId) {
+  if (!hasFerry(game, territoryId)) return [territoryId];
+  const mapOf = (id) => game.world.territories.find((t) => t.id === id)?.map;
+  const map = mapOf(territoryId);
+  const ids = new Set(game.buildings.map((b) => b.territoryId));
+  return [...ids].filter((id) => mapOf(id) === map && hasFerry(game, id));
+}
+
+// Die anderen Gebiete im Fährverbund (leer ohne Fähre).
+export const ferryPartners = (game, territoryId) =>
+  ferryGroup(game, territoryId)
+    .filter((id) => id !== territoryId)
+    .map((id) => game.world.territories.find((t) => t.id === id));
+
+// { [stufe]: { available, needed } } für ein Gebiet (bzw. seinen Fährverbund). Nur verbundene Häuser stellen Leute.
 export function workforceOf(game, territoryId) {
+  const group = new Set(ferryGroup(game, territoryId));
   const result = {};
   const entry = (tier) => (result[tier] ??= { available: 0, needed: 0 });
   for (const b of game.buildings) {
-    if (b.territoryId !== territoryId || b.site) continue;
+    if (!group.has(b.territoryId) || b.site) continue;
     const fixed = game.data.buildingById[b.type].residents; // z. B. Bewohner im Hafen
     if (b.tier && b.connected) entry(b.tier).available += b.residents;
     else if (fixed && b.connected) entry(fixed.tier).available += b.residents;
