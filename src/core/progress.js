@@ -6,10 +6,27 @@ export const totalResidents = (game) => game.buildings.reduce((sum, b) => sum + 
 
 export const isUnlocked = (game, type) => !type.unlock || game.unlocked.includes(type.id);
 
+const tierIndex = (game, tierId) => game.data.tiers.findIndex((t) => t.id === tierId);
+
+// Gebäude mit `unlock.tier` werden frei, sobald ein Wohnhaus diese Stufe (oder eine höhere) erreicht; sie bleiben frei.
+export function checkTierUnlocks(game) {
+  const highest = Math.max(-1, ...game.buildings.filter((b) => b.tier && !b.site).map((b) => tierIndex(game, b.tier)));
+  const fresh = game.data.buildings.filter(
+    (type) => type.unlock?.tier && !game.unlocked.includes(type.id) && highest >= tierIndex(game, type.unlock.tier),
+  );
+  for (const type of fresh) game.unlocked.push(type.id);
+  return fresh;
+}
+
+// Zeitalter, ab dem ein Gebäude in der Bauleiste erscheint (aus der Forschung oder `unlock.era`).
+export const unlockEra = (game, type) =>
+  type.unlock && (type.unlock.research ? game.data.researchById[type.unlock.research].era : type.unlock.era);
+
 const eraIndex = (game, eraId) => game.data.eras.findIndex((e) => e.id === eraId);
 
 // Warum ein Gebäude noch gesperrt ist (für Meldungen und Bauleiste).
 export function lockedText(game, type) {
+  if (type.unlock.tier) return `braucht ein Wohnhaus der Stufe ${game.data.tierById[type.unlock.tier].name}`;
   const research = game.data.researchById[type.unlock.research];
   return `braucht Forschung «${research.name}»`;
 }

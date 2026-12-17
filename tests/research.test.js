@@ -21,7 +21,7 @@ test('Forschungsdaten: Voraussetzungen, Zeitalter und Freischaltungen verweisen 
     for (const id of r.requires) assert.ok(data.researchById[id], `${r.id} braucht ${id}`);
     if (r.advanceEra) assert.ok(data.eraById[r.advanceEra], r.id);
   }
-  for (const b of data.buildings) if (b.unlock) assert.ok(data.researchById[b.unlock.research], b.id);
+  for (const b of data.buildings) if (b.unlock) assert.ok(data.researchById[b.unlock.research] || data.tierById[b.unlock.tier], b.id);
 });
 
 test('Schreibstube macht aus Holz Forschungspunkte', () => {

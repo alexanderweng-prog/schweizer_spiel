@@ -2,7 +2,7 @@
 import { recordTrend } from './trend.js';
 import { openGate, storageCapacity } from './game.js';
 import { updateHouses } from './population.js';
-import { checkResearch } from './progress.js';
+import { checkResearch, checkTierUnlocks } from './progress.js';
 import { updateTransports } from './transport.js';
 import { updateRoutes } from './route.js';
 import { updateShipyards } from './shipyard.js';
@@ -102,5 +102,5 @@ export function simulate(game, dt) {
   const events = updateEvents(game);
   recordTrend(game);
   recordStats(game);
-  return { available: checkResearch(game), discovered, built, events, arrived };
+  return { available: checkResearch(game), unlocked: checkTierUnlocks(game), discovered, built, events, arrived };
 }
