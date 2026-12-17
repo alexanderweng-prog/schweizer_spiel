@@ -690,12 +690,13 @@ function frame(now) {
   lastFrame = now;
   if (!ui.paused) pending += elapsed * ui.speed;
   while (pending >= STEP) {
-    const { available, discovered, built, events, arrived } = simulate(game, STEP);
+    const { available, unlocked, discovered, built, events, arrived } = simulate(game, STEP);
     for (const { transport, to } of arrived) {
       const where = to ? `am ${game.world.territories.find((x) => x.id === to).name}` : 'zurück auf dem Meer';
       showMessage(`${transport.name} ist ${where} angekommen`);
     }
     for (const report of events) showMessage(eventText(report));
+    if (unlocked.length) showMessage(`Freigeschaltet: ${unlocked.map((t) => t.name).join(', ')}`);
     if (available.length) showMessage(`Neue Forschung möglich: ${available.map((r) => r.name).join(', ')} (T)`);
     if (discovered.length) {
       const elsewhere = discovered.some((t) => mapOf(t) !== ui.mapId);

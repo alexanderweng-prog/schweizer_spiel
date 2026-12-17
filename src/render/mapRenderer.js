@@ -23,7 +23,7 @@ export function createMapRenderer(canvas, data) {
   // Gebäudeform aus den Daten ableiten: Häuser, Felder, Betriebe mit Schornstein, Hafen und Lager.
   const lookOf = (type) =>
     type.look ||
-    (type.category === 'farm' ? 'field' : INDUSTRY.includes(type.category) ? 'industry' : type.harbor || type.dock || type.storage ? 'harbor' : 'plain');
+    (type.category === 'farm' ? 'field' : INDUSTRY.includes(type.category) ? 'industry' : type.harbor || type.dock || type.ferry || type.storage ? 'harbor' : 'plain');
 
   // Canvas an Fenstergrösse und Pixeldichte anpassen.
   function resize() {

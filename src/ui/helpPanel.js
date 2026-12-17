@@ -25,6 +25,7 @@ function requirements(data, b) {
   if (defenseRadius(data, b.id)) parts.push(`schützt im Umkreis ${defenseRadius(data, b.id)}`);
   if (b.touchesTerrain) parts.push(`an ${data.terrainById[b.touchesTerrain].name}`);
   if (b.unlock?.research) parts.push(`Forschung «${data.researchById[b.unlock.research].name}»`);
+  if (b.unlock?.tier) parts.push(`ein Wohnhaus der Stufe ${data.tierById[b.unlock.tier].name}`);
   return parts;
 }
 
@@ -130,6 +131,17 @@ export function difficultyText(d) {
   ].join(' · ');
 }
 
+// Fähranleger: Freischaltung, Kosten und Wirkung aus den Daten.
+function ferryText(data) {
+  const pier = data.buildings.find((b) => b.ferry);
+  if (!pier) return '';
+  return `<p>Sobald ein Wohnhaus die Stufe ${data.tierById[pier.unlock.tier].name} erreicht, kannst du den <b>${pier.name}</b> bauen
+      (an der Küste, mit Wegverbindung; ${formatCost(data, pier.cost)}, Unterhalt ${pier.upkeep}/min). Alle Inseln mit einem
+      ${pier.name} bilden einen <b>Fährverbund</b>: Ihre Arbeitskräfte aller Stufen werden zusammengezählt. So arbeiten z. B. Bauern
+      der Startinsel in den Betrieben einer anderen Insel. Dafür braucht jede beteiligte Insel ihren eigenen ${pier.name}.
+      Steuern, Waren und Bedürfnisse bleiben je Insel. Die Warenübersicht (G) und das Fenster «Gebäude» (B) zeigen den Verbund an.</p>`;
+}
+
 const SECTIONS = {
   start: (data) => {
     const harbor = data.buildings.find((b) => b.harbor);
@@ -185,6 +197,8 @@ const SECTIONS = {
       geladen («laden bis» Menge) oder entladen wird, Schiffe zuteilen und «Route starten». Eine Route kann mehrere Schiffe haben.
       Mit ↑ und ↓ änderst du die Reihenfolge der Halte. Zuteilen geht auch im Schiffsfenster. Ein Rechtsklick-Fahrbefehl nimmt ein Schiff aus seiner Route.<br>
       <b>Mindestbestand:</b> Im Fenster des Hafens legst du je Ware fest, wie viel auf der Insel bleiben muss. Schiffe laden dort nur, was darüber liegt.</p>
+      <h4>9b. Fähren</h4>
+      ${ferryText(data)}
       <h4>9a. Überblick behalten</h4>
       <p>Das Gebäudefenster zeigt oben den Zustand als farbiges Feld (grün läuft, gelb eingeschränkt, rot steht) und darunter
       einen Kasten mit allem, was fehlt oder stört: fehlende Wegverbindung, fehlende Eingangsware, zu wenig Arbeitskräfte,

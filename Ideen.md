@@ -123,6 +123,12 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - «Zu viel …» erscheint erst, wenn das Inselllager bei dieser Ware ganz voll ist.
 - Die Schwierigkeit lässt sich mitten im Spiel ändern; das verändert Steuern und Unterhalt sofort (lädt zum Umschalten ein).
 
+### Fähren
+- Die Entfernung zwischen den Inseln spielt keine Rolle; jeder Anleger verbindet sofort mit allen anderen. Keine Fahrzeit, kein sichtbares Fährschiff.
+- Es gibt keine Höchstzahl an Pendlern; der ganze Verbund teilt alle Arbeitskräfte.
+- Täler der Schweiz haben keine Küste und können nicht mitmachen.
+- Kosten (500 Münzen, 8 Bretter, 6 Ziegel) und Unterhalt (25/min) sind Platzhalter. Der Fähranleger hat noch keine eigene Form (Holzplanken wie die Anlegestelle, Kürzel «FÄ», andere Farbe).
+
 ### Ereignisse
 - Brände springen auch über einen Weg (Lücke 1 Kachel). In dichten Wohnvierteln ohne Feuerwache kann so ein ganzes Viertel abbrennen. Werte (alle 15 s, Lücke 1) sind Platzhalter.
 - Brände aus Spielständen vor der Ausbreitung springen nicht über.

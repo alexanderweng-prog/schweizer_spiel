@@ -1,5 +1,11 @@
 // Fenster «Gebäude» (Taste B): Gebäude je Insel mit Anzahl, Effizienz und Problemen.
 import { settledTerritories, territorySummary } from '../core/overview.js';
+import { ferryPartners } from '../core/workforce.js';
+
+const ferryNote = (game, territoryId) => {
+  const partners = ferryPartners(game, territoryId);
+  return partners.length ? `<p class="hint">Fährverbund mit ${partners.map((t) => t.name).join(', ')}: Arbeitskräfte gemeinsam</p>` : '';
+};
 
 const percent = (v) => `${Math.round(v * 100)} %`;
 // Ab 90 % gilt ein Betrieb als gut ausgelastet, unter 50 % als schlecht (nur Anzeige).
@@ -57,7 +63,7 @@ export function overviewInfo(game, territoryId) {
     '<p class="hint">Effizienz: Rohstoffe in Reichweite × Arbeitstempo der Betriebe in Betrieb (stehende zählen 0 %).</p>' +
     `<table class="overview"><tr><th>Gebäude</th><th>Anzahl</th><th>Effizienz</th><th>Probleme</th></tr>${rows.join('')}</table>` +
     (houseRows.length ? `<h4>Wohnhäuser</h4><table class="overview">${houseRows.join('')}</table>` : '') +
-    (staff.length ? `<h4>Arbeitskräfte (vorhanden/benötigt)</h4><table class="overview">${staff.join('')}</table>` : '') +
+    (staff.length ? `<h4>Arbeitskräfte (vorhanden/benötigt)</h4>${ferryNote(game, current.id)}<table class="overview">${staff.join('')}</table>` : '') +
     '<button data-overview-close>Schliessen</button>'
   );
 }

@@ -2,13 +2,13 @@
 import { storageCapacity, territoryBlock } from '../core/game.js';
 import { previousTier, upgradeStatus } from '../core/population.js';
 import { trendOf } from '../core/trend.js';
-import { isUnlocked, lockedText } from '../core/progress.js';
+import { isUnlocked, lockedText, unlockEra } from '../core/progress.js';
 import { researchInfo } from './researchPanel.js';
 import { eventsFor } from '../core/events.js';
 import { buildTime, inputTarget, outputCapacity } from '../core/logistics.js';
 import { shipInfo } from './shipPanel.js';
 import { routeInfo } from './routePanel.js';
-import { workforceOf } from '../core/workforce.js';
+import { ferryPartners, workforceOf } from '../core/workforce.js';
 import { productionRate } from '../core/economy.js';
 import { problemsOf } from '../core/overview.js';
 import { overviewInfo } from './overviewPanel.js';
@@ -321,7 +321,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         const w = workforceOf(game, b.territoryId)[type.workers.tier] || { available: 0, needed: 0 };
         const share = w.needed ? Math.min(1, w.available / w.needed) : w.available ? 1 : 0;
         lines.push(
-          `<p>Braucht ${workersText(data, type)} · Insel: ${w.available} vorhanden, ${w.needed} benötigt → ` +
+          `<p>Braucht ${workersText(data, type)} · ${ferryPartners(game, b.territoryId).length ? 'Fährverbund' : 'Insel'}: ${w.available} vorhanden, ${w.needed} benötigt → ` +
             `<span class="${share >= 1 ? 'good' : 'bad'}">${percent(share)} Tempo</span></p>`,
         );
       }
@@ -333,6 +333,12 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       if (supply) lines.push(`<p class="hint">${supply} (bei vollem Betrieb).</p>`);
       lines.push(`<p>Fortschritt: ${percent(Math.floor(b.progress * 10) / 10)}</p>`);
       if (b.input || b.output) lines.push(buffersHtml(game, type, b));
+    }
+    if (type.ferry && b.connected && !b.site) {
+      const partners = ferryPartners(game, b.territoryId);
+      lines.push(partners.length
+        ? `<p>Fährverbund mit ${partners.map((t) => t.name).join(', ')}: Arbeitskräfte aller Stufen werden geteilt.</p>`
+        : '<p>Noch keine andere Insel hat einen Fähranleger.</p>');
     }
     if (type.upkeep) {
       const note = b.paused ? ' (stillgelegt)' : isIdle(game, b) ? ' (steht still, zahlt weniger)' : '';
@@ -412,7 +418,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   }
 
   // ui.territoryId: Gebiet, dessen Vorrat oben angezeigt wird.
-  function goodsInfo(place, stock, capacity, workforce, trend) {
+  function goodsInfo(place, stock, capacity, workforce, trend, partners = []) {
     const rows = goods.map((g) => {
       const n = Math.floor(stock[g.id]);
       const change = trend[g.id];
@@ -424,7 +430,8 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         const { available, needed } = workforce[t.id];
         return `<tr><td>${t.name}</td><td class="n ${available < needed ? 'bad' : ''}"><b>${available}</b>/${needed}</td></tr>`;
       });
-    const staffHtml = staff.length ? `<h3>Arbeitskräfte (vorhanden/benötigt)</h3><table>${staff.join('')}</table>` : '';
+    const ferry = partners.length ? `<p class="hint">Fährverbund mit ${partners.map((t) => t.name).join(', ')}: Arbeitskräfte gemeinsam</p>` : '';
+    const staffHtml = staff.length ? `<h3>Arbeitskräfte (vorhanden/benötigt)</h3>${ferry}<table>${staff.join('')}</table>` : '';
     return `<h3>Waren: ${place}</h3><p class="hint">Pfeil: Veränderung in der letzten Minute</p><table>${rows.join('')}</table>${staffHtml}<button data-goods-close>Schliessen</button>`;
   }
 
@@ -453,7 +460,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         .map((g) => `<span>${g.name} <b>${Math.floor(stock[g.id])}</b>/${capacity} ${trendText(trend[g.id])}</span>`)
         .join('');
 
-    const goodsHtml = ui.showGoods ? goodsInfo(territory.name, stock, capacity, workforceOf(game, territoryId), trend) : '';
+    const goodsHtml = ui.showGoods ? goodsInfo(territory.name, stock, capacity, workforceOf(game, territoryId), trend, ferryPartners(game, territoryId)) : '';
     if (goodsHtml !== lastGoodsHtml) {
       el('goods').innerHTML = goodsHtml;
       el('goods').hidden = !goodsHtml;
@@ -473,7 +480,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       const blocked = !locked && territoryBlock(game, tool, territoryId); // geht auf dieser Insel nicht
       button.classList.toggle('locked', locked || !!blocked);
       // Gebäude eines späteren Zeitalters erst zeigen, wenn es erreicht ist.
-      const era = tool?.unlock && data.researchById[tool.unlock.research].era;
+      const era = tool && unlockEra(game, tool);
       button.hidden =
         tool.category !== category ||
         (!!era && data.eras.findIndex((e) => e.id === era) > data.eras.findIndex((e) => e.id === game.era));
