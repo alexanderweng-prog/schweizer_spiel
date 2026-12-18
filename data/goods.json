@@ -15,6 +15,7 @@
   {"id": "gold_ore", "name": "Golderz"},
   {"id": "steel", "name": "Stahl"},
   {"id": "tools", "name": "Werkzeug"},
+  {"id": "cannons", "name": "Kanonen"},
   {"id": "malt", "name": "Malz"},
   {"id": "hops", "name": "Hopfen"},
   {"id": "beer", "name": "Bier"},

@@ -240,6 +240,7 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
 ### Wohlbefinden
+- Kriegsschiffe kosten jetzt 4 Kanonen (Kanonengiesserei). Bis die Kette läuft, gibt es Kanonen nur beim Händler. Mengen Platzhalter, nicht im Probespiel geprüft.
 - Erst zwei Einrichtungen (Kirche, Gaststätte). Im Mittelalter gibt es nur die Kirche, die Gaststätte braucht Bier (Bürger).
 - ~~Bestehende Spielstände: Kirche und Gaststätte liessen sich nicht bauen, obwohl die Forschung schon erforscht war~~ (behoben: beim Laden werden Gebäude erforschter Forschungen freigeschaltet)
 - Bestehende Spielstände: Liegen Betriebe nahe an Wohnhäusern, sinken die Steuern sofort nach dem Laden. Es gibt keinen Übergang.
