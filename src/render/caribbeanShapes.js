@@ -119,13 +119,46 @@ function sack(ctx, cx, cy, r, color) {
 }
 
 export const CARIBBEAN_SHAPES = {
-  // Hütte: Palmstrohdach, Farbe der Stufe als Türvorhang
-  hut(ctx, color, x, y, w, h, s) {
+  // Hütte, je Stufe ausgebaut (level = Rang der Stufe in ihrer Kette):
+  // 0 kleine Strohhütte mit Feuerstelle; 1 grössere Hütte mit Veranda, Fensterläden in der Stufenfarbe,
+  // Gemüsebeet und Zaun; ab 2 Holzhaus mit rotem Blechdach.
+  hut(ctx, color, x, y, w, h, s, phase = 0, level = 0) {
     yard(ctx, SAND, x, y, w, h, s);
-    thatchRoof(ctx, x + w * 0.1, y + h * 0.1, w * 0.8, h * 0.62, s);
+    if (level <= 0) {
+      thatchRoof(ctx, x + w * 0.18, y + h * 0.14, w * 0.58, h * 0.5, s);
+      ctx.fillStyle = color;
+      ctx.fillRect(x + w * 0.4, y + h * 0.64, w * 0.14, h * 0.12);
+      circle(ctx, x + w * 0.8, y + h * 0.82, s * 0.14, '#6b4423');
+      circle(ctx, x + w * 0.8, y + h * 0.82, s * 0.07, '#e8742a');
+      return;
+    }
+    // Zaun
+    ctx.strokeStyle = '#7a5230';
+    ctx.lineWidth = Math.max(1, s * 0.04);
+    ctx.setLineDash([s * 0.12, s * 0.08]);
+    ctx.strokeRect(x + s * 0.06, y + s * 0.06, w - s * 0.12, h - s * 0.12);
+    ctx.setLineDash([]);
+    const roofH = h * 0.5;
+    if (level >= 2) gableRoof(ctx, '#a8432f', x + w * 0.1, y + h * 0.1, w * 0.8, roofH);
+    else thatchRoof(ctx, x + w * 0.1, y + h * 0.1, w * 0.8, roofH, s);
+    // Fensterläden in der Stufenfarbe
     ctx.fillStyle = color;
-    ctx.fillRect(x + w * 0.42, y + h * 0.72, w * 0.16, h * 0.16);
-    circle(ctx, x + w * 0.82, y + h * 0.84, s * 0.12, '#6b4423');
+    for (const fx of [0.16, 0.74]) ctx.fillRect(x + w * fx, y + h * 0.1 + roofH * 0.35, w * 0.1, roofH * 0.3);
+    // Veranda aus Planken
+    ctx.fillStyle = PLANK;
+    ctx.fillRect(x + w * 0.1, y + h * 0.6, w * 0.8, h * 0.13);
+    ctx.strokeStyle = shade(PLANK, -0.4);
+    ctx.lineWidth = Math.max(1, s * 0.03);
+    ctx.beginPath();
+    for (let i = 1; i < 5; i++) {
+      ctx.moveTo(x + w * (0.1 + i * 0.16), y + h * 0.6);
+      ctx.lineTo(x + w * (0.1 + i * 0.16), y + h * 0.73);
+    }
+    ctx.stroke();
+    // Gemüsebeet
+    ctx.fillStyle = SOIL;
+    ctx.fillRect(x + w * 0.14, y + h * 0.78, w * 0.42, h * 0.12);
+    for (let i = 0; i < 4; i++) circle(ctx, x + w * (0.2 + i * 0.1), y + h * 0.84, s * 0.06, '#4f8f3a');
   },
 
   bananaPlantation: plantation('banana'),

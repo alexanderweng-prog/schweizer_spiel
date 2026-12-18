@@ -22,6 +22,11 @@ export function createMapRenderer(canvas, data) {
   const resourceLook = Object.fromEntries(data.resources.map((r) => [r.id, r.look]));
   // Wasser bleibt einfarbig, sonst zeichnen sich die Gebietsgrenzen im Meer ab.
   const terrainTones = Object.fromEntries(data.terrain.map((t) => [t.id, t.water ? Array(4).fill(t.color) : tones(t.color)]));
+  // Rang einer Stufe in ihrer Kette (0 = unterste), für Häuser mit eigener Form.
+  const tierRank = (id) => {
+    const tier = data.tierById[id];
+    return data.tiers.filter((t) => t.map === tier.map).indexOf(tier);
+  };
   // Gebäudeform aus den Daten ableiten: Häuser, Felder, Betriebe mit Schornstein, Hafen und Lager.
   const lookOf = (type) =>
     type.look ||
@@ -169,7 +174,7 @@ export function createMapRenderer(canvas, data) {
         // Bewegung (Rauch, Mühlenflügel, Säge) nur, wenn der Betrieb läuft
         const phase = !marker && !b.paused ? (game.time / 3 + b.id * 0.37) % 1 : 0;
         if (hasShape(type.look)) {
-          drawShape(ctx, type.look, houseColor || type.color, sx(b.x), sy(b.y), b.w * zoom, b.h * zoom, zoom, phase, b.level || 0);
+          drawShape(ctx, type.look, houseColor || type.color, sx(b.x), sy(b.y), b.w * zoom, b.h * zoom, zoom, phase, b.tier ? tierRank(b.tier) : b.level || 0);
           if (type.symbol && zoom >= 12) drawBadge(ctx, type.symbol, sx(b.x), sy(b.y), zoom);
         } else {
           const kind = houseColor ? 'house' : lookOf(type);

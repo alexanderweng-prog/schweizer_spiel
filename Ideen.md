@@ -267,7 +267,8 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - Schwarzpulver in der Kanonengiesserei: Bestehende Kanonengiessereien stehen ohne Pulver still, bis man es beim Händler kauft (30) oder aus der Karibik holt. Kanonen und damit Kriegsschiffe werden vor der Karibik deutlich teurer.
 - Neue Bedürfnisse Kaffee und Möbel treffen bestehende Handwerker und Ingenieure sofort (wie Rum und Zigarren); bis zur eigenen Kette hilft nur der teure Händler.
 - ~~Pulvermühle, Möbelschreinerei, Kaffeerösterei und Goldschmiede haben noch keine eigene Form (Standardform der Kategorie).~~ (behoben)
-- Hütte der Karibik: Die Stufe erkennt man nur am kleinen farbigen Vorhang; Tagelöhner und Pflanzer sehen fast gleich aus. Perle beim Perlentaucher ist klein. Edelholzfäller nutzt die Form des Holzfällers.
+- ~~Hütte der Karibik: Tagelöhner und Pflanzer sehen fast gleich aus.~~ (behoben: Form je Stufe)
+- Perle beim Perlentaucher ist klein. Edelholzfäller nutzt die Form des Holzfällers.
 - ~~Karibik-Betriebe zeichnen sich mit Standardformen (Feld bzw. Schornstein); eigene Formen für Plantagen, Rumbrennerei, Zigarrenmanufaktur fehlen.~~ (behoben: Hütte, sieben Plantagen, Zigarrenmanufaktur, Perlentaucher, Schwefelgrube als Grube; Rumbrennerei nutzt die Brennerei)
 - Pflanzer haben keine eigene Einrichtung fürs Wohlbefinden (Kirche, Gaststätte gibt es nur in der Heimat).
 - Kriegsschiffe auf Patrouille verfolgen einen erkannten Piraten ohne Grenze; sie kehren erst zur Patrouille zurück, wenn er versenkt ist oder abzieht. Eine Höchstentfernung von der Patrouillenstrecke fehlt.
