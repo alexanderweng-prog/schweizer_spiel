@@ -107,7 +107,7 @@ export function saveFields(panel) {
 export function restoreFields(panel, values) {
   for (const field of panel.querySelectorAll(FIELDS)) {
     const value = values.get(fieldKey(field));
-    if (value == null || field.classList.contains('route-name')) continue;
+    if (value == null || field.classList.contains('route-name') || field.classList.contains('ship-name')) continue;
     if (field.tagName === 'SELECT' && ![...field.options].some((o) => o.value === value)) continue;
     field.value = value;
   }

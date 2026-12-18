@@ -297,6 +297,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   let lastResearchHtml = '';
   let lastGoodsHtml = '';
   let lastRoutesHtml = '';
+  let lastInfoOwner = null;
   let routesChanged = false; // eigener Klick im Routenfenster: sofort neu zeichnen
   const knownRouteGoods = new Set();
   let lastOverviewHtml = '';
@@ -667,7 +668,14 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     if (ui.selectedTransport) html = shipInfo(game, ui.selectedTransport, goods, ui);
     else if (ui.selected) html = buildingInfo(game, ui.selected);
     if (html !== lastInfoHtml) {
+      // Gewählte Werte (z. B. Ware für den Mindestbestand) bleiben, solange dasselbe Fenster offen ist.
+      const owner = ui.selectedTransport || ui.selected;
+      const fields = owner === lastInfoOwner ? saveFields(panel) : new Map();
+      const scroll = panel.scrollTop;
       el('building-info').innerHTML = html;
+      restoreFields(panel, fields);
+      if (owner === lastInfoOwner) panel.scrollTop = scroll;
+      lastInfoOwner = owner;
       el('building-info').hidden = !html;
       lastInfoHtml = html;
     }

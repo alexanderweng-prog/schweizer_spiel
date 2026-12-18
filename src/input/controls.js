@@ -99,7 +99,7 @@ export function attachControls(canvas, handlers) {
   );
 
   window.addEventListener('keydown', (e) => {
-    if (e.target instanceof HTMLInputElement) return;
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement) return;
     const v = view();
     const dir = KEY_DIRECTIONS[e.key];
     if (dir) {
