@@ -121,6 +121,9 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 
 ## Bekannte Schwächen
 
+- Schiffe zu schnell (Rückmeldung Nutzer 18.12.2026; Startboot 6, Handelsschiff 8 Kacheln/s). Wie stark verlangsamen, ist noch offen.
+- Wege lassen sich nicht ins Gebirge bauen (`road` erlaubt nur Küste, Ebene, Hügel). Minen und Alp stehen aber auch auf Gebirge und brauchen dann einen Nachbarn auf Hügel für die Wegverbindung. Offen: Wege auf Gebirge erlauben (evtl. teurer) oder ein eigener Bergpfad/Tunnel.
+
 Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
 ### Schwierigkeit und Geld
