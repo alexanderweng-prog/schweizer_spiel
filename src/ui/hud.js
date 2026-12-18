@@ -624,7 +624,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     // Nicht neu zeichnen, während eine Auswahlliste oder ein Eingabefeld bedient wird.
     if (panel.contains(document.activeElement) && document.activeElement.matches('select, input')) return;
     let html = '';
-    if (ui.selectedTransport) html = shipInfo(game, ui.selectedTransport, goods);
+    if (ui.selectedTransport) html = shipInfo(game, ui.selectedTransport, goods, ui);
     else if (ui.selected) html = buildingInfo(game, ui.selected);
     if (html !== lastInfoHtml) {
       el('building-info').innerHTML = html;

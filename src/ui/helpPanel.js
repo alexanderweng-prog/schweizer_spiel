@@ -156,7 +156,15 @@ function pirateText(data) {
       Im eigenen Hafen oder an einer Anlegestelle wird der Rumpf repariert (${c.repairPerSecond} je s).<br>
       ${warships.map((t) => `Das <b>${t.name}</b> (Werft, Forschung «${data.researchById[t.unlock.research].name}») hat ${t.weapon.damage} Schaden alle ${t.weapon.reload} s, Reichweite ${t.weapon.range}`).join('; ')}.
       Kriegsschiffe schiessen von selbst auf Piraten in Reichweite. Kriegsschiff wählen und Rechtsklick auf ein Piratenschiff: Es verfolgt und greift an.
-      Versenkte Piraten lassen ihre Beute als Treibgut zurück. Inseln greifen Piraten (noch) nicht an.</p>`;
+      Versenkte Piraten lassen ihre Beute als Treibgut zurück. Inseln greifen Piraten (noch) nicht an.</p>
+      <p><b>Kohle:</b> Kriegsschiff und Dampfschiff verbrennen während der Fahrt Kohle aus der eigenen Ladung; ohne Kohle fahren sie langsamer.
+      Im eigenen Hafen oder an einer Anlegestelle tanken sie selbst aus dem Inselvorrat nach (bis zum Tank, der Mindestbestand bleibt).<br>
+      <b>Befehle im Schiffsfenster:</b> «Selbstversorgung» an: Bei Schaden unter ${Math.round(data.rules.supply.lowHullShare * 100)} % oder wenn die Kohle
+      für weniger als ${data.rules.supply.lowFuelSeconds} s reicht, fährt das Schiff selbst in den nächsten Hafen, lässt sich reparieren, tankt
+      und nimmt danach seine Aufgabe wieder auf (Route, Begleitschutz, Patrouille). Schiffe reparieren sich nur im Hafen.<br>
+      <b>Begleitschutz:</b> Kriegsschiff wählen, Rechtsklick auf ein eigenes Schiff: Es fährt mit ihm (blaue Linie).
+      <b>Patrouille:</b> «Patrouille festlegen», dann mit Rechtsklick Punkte aufs Meer setzen (gelb gestrichelt); das Schiff fährt sie immer wieder ab.
+      Ein gewöhnlicher Fahrbefehl (Rechtsklick aufs Meer) beendet Begleitschutz und Patrouille.</p>`;
 }
 
 // Fähranleger: Freischaltung, Kosten und Wirkung aus den Daten.
@@ -394,6 +402,8 @@ const SECTIONS = {
       ['#5cc46a', 'Balken über einem Schiff: Rumpf (grün, orange, rot), nur bei Schaden'],
       ['#8b5a2b', 'Braune Kisten im Meer: Treibgut, ein Schiff in der Nähe nimmt es auf'],
       ['#ffe696', 'Helle Linie mit Feuer: Kanonenschuss'],
+      ['#ffd166', 'Gelb gestrichelter Rundkurs mit Punkten: Patrouille des gewählten Kriegsschiffs'],
+      ['#78c8ff', 'Blaue Linie: gewähltes Kriegsschiff begleitet dieses Schiff'],
       ['rgba(80, 220, 120, 0.8)', 'Bauvorschau: hier möglich'],
       ['rgba(230, 57, 70, 0.8)', 'Bauvorschau: nicht möglich'],
       ['rgba(255, 209, 102, 0.6)', 'Kopierbereich'],
@@ -445,6 +455,8 @@ const SECTIONS = {
       <tr><td>Mausrad, + / −</td><td>zoomen</td></tr>
       <tr><td>Rechtsklick, Esc</td><td>abbrechen; bei gewähltem Schiff: dorthin fahren (nimmt es aus seiner Route)</td></tr>
       <tr><td>Rechtsklick auf Piratenschiff</td><td>gewähltes Kriegsschiff verfolgt und greift an</td></tr>
+      <tr><td>Rechtsklick auf eigenes Schiff</td><td>gewähltes Kriegsschiff gibt Begleitschutz</td></tr>
+      <tr><td>Rechtsklick bei «Patrouille festlegen»</td><td>setzt den nächsten Patrouillenpunkt (Esc beendet das Setzen)</td></tr>
       <tr><td>Rechtsklick auf eigene Insel</td><td>gewähltes Schiff fährt zum nächsten Hafen oder zur nächsten Anlegestelle</td></tr>
       <tr><td>Q / E, Ziffern</td><td>Baukategorie wechseln, Gebäude wählen</td></tr>
       <tr><td>R</td><td>Gebäude oder Bauplan drehen</td></tr>

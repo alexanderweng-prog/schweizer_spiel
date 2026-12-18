@@ -11,6 +11,7 @@ const option = (value, label, selected = false) => `<option value="${value}"${se
 const placeName = (game, id) => (id ? game.world.territories.find((t) => t.id === id).name : (game.world.maps || [])[0]?.name || 'Meer');
 
 function statusText(game, transport, dock) {
+  if (transport.supplying) return dock ? 'Liegt zur Versorgung im Hafen (Reparatur, Kohle)' : 'Fährt zur Versorgung in den nächsten Hafen';
   if (transport.voyage) return `Reist nach ${placeName(game, transport.voyage.to)}, noch ${Math.ceil(transport.voyage.left)} s`;
   if (isMoving(transport)) return 'Unterwegs';
   if (dock?.trader) return `Liegt beim ${dock.territory.trader.name} (${dock.territory.name})`;
@@ -103,6 +104,29 @@ function voyageSection(game, transport) {
   return '';
 }
 
+// Befehle: Selbstversorgung (alle Schiffe), Begleitschutz und Patrouille (Schiffe mit Kanonen).
+function ordersSection(game, transport, type, ui) {
+  if (transport.away || transport.voyage) return '';
+  const lines = [
+    `<button data-action="autoSupply" class="${transport.autoSupply ? 'active' : ''}">Selbstversorgung: ${transport.autoSupply ? 'an' : 'aus'}</button>` +
+      ' <small>fährt bei Schaden oder Kohlemangel selbst in den nächsten Hafen und danach weiter</small>',
+  ];
+  if (type.weapon) {
+    const escorted = transport.escortId != null && game.transports.find((t) => t.id === transport.escortId);
+    if (escorted) lines.push(`Begleitet <b>${esc(escorted.name)}</b> <button class="small" data-action="escort-stop">beenden</button>`);
+    const picking = ui?.patrolShipId === transport.id;
+    const points = transport.patrol?.points.length || 0;
+    lines.push(
+      (transport.patrol ? `Patrouille über ${points} Punkte ` : '') +
+        `<button class="small" data-action="patrol-pick">${picking ? 'Fertig' : transport.patrol ? 'Punkte hinzufügen' : 'Patrouille festlegen'}</button>` +
+        (transport.patrol ? ' <button class="small" data-action="patrol-stop">Patrouille beenden</button>' : '') +
+        (picking ? '<br><small>Rechtsklick aufs Meer setzt den nächsten Punkt.</small>' : ''),
+    );
+    lines.push('<small>Rechtsklick auf ein eigenes Schiff: Begleitschutz · auf ein Piratenschiff: angreifen</small>');
+  }
+  return `<div class="orders">${lines.map((l) => `<div>${l}</div>`).join('')}</div>`;
+}
+
 // Rumpf, Kanonen und Verfolgung.
 function combatText(game, transport, type) {
   const hull = Math.ceil(transport.hull ?? type.hull);
@@ -128,7 +152,7 @@ function fuelText(game, transport, type) {
   return `<p>${good} reicht für ${Math.floor(seconds / 60)} min ${Math.round(seconds % 60)} s Fahrt (1 ${good} je ${type.fuel.secondsPerUnit} s).</p>`;
 }
 
-export function shipInfo(game, transport, goods) {
+export function shipInfo(game, transport, goods, ui = null) {
   const type = game.data.transportById[transport.type];
   const dock = dockedAt(game, transport);
   const cargo = Object.entries(transport.cargo)
@@ -142,6 +166,7 @@ export function shipInfo(game, transport, goods) {
     combatText(game, transport, type) +
     `<p>Ladung ${cargoTotal(transport)}/${type.capacity}${cargo ? `: ${cargo}` : ''}</p>` +
     fuelText(game, transport, type) +
+    ordersSection(game, transport, type, ui) +
     voyageSection(game, transport) +
     (dock ? tradeTable(game, transport, dock, goods) : transport.voyage ? '' : settleSection(game, transport)) +
     routeSection(game, transport) +

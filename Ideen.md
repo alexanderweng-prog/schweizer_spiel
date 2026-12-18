@@ -32,6 +32,10 @@ Am Anfang ist die Versorgung (v. a. Schnaps) hinderlich, später läuft die Wirt
 Mögliche Wege: Verbrauch oder Unterhalt steigen mit Einwohnerzahl oder Zeitalter; eine eigene Einstellung «wird mit der Zeit schwerer»;
 Konkurrenten oder Ereignisse, die mit dem Wachstum zunehmen. Noch offen, welcher Weg gewünscht ist.
 
+## Reparatur nur in einer Werft (Idee des Nutzers, später)
+
+Schiffe werden heute in jedem eigenen Hafen und an jeder Anlegestelle repariert. Später könnte die Reparatur eine Werft (oder ein eigenes Trockendock) brauchen. Nicht entschieden.
+
 ## Konkurrenten
 
 Nicht im Etappenplan. Grundlage vorhanden: Gebiete haben einen Besitzer (`owner`, z. B. Händlerinsel).
@@ -122,7 +126,9 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 
 ## Bekannte Schwächen
 
-- Kriegsschiffe können eine Route nicht begleiten; Schutz nur durch Hinschicken oder Verfolgen.
+- ~~Kriegsschiffe können eine Route nicht begleiten.~~ (behoben: Begleitschutz für ein Schiff, Patrouille)
+- Begleitschutz sucht jede Sekunde einen neuen Weg zum begleiteten Schiff; bei vielen Begleitschiffen auf grossen Karten kann das bremsen.
+- Mit gewähltem Kriegsschiff wird ein Rechtsklick nahe einem eigenen Schiff zum Begleitbefehl statt zum Fahrbefehl.
 - Piraten greifen keine Inseln an (bewusst, Wunsch Nutzer «erst einmal»); Küstenverteidigung fehlt deshalb noch.
 - Meldungen überschreiben sich gegenseitig (nur die letzte ist sichtbar); bei Piraten werden Meldungen desselben Augenblicks zusammengefasst, sonst nicht.
 - Konkurrent mit Inseln (Schritt 2 nach den Piraten, Wunsch Nutzer) ist noch nicht gebaut; Fragen siehe «Konkurrenten».

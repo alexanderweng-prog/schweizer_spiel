@@ -22,6 +22,7 @@ import { lockedText, startResearch } from './core/progress.js';
 import { defenseRadius, setDifficulty } from './core/events.js';
 import { isExplored, isVisible } from './core/fog.js';
 import { chasePirate } from './core/combat.js';
+import { addPatrolPoint, clearOrders, setAutoSupply, setEscort, stopPatrol } from './core/fleet.js';
 import { createHelpPanel, difficultyText } from './ui/helpPanel.js';
 import { atMapEdge, isAway, startVoyage } from './core/voyage.js';
 import { chosenGoods } from './ui/statsPanel.js';
@@ -328,6 +329,21 @@ function onRightClick(tile) {
     showMessage(`${t.name} fährt nicht mehr auf ${routeById(game, t.routeId).name}`);
     assignTransport(game, t, null);
   }
+  // Patrouillenpunkte setzen (Modus aus dem Schiffsfenster)
+  if (ui.patrolShipId === t.id) {
+    const added = addPatrolPoint(game, t, tile);
+    showMessage(added.ok ? `${t.name}: Patrouillenpunkt ${added.count} gesetzt` : added.reason);
+    dirty = true;
+    return;
+  }
+  // Kriegsschiff: Rechtsklick auf ein eigenes Schiff gibt Begleitschutz.
+  const own = data.transportById[t.type].weapon && transportAt(tile);
+  if (own && own !== t) {
+    const escort = setEscort(game, t, own);
+    showMessage(escort.ok ? `${t.name} begleitet ${own.name}` : escort.reason);
+    dirty = true;
+    return;
+  }
   // Kriegsschiff: Rechtsklick auf ein Piratenschiff verfolgt es.
   const pirate = data.transportById[t.type].weapon && pirateAt(tile);
   if (pirate) {
@@ -336,7 +352,7 @@ function onRightClick(tile) {
     dirty = true;
     return;
   }
-  t.chaseId = null;
+  clearOrders(t);
   const territory = game.tileAt(tile.x, tile.y)?.territory;
   const target = (territory && canDockAt(game, territory.id) && dockSpot(game, territory.id, 'ship', t)) || tile;
   const result = sendTransport(game, t, target.x, target.y);
@@ -346,6 +362,10 @@ function onRightClick(tile) {
 
 function cancel() {
   ui.area = null;
+  if (ui.patrolShipId != null) {
+    ui.patrolShipId = null;
+    return;
+  }
   if (ui.tool === 'blueprint') ui.tool = 'copy';
   else if (ui.tool) ui.tool = null;
   else ui.selected = ui.selectedTransport = null;
@@ -423,6 +443,17 @@ function shipAction(t, action, button) {
     Object.assign(ui, { showWorld: true, worldShipId: t.id });
   } else if (action === 'voyage-home') {
     result = voyage(t, null);
+  } else if (action === 'autoSupply') {
+    setAutoSupply(t, !t.autoSupply);
+    showMessage(`${t.name}: Selbstversorgung ${t.autoSupply ? 'an' : 'aus'}`);
+  } else if (action === 'escort-stop') {
+    t.escortId = null;
+  } else if (action === 'patrol-pick') {
+    ui.patrolShipId = ui.patrolShipId === t.id ? null : t.id;
+    if (ui.patrolShipId) showMessage('Rechtsklick aufs Meer setzt Patrouillenpunkte. «Fertig» oder Esc beendet.');
+  } else if (action === 'patrol-stop') {
+    stopPatrol(t);
+    ui.patrolShipId = null;
   } else if (action === 'open-routes') {
     ui.showRoutes = true;
     ui.editRouteId = t.routeId ?? ui.editRouteId;
@@ -750,6 +781,8 @@ function frame(now) {
 
 // Meldung zu Piraten und Seegefechten.
 function navalText({ kind, transport, pirate, goods }) {
+  if (kind === 'supplying') return `${transport.name} fährt zur Versorgung in den Hafen`;
+  if (kind === 'supplied') return `${transport.name} ist versorgt und fährt weiter`;
   if (kind === 'sighted') return `${pirate.name} gesichtet (von ${transport.name})! Kriegsschiffe schützen, im Hafen sind Schiffe sicher.`;
   if (kind === 'left') return `${pirate.name} ist abgezogen`;
   if (kind === 'attacked') return `${transport.name} wird von Piraten angegriffen!`;

@@ -264,6 +264,33 @@ export function createMapRenderer(canvas, data) {
         ctx.stroke();
         ctx.setLineDash([]);
       }
+      // Gewähltes Schiff: Patrouille als gestrichelter Rundkurs, Begleitschutz als Linie zum begleiteten Schiff
+      if (selected?.patrol) {
+        const pts = selected.patrol.points;
+        ctx.strokeStyle = 'rgba(255, 209, 102, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        pts.forEach((p, i) => (i ? ctx.lineTo(sx(p.x + 0.5), sy(p.y + 0.5)) : ctx.moveTo(sx(p.x + 0.5), sy(p.y + 0.5))));
+        if (pts.length > 2) ctx.closePath();
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#ffd166';
+        for (const p of pts) {
+          ctx.beginPath();
+          ctx.arc(sx(p.x + 0.5), sy(p.y + 0.5), 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      const escorted = selected?.escortId != null && game.transports.find((t) => t.id === selected.escortId);
+      if (escorted) {
+        ctx.strokeStyle = 'rgba(120, 200, 255, 0.9)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sx(selected.x), sy(selected.y));
+        ctx.lineTo(sx(escorted.x), sy(escorted.y));
+        ctx.stroke();
+      }
       // Treibgut versenkter Schiffe: kleine Kisten
       for (const f of game.flotsam) {
         if (!isExplored(game, f.x, f.y)) continue;

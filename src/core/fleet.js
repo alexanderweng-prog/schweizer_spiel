@@ -106,8 +106,10 @@ function follow(game, t) {
   }
   if (isAway(target)) return; // wartet, bis das begleitete Schiff zurück ist
   const distance = Math.hypot(target.x - t.x, target.y - t.y);
-  if (distance > rules(game).escortDistance) sendTransport(game, t, Math.floor(target.x), Math.floor(target.y));
-  else if (!isMoving(target)) t.path = [];
+  if (distance > rules(game).escortDistance) {
+    // Nur bis kurz vor das begleitete Schiff fahren, nicht darauf.
+    if (sendTransport(game, t, Math.floor(target.x), Math.floor(target.y)).ok && t.path.length > 2) t.path.length -= 2;
+  } else if (!isMoving(target)) t.path = [];
 }
 
 function patrol(game, t) {
