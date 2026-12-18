@@ -56,3 +56,12 @@ test('falsche Version oder unbekanntes Gebäude ergeben einen verständlichen Fe
   save.buildings[0].type = 'gibtsnicht';
   assert.throws(() => deserialize(save, data, world), /Unbekanntes Gebäude/);
 });
+
+test('neue Gebäude einer schon erforschten Forschung sind nach dem Laden frei', () => {
+  const { game, world } = playedGame();
+  game.researched.push('bricks');
+  game.unlocked.push('clay_pit', 'brickworks'); // Spielstand von vor der Kirche
+  const loaded = roundTrip(game, world);
+  assert.ok(loaded.unlocked.includes('church'));
+  assert.ok(!loaded.unlocked.includes('tavern'), 'Brauwesen ist noch nicht erforscht');
+});

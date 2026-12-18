@@ -65,6 +65,10 @@ export function deserialize(save, data, world = null) {
   game.events = structuredClone(save.events);
   game.researchPoints = save.researchPoints;
   game.researched = [...save.researched];
+  // Neue Gebäude zu einer schon erforschten Forschung (spätere Spielversion) gleich freischalten.
+  for (const type of data.buildings) {
+    if (type.unlock?.research && game.researched.includes(type.unlock.research) && !game.unlocked.includes(type.id)) game.unlocked.push(type.id);
+  }
   game.available = [...save.available];
   game.discovered = [...save.discovered];
   fogFromString(game, save.fog);

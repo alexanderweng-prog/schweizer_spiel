@@ -241,6 +241,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
 ### Wohlbefinden
 - Erst zwei Einrichtungen (Kirche, Gaststätte). Im Mittelalter gibt es nur die Kirche, die Gaststätte braucht Bier (Bürger).
+- ~~Bestehende Spielstände: Kirche und Gaststätte liessen sich nicht bauen, obwohl die Forschung schon erforscht war~~ (behoben: beim Laden werden Gebäude erforschter Forschungen freigeschaltet)
 - Bestehende Spielstände: Liegen Betriebe nahe an Wohnhäusern, sinken die Steuern sofort nach dem Laden. Es gibt keinen Übergang.
 - Mengen (5 % je Punkt, Grenzen, Auszug ab −6, Reichweiten) sind Platzhalter und nicht im Probespiel geprüft.
 - Das Wohlbefinden wird jeden Schritt für alle Häuser neu berechnet. Bei sehr grossen Städten kann das bremsen (nicht gemessen).
