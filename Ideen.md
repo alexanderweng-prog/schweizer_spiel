@@ -95,7 +95,9 @@ Freischaltung mit der jeweiligen Stufe (wie beim Fähranleger) oder per Forschun
 - Busse: Bushaltestellen und ein zentraler Busbahnhof, von dem die Busse losfahren. Busse fahren auf den Strassen (Wegen) entlang einer Buslinie. Busstrecke zählt ein Drittel des Fusswegs (Faktor 1/3).
 - Entschieden (18.12.2026): Der Fussweg wird über Wege gemessen, nicht als Luftlinie, damit sich ein durchdachtes Wegenetz lohnt. Bahn und Bus verkürzen die Entfernung für alle Einrichtungen mit Reichweite (Kirche, Gaststätte, Zoo usw.), für Anwohner und Touristen gleich. Eine Buslinie steigert so schon die Wirkung einzelner Gebäude.
 - Technisch: Die Reichweite wird dann nicht mehr als Kreis gemessen, sondern als kürzester Weg über Fusswege, Bus und Bahn (Wegsuche mit Kosten je Strecke: Weg 1, Bus 1/3, Bahn 1/10). Das ist rechenaufwendiger; nur neu berechnen, wenn sich Gebäude oder Netze ändern.
-- Offen: Wie zählt der Weg von der Haustür zum nächsten Weg (Häuser stehen am Weg)? Was gilt für Störungen durch Industrie: weiter als Kreis (Lärm, Rauch breiten sich durch die Luft aus) oder auch über Wege? Fahren Personen- und Brennstoffzüge auf derselben Strecke (dann sind Kreuzungen und Wartezeiten nötig)? Brauchen Touristen Waren (wie die Bedürfnisse der Bewohner) oder nur Attraktionen? Kommen die Touristen mit Schiffen (sichtbar) oder einfach als Zahl am Tourismushafen?
+- Entschieden (18.12.2026): Störungen durch Industrie wirken weiter als Kreis durch die Luft, nicht über Wege.
+- Eine gute ÖV-Anbindung (Bushaltestelle oder Bahnhof in der Nähe) hebt das Wohlbefinden schon für sich ein wenig (kleiner Wert, z. B. +1).
+- Offen: Wie zählt der Weg von der Haustür zum nächsten Weg (Häuser stehen am Weg)? Fahren Personen- und Brennstoffzüge auf derselben Strecke (dann sind Kreuzungen und Wartezeiten nötig)? Brauchen Touristen Waren (wie die Bedürfnisse der Bewohner) oder nur Attraktionen? Kommen die Touristen mit Schiffen (sichtbar) oder einfach als Zahl am Tourismushafen?
 - Touristen (Wunsch Nutzer, 18.12.2026):
   - Brauchen einen eigenen Tourismushafen oder eine Tourismus-Anlegestelle, sonst kommen keine.
   - Grundkontingent: Ein Teil der Touristen wohnt bei den normalen Bewohnern, etwa 5 % der Einwohnerzahl (Platzhalter; z. B. 1500 Einwohner → 75 Touristen). Die Begründung muss das Spiel nicht zeigen.
@@ -104,9 +106,15 @@ Freischaltung mit der jeweiligen Stufe (wie beim Fähranleger) oder per Forschun
   - Geld: pauschal je Tourist (z. B. N Münzen pro Tourist und Minute, Wert noch offen), nicht je Besuch.
 - Hinweis: Der Entscheid «Züge nur für Brennstoffe» gilt für den Güterverkehr. Personenzüge für den ÖV kommen als eigene Zugart dazu.
 
+**Später: Flughäfen (Wunsch Nutzer, 18.12.2026, Ideenspeicher)**
+- Flughäfen in einem späten Zeitalter, verbunden mit Bürokomplexen und einem «höheren Wirtschaftsbereich» (Dienstleistungen).
+- Bringen Touristen (mit einpreisen) und können Fracht verschicken.
+- Noch nicht planen; erst nach ÖV und Tourismus.
+
 **Radius mit positiver und negativer Wirkung**
 - Jede Einrichtung wirkt in einem Radius (wie `defenseRadius` bei Feuerwache und Jäger). Dadurch zählt die Stadtplanung.
 - Industrie wirkt in ihrem Radius negativ auf Wohnhäuser (Lärm, Rauch, Gestank).
+- Klarstellung Nutzer (18.12.2026): Auch Tierhaltung wie die Schweinezucht stört. Ackerbau und übrige Landwirtschaft stören nicht.
 - Die Stärke hängt vom Zeitalter ab. Früher stört ein Schwerindustriebetrieb die Leute wenig, in späteren Zeitaltern immer mehr. Dafür eine Wirkung je Zeitalter in den Daten, z. B. `nuisance: { radius, byEra: { … } }`.
 - Folgen von schlechtem Wohlbefinden: siehe Entscheid unten.
 
