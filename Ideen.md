@@ -78,10 +78,10 @@ Noch nicht programmieren. Erst gemeinsam besprechen. Die Grundlagen sollten aber
 - Folgen von schlechtem Wohlbefinden: siehe Entscheid unten.
 
 **Entschieden (18.12.2026):** Wohlbefinden ist ein eigener Wert je Wohnhaus, wie bei Anno 1800. Es wird nicht als zusätzliches Bedürfnis je Stufe gezählt. Der Wert entsteht aus den Einrichtungen in Reichweite (positiv) und der Industrie in Reichweite (negativ, je Zeitalter).
-Folgen: Ein schlechter Wert senkt die Steuern des Hauses. Ist der Wert sehr schlecht, ziehen Bewohner aus.
+Folgen: Ein schlechter Wert senkt die Steuern des Hauses. Ist der Wert sehr schlecht, ziehen Bewohner aus. Ein guter Wert gibt einen Steuerbonus über den Normalwert.
 
 **Offene Fragen**
-- Schwellen und Stärke der Folgen (wie viel weniger Steuern, ab welchem Wert ziehen Leute aus, wie viele). Hebt ein guter Wert die Steuern auch über den Normalwert?
+- Schwellen und Stärke der Folgen (wie viel weniger Steuern, ab welchem Wert ziehen Leute aus, wie viele).
 - Welche Einrichtungen gehören zu welchem Zeitalter oder welcher Stufe? Die Zeitalter nach der Industrialisierung sind im Konzept noch nicht festgelegt (Spielkonzept Abschnitt 11 und 13).
 - Wo im Etappenplan? Vermutlich nach Etappe 7, mit den späteren Zeitaltern.
 - Historische Zuordnung (wann gab es Kanalisation, Elektrifizierung, Kläranlagen) nicht aus dem Gedächtnis festlegen, sondern Quellen des Nutzers abwarten.
