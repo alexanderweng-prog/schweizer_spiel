@@ -111,6 +111,11 @@ Freischaltung mit der jeweiligen Stufe (wie beim Fähranleger) oder per Forschun
 - Bringen Touristen (mit einpreisen) und können Fracht verschicken.
 - Noch nicht planen; erst nach ÖV und Tourismus.
 
+**Polizei und Sicherheit (Wunsch Nutzer, 18.12.2026, Planung)**
+- Polizei (Wache) wirkt positiv auf das Wohlbefinden in ihrer Reichweite (Sicherheitsempfinden).
+- Fehlt Polizei, kommt es zu Ausschreitungen und Randale: ein neues Ereignis, das ähnlich wie der Brand wirkt (Gebäude beschädigt oder stillgelegt). Eine Wache in Reichweite verhindert oder beendet es, so wie die Feuerwache beim Brand.
+- Offen: Was richtet Randale an (Betrieb steht eine Zeit, Gebäude zerstört, Waren gestohlen)? Steigt das Risiko mit schlechtem Wohlbefinden, Einwohnerzahl oder Bordell? Ab welcher Stufe (Plan: Wache bei den Arbeitern)?
+
 **Radius mit positiver und negativer Wirkung**
 - Jede Einrichtung wirkt in einem Radius (wie `defenseRadius` bei Feuerwache und Jäger). Dadurch zählt die Stadtplanung.
 - Industrie wirkt in ihrem Radius negativ auf Wohnhäuser (Lärm, Rauch, Gestank).
