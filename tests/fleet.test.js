@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { startGame } from '../src/core/game.js';
+import { simulate } from '../src/core/economy.js';
+import { addTransport, isMoving } from '../src/core/transport.js';
+import { addPatrolPoint, fuelSeconds, needsSupply, setAutoSupply, setEscort } from '../src/core/fleet.js';
+import { dockedAt } from '../src/core/trade.js';
+import { loadData } from './helpers.js';
+import { makeArchipelago } from './testMap.js';
+
+const data = loadData();
+const run = (game, seconds) => {
+  for (let t = 0; t < seconds; t += 0.5) simulate(game, 0.5);
+};
+
+test('Kriegsschiff braucht Kohle; im eigenen Hafen tankt es aus dem Inselvorrat bis zum Tank', () => {
+  const game = startGame(makeArchipelago(), data);
+  const type = data.transportById.warship;
+  assert.ok(type.fuel, 'Kriegsschiff hat Brennstoffbedarf');
+  const harborBoat = game.transports[0];
+  const warship = addTransport(game, 'warship', Math.floor(harborBoat.x), Math.floor(harborBoat.y));
+  assert.ok(dockedAt(game, warship)?.building, 'liegt am Hafen');
+  game.stock.test.coal = 50;
+  run(game, 1);
+  assert.equal(warship.cargo.coal, type.fuel.tank);
+  assert.equal(game.stock.test.coal, 50 - type.fuel.tank);
+  assert.equal(fuelSeconds(game, warship), type.fuel.tank * type.fuel.secondsPerUnit);
+});
+
+test('Mindestbestand gilt auch beim Auftanken', () => {
+  const game = startGame(makeArchipelago(), data);
+  const boat = game.transports[0];
+  game.reserves.test = { coal: 46 };
+  game.stock.test.coal = 50;
+  const warship = addTransport(game, 'warship', Math.floor(boat.x), Math.floor(boat.y));
+  run(game, 1);
+  assert.equal(warship.cargo.coal, 4);
+});
+
+test('Begleitschutz: das Kriegsschiff folgt dem begleiteten Schiff', () => {
+  const game = startGame(makeArchipelago(), data);
+  const merchant = addTransport(game, 'merchant_ship', 10, 0);
+  const warship = addTransport(game, 'warship', 16, 0);
+  warship.cargo.coal = 10;
+  assert.equal(setEscort(game, merchant, warship).ok, false, 'Handelsschiff kann nicht begleiten');
+  assert.ok(setEscort(game, warship, merchant).ok);
+  merchant.path = [];
+  run(game, 4);
+  assert.ok(Math.hypot(warship.x - merchant.x, warship.y - merchant.y) <= data.rules.supply.escortDistance + 0.5);
+  // Begleitetes Schiff weg: Befehl erlischt
+  game.transports.splice(game.transports.indexOf(merchant), 1);
+  run(game, 2);
+  assert.equal(warship.escortId, null);
+});
+
+test('Patrouille: das Kriegsschiff fährt die Punkte immer wieder ab', () => {
+  const game = startGame(makeArchipelago(), data);
+  const warship = addTransport(game, 'warship', 12, 0);
+  warship.cargo.coal = 10;
+  const result = addPatrolPoint(game, warship, { x: 20, y: 0 });
+  assert.ok(result.ok);
+  assert.equal(result.count, 2);
+  const seen = new Set();
+  for (let t = 0; t < 30; t += 0.5) {
+    simulate(game, 0.5);
+    seen.add(Math.floor(warship.x));
+  }
+  assert.ok(seen.has(20) && seen.has(12), 'beide Enden erreicht');
+});
+
+test('Selbstversorgung: beschädigt fährt das Schiff zum Hafen, wird repariert und fährt weiter', () => {
+  const game = startGame(makeArchipelago(), data);
+  const warship = addTransport(game, 'warship', 20, 0);
+  warship.cargo.coal = 10;
+  warship.hull = 30;
+  addPatrolPoint(game, warship, { x: 28, y: 0 });
+  assert.ok(needsSupply(game, warship));
+  run(game, 2);
+  assert.ok(!warship.supplying, 'ohne Schalter keine Rückkehr');
+  setAutoSupply(warship, true);
+  run(game, 2);
+  assert.equal(warship.supplying, true);
+  run(game, 120);
+  assert.equal(warship.supplying, false, 'versorgt');
+  assert.equal(warship.hull, undefined, 'ganz repariert');
+  assert.ok(warship.patrol, 'Patrouille bleibt');
+  run(game, 10);
+  assert.ok(isMoving(warship), 'fährt wieder Patrouille');
+});
+
+test('Selbstversorgung bei Kohlemangel: tankt im Hafen nach', () => {
+  const game = startGame(makeArchipelago(), data);
+  game.stock.test.coal = 30;
+  const warship = addTransport(game, 'warship', 20, 0);
+  setAutoSupply(warship, true);
+  run(game, 90);
+  assert.equal(warship.cargo.coal, data.transportById.warship.fuel.tank);
+  assert.equal(warship.supplying, false);
+});

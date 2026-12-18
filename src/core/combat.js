@@ -35,13 +35,14 @@ function dropFlotsam(game, ship) {
 export function chasePirate(game, transport, pirate) {
   if (!typeOf(game, transport).weapon) return { ok: false, reason: `${transport.name} hat keine Kanonen` };
   transport.chaseId = pirate.id;
+  transport.supplying = false;
   transport.routeId = null;
   return sendTransport(game, transport, Math.floor(pirate.x), Math.floor(pirate.y));
 }
 
 function updateChases(game) {
   for (const t of game.transports) {
-    if (t.chaseId == null) continue;
+    if (t.chaseId == null || t.supplying) continue;
     const pirate = game.pirates.find((p) => p.id === t.chaseId);
     if (!pirate) {
       t.chaseId = null;

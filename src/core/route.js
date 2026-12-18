@@ -62,6 +62,7 @@ export function renameRoute(route, name) {
 export function assignTransport(game, transport, routeId) {
   if (routeId !== null && !routeById(game, routeId)) return { ok: false, reason: 'Unbekannte Route' };
   transport.routeId = routeId;
+  if (routeId !== null) Object.assign(transport, { escortId: null, patrol: null, chaseId: null }); // Route ersetzt andere Befehle
   transport.routeIndex = 0;
   return { ok: true };
 }
@@ -130,7 +131,7 @@ function travel(game, transport, target) {
 export function updateRoutes(game) {
   for (const transport of game.transports) {
     const route = transport.routeId != null && routeById(game, transport.routeId);
-    if (!route?.active || isMoving(transport)) continue;
+    if (!route?.active || isMoving(transport) || transport.supplying) continue;
     transport.routeIndex %= route.stops.length;
     const stop = route.stops[transport.routeIndex];
     if (dockedAt(game, transport)?.territory.id === stop.territoryId) {

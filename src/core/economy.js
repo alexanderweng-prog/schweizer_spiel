@@ -8,6 +8,7 @@ import { updateRoutes } from './route.js';
 import { updateShipyards } from './shipyard.js';
 import { updatePirates } from './pirates.js';
 import { updateCombat } from './combat.js';
+import { updateFleet } from './fleet.js';
 import { productionFactor, updateEvents } from './events.js';
 import { workforceFactor, workforceOf } from './workforce.js';
 import { logisticsOn, outputCapacity, updateCarts, updateSites } from './logistics.js';
@@ -103,13 +104,14 @@ export function simulate(game, dt) {
   updateHouses(game, dt);
   const built = updateShipyards(game, dt);
   updateRoutes(game);
+  const fleet = updateFleet(game);
   const arrived = [];
   const discovered = [...updateTransports(game, dt), ...updateVoyages(game, dt, arrived)];
   for (const territory of [...discovered]) {
     const valley = territory.gate && openGate(game, territory);
     if (valley) discovered.push(valley);
   }
-  const naval = [...updatePirates(game, dt), ...updateCombat(game, dt)];
+  const naval = [...fleet, ...updatePirates(game, dt), ...updateCombat(game, dt)];
   const events = updateEvents(game);
   recordTrend(game);
   recordStats(game);

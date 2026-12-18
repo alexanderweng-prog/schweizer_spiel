@@ -41,5 +41,10 @@
     "flotsamSeconds": 300,
     "pickupRange": 1.5,
     "alertInterval": 20
+  },
+  "supply": {
+    "lowHullShare": 0.5,
+    "lowFuelSeconds": 30,
+    "escortDistance": 2.5
   }
 }
