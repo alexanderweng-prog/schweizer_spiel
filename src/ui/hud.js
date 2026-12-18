@@ -1,5 +1,5 @@
 // Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
-import { cartsOf, levelName, levelStatus, storageCapacity, storageOf, territoryBlock } from '../core/game.js';
+import { cartsOf, immediateCost, levelName, levelStatus, storageCapacity, storageOf, territoryBlock } from '../core/game.js';
 import { previousTier, upgradeStatus } from '../core/population.js';
 import { trendOf } from '../core/trend.js';
 import { isUnlocked, lockedText, unlockEra } from '../core/progress.js';
@@ -505,7 +505,13 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
           : blocked || [(tool.size || [1, 1]).join('×'), tool.workers && workersText(data, tool), formatCost(data, tool.cost)].filter(Boolean).join(' · ');
       }
       button.classList.toggle('active', ui.tool === button.dataset.tool);
-      button.classList.toggle('unaffordable', !!tool && Object.entries(tool.cost).some(([id, n]) => (id === 'coins' ? game.coins : stock[id]) < n));
+      // Grau: das sofort Fällige fehlt (Münzen). Gestrichelt: Material fehlt, die Baustelle wartet dann auf Lieferung.
+      const lacks = (cost) => Object.entries(cost).some(([id, n]) => n > 0 && (id === 'coins' ? game.coins : stock[id] || 0) < n);
+      const now = !!tool && lacks(immediateCost(game, tool, territoryId));
+      const later = !!tool && !now && lacks(tool.cost);
+      button.classList.toggle('unaffordable', now);
+      button.classList.toggle('waits', later);
+      if (tool) button.title = formatCost(data, tool.cost) + (later ? ' · Material fehlt: Die Baustelle lässt sich setzen und wartet auf Lieferung' : '');
     }
     for (const button of el('speed').children) {
       button.classList.toggle('active', Number(button.dataset.speed) === (ui.paused ? 0 : ui.speed));

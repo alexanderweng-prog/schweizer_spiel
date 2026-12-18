@@ -210,7 +210,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Karren behindern sich nicht, es gibt keine Staus und keine Ausweichstellen.
 - Wohnhäuser, Schiffe, Werft und Hausaufstieg nehmen direkt aus dem Vorrat, ohne Karren (so entschieden).
 - Die Produktion ist durch die Fahrten langsamer geworden. Mengen, Karrenzahl, Tempo (2,5 Kacheln/s), Ladung (4), Ausgangslager (6) und Bauzeiten sind Platzhalter, nicht durchgespielt.
-- Die Bauleiste markiert Gebäude weiter als «zu teuer», wenn Material im Vorrat fehlt, obwohl die Baustelle trotzdem gesetzt werden kann.
+- ~~Die Bauleiste markiert Gebäude weiter als «zu teuer», wenn Material im Vorrat fehlt, obwohl die Baustelle trotzdem gesetzt werden kann.~~ (behoben: blass nur bei fehlenden Münzen, orange gestrichelt bei fehlendem Material)
 - Freie Karren suchen jede Sekunde nach Arbeit. Bei sehr vielen Gebäuden ist die Rechenlast nicht gemessen.
 - ~~Bei «Abreissen» eines fertigen Gebäudes geht der Inhalt seines Ein- und Ausgangslagers verloren.~~ (behoben: geht in den Vorrat der Insel, auch über den Lagerplatz hinaus)
 
