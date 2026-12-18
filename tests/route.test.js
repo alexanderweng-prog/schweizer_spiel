@@ -96,12 +96,13 @@ test('Werft: ab 100 Einwohnern, baut ein Handelsschiff aus dem Inselvorrat', () 
   const game = startGame(makeArchipelago(), data);
   assert.match(placeBuilding(game, 'shipyard', 4, 2).reason, /braucht Forschung «Schiffbau»/);
   game.unlocked.push('shipyard');
+  game.researched.push('shipbuilding');
   Object.assign(game.stock.test, { wood: 50, boards: 40 });
   const shipyard = placeBuilding(game, 'shipyard', 4, 2).building;
   assert.ok(shipyard, 'Werft an der Küste neben dem Hafen');
   assert.ok(orderTransport(game, shipyard, 'merchant_ship').ok);
   assert.equal(orderTransport(game, shipyard, 'merchant_ship').reason, 'Die Werft baut bereits');
-  const { built } = run(game, 61);
+  const { built } = run(game, 181);
   assert.equal(built.length, 1);
   assert.equal(game.transports.length, 2);
   assert.equal(game.transports[1].type, 'merchant_ship');
@@ -111,6 +112,7 @@ test('Werft: ab 100 Einwohnern, baut ein Handelsschiff aus dem Inselvorrat', () 
 test('Werft ohne Baumaterial baut nicht', () => {
   const game = startGame(makeArchipelago(), data);
   game.unlocked.push('shipyard');
+  game.researched.push('shipbuilding');
   Object.assign(game.stock.test, { wood: 50, boards: 10 });
   const shipyard = placeBuilding(game, 'shipyard', 4, 2).building;
   assert.equal(orderTransport(game, shipyard, 'merchant_ship').reason, 'Baumaterial fehlt');
@@ -119,12 +121,13 @@ test('Werft ohne Baumaterial baut nicht', () => {
 test('Stillgelegte Werft baut nicht weiter', () => {
   const game = startGame(makeArchipelago(), data);
   game.unlocked.push('shipyard');
+  game.researched.push('shipbuilding');
   Object.assign(game.stock.test, { wood: 50, boards: 40 });
   const shipyard = placeBuilding(game, 'shipyard', 4, 2).building;
   orderTransport(game, shipyard, 'merchant_ship');
-  run(game, 30);
+  run(game, 90);
   assert.ok(setPaused(game, shipyard, true).ok);
-  const { built } = run(game, 60);
+  const { built } = run(game, 180);
   assert.equal(built.length, 0);
   assert.ok(Math.abs(shipyard.order.progress - 0.5) < 0.01);
 });
@@ -133,10 +136,11 @@ test('Schiffe haben Namen; ein neues Schiff bekommt den nächsten freien', () =>
   const game = startGame(makeArchipelago(), data);
   assert.equal(game.transports[0].name, data.shipNames[0]);
   game.unlocked.push('shipyard');
+  game.researched.push('shipbuilding');
   Object.assign(game.stock.test, { wood: 50, boards: 40 });
   const shipyard = placeBuilding(game, 'shipyard', 4, 2).building;
   orderTransport(game, shipyard, 'merchant_ship');
-  run(game, 61);
+  run(game, 181);
   assert.equal(game.transports[1].name, data.shipNames[1]);
 });
 
@@ -144,6 +148,7 @@ test('Zwei Schiffe auf einer Route; Route löschen gibt die Schiffe frei', () =>
   const { game, boat } = settledArchipelago();
   game.stock.test.wood = 50;
   game.unlocked.push('shipyard');
+  game.researched.push('shipbuilding');
   Object.assign(game.stock.test, { boards: 40 });
   game.coins = 5000;
   const placed = placeBuilding(game, 'shipyard', 4, 2);
@@ -151,7 +156,7 @@ test('Zwei Schiffe auf einer Route; Route löschen gibt die Schiffe frei', () =>
   const shipyard = placed.building;
   const ordered = orderTransport(game, shipyard, 'merchant_ship');
   assert.ok(ordered.ok, ordered.reason);
-  run(game, 61);
+  run(game, 181);
   const ship = game.transports[1];
   const route = woodRoute(game, boat);
   assignTransport(game, ship, route.id);
@@ -215,4 +220,19 @@ test('Routen bieten nur bekannte Waren an', () => {
   addStop(game, route, 'test');
   setOrder(route, 0, 'glasses', { load: 5 });
   assert.ok(ids().includes('glasses'), 'Waren aus bestehenden Anweisungen bleiben');
+});
+
+test('Schiffsarten werden per Forschung frei; die Werft baut gesperrte nicht', () => {
+  const game = startGame(makeArchipelago(), data);
+  game.unlocked.push('shipyard');
+  Object.assign(game.stock.test, { wood: 50, boards: 60, tools: 20, steel: 20, steam_engine: 2 });
+  game.coins = 5000;
+  const shipyard = placeBuilding(game, 'shipyard', 4, 2).building;
+  assert.match(orderTransport(game, shipyard, 'small_merchant').reason, /braucht Forschung «Schiffbau»/);
+  game.researched.push('shipbuilding');
+  assert.match(orderTransport(game, shipyard, 'large_merchant').reason, /braucht Forschung «Bergbau»/);
+  assert.match(orderTransport(game, shipyard, 'steamship').reason, /braucht Forschung «Dampfkraft»/);
+  assert.ok(orderTransport(game, shipyard, 'small_merchant').ok);
+  run(game, data.transportById.small_merchant.buildTime + 1);
+  assert.equal(game.transports[1].type, 'small_merchant');
 });

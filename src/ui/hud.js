@@ -7,6 +7,7 @@ import { researchInfo } from './researchPanel.js';
 import { eventsFor } from '../core/events.js';
 import { buildTime, inputTarget, outputCapacity } from '../core/logistics.js';
 import { shipInfo } from './shipPanel.js';
+import { transportLock } from '../core/shipyard.js';
 import { routeInfo } from './routePanel.js';
 import { routeGoods } from '../core/route.js';
 import { ferryPartners, workforceOf } from '../core/workforce.js';
@@ -385,12 +386,20 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       lines.push(`<p>Unterhalt: ${String(Math.round(upkeepOf(game, b) * 10) / 10).replace(".", ",")} Münzen/min${note}</p>`);
     }
     if (type.shipyard) {
-      const ships = data.transports.filter((t) => t.buildTime);
+      // Schiffe späterer Zeitalter bleiben verborgen, gesperrte des aktuellen sind ausgegraut.
+      const eraIndex = (id) => data.eras.findIndex((e) => e.id === id);
+      const ships = data.transports.filter(
+        (t) => t.buildTime && (!t.unlock || eraIndex(data.researchById[t.unlock.research].era) <= eraIndex(game.era)),
+      );
       if (b.order) {
         lines.push(`<p>Baut ${data.transportById[b.order.type].name}: ${percent(Math.floor(b.order.progress * 100) / 100)}</p>`);
       } else {
         for (const t of ships) {
-          lines.push(`<button data-action="order" data-transport="${t.id}">${t.name} bauen (${formatCost(data, t.cost)}, ${t.buildTime} s)</button>`);
+          const lock = transportLock(game, t);
+          lines.push(
+            `<button data-action="order" data-transport="${t.id}" ${lock ? `disabled title="${lock}"` : ''}>` +
+              `${t.name} bauen (Ladung ${t.capacity}, ${formatCost(data, t.cost)}, ${t.buildTime} s)${lock ? ` – ${lock}` : ''}</button>`,
+          );
         }
       }
     }

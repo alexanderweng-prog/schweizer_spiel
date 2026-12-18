@@ -8,7 +8,7 @@ export function researchInfo(game) {
   const era = data.eraById[game.era];
   const rows = data.research.map((r) => {
     const status = researchStatus(game, r);
-    const unlocks = data.buildings.filter((b) => b.unlock?.research === r.id).map((b) => b.name);
+    const unlocks = [...data.buildings, ...data.transports].filter((b) => b.unlock?.research === r.id).map((b) => b.name);
     if (r.advanceEra) unlocks.push(`Zeitalter ${data.eraById[r.advanceEra].name}`);
     const action =
       status.state === 'done'

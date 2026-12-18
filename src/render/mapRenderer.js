@@ -266,7 +266,8 @@ export function createMapRenderer(canvas, data) {
       for (const t of game.transports) {
         if (t.away || t.voyage) continue; // ausserhalb der Karte
         const type = data.transportById[t.type];
-        const length = Math.max(10, zoom * (type.capacity > 40 ? 2 : 1.5));
+        // Grösse nach Ladung: Boot 20 → 1,4 Kacheln, grosses Handelsschiff 140 → 2,6 Kacheln
+        const length = Math.max(10, zoom * (1.2 + Math.min(1.4, type.capacity / 100)));
         const next = t.path[0];
         if (next) headings.set(t, Math.atan2(next.y + 0.5 - t.y, next.x + 0.5 - t.x));
         drawShip(ctx, type.color || '#f1e3c6', sx(t.x), sy(t.y), length, headings.get(t) || 0, !!next, t === selected);

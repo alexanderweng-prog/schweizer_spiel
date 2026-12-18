@@ -201,7 +201,7 @@ const SECTIONS = {
       Für eine neue Insel Baumaterial laden, hinfahren und im Schiffsfenster «${harbor.name} hier bauen» wählen.
       Jede Insel hat ihren eigenen Vorrat. Manche Vorkommen gibt es nur auf bestimmten Inseln
       (Gold auf der Waldinsel; Kupfer, Zink und Zement für die Ingenieure auf der Felseninsel). Der Händler (lila Feld) kauft und verkauft Waren.
-      Weitere Schiffe baut die Werft. Jedes Schiff hat einen Namen, den du im Schiffsfenster ändern kannst.</p>
+      Weitere Schiffe baut die Werft: vom kleinen Handelsschiff bis zum Dampfschiff; grössere Schiffe werden mit der Forschung frei (Tabelle im Reiter Gebäude). Jedes Schiff hat einen Namen, den du im Schiffsfenster ändern kannst.</p>
       <h4>9. Handelsrouten</h4>
       <p>Im Fenster «Handelsrouten» (U): «Neue Route», Halte hinzufügen (mindestens zwei), je Halt festlegen, welche Ware
       geladen («laden bis» Menge) oder entladen wird, Schiffe zuteilen und «Route starten». Eine Route kann mehrere Schiffe haben.
@@ -244,7 +244,7 @@ const SECTIONS = {
         const rows = data.research
           .filter((r) => r.era === era.id)
           .map((r) => {
-            const unlocks = data.buildings.filter((b) => b.unlock?.research === r.id).map((b) => b.name);
+            const unlocks = [...data.buildings, ...data.transports].filter((b) => b.unlock?.research === r.id).map((b) => b.name);
             if (r.advanceEra) unlocks.push(`Zeitalter ${data.eraById[r.advanceEra].name}`);
             const tierNeeds = data.tiers.filter((t) => t.upgrade?.research === r.id).map((t) => `Aufstieg ${t.name} → ${data.tierById[t.upgrade.to].name}`);
             const requires = r.requires.map((id) => data.researchById[id].name);
@@ -343,7 +343,8 @@ const SECTIONS = {
       .map(
         (t) =>
           `<tr><td><b>${t.name}</b></td><td>Ladung ${t.capacity} · ${String(t.speed).replace('.', ',')} Kacheln/s · Sicht ${t.sight}` +
-          `${t.cost ? ` · in der Werft: ${formatCost(data, t.cost)}, ${t.buildTime} s` : ' · Startschiff'}</td></tr>`,
+          `${t.cost ? ` · in der Werft: ${formatCost(data, t.cost)}, ${t.buildTime} s` : ' · Startschiff'}` +
+          `${t.unlock ? ` · Forschung «${data.researchById[t.unlock.research].name}»` : ''}</td></tr>`,
       )
       .join('') +
     '</table>',
