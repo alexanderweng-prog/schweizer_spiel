@@ -75,6 +75,18 @@ Noch nicht programmieren. Erst gemeinsam besprechen. Die Grundlagen sollten aber
 - Feste wie ein Markttag oder ein Zirkus heben das Wohlbefinden zeitweise.
 - Vorschlag Bordell: wie eine Gaststätte, aber mit Nebenwirkungen (Krankheit, Unruhe), damit es ein Abwägen bleibt und nicht nur ein Vorteil ist.
 
+**Plan: Einrichtungen je Stufe (vom Nutzer als Plan bestätigt, 18.12.2026; Spielaufbau, keine historische Angabe)**
+
+| Stufe | Einrichtungen |
+|---|---|
+| Bauern | Kirche (umgesetzt), Marktplatz |
+| Bürger | Gaststätte (umgesetzt), Badehaus, Friedhof |
+| Arbeiter | Bordell (mit Nebenwirkung), Wache, Hospital |
+| Handwerker | Schule, Bibliothek, Zirkus |
+| Ingenieure | Theater, Park, Gefängnis |
+
+Freischaltung mit der jeweiligen Stufe (wie beim Fähranleger) oder per Forschung; noch offen. Die Einrichtungen sind keine Pflicht für den Aufstieg, sie heben nur das Wohlbefinden. Werte, Waren und Reichweiten noch offen.
+
 **Radius mit positiver und negativer Wirkung**
 - Jede Einrichtung wirkt in einem Radius (wie `defenseRadius` bei Feuerwache und Jäger). Dadurch zählt die Stadtplanung.
 - Industrie wirkt in ihrem Radius negativ auf Wohnhäuser (Lärm, Rauch, Gestank).
@@ -88,7 +100,7 @@ Folgen: Ein schlechter Wert senkt die Steuern des Hauses. Ist der Wert sehr schl
 
 **Offene Fragen**
 - Schwellen und Stärke der Folgen (wie viel weniger Steuern, ab welchem Wert ziehen Leute aus, wie viele).
-- Welche Einrichtungen gehören zu welchem Zeitalter oder welcher Stufe? Die Zeitalter nach der Industrialisierung sind im Konzept noch nicht festgelegt (Spielkonzept Abschnitt 11 und 13).
+- Zeitalter nach der Industrialisierung: Die Zeitalter nach der Industrialisierung sind im Konzept noch nicht festgelegt (Spielkonzept Abschnitt 11 und 13).
 - Wo im Etappenplan? Vermutlich nach Etappe 7, mit den späteren Zeitaltern.
 - Historische Zuordnung (wann gab es Kanalisation, Elektrifizierung, Kläranlagen) nicht aus dem Gedächtnis festlegen, sondern Quellen des Nutzers abwarten.
 
