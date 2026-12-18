@@ -75,12 +75,13 @@ Noch nicht programmieren. Erst gemeinsam besprechen. Die Grundlagen sollten aber
 - Jede Einrichtung wirkt in einem Radius (wie `defenseRadius` bei Feuerwache und Jäger). Dadurch zählt die Stadtplanung.
 - Industrie wirkt in ihrem Radius negativ auf Wohnhäuser (Lärm, Rauch, Gestank).
 - Die Stärke hängt vom Zeitalter ab. Früher stört ein Schwerindustriebetrieb die Leute wenig, in späteren Zeitaltern immer mehr. Dafür eine Wirkung je Zeitalter in den Daten, z. B. `nuisance: { radius, byEra: { … } }`.
-- Folgen von schlechtem Wohlbefinden: z. B. weniger Steuern, Unruhe, keine Aufstiege oder Auszug. Noch offen.
+- Folgen von schlechtem Wohlbefinden: siehe Entscheid unten.
 
 **Entschieden (18.12.2026):** Wohlbefinden ist ein eigener Wert je Wohnhaus, wie bei Anno 1800. Es wird nicht als zusätzliches Bedürfnis je Stufe gezählt. Der Wert entsteht aus den Einrichtungen in Reichweite (positiv) und der Industrie in Reichweite (negativ, je Zeitalter).
+Folgen: Ein schlechter Wert senkt die Steuern des Hauses. Ist der Wert sehr schlecht, ziehen Bewohner aus.
 
 **Offene Fragen**
-- Folgen des Werts: Steuern, Aufstieg, Unruhe, Auszug? Ab welcher Schwelle?
+- Schwellen und Stärke der Folgen (wie viel weniger Steuern, ab welchem Wert ziehen Leute aus, wie viele). Hebt ein guter Wert die Steuern auch über den Normalwert?
 - Welche Einrichtungen gehören zu welchem Zeitalter oder welcher Stufe? Die Zeitalter nach der Industrialisierung sind im Konzept noch nicht festgelegt (Spielkonzept Abschnitt 11 und 13).
 - Wo im Etappenplan? Vermutlich nach Etappe 7, mit den späteren Zeitaltern.
 - Historische Zuordnung (wann gab es Kanalisation, Elektrifizierung, Kläranlagen) nicht aus dem Gedächtnis festlegen, sondern Quellen des Nutzers abwarten.
