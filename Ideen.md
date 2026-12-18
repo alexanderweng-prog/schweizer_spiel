@@ -265,7 +265,7 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - Karibik-Betriebe zeichnen sich mit Standardformen (Feld bzw. Schornstein); eigene Formen für Plantagen, Rumbrennerei, Zigarrenmanufaktur fehlen.
 - Pflanzer haben keine eigene Einrichtung fürs Wohlbefinden (Kirche, Gaststätte gibt es nur in der Heimat).
 - Kriegsschiffe auf Patrouille verfolgen einen erkannten Piraten ohne Grenze; sie kehren erst zur Patrouille zurück, wenn er versenkt ist oder abzieht. Eine Höchstentfernung von der Patrouillenstrecke fehlt.
-- Baumwollweberei der Karibik: zweiter Gebäudetyp mit Pflanzern statt Handwerkern (eigener Vorschlag); braucht eine Dampfmaschine aus der Heimat.
+- Baumwollweberei der Karibik: zweiter Gebäudetyp mit Pflanzern (vom Nutzer bestätigt); braucht eine Dampfmaschine aus der Heimat, was ohne Handelsroute umständlich ist.
 - Piraten greifen keine Inseln an (bewusst, Wunsch Nutzer «erst einmal»); Küstenverteidigung fehlt deshalb noch.
 - Meldungen überschreiben sich gegenseitig (nur die letzte ist sichtbar); bei Piraten werden Meldungen desselben Augenblicks zusammengefasst, sonst nicht.
 - Konkurrent mit Inseln (Schritt 2 nach den Piraten, Wunsch Nutzer) ist noch nicht gebaut; Fragen siehe «Konkurrenten».
