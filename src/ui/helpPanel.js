@@ -101,6 +101,24 @@ function levelsText(data) {
       die neuen Karren fahren gleich los, und die Insel kann mehr von jeder Ware lagern.</p>`;
 }
 
+// Abschnitt «Die Karibik» im Spielablauf; Werte aus data/regions/caribbean.json.
+function caribbeanText(data) {
+  const sea = data.extraRegions?.find((r) => r.background === 'sea');
+  if (!sea) return '<p>Noch keine weitere Seekarte.</p>';
+  const research = data.researchById[sea.unlock?.research];
+  const trader = sea.territories.find((t) => t.trader);
+  const buildings = data.buildings.filter((b) => b.maps?.includes(sea.id)).map((b) => b.name);
+  return `
+      <p><b>Anreise:</b> Die ${sea.name} ist eine eigene Seekarte mit ${sea.territories.length - (trader ? 1 : 0)} Inseln${trader ? ` und dem ${trader.name}` : ''}.
+      Mit der Forschung «${research?.name}» fährt ein Schiff an den Rand der Seekarte und reist über die <b>Weltkarte</b> (K) dorthin
+      (${sea.travelTime} s). Beim ersten Mal kommt es an der ${{ west: 'West', east: 'Ost', north: 'Nord', south: 'Süd' }[sea.entry || 'west']}seite an,
+      später dort, wo es die ${sea.name} zuletzt verlassen hat. Zurück in die Heimat geht es ebenso über den Rand.</p>
+      <p><b>Vor Ort:</b> Dort fährt das Schiff wie zu Hause: erkunden (Nebel), Inseln entdecken, mit Holz in der Ladung einen <b>Hafen</b> bauen.
+      Jede Insel hat ihren eigenen Vorrat. Bauen lassen sich bisher: ${buildings.join(', ')}. Wohnhäuser und eigene Waren der ${sea.name} folgen.
+      Handelsrouten fahren selbst über den Kartenrand, auch zwischen Heimat und ${sea.name}. <b>Taste M</b> wechselt die Karte.</p>
+      <p><b>Piraten:</b> In der ${sea.name} erscheinen Piraten ${sea.pirateFactor ?? 1}-mal so oft, und es sind ${sea.pirateFactor ?? 1}-mal so viele gleichzeitig unterwegs wie in der Heimat.</p>`;
+}
+
 // Abschnitt «Die Schweiz» im Spielablauf; Tor, Startwaren, Posten und Ketten aus den Daten.
 function swissText(data) {
   const gate = data.region.territories.find((t) => t.gate);
@@ -270,6 +288,8 @@ const SECTIONS = {
       nach dem Laden beginnt der Verlauf neu. Unter jedem Verlauf lassen sich die Werte als Tabelle aufklappen (ein Wert je Minute).</p>
       <h4>10. Die Schweiz</h4>
       ${swissText(data)}
+      <h4>10a. Die Karibik</h4>
+      ${caribbeanText(data)}
       <h4>Schwierigkeit</h4>
       <p>Die Schwierigkeit (Auswahl oben) bestimmt, wie oft Ereignisse kommen, und verändert Steuern, Unterhalt und Startgeld:</p>
       <table class="help-table">${data.difficulties.map((d) => `<tr><td><b>${d.name}</b></td><td>${difficultyText(d)}</td></tr>`).join('')}</table>
@@ -481,7 +501,7 @@ const SECTIONS = {
       <tr><td>Rechtsklick auf Piratenschiff</td><td>gewähltes Kriegsschiff verfolgt und greift an</td></tr>
       <tr><td>Rechtsklick auf eigenes Schiff</td><td>gewähltes Kriegsschiff gibt Begleitschutz</td></tr>
       <tr><td>Rechtsklick bei «Patrouille festlegen»</td><td>setzt den nächsten Patrouillenpunkt (Esc beendet das Setzen)</td></tr>
-      <tr><td>Rechtsklick auf eigene Insel</td><td>gewähltes Schiff fährt zum nächsten Hafen oder zur nächsten Anlegestelle</td></tr>
+      <tr><td>Rechtsklick auf Land einer eigenen Insel</td><td>gewähltes Schiff fährt zum nächsten Hafen oder zur nächsten Anlegestelle (Rechtsklick aufs Meer: genau dorthin)</td></tr>
       <tr><td>Q / E, Ziffern</td><td>Baukategorie wechseln, Gebäude wählen</td></tr>
       <tr><td>R</td><td>Gebäude oder Bauplan drehen</td></tr>
       <tr><td>X</td><td>Abreissen</td></tr>
@@ -494,7 +514,7 @@ const SECTIONS = {
       <tr><td>H</td><td>zum Hafen (in der Schweiz: zum Handelsposten)</td></tr>
       <tr><td>K</td><td>Weltkarte: Regionen, Schiffe dort, Reise über den Kartenrand</td></tr>
       <tr><td>L</td><td>Statistik mit Diagrammen</td></tr>
-      <tr><td>M</td><td>Karte wechseln (Seekarte / Schweiz), sobald die Schweiz erreicht ist</td></tr>
+      <tr><td>M</td><td>Karte wechseln (Seekarte / Schweiz / Karibik), sobald eine weitere Karte erreicht ist</td></tr>
       <tr><td>I</td><td>diese Hilfe</td></tr>
       <tr><td>F</td><td>speichern (automatisch alle 30 s und beim Schliessen)</td></tr>
       <tr><td>N</td><td>neue Karte (fragt nach)</td></tr>

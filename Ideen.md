@@ -163,6 +163,8 @@ Wunsch: Rum, Baumwolle, Zigarren, Tomaten, Bananen, viele Piraten, später Konku
 2. Wirtschaft: Karibik-Stufen und Ketten. Vorschlag (Namen und Mengen Platzhalter): Stufe K1 «Tagelöhner» (Bananen, Fisch), Stufe K2 «Pflanzer» (dazu Tomaten, Rum). Ketten: Zuckerrohrfeld → Rumbrennerei (Rum); Tabakfeld → Zigarrenmanufaktur (Zigarren); Baumwollfeld (Baumwolle); Tomatenfeld; Bananenplantage. Heimat: Rum und Zigarren als neue Bedürfnisse höherer Stufen, Baumwolle als Rohstoff (z. B. Weberei). Zuordnung offen.
 3. Konkurrent mit Inseln (siehe «Konkurrenten»), auf beiden Seekarten.
 
+**Schritt 1 umgesetzt (18.12.2026):** Seekarte, Reise (120 s), Forschung «Fahrt in die Karibik», 5 Inseln + Freihafen (Händler), Piratenfaktor 2, Grundgebäude. Inselnamen, Grösse, Preise und Werte sind Platzhalter.
+
 **Offen:** Namen und Bedürfnisse der Karibik-Stufen; welche Heimatstufe Rum, Zigarren usw. braucht; Grösse der Karte und Zahl der Inseln; Reisezeit; ob Gold aus dem Konzept auch dorthin gehört. Historisches nicht aus dem Gedächtnis.
 
 ### Etappe 7: Schweiz als zweite Karte (Auftrag des Nutzers, Planung)
@@ -239,6 +241,11 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - Mit gewähltem Kriegsschiff wird ein Rechtsklick nahe einem eigenen Schiff zum Begleitbefehl statt zum Fahrbefehl.
 - Ein Pirat verfolgt ein entdecktes Schiff ohne Grenze über die ganze Seekarte, solange es nicht anlegt; ein schnelles Schiff kann ihn nur über einen Hafen, eine Anlegestelle oder Werft abschütteln. Beobachten, ob das zu hart ist.
 - Piraten erscheinen, sobald die Kanonengiesserei freigeschaltet ist (Forschung «Bergbau»), unabhängig davon, ob schon ein Kriegsschiff da ist; Abstand und Erstverzögerung sind Platzhalter.
+- ~~Rechtsklick aufs Meer nahe einer Insel liess das Schiff zum Hafen statt zum angeklickten Punkt fahren (Meerkacheln im Inselrechteck zählten als Insel; gemeldet vom Nutzer).~~ (behoben)
+- Karibik: In der Bauleiste und Kopfzeile bleibt nach dem Kartenwechsel die zuletzt angezeigte Heimatinsel stehen, bis eine Insel der Karibik besiedelt ist; besiedeln geht nur über das Schiffsfenster («Hafen hier bauen»).
+- Karibik: Es gibt dort noch keine Wohnhäuser und eigenen Waren (Schritt 2); Arbeitskräfte nur die festen Bauern des Hafens.
+- Karibik: Selbstversorgung und «Zur Werft fahren» suchen nur auf der eigenen Seekarte; ohne Werft in der Karibik keine Reparatur dort.
+- Karibik: Eine Route zwischen Heimat und Karibik reist bei jeder Fahrt 2 × 120 s; ob das zu lang ist, nach dem Probespiel prüfen.
 - Piraten greifen keine Inseln an (bewusst, Wunsch Nutzer «erst einmal»); Küstenverteidigung fehlt deshalb noch.
 - Meldungen überschreiben sich gegenseitig (nur die letzte ist sichtbar); bei Piraten werden Meldungen desselben Augenblicks zusammengefasst, sonst nicht.
 - Konkurrent mit Inseln (Schritt 2 nach den Piraten, Wunsch Nutzer) ist noch nicht gebaut; Fragen siehe «Konkurrenten».

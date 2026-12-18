@@ -24,7 +24,7 @@ import { isExplored, isVisible } from './core/fog.js';
 import { chasePirate } from './core/combat.js';
 import { addPatrolPoint, clearOrders, sendToShipyard, setAutoSupply, setEscort, stopPatrol } from './core/fleet.js';
 import { createHelpPanel, difficultyText } from './ui/helpPanel.js';
-import { atMapEdge, isAway, startVoyage } from './core/voyage.js';
+import { atMapEdge, destination, isAway, startVoyage } from './core/voyage.js';
 import { chosenGoods } from './ui/statsPanel.js';
 
 const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
@@ -179,24 +179,38 @@ function viewArea() {
 
 // Mitte auf den ersten Hafen (bzw. Handelsposten) der angezeigten Karte.
 function centerOnStart() {
+  const onThisMap = (x, y) => mapAt(game.world, Math.floor(x), Math.floor(y))?.id === ui.mapId;
+  const ship = !game.buildings.some((b) => data.buildingById[b.type].harbor && onThisMap(b.x, b.y)) &&
+    game.transports.find((t) => !isAway(t) && onThisMap(t.x, t.y));
+  if (ship) {
+    // Noch kein Hafen auf dieser Karte (z. B. gerade in der Karibik angekommen): Mitte auf das Schiff.
+    camera = clampToWorld({ ...camera, x: ship.x, y: ship.y }, viewArea());
+    updateViewTerritory(true);
+    dirty = true;
+    return;
+  }
   const warehouse =
-    game.buildings.find((b) => data.buildingById[b.type].harbor && mapAt(game.world, b.x, b.y)?.id === ui.mapId) ||
+    game.buildings.find((b) => data.buildingById[b.type].harbor && onThisMap(b.x, b.y)) ||
     game.buildings.find((b) => data.buildingById[b.type].warehouse);
   camera = { ...camera, x: warehouse.x + warehouse.w / 2, y: warehouse.y + warehouse.h / 2 };
   ui.territoryId = warehouse.territoryId;
   dirty = true;
 }
 
-// Karten mit mindestens einem entdeckten Gebiet.
+// Karten mit mindestens einem entdeckten Gebiet oder einem eigenen Schiff darauf.
 const reachedMaps = () =>
-  (game.world.maps || []).filter((m) => game.world.territories.some((t) => mapOf(t) === m.id && game.discovered.includes(t.id)));
+  (game.world.maps || []).filter(
+    (m) =>
+      game.world.territories.some((t) => mapOf(t) === m.id && game.discovered.includes(t.id)) ||
+      game.transports.some((t) => !isAway(t) && mapAt(game.world, Math.floor(t.x), Math.floor(t.y))?.id === m.id),
+  );
 
 // Taste M: zur nächsten erreichten Karte wechseln; jede Karte behält ihre Kamera.
 function switchMap() {
   const maps = reachedMaps();
   if (maps.length < 2) {
-    const research = data.research.find((r) => r.id === 'swiss_trade');
-    showMessage(`Noch keine zweite Karte erreicht${research ? ` (Forschung «${research.name}», dann das Tor anfahren)` : ''}`);
+    const names = ['swiss_trade', 'caribbean_voyage'].map((id) => data.researchById[id]?.name).filter(Boolean);
+    showMessage(`Noch keine zweite Karte erreicht${names.length ? ` (Forschung ${names.map((n) => `«${n}»`).join(' oder ')}, dann über den Kartenrand reisen)` : ''}`);
     return;
   }
   cameras[ui.mapId] = camera;
@@ -323,8 +337,13 @@ function onRightClick(tile) {
   if (!t || ui.tool || !tile) return cancel();
   if (isAway(t)) return showMessage(`${t.name} ist nicht auf der Seekarte. Zurück geht es im Schiffsfenster oder über die Weltkarte (K).`);
   // Klick neben die Seekarte: Ziel an den Rand legen, so fährt das Schiff an den Kartenrand.
-  if ((viewedMap().background || 'sea') !== 'sea') return showMessage('Schiffe fahren nur auf der Seekarte (M wechselt die Karte)');
-  tile = { x: Math.min(game.world.width - 1, Math.max(0, tile.x)), y: Math.min(game.world.height - 1, Math.max(0, tile.y)) };
+  const map = viewedMap();
+  if ((map.background || 'sea') !== 'sea') return showMessage('Schiffe fahren nur auf Seekarten (M wechselt die Karte)');
+  if (map.id && mapAt(game.world, Math.floor(t.x), Math.floor(t.y))?.id !== map.id) {
+    return showMessage(`${t.name} ist auf einer anderen Seekarte. Zwischen Seekarten reist man über den Kartenrand (Weltkarte, K).`);
+  }
+  const [mx, my] = [map.x || 0, map.y || 0];
+  tile = { x: Math.min(mx + map.width - 1, Math.max(mx, tile.x)), y: Math.min(my + map.height - 1, Math.max(my, tile.y)) };
   if (t.routeId != null) {
     showMessage(`${t.name} fährt nicht mehr auf ${routeById(game, t.routeId).name}`);
     assignTransport(game, t, null);
@@ -353,7 +372,10 @@ function onRightClick(tile) {
     return;
   }
   clearOrders(t);
-  const territory = game.tileAt(tile.x, tile.y)?.territory;
+  // Nur ein Klick auf Land einer Insel führt zu deren Hafen bzw. Anlegestelle. Meerkacheln im Inselrechteck
+  // (rund um die Küste) sind ein gewöhnliches Fahrziel: das Schiff fährt genau dorthin.
+  const clicked = game.tileAt(tile.x, tile.y);
+  const territory = clicked?.terrain !== 'sea' ? clicked?.territory : null;
   const target = (territory && canDockAt(game, territory.id) && dockSpot(game, territory.id, 'ship', t)) || tile;
   const result = sendTransport(game, t, target.x, target.y);
   if (!result.ok) showMessage(result.reason);
@@ -510,17 +532,18 @@ function worldAction(action, value) {
     const result = voyage(t, value || null);
     if (!result.ok) showMessage(result.reason);
     else {
-      const name = value ? game.world.territories.find((x) => x.id === value).name : 'aufs Meer';
-      showMessage(`${t.name} reist ${value ? `zum ${name}` : name} (${Math.ceil(t.voyage.left)} s)`);
+      const target = destination(game, value || null);
+      const where = !value ? 'aufs Meer der Heimat' : target.sea ? `in die ${target.name}` : `zum ${target.name}`;
+      showMessage(`${t.name} reist ${where} (${Math.ceil(t.voyage.left)} s)`);
       Object.assign(ui, { showWorld: false, worldShipId: null });
     }
   }
   dirty = true;
 }
 
-// Kamera auf ein Schiff der Seekarte.
+// Kamera auf ein Schiff (wechselt auf seine Seekarte).
 function focusShip(t) {
-  const sea = (game.world.maps || [])[0];
+  const sea = mapAt(game.world, Math.floor(t.x), Math.floor(t.y)) || (game.world.maps || [])[0];
   if (sea && sea.id !== ui.mapId) {
     cameras[ui.mapId] = camera;
     ui.mapId = sea.id;
@@ -756,7 +779,9 @@ function frame(now) {
     if (navalTexts.length) showMessage(navalTexts.join(' · '));
     if (ui.selectedTransport && !game.transports.includes(ui.selectedTransport)) ui.selectedTransport = null;
     for (const { transport, to } of arrived) {
-      const where = to ? `am ${game.world.territories.find((x) => x.id === to).name}` : 'zurück auf dem Meer';
+      edgeAsked.add(transport.id); // angekommen am Rand: erst wieder fragen, wenn es den Rand verlassen hat
+      const target = destination(game, to);
+      const where = !to ? 'zurück auf dem Meer der Heimat' : target.sea ? `in der ${target.name} (M wechselt die Karte)` : `am ${target.name}`;
       showMessage(`${transport.name} ist ${where} angekommen`);
     }
     for (const report of events) showMessage(eventText(report));

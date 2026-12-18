@@ -4,11 +4,11 @@ import { cargoTotal, dockedAt, reserveOf } from '../core/trade.js';
 import { routeById } from '../core/route.js';
 import { esc } from './routePanel.js';
 import { settleTargets } from '../core/game.js';
-import { atMapEdge, travelTime } from '../core/voyage.js';
+import { atMapEdge, destination, travelTime } from '../core/voyage.js';
 
 const option = (value, label, selected = false) => `<option value="${value}"${selected ? ' selected' : ''}>${label}</option>`;
 
-const placeName = (game, id) => (id ? game.world.territories.find((t) => t.id === id).name : (game.world.maps || [])[0]?.name || 'Meer');
+const placeName = (game, id) => destination(game, id)?.name || 'Meer';
 
 function statusText(game, transport, dock) {
   if (transport.supplying === 'repair') return isMoving(transport) ? 'Fährt zur Reparatur an die nächste Werft' : 'Wird an der Werft repariert';
