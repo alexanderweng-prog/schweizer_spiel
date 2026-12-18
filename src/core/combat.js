@@ -80,7 +80,11 @@ function sinkWrecks(game, reports) {
     if (hullOf(game, t) > 0) continue;
     dropFlotsam(game, t);
     game.transports.splice(game.transports.indexOf(t), 1);
-    reports.push({ kind: 'sunk', transport: t });
+    const route = t.routeId != null && game.routes.find((r) => r.id === t.routeId);
+    t.routeId = null; // aus der Handelsroute nehmen
+    for (const other of game.transports) if (other.escortId === t.id) other.escortId = null;
+    for (const p of game.pirates) if (p.targetId === t.id) p.targetId = null;
+    reports.push({ kind: 'sunk', transport: t, route: route || null });
   }
   for (const p of [...game.pirates]) {
     if (p.hull > 0) continue;

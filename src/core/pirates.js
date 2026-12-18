@@ -10,7 +10,6 @@ import { dockedAt } from './trade.js';
 import { shipyardNear } from './fleet.js';
 
 const rules = (game) => game.data.rules.pirates;
-const eraIndex = (game, id) => game.data.eras.findIndex((e) => e.id === id);
 
 function random(game) {
   const step = randomStep(game.rngState);
@@ -63,19 +62,30 @@ export function spawnPirate(game) {
   return pirate;
 }
 
-// Plant und erzeugt neue Piraten. Ab dem Zeitalter `fromEra`, erstmals `firstDelay` s danach.
+// Piraten kommen, sobald der Spieler Kanonen bauen kann (Gebäude `fromBuilding` freigeschaltet).
+export const piratesActive = (game) => game.unlocked.includes(rules(game).fromBuilding);
+
+// Plant und erzeugt neue Piraten in regelmässigen Abständen, erstmals `firstDelay` s nach der Freischaltung.
 function schedule(game) {
   const difficulty = game.data.difficultyById[game.difficulty];
-  if (!difficulty?.pirateInterval || eraIndex(game, game.era) < eraIndex(game, rules(game).fromEra)) return;
+  if (!difficulty?.pirateInterval || !piratesActive(game)) return;
   if (game.nextPirateAt == null) game.nextPirateAt = game.time + rules(game).firstDelay;
   if (game.time < game.nextPirateAt) return;
   game.nextPirateAt = game.time + difficulty.pirateInterval * (0.75 + random(game) * 0.5);
   if (game.pirates.length < difficulty.maxPirates) spawnPirate(game);
 }
 
+// Ein Pirat bleibt an einem Schiff, das er einmal entdeckt hat, auch ausserhalb seines Jagdradius,
+// solange es angreifbar bleibt (nicht im Hafen, an einer Anlegestelle oder Werft, nicht über den Rand gereist).
+function chooseTarget(game, pirate) {
+  const ships = exposedShips(game);
+  const known = pirate.targetId != null && ships.find((s) => s.id === pirate.targetId);
+  return known || nearest(pirate, ships, rules(game).hunt);
+}
+
 function steer(game, pirate) {
   const passable = passableFor(game, 'ship');
-  const target = nearest(pirate, exposedShips(game), rules(game).hunt);
+  const target = chooseTarget(game, pirate);
   pirate.targetId = target?.id ?? null;
   const from = { x: Math.floor(pirate.x), y: Math.floor(pirate.y) };
   let goal = null;

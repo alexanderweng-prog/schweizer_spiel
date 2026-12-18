@@ -21,7 +21,7 @@
     "idleRetry": 1
   },
   "pirates": {
-    "fromEra": "early_modern",
+    "fromBuilding": "cannon_foundry",
     "firstDelay": 300,
     "ship": "pirate_ship",
     "spawnDistance": [

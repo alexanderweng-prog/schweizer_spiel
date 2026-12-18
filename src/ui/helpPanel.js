@@ -167,8 +167,9 @@ function pirateText(data) {
   const c = data.rules.combat;
   const pirate = data.transportById[p.ship];
   const warships = data.transports.filter((t) => t.weapon && !t.enemy);
-  return `<p>Ab dem Zeitalter ${data.eraById[p.fromEra].name} tauchen je nach Schwierigkeit Piratenschiffe auf (schwarzes Segel, roter Kreis).
-      Sie jagen Schiffe in bis zu ${p.hunt} Kacheln Entfernung und schiessen, sobald sie nahe genug sind (${pirate.weapon.damage} Schaden alle ${pirate.weapon.reload} s).
+  return `<p>Sobald man Kanonen bauen kann (${data.buildingById[p.fromBuilding].name} freigeschaltet), tauchen je nach Schwierigkeit in Abständen Piratenschiffe auf (schwarzes Segel, roter Kreis), erstmals nach etwa ${Math.round(p.firstDelay / 60)} min.
+      Sie entdecken Schiffe in bis zu ${p.hunt} Kacheln Entfernung und verfolgen ein entdecktes Schiff weiter, bis es in einem Hafen, an einer Anlegestelle oder Werft liegt.
+      Sie schiessen, sobald sie nahe genug sind (${pirate.weapon.damage} Schaden alle ${pirate.weapon.reload} s). Ein versenktes Schiff fällt aus seiner Handelsroute.
       Schiffe an Hafen oder Anlegestelle greifen sie nicht an. Nach etwa ${Math.round(p.leaveAfter / 60)} min ziehen sie ab, wenn sie kein Ziel haben.<br>
       Jedes Schiff hat einen <b>Rumpf</b> (Balken über dem Schiff bei Schaden). Fällt er auf 0, sinkt das Schiff; seine Ladung treibt
       ${Math.round(c.flotsamSeconds / 60)} min lang als <b>Treibgut</b> (braune Kisten) im Meer. Ein eigenes Schiff, das in die Nähe fährt, nimmt es auf, soweit Platz ist.

@@ -786,13 +786,13 @@ function frame(now) {
 }
 
 // Meldung zu Piraten und Seegefechten.
-function navalText({ kind, transport, pirate, goods, to, partly }) {
+function navalText({ kind, transport, pirate, goods, to, partly, route }) {
   if (kind === 'supplying') return `${transport.name} fährt ${to === 'repair' ? 'zur Reparatur an die Werft' : 'zum Tanken'}`;
   if (kind === 'supplied') return partly ? `${transport.name} fährt weiter, ist aber nicht ganz versorgt (keine Werft oder keine Kohle im Lager)` : `${transport.name} ist versorgt und fährt weiter`;
   if (kind === 'sighted') return `${pirate.name} gesichtet (von ${transport.name})! Kriegsschiffe schützen, im Hafen sind Schiffe sicher.`;
   if (kind === 'left') return `${pirate.name} ist abgezogen`;
   if (kind === 'attacked') return `${transport.name} wird von Piraten angegriffen!`;
-  if (kind === 'sunk') return `${transport.name} ist gesunken. Die Ladung treibt im Meer.`;
+  if (kind === 'sunk') return `${transport.name} ist gesunken. Die Ladung treibt im Meer.${route ? ` Das Schiff ist aus der Route «${route.name}» genommen.` : ''}`;
   if (kind === 'pirateSunk') return `${pirate.name} versenkt! Die Beute treibt im Meer.`;
   if (kind === 'collected') return `${transport.name} hat Treibgut aufgenommen: ${Object.entries(goods).map(([id, n]) => `${n} ${data.goodById[id].name}`).join(', ')}`;
   return null;

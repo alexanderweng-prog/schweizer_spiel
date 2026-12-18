@@ -237,6 +237,8 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - ~~Kriegsschiffe können eine Route nicht begleiten.~~ (behoben: Begleitschutz für ein Schiff, Patrouille)
 - Begleitschutz sucht jede Sekunde einen neuen Weg zum begleiteten Schiff; bei vielen Begleitschiffen auf grossen Karten kann das bremsen.
 - Mit gewähltem Kriegsschiff wird ein Rechtsklick nahe einem eigenen Schiff zum Begleitbefehl statt zum Fahrbefehl.
+- Ein Pirat verfolgt ein entdecktes Schiff ohne Grenze über die ganze Seekarte, solange es nicht anlegt; ein schnelles Schiff kann ihn nur über einen Hafen, eine Anlegestelle oder Werft abschütteln. Beobachten, ob das zu hart ist.
+- Piraten erscheinen, sobald die Kanonengiesserei freigeschaltet ist (Forschung «Bergbau»), unabhängig davon, ob schon ein Kriegsschiff da ist; Abstand und Erstverzögerung sind Platzhalter.
 - Piraten greifen keine Inseln an (bewusst, Wunsch Nutzer «erst einmal»); Küstenverteidigung fehlt deshalb noch.
 - Meldungen überschreiben sich gegenseitig (nur die letzte ist sichtbar); bei Piraten werden Meldungen desselben Augenblicks zusammengefasst, sonst nicht.
 - Konkurrent mit Inseln (Schritt 2 nach den Piraten, Wunsch Nutzer) ist noch nicht gebaut; Fragen siehe «Konkurrenten».

@@ -37,13 +37,15 @@ const fight = (game, seconds) => {
   return reports;
 };
 
-test('Piraten erscheinen erst ab dem Zeitalter aus den Regeln und nicht auf «Friedlich»', () => {
+test('Piraten erscheinen erst, wenn Kanonen baubar sind, und nicht auf «Friedlich»', () => {
   const { game } = seaGame();
   setDifficulty(game, 'normal');
   game.time = 10000;
+  game.era = 'early_modern';
+  game.unlocked = game.unlocked.filter((id) => id !== data.rules.pirates.fromBuilding);
   updatePirates(game, 0.5);
-  assert.equal(game.pirates.length, 0, 'Mittelalter: keine Piraten');
-  game.era = data.rules.pirates.fromEra;
+  assert.equal(game.pirates.length, 0, 'ohne Kanonengiesserei: keine Piraten');
+  game.unlocked.push(data.rules.pirates.fromBuilding);
   updatePirates(game, 0.5);
   assert.equal(game.nextPirateAt, game.time + data.rules.pirates.firstDelay);
   game.time = game.nextPirateAt;
@@ -82,6 +84,35 @@ test('Piraten versenken ein Handelsschiff; die Ladung treibt und ein anderes Sch
   assert.equal(rescuer.cargo.wood, 30);
   assert.equal(game.flotsam.length, 0);
   assert.ok(picked.some((r) => r.kind === 'collected'));
+});
+
+test('Ein versenktes Schiff fällt aus seiner Handelsroute', () => {
+  const { game, merchant } = seaGame();
+  const route = { id: 7, name: 'Holz', stops: [], active: true, problem: null };
+  game.routes.push(route);
+  merchant.routeId = route.id;
+  pirateAt(game, 19.5, 0.5);
+  const reports = fight(game, 120);
+  const sunk = reports.find((r) => r.kind === 'sunk' && r.transport === merchant);
+  assert.equal(sunk.route, route);
+  assert.equal(merchant.routeId, null);
+  assert.ok(!game.transports.some((t) => t.routeId === route.id));
+});
+
+test('Ein Pirat verfolgt ein entdecktes Schiff auch ausserhalb seines Jagdradius', () => {
+  const { game, merchant } = seaGame();
+  const pirate = pirateAt(game, 19.5, 0.5);
+  pirate.retargetAt = 0;
+  updatePirates(game, 0.1);
+  assert.equal(pirate.targetId, merchant.id);
+  merchant.x += data.rules.pirates.hunt + 5; // weit weg, aber noch auf See
+  pirate.retargetAt = 0;
+  updatePirates(game, 0.1);
+  assert.equal(pirate.targetId, merchant.id, 'bleibt am Ziel');
+  const other = pirateAt(game, 19.5, 0.5);
+  other.retargetAt = 0;
+  updatePirates(game, 0.1);
+  assert.equal(other.targetId, null, 'ein neuer Pirat sieht das Schiff nicht');
 });
 
 test('Treibgut vergeht nach der Zeit aus den Regeln', () => {
