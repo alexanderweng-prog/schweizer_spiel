@@ -121,6 +121,8 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 
 ## Bekannte Schwächen
 
+- Werft baut nur eine Schiffsart (Handelsschiff), und die Bauzeit (60 s) ist zu kurz (Rückmeldung Nutzer 18.12.2026). Vorschlag mehrerer Schiffsarten wartet auf Freigabe.
+
 - ~~Schiffe zu schnell (Rückmeldung Nutzer 18.12.2026; Startboot 6, Handelsschiff 8 Kacheln/s).~~ (behoben: 20 % langsamer, 4,8 / 6,4)
 - ~~Wege lassen sich nicht ins Gebirge bauen; Minen und Alp im Gebirge blieben ohne Verbindung.~~ (behoben: Wege im Gebirge erlaubt, Aufschlag 5 Münzen + 1 Holz je Kachel)
 - Die Bauleiste zeigt beim Weg nur die Grundkosten; den Aufschlag im Gebirge nennen nur die Hilfe und die Fehlermeldung, wenn Holz fehlt. Auch die Gesamtkosten eines Bauplans (Kopieren) enthalten den Aufschlag nicht, die Prüfung beim Bauen aber schon.
