@@ -385,7 +385,13 @@ const SECTIONS = {
     return (
       group('Gelände', data.terrain.map((t) => [t.color, t.name])) +
       group('Vorkommen', data.resources.map((r) => [r.color, r.name])) +
-      group('Wohnhäuser (Farben im ersten Zeitalter; sie ändern sich mit jedem Zeitalter)', data.tiers.map((t) => [t.color, t.name])) +
+      '<h4>Wohnhäuser (Farbe je Stufe und Zeitalter)</h4><table class="help-table"><tr><th>Stufe</th>' +
+      data.eras.map((e) => `<th>${e.name}</th>`).join('') + '</tr>' +
+      data.tiers
+        .map((t) => `<tr><td>${t.name}</td>` +
+          data.eras.map((e) => `<td><span class="swatch" style="background:${e.houseColors?.[t.id] || t.color}"></span></td>`).join('') + '</tr>')
+        .join('') +
+      '</table>' +
       group('Zustand von Gebäuden', states) +
       '<p>Formen ab mittlerem Zoom: Wohnhäuser mit Satteldach, Felder mit Reihen und Scheune, Betriebe mit heller Dachkante. ' +
       'Werkstätten und Fabriken haben einen Schornstein; Rauch heisst: der Betrieb läuft. ' +

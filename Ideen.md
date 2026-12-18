@@ -224,7 +224,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 ### Spielhilfe
 - Der Text «Spielablauf» ist von Hand geschrieben (src/ui/helpPanel.js). Ändern sich Regeln, muss er nachgeführt werden. Ketten, Gebäude, Waren und Stufen kommen dagegen aus den Daten.
 - Das Hilfefenster deckt einen grossen Teil der Karte ab.
-- Die Legende zeigt die Hausfarben nur des ersten Zeitalters.
+- ~~Die Legende zeigt die Hausfarben nur des ersten Zeitalters.~~ (behoben: Tabelle Stufe × Zeitalter)
 - Aus dem Gebäudefenster führt noch kein Knopf direkt zur passenden Kette in der Hilfe.
 
 ### Grafik
