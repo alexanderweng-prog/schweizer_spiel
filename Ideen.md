@@ -153,6 +153,18 @@ Nötig wären in jedem Fall:
 - Waren, die nur dort wachsen, mit Bedarf in der Heimat,
 - eine Forschung, die die Fahrt freischaltet.
 
+### Etappe 7: Karibik als zweite Seekarte (Auftrag des Nutzers, 18.12.2026, Planung)
+
+Wunsch: Rum, Baumwolle, Zigarren, Tomaten, Bananen, viele Piraten, später Konkurrenten.
+**Entschieden (18.12.2026):** eigene Seekarte (wie Anno, eigenes Meer mit Inseln, Nebel und Piraten); eigene Bewohnerstufen vor Ort, ein Teil der Waren geht als Luxus in die Heimat; erst Karibik, danach Konkurrent; Fahrt ab der Frühen Neuzeit per Forschung.
+
+**Schritte (Vorschlag)**
+1. Technik + Seefahrt: data/regions/caribbean.json als zweite Seekarte in `world.maps` (rechts neben der Schweiz). Schiffe reisen über den Kartenrand hin (Weltkarte, Reisezeit) und tauchen am Rand der Karibik auf, wo sie selbst fahren, erkunden, besiedeln (Hafen aus der Ladung). Nebel, Wegsuche und Piraten je Seekarte. Ein Händler in der Karibik. Mehr Piraten dort (Faktor je Karte). Spielbar: hinfahren, erkunden, Insel besiedeln, handeln.
+2. Wirtschaft: Karibik-Stufen und Ketten. Vorschlag (Namen und Mengen Platzhalter): Stufe K1 «Tagelöhner» (Bananen, Fisch), Stufe K2 «Pflanzer» (dazu Tomaten, Rum). Ketten: Zuckerrohrfeld → Rumbrennerei (Rum); Tabakfeld → Zigarrenmanufaktur (Zigarren); Baumwollfeld (Baumwolle); Tomatenfeld; Bananenplantage. Heimat: Rum und Zigarren als neue Bedürfnisse höherer Stufen, Baumwolle als Rohstoff (z. B. Weberei). Zuordnung offen.
+3. Konkurrent mit Inseln (siehe «Konkurrenten»), auf beiden Seekarten.
+
+**Offen:** Namen und Bedürfnisse der Karibik-Stufen; welche Heimatstufe Rum, Zigarren usw. braucht; Grösse der Karte und Zahl der Inseln; Reisezeit; ob Gold aus dem Konzept auch dorthin gehört. Historisches nicht aus dem Gedächtnis.
+
 ### Etappe 7: Schweiz als zweite Karte (Auftrag des Nutzers, Planung)
 
 Seekarte bleibt Hauptkarte (fiktives Meer). Die Schweiz ist eine zweite Karte mit Landlogik: Täler wie Inseln,
