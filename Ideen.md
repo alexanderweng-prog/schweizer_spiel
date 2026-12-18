@@ -48,7 +48,8 @@ Entschieden (18.12.2026): erst Piraten mit Kriegsschiffen (umgesetzt), danach al
 Noch nicht programmieren. Erst gemeinsam besprechen. Die Grundlagen sollten aber früh mitgedacht werden, damit spätere Schritte ohne Umbau passen.
 
 **Schienen und Züge (Transport auf der Insel)**
-- Schienen als zweite Art von Verbindung neben den Wegen der Handkarren.
+- Schienen sind ein eigener Verkehrsweg mit eigenen Kacheln, neben den Wegen der Handkarren. Züge fahren nur auf Schienen, nie auf Wegen (Klarstellung des Nutzers, 18.12.2026).
+- Auf den Wegen liegt später das Stromnetz (Freileitungen über den Wegen), nicht die Schiene.
 - Züge fahren zuerst mit Kohle, später mit Öl oder Strom. Antrieb und Treibstoff deshalb als Daten anlegen, wie `fuel` bei den Schiffen.
 - Strecken lassen sich später elektrifizieren: Oberleitungen werden als Ausbaustufe auf bestehende Schienen gebaut (wie `levels` beim Lager).
 - Offen: Ersetzen Züge die Karren zwischen Lagern, oder fahren sie zusätzlich zwischen Bahnhöfen? Gibt es Bahnhöfe als eigene Gebäude? Braucht es Kreuzungen von Weg und Schiene?
