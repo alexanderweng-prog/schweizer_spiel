@@ -259,7 +259,7 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - ~~Karibik: Es gibt dort noch keine Wohnhäuser und eigenen Waren (Schritt 2).~~ (behoben)
 - Karibik: Selbstversorgung und «Zur Werft fahren» suchen nur auf der eigenen Seekarte; ohne Werft in der Karibik keine Reparatur dort.
 - Karibik: Eine Route zwischen Heimat und Karibik reist bei jeder Fahrt 2 × 120 s; ob das zu lang ist, nach dem Probespiel prüfen.
-- Rum und Zigarren als neue Bedürfnisse: Bestehende Arbeiter und Handwerker verlieren ohne Karibik einen Teil ihrer Bewohner bzw. Steuern. Als Überbrückung verkauft der Händler der Heimat Rum (45) und Zigarren (80); das habe ich so gesetzt, nicht der Nutzer.
+- Rum und Zigarren als neue Bedürfnisse: Bestehende Arbeiter und Handwerker verlieren ohne Karibik einen Teil ihrer Bewohner bzw. Steuern. Als Überbrückung verkauft der Händler der Heimat Rum (45) und Zigarren (80) (vom Nutzer bestätigt, 18.12.2026).
 - Karibik-Vorkommen: Inseln der Karibik werden mit den neuen Vorkommen anders erzeugt als in Schritt 1 (gleiches Gelände, andere Rohstoffe; bei geänderten Mindestmengen kann auch das Gelände anders ausfallen). Wer in der kurzen Zeit seit Schritt 1 schon eine Karibik-Insel besiedelt hat, kann Gebäude auf veränderten Kacheln haben. SAVE_VERSION nicht erhöht.
 - Kakao, Kaffee, Perlen, Edelholz, Schwefel sind nur Handelswaren (kein Bedürfnis, keine Weiterverarbeitung); Schmuck, Möbel, Schwarzpulver offen.
 - Karibik-Betriebe zeichnen sich mit Standardformen (Feld bzw. Schornstein); eigene Formen für Plantagen, Rumbrennerei, Zigarrenmanufaktur fehlen.
