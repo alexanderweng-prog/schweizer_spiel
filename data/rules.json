@@ -46,5 +46,30 @@
     "lowHullShare": 0.5,
     "lowFuelSeconds": 30,
     "escortDistance": 2.5
+  },
+  "wellbeing": {
+    "enabled": true,
+    "taxPerPoint": 0.05,
+    "maxTaxBonus": 0.25,
+    "maxTaxMalus": 0.5,
+    "exodusAt": -6,
+    "nuisance": {
+      "light": {
+        "radius": 5,
+        "byEra": {
+          "medieval": 0,
+          "early_modern": -1,
+          "industrial": -2
+        }
+      },
+      "heavy": {
+        "radius": 7,
+        "byEra": {
+          "medieval": -1,
+          "early_modern": -2,
+          "industrial": -3
+        }
+      }
+    }
   }
 }

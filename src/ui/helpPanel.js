@@ -23,6 +23,8 @@ function requirements(data, b) {
   const parts = [];
   if (b.nearResource) parts.push(`${data.resourceById[b.nearResource.id].name} in Reichweite ${b.nearResource.radius}`);
   if (defenseRadius(data, b.id)) parts.push(`schützt im Umkreis ${defenseRadius(data, b.id)}`);
+  if (b.wellbeing) parts.push(`Wohlbefinden +${b.wellbeing.value} im Umkreis ${b.wellbeing.radius}`);
+  if (b.nuisance) parts.push(`stört Wohnhäuser im Umkreis ${data.rules.wellbeing.nuisance[b.nuisance].radius}`);
   if (b.touchesTerrain) parts.push(`an ${data.terrainById[b.touchesTerrain].name}`);
   if (b.unlock?.research) parts.push(`Forschung «${data.researchById[b.unlock.research].name}»`);
   if (b.unlock?.tier) parts.push(`ein Wohnhaus der Stufe ${data.tierById[b.unlock.tier].name}`);
@@ -130,6 +132,23 @@ function swissText(data) {
       Emmentaler ist eine Handelsware: Du verkaufst ihn am ${gate.name} oder beim Händler. Ketten im Reiter «Produktionsketten» unter «Handelswaren».</p>`;
 }
 
+// Wohlbefinden: Einrichtungen, Störung je Zeitalter, Wirkung auf Steuern und Auszug.
+function wellbeingHelp(data) {
+  const w = data.rules.wellbeing;
+  const percent = (n) => `${Math.round(n * 100)} %`;
+  const good = data.buildings.filter((b) => b.wellbeing).map((b) => `${b.name} +${b.wellbeing.value} (Umkreis ${b.wellbeing.radius}${b.production ? `, braucht ${list(Object.keys(b.production.inputs).map((id) => goodName(data, id)))}` : ''})`);
+  const kinds = Object.entries(w.nuisance).map(([kind, def]) => {
+    const who = data.buildings.filter((b) => b.nuisance === kind).map((b) => b.name);
+    const eras = data.eras.map((e) => `${e.name} ${def.byEra[e.id] ?? 0}`).join(', ');
+    return `<li>${list(who)}: Umkreis ${def.radius}; ${eras}</li>`;
+  });
+  return `<p>Jedes Wohnhaus hat einen Wert für Wohlbefinden. Einrichtungen in Reichweite heben ihn (je Art einmal): ${list(good)}.
+      Betriebe in Reichweite senken ihn, jeder einzelne zählt. Wie stark sie stören, hängt vom Zeitalter ab:</p><ul>${kinds.join('')}</ul>
+      <p>Jeder Punkt ändert die Steuern des Hauses um ${percent(w.taxPerPoint)} (höchstens +${percent(w.maxTaxBonus)} oder −${percent(w.maxTaxMalus)}).
+      Ab ${w.exodusAt} ziehen Bewohner aus, bis nur noch einer übrig ist. Das Hausfenster zeigt den Wert und woher er kommt;
+      beim Bauen und Anwählen zeigt ein Kreis die Reichweite (blau hilft, rot stört). Industrie also nicht direkt neben Wohnhäuser bauen.</p>`;
+}
+
 // «Ereignisse alle 360 s · Steuern ×1,25 · …» für eine Schwierigkeit.
 export function difficultyText(d) {
   const factor = (n) => `×${String(n ?? 1).replace('.', ',')}`;
@@ -200,6 +219,8 @@ const SECTIONS = {
       <h4>3. Wohnhäuser und Bedürfnisse</h4>
       <p>Wohnhäuser bringen Bewohner. Sie zahlen Steuern und arbeiten in den Betrieben. Jedes erfüllte Bedürfnis
       (siehe «Bevölkerung») lässt mehr Bewohner einziehen. Fehlen Waren, ziehen Bewohner aus.</p>
+      <h4>3a. Wohlbefinden</h4>
+      ${wellbeingHelp(data)}
       <h4>4. Betriebe und Arbeitskräfte</h4>
       <p>Betriebe stellen Waren her und kosten Unterhalt (Münzen pro Minute). Sie brauchen Arbeitskräfte einer bestimmten Stufe
       auf derselben Insel. Fehlen Leute, arbeiten alle Betriebe dieser Stufe langsamer. Rohstoffbetriebe brauchen ein Vorkommen
@@ -409,7 +430,8 @@ const SECTIONS = {
       ['rgba(230, 57, 70, 0.8)', 'Bauvorschau: nicht möglich'],
       ['rgba(255, 209, 102, 0.6)', 'Kopierbereich'],
       ['#ffffff', 'Weisser Rahmen: gewählt; weisser Kreis: Reichweite für Rohstoffe'],
-      ['#a0d2ff', 'Blau gestrichelter Kreis: Schutzbereich von Feuerwache oder Jäger'],
+      ['#a0d2ff', 'Blau gestrichelter Kreis: Schutzbereich von Feuerwache oder Jäger, Reichweite von Kirche und Gaststätte (Wohlbefinden)'],
+      ['#f07864', 'Rot gestrichelter Kreis: Betrieb stört Wohnhäuser in diesem Umkreis (weniger Wohlbefinden)'],
       ['rgba(196, 160, 110, 1)', 'Baustelle (Bretter mit Kreuz); Balken unten: braun = Material geliefert, grün = Bauzeit'],
       ['#9a6a3a', 'Karren auf dem Weg; heller Fleck = beladen'],
       ['rgba(60, 70, 90, 0.9)', 'Dunkler Schleier: Sturm'],

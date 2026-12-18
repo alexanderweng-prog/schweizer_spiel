@@ -1,4 +1,5 @@
 // Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
+import { exodus, nuisanceOf, taxFactorOf, wellbeingOf, wellbeingOn } from '../core/wellbeing.js';
 import { cartsOf, immediateCost, levelName, levelStatus, storageCapacity, storageOf, territoryBlock } from '../core/game.js';
 import { previousTier, upgradeStatus } from '../core/population.js';
 import { trendOf } from '../core/trend.js';
@@ -335,6 +336,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     if (type.warehouse || type.dock) lines.push(reserveEditor(game, b.territoryId));
     if (type.dock) lines.push(`<p>${b.connected ? 'Schiffe können hier anlegen' : 'Schiffe legen erst mit Wegverbindung an'}</p>`);
     if (type.defends) lines.push(`<p>Schützt in der Nähe vor: ${type.defends}</p>`);
+    lines.push(wellbeingEffect(game, b, type));
     for (const ev of eventsFor(game, b)) {
       const def = data.eventById[ev.type];
       const left = Math.ceil(ev.endsAt - game.time);
@@ -416,6 +418,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         lines.push(`<li>${data.goodById[n.good].name}: <span class="${s >= 0.9 ? 'good' : 'bad'}">${percent(s)}</span></li>`);
       }
       lines.push('</ul>');
+      lines.push(wellbeingText(game, b));
       if (tier.upgrade) {
         const status = upgradeStatus(game, b);
         const next = data.tierById[tier.upgrade.to].name;
@@ -429,6 +432,32 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     }
     lines.push('<button data-action="demolish">Abreissen</button> <button data-action="close">Schliessen</button>');
     return lines.join('');
+  }
+
+  // Wohlbefinden eines Wohnhauses mit Aufschlüsselung und Wirkung auf die Steuern.
+  function wellbeingText(game, b) {
+    if (!wellbeingOn(game)) return '';
+    const { value, parts } = wellbeingOf(game, b);
+    const sign = (n) => (n > 0 ? `+${n}` : `${n}`);
+    const cls = value > 0 ? 'good' : value < 0 ? 'bad' : '';
+    const share = Math.round((taxFactorOf(game, { ...b, wellbeing: value }) - 1) * 100);
+    const tax = share ? `Steuern ${share > 0 ? '+' : ''}${share} %` : 'Steuern normal';
+    const rows = parts.map((p) => `<li>${data.buildingById[p.type].name}${p.count > 1 ? ` ×${p.count}` : ''}: ${sign(p.value)}</li>`);
+    const leaving = exodus(game, { ...b, wellbeing: value }) ? '<p class="bad">Sehr schlechtes Wohlbefinden: Bewohner ziehen aus</p>' : '';
+    return `<p>Wohlbefinden <b class="${cls}">${sign(value)}</b> · ${tax}</p>${rows.length ? `<ul>${rows.join('')}</ul>` : ''}${leaving}`;
+  }
+
+  // Wirkung einer Einrichtung oder eines störenden Betriebs auf Wohnhäuser in Reichweite.
+  function wellbeingEffect(game, b, type) {
+    if (!wellbeingOn(game)) return '';
+    if (type.wellbeing) {
+      const when = type.production ? ' (nur solange sie arbeitet)' : '';
+      return `<p>Wohlbefinden +${type.wellbeing.value} für Wohnhäuser im Umkreis ${type.wellbeing.radius}${when}</p>`;
+    }
+    const nuisance = nuisanceOf(game, b.type);
+    if (!nuisance) return '';
+    if (!nuisance.value) return `<p>Stört Wohnhäuser im Umkreis ${nuisance.radius} erst in einem späteren Zeitalter</p>`;
+    return `<p class="warn">Stört Wohnhäuser im Umkreis ${nuisance.radius}: Wohlbefinden ${nuisance.value}</p>`;
   }
 
   // Baustelle: geliefertes Material, dann Bauzeit.

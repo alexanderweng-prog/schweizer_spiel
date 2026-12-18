@@ -1,6 +1,7 @@
 // Zeichnet Weltkarte, Gebäude und Bauvorschau auf ein Canvas. Enthält keine Spielregeln.
 import { buildingAt } from '../core/game.js';
 import { defenseRadius } from '../core/events.js';
+import { wellbeingRadius } from '../core/wellbeing.js';
 import { isExplored } from '../core/fog.js';
 import { drawBadge, drawShape, hasShape } from './buildingShapes.js';
 import { drawBuilding, drawCart, drawResource, drawRoad, drawShip, drawSite, drawTerrainDetail, drawWave, hash, tones } from './sprites.js';
@@ -63,13 +64,14 @@ export function createMapRenderer(canvas, data) {
     };
 
     // Schutzbereich (Feuerwache, Jäger): Kreis um die Mitte des Gebäudes.
-    const protection = (area, radius) => {
+    // Gestrichelter Kreis: blau = Schutz oder Wohlbefinden, rot = Störung der Wohnhäuser.
+    const protection = (area, radius, harmful = false) => {
       ctx.beginPath();
       ctx.arc(sx(area.x + area.w / 2), sy(area.y + area.h / 2), radius * zoom, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(120, 190, 255, 0.12)';
+      ctx.fillStyle = harmful ? 'rgba(230, 80, 60, 0.12)' : 'rgba(120, 190, 255, 0.12)';
       ctx.fill();
       ctx.setLineDash([8, 5]);
-      ctx.strokeStyle = 'rgba(160, 210, 255, 0.95)';
+      ctx.strokeStyle = harmful ? 'rgba(240, 120, 100, 0.95)' : 'rgba(160, 210, 255, 0.95)';
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.setLineDash([]);
@@ -225,6 +227,8 @@ export function createMapRenderer(canvas, data) {
       if (near) range(b, near.radius);
       const guard = defenseRadius(data, b.type);
       if (guard) protection(b, guard);
+      const reach = wellbeingRadius(game, b.type);
+      if (reach) protection(b, reach, !data.buildingById[b.type].wellbeing);
     }
     const previewColor = (ok) => (ok ? 'rgba(80, 220, 120, 0.55)' : 'rgba(230, 57, 70, 0.55)');
     if (ui.area) {
@@ -241,6 +245,12 @@ export function createMapRenderer(canvas, data) {
         // Bestehende Gebäude derselben Art zeigen, welche Bereiche schon geschützt sind.
         for (const b of game.buildings) if (b.type === p.type) protection(b, p.defense);
         protection(p, p.defense);
+      }
+      const reach = wellbeingRadius(game, p.type);
+      if (reach) {
+        const harmful = !data.buildingById[p.type].wellbeing;
+        if (!harmful) for (const b of game.buildings) if (b.type === p.type) protection(b, reach);
+        protection(p, reach, harmful);
       }
     } else if (ui.hover) {
       outline(ui.hover.x, ui.hover.y, '#ffffff', 2);

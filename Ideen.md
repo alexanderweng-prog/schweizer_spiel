@@ -80,6 +80,8 @@ Noch nicht programmieren. Erst gemeinsam besprechen. Die Grundlagen sollten aber
 **Entschieden (18.12.2026):** Wohlbefinden ist ein eigener Wert je Wohnhaus, wie bei Anno 1800. Es wird nicht als zusätzliches Bedürfnis je Stufe gezählt. Der Wert entsteht aus den Einrichtungen in Reichweite (positiv) und der Industrie in Reichweite (negativ, je Zeitalter).
 Folgen: Ein schlechter Wert senkt die Steuern des Hauses. Ist der Wert sehr schlecht, ziehen Bewohner aus. Ein guter Wert gibt einen Steuerbonus über den Normalwert.
 
+**Umgesetzt (18.12.2026, Schritt 1):** Wohlbefinden je Haus mit Steuerbonus/-abzug und Auszug, Kirche und Gaststätte, Störung durch Werkstoffe, Minen, Industrie und Fabriken je Zeitalter (Details in CLAUDE.md). Weitere Einrichtungen (Zirkus, Bibliothek, Bordell, Schule …) und die Netze folgen später.
+
 **Offene Fragen**
 - Schwellen und Stärke der Folgen (wie viel weniger Steuern, ab welchem Wert ziehen Leute aus, wie viele).
 - Welche Einrichtungen gehören zu welchem Zeitalter oder welcher Stufe? Die Zeitalter nach der Industrialisierung sind im Konzept noch nicht festgelegt (Spielkonzept Abschnitt 11 und 13).
@@ -181,6 +183,14 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - Die Bauleiste zeigt beim Weg nur die Grundkosten; den Aufschlag im Gebirge nennen nur die Hilfe und die Fehlermeldung, wenn Holz fehlt. Auch die Gesamtkosten eines Bauplans (Kopieren) enthalten den Aufschlag nicht, die Prüfung beim Bauen aber schon.
 
 Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
+
+### Wohlbefinden
+- Erst zwei Einrichtungen (Kirche, Gaststätte). Im Mittelalter gibt es nur die Kirche, die Gaststätte braucht Bier (Bürger).
+- Bestehende Spielstände: Liegen Betriebe nahe an Wohnhäusern, sinken die Steuern sofort nach dem Laden. Es gibt keinen Übergang.
+- Mengen (5 % je Punkt, Grenzen, Auszug ab −6, Reichweiten) sind Platzhalter und nicht im Probespiel geprüft.
+- Das Wohlbefinden wird jeden Schritt für alle Häuser neu berechnet. Bei sehr grossen Städten kann das bremsen (nicht gemessen).
+- Gruben (Lehm, Sand, Zement) zählen als störende «Minen». Das ist meine Auslegung, nicht ausdrücklich gewünscht.
+- Statistik und Fenster «Gebäude» zeigen das Wohlbefinden noch nicht zusammengefasst, nur das Hausfenster.
 
 ### Schwierigkeit und Geld
 - Geldbalance auf Mittel: erst zu schwer (60 Bauern +30/min), nach Steueranhebung zu leicht (+120/min). Jetzt alte Steuern mit gesenktem Unterhalt: etwa +60/min für 60 Bauern, +70/min für 60 Bürger. Höhere Stufen nicht nachgerechnet.

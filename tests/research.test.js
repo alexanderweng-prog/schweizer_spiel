@@ -54,7 +54,7 @@ test('Erforschen kostet Punkte und schaltet Gebäude frei', () => {
   assert.equal(startResearch(game, 'bricks').reason, 'Forschungspunkte fehlen');
   game.researchPoints = 5;
   const result = startResearch(game, 'bricks');
-  assert.deepEqual(result.unlocked.map((t) => t.id), ['clay_pit', 'brickworks']);
+  assert.deepEqual(result.unlocked.map((t) => t.id), ['church', 'clay_pit', 'brickworks']);
   assert.equal(game.researchPoints, 2);
   assert.equal(canPlace(game, 'brickworks', 4, 2).ok, true);
   assert.equal(startResearch(game, 'bricks').ok, false, 'nicht doppelt');

@@ -1,6 +1,7 @@
 // Wohnhäuser: Bedürfnisse decken, Bewohner wachsen lassen, Steuern, Aufstieg.
 import { taxOf } from './money.js';
 import { missingFor, pay } from './game.js';
+import { exodus, updateWellbeing } from './wellbeing.js';
 
 const SATISFIED = 0.9; // ab diesem Anteil gilt ein Bedürfnis als erfüllt
 const SMOOTHING_SECONDS = 30; // so träge reagiert die Zufriedenheit
@@ -45,10 +46,16 @@ function growOrShrink(game, house, dt) {
   house.growTimer += dt;
   if (house.growTimer < tier.growInterval) return;
   house.growTimer = 0;
+  // Sehr schlechtes Wohlbefinden: Bewohner ziehen aus, einer je Takt, bis auf einen.
+  if (exodus(game, house)) {
+    house.residents = Math.max(1, house.residents - 1);
+    return;
+  }
   house.residents += Math.sign(targetResidents(game, house) - house.residents);
 }
 
 export function updateHouses(game, dt) {
+  updateWellbeing(game);
   for (const territory of game.world.territories) {
     const houses = game.buildings.filter((b) => b.tier && !b.site && b.territoryId === territory.id);
     supplyNeeds(game, houses, territory.id, dt);

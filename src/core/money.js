@@ -3,6 +3,7 @@
 
 // Betriebe, die gerade nichts herstellen, zahlen nur den Anteil `idleUpkeepShare` (data/rules.json).
 import { productionRate } from './economy.js';
+import { taxFactorOf } from './wellbeing.js';
 
 const IDLE = ['notConnected', 'noInputs', 'storageFull', 'outputFull', 'noWorkers', 'disrupted'];
 
@@ -24,11 +25,11 @@ const difficulty = (game) => game.data.difficultyById[game.difficulty] || {};
 export const upkeepOf = (game, b) =>
   (game.data.buildingById[b.type].upkeep || 0) * upkeepShare(game, b) * (difficulty(game).upkeepFactor ?? 1);
 
-// Steuern eines Gebäudes pro Minute (Wohnhaus oder feste Bewohner wie im Hafen).
+// Steuern eines Gebäudes pro Minute (Wohnhaus oder feste Bewohner wie im Hafen). Wohnhäuser: mit Wohlbefinden.
 export function taxOf(game, b) {
   const tier = b.tier || game.data.buildingById[b.type].residents?.tier;
   if (!tier || !b.connected || b.site) return 0;
-  return (b.residents || 0) * game.data.tierById[tier].tax * (difficulty(game).taxFactor ?? 1);
+  return (b.residents || 0) * game.data.tierById[tier].tax * (difficulty(game).taxFactor ?? 1) * taxFactorOf(game, b);
 }
 
 // { income: { stufe: n }, expenses: { gebäudetyp: n }, net } pro Minute.
