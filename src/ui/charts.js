@@ -68,7 +68,24 @@ export function lineChart(id, times, series, { width = 400, height = 150 } = {})
     legend +
     `<svg class="line-chart" data-chart="${id}" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img">` +
     `${grid}${axis}${lines}${labels}` +
-    `<line class="crosshair" x1="0" x2="0" y1="${m.top}" y2="${m.top + h}" stroke="${TEXT_2}" stroke-width="1" visibility="hidden"/></svg>`
+    `<line class="crosshair" x1="0" x2="0" y1="${m.top}" y2="${m.top + h}" stroke="${TEXT_2}" stroke-width="1" visibility="hidden"/></svg>` +
+    valueTable(id, times, series)
+  );
+}
+
+// Dieselben Werte als Tabelle (aufklappbar): ein Wert je Minute, neueste oben, höchstens 15 Zeilen.
+function valueTable(id, times, series) {
+  const rows = [];
+  const t1 = times.at(-1);
+  for (let i = times.length - 1; i >= 0 && rows.length < 15; i--) {
+    const ago = Math.round(t1 - times[i]);
+    if (ago % 60 > 5 && ago % 60 < 55) continue; // nur etwa volle Minuten
+    const when = ago < 5 ? 'jetzt' : `vor ${Math.round(ago / 60)} min`;
+    rows.push(`<tr><td>${when}</td>${series.map((s) => `<td class="n">${Math.round(s.values[i])}</td>`).join('')}</tr>`);
+  }
+  return (
+    `<details class="value-table" data-table="${id}"><summary>Werte als Tabelle</summary>` +
+    `<table><tr><th></th>${series.map((s) => `<th>${esc(s.name)}</th>`).join('')}</tr>${rows.join('')}</table></details>`
   );
 }
 

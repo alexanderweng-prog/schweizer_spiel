@@ -139,7 +139,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Höchstens 3 Waren gleichzeitig im Liniendiagramm; Waren mit sehr verschiedenen Mengen teilen sich eine Achse (kleine Werte liegen flach unten).
 - Ein Wert alle 10 s, höchstens 1 Stunde. Längere Spielverläufe sind nicht sichtbar.
 - Keine Produktion/Verbrauch je Ware getrennt, nur die Netto-Veränderung des Vorrats.
-- Keine Tabellenansicht der Werte (nur Hover).
+- ~~Keine Tabellenansicht der Werte (nur Hover).~~ (behoben: aufklappbare Tabelle unter jedem Verlauf, ein Wert je Minute, höchstens 15). Die Balken (Veränderung, Münzen) haben weiterhin keine Tabelle.
 
 ### Nebel
 - Der Nebel kehrt nicht zurück, wenn ein Schiff wegfährt. Erkundetes Meer bleibt immer offen (wie in Anno; offen, ob gewünscht).

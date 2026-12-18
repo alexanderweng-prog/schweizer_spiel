@@ -602,7 +602,10 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     const choosing = statsPanel.contains(document.activeElement) && document.activeElement.matches('select');
     const statsHtml = ui.stats.show ? statsInfo(game, ui.stats, territoryId) : '';
     if (!choosing && statsHtml !== lastStatsHtml) {
+      // Aufgeklappte Tabellen bleiben beim Neuzeichnen offen.
+      const open = [...statsPanel.querySelectorAll('details[open]')].map((d) => d.dataset.table);
       statsPanel.innerHTML = statsHtml;
+      for (const id of open) statsPanel.querySelector(`details[data-table="${id}"]`)?.setAttribute('open', '');
       statsPanel.hidden = !statsHtml;
       tip.hidden = true;
       lastStatsHtml = statsHtml;

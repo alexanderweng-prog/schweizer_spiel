@@ -218,7 +218,7 @@ const SECTIONS = {
       <p>Das Fenster «Statistik» (L) zeigt Diagramme: den Vorrat von bis zu drei Waren über die Zeit (Waren wählen und mit × entfernen),
       die Veränderung pro Minute aller Waren, Anzahl und Effizienz der Gebäude, die Bewohner je Stufe und die Münzen.
       Fährt die Maus über ein Diagramm, stehen die genauen Werte daneben. Alle 10 s wird ein Wert festgehalten, höchstens eine Stunde lang;
-      nach dem Laden beginnt der Verlauf neu.</p>
+      nach dem Laden beginnt der Verlauf neu. Unter jedem Verlauf lassen sich die Werte als Tabelle aufklappen (ein Wert je Minute).</p>
       <h4>10. Die Schweiz</h4>
       ${swissText(data)}
       <h4>Schwierigkeit</h4>
