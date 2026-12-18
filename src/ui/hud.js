@@ -148,8 +148,10 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     if (button.dataset.tool) onSelectTool(button.dataset.tool);
     else setCategory(button.dataset.category);
   });
+  // Kategorien mit mindestens einem Gebäude des erreichten Zeitalters (wird in update gesetzt).
+  let shownCategories = data.categories.map((c) => c.id);
   const cycleCategory = (step) => {
-    const ids = data.categories.map((c) => c.id);
+    const ids = shownCategories;
     setCategory(ids[(ids.indexOf(category) + step + ids.length) % ids.length]);
   };
   el('building-info').addEventListener('pointerdown', (e) => {
@@ -481,8 +483,18 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     }
     el('goods-toggle').textContent = ui.showGoods ? 'Waren ▴' : 'Waren ▾';
 
+    // Gebäude eines späteren Zeitalters erst zeigen, wenn es erreicht ist; leere Kategorien ausblenden.
+    const eraIndex = (id) => data.eras.findIndex((e) => e.id === id);
+    const reached = (tool) => {
+      const era = unlockEra(game, tool);
+      return !era || eraIndex(era) <= eraIndex(game.era);
+    };
+    // Häfen und Handelsposten zählen nicht: Sie entstehen beim Besiedeln.
+    shownCategories = data.categories.filter((c) => data.buildings.some((b) => b.category === c.id && !b.harbor && reached(b))).map((c) => c.id);
+    if (!shownCategories.includes(category)) setCategory(shownCategories[0]);
     for (const button of el('build-bar').querySelectorAll('.tabs [data-category]')) {
       button.classList.toggle('active', button.dataset.category === category);
+      button.hidden = !shownCategories.includes(button.dataset.category);
     }
     el('build-bar').querySelector('.tabs [data-tool=demolish]').classList.toggle('active', ui.tool === 'demolish');
     el('build-bar').querySelector('.tabs [data-tool=copy]').classList.toggle('active', ui.tool === 'copy' || ui.tool === 'blueprint');
@@ -492,11 +504,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       const locked = !!tool && !isUnlocked(game, tool);
       const blocked = !locked && territoryBlock(game, tool, territoryId); // geht auf dieser Insel nicht
       button.classList.toggle('locked', locked || !!blocked);
-      // Gebäude eines späteren Zeitalters erst zeigen, wenn es erreicht ist.
-      const era = tool && unlockEra(game, tool);
-      button.hidden =
-        tool.category !== category ||
-        (!!era && data.eras.findIndex((e) => e.id === era) > data.eras.findIndex((e) => e.id === game.era));
+      button.hidden = tool.category !== category || !reached(tool);
       if (!button.hidden) visibleTools.push(tool.id);
       button.querySelector('kbd').textContent = button.hidden || visibleTools.length > 10 ? '' : String(visibleTools.length % 10);
       const small = button.querySelector('small');

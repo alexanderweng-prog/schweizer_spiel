@@ -167,7 +167,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 ### Bauleiste und Bedienung
 - Die Kategorie «Werkstoffe» nähert sich der Grenze von 10 Gebäuden.
 - Die Kategorie «Rohstoffe» ist mit Kupfermine, Zinkmine und Zementgrube voll (10 Gebäude). Weitere Rohstoffbetriebe brauchen eine neue Kategorie.
-- Die Bauleiste hat jetzt 10 Kategorien (neu «Schweiz») und bricht in zwei Zeilen um. Kategorien ohne baubares Gebäude (z. B. «Fabriken» im Mittelalter) werden trotzdem angezeigt.
+- Die Bauleiste hat jetzt 10 Kategorien (neu «Schweiz») und bricht in zwei Zeilen um. ~~Kategorien ohne baubares Gebäude (z. B. «Fabriken» im Mittelalter) werden trotzdem angezeigt.~~ (behoben: ausgeblendet, bis das Zeitalter erreicht ist)
 - Kopierte Häuser sind wieder Stufe 1. Das ist gewollt, sonst liesse sich der Aufstieg umgehen; trotzdem im Blick behalten.
 
 ### Schweiz (Schritt 1)
