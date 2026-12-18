@@ -24,6 +24,8 @@ Zusätzlich, unabhängig vom Stil: Animationen (Rauch über Betrieben, Wellen, K
 
 Offene Frage: Wer zeichnet die Grafiken? Davon hängt die Wahl zwischen Pixel, Vektor und Isometrie ab.
 
+**3D (Wunsch des Nutzers, 18.12.2026):** Umstellung auf Low-Poly-3D mit Three.js und freien CC0-Modellen. Plan, offene Fragen und Stand der Modellbeschaffung in `Plan-3D.md`. Wartet auf Freigabe; die Modelle lädt der Nutzer selbst hoch.
+
 ## Schwierigkeit im Spielverlauf (Idee des Nutzers, nicht entschieden)
 
 Am Anfang ist die Versorgung (v. a. Schnaps) hinderlich, später läuft die Wirtschaft von selbst und Geld wird zu leicht.
