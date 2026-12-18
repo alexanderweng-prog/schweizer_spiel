@@ -166,7 +166,7 @@ export function createMapRenderer(canvas, data) {
         // Bewegung (Rauch, Mühlenflügel, Säge) nur, wenn der Betrieb läuft
         const phase = !marker && !b.paused ? (game.time / 3 + b.id * 0.37) % 1 : 0;
         if (hasShape(type.look)) {
-          drawShape(ctx, type.look, type.color, sx(b.x), sy(b.y), b.w * zoom, b.h * zoom, zoom, phase);
+          drawShape(ctx, type.look, type.color, sx(b.x), sy(b.y), b.w * zoom, b.h * zoom, zoom, phase, b.level || 0);
           if (type.symbol && zoom >= 12) drawBadge(ctx, type.symbol, sx(b.x), sy(b.y), zoom);
         } else {
           const kind = houseColor ? 'house' : lookOf(type);

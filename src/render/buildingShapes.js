@@ -233,14 +233,23 @@ const SHAPES = {
     for (let i = 0; i < 3; i++) cheese(ctx, x + w * 0.22 + i * r * 2.4, y + h * 0.78, r, s);
   },
 
-  // Lager: Platz mit Kisten und Säcken
-  warehouse(ctx, color, x, y, w, h, s) {
+  // Lager: Platz mit Kisten und Säcken. Ausbaustufen: mehr Kisten (1), dazu eine Fahne (2).
+  warehouse(ctx, color, x, y, w, h, s, phase = 0, level = 0) {
     yard(ctx, '#a89f80', x, y, w, h, s);
     gableRoof(ctx, color, x + s * 0.1, y + s * 0.1, w - s * 0.2, h * 0.5);
     const c = s * 0.38;
     crate(ctx, x + w * 0.12, y + h * 0.62, c, s);
     crate(ctx, x + w * 0.12 + c * 1.15, y + h * 0.62, c, s);
+    if (level >= 1) {
+      crate(ctx, x + w * 0.12 + c * 0.55, y + h * 0.62 - c * 0.9, c, s);
+      circle(ctx, x + w * 0.62, y + h * 0.8, s * 0.16, '#d8c79a');
+    }
     circle(ctx, x + w * 0.78, y + h * 0.76, s * 0.18, '#d8c79a');
+    if (level >= 2) {
+      line(ctx, '#3d2a17', Math.max(1, s * 0.05), [[x + w * 0.78, y + h * 0.6], [x + w * 0.78, y + h * 0.02]]);
+      ctx.fillStyle = '#c1121f';
+      ctx.fillRect(x + w * 0.78, y + h * 0.02, s * 0.34, s * 0.22);
+    }
   },
 
   // Hafen: Kontor, Steg, Kran und Kisten
@@ -297,11 +306,11 @@ const SHAPES = {
 
 export const hasShape = (look) => !!SHAPES[look];
 
-export function drawShape(ctx, look, color, x, y, w, h, s, phase = 0) {
+export function drawShape(ctx, look, color, x, y, w, h, s, phase = 0, level = 0) {
   const inset = s * 0.06;
   ctx.fillStyle = 'rgba(0,0,0,0.28)';
   ctx.fillRect(x + inset + s * 0.12, y + inset + s * 0.12, w - 2 * inset, h - 2 * inset);
-  SHAPES[look](ctx, color, x + inset, y + inset, w - 2 * inset, h - 2 * inset, s, phase);
+  SHAPES[look](ctx, color, x + inset, y + inset, w - 2 * inset, h - 2 * inset, s, phase, level);
 }
 
 // Kleines Kürzel oben links (auf dem Dach), damit man Gebäude mit eigener Form trotzdem eindeutig erkennt.

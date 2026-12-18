@@ -151,7 +151,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Neu besiedelte Inseln haben zuerst nur die 10 Bauern des Hafens als Arbeitskräfte.
 - Laden und Entladen geschieht sofort, eine Ladezeit gibt es nicht.
 - Lager-Ausbaustufen (Grosses Lager, Handelslager): Kosten, Karrenzahl und Lagerplatz (+75, +100 statt +50) sind Platzhalter.
-- Ein ausgebautes Lager sieht auf der Karte gleich aus wie ein einfaches; die Stufe steht nur im Gebäudefenster.
+- ~~Ein ausgebautes Lager sieht auf der Karte gleich aus wie ein einfaches~~ (behoben: mehr Kisten, Handelslager mit Fahne). Der Unterschied ist klein und erst ab Zoom 6 sichtbar.
 - ~~Abreissen erstattet nur den Anteil der Grundkosten, nicht die Ausbaukosten.~~ (behoben: gleicher Anteil auch für den Ausbau.) Kopieren (C) übernimmt die Ausbaustufe nicht.
 - Der Hafen und der Handelsposten lassen sich nicht ausbauen.
 
