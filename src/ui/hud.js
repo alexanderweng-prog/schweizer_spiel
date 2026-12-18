@@ -8,6 +8,7 @@ import { eventsFor } from '../core/events.js';
 import { buildTime, inputTarget, outputCapacity } from '../core/logistics.js';
 import { shipInfo } from './shipPanel.js';
 import { routeInfo } from './routePanel.js';
+import { routeGoods } from '../core/route.js';
 import { ferryPartners, workforceOf } from '../core/workforce.js';
 import { productionRate } from '../core/economy.js';
 import { problemsOf } from '../core/overview.js';
@@ -283,9 +284,9 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         `<button class="small" data-action="remove-reserve" data-good="${good}">×</button></li>`,
     );
     return (
-      '<h4>Mindestbestand</h4><p class="hint">Diese Mengen bleiben im Lager. Schiffe laden nur, was darüber liegt (auch auf Routen).</p>' +
+      '<h4>Mindestbestand der Insel</h4><p class="hint">Diese Mengen bleiben im Vorrat der Insel. Schiffe laden nur, was darüber liegt (auch auf Routen). Gilt für alle Lager und Anlegestellen der Insel.</p>' +
       (rows.length ? `<ul>${rows.join('')}</ul>` : '<p class="hint">Keiner festgelegt.</p>') +
-      `<div><select class="reserve-good">${goods.map((g) => `<option value="${g.id}">${g.name}</option>`).join('')}</select> ` +
+      `<div><select class="reserve-good">${routeGoods(game).map((g) => `<option value="${g.id}">${g.name}</option>`).join('')}</select> ` +
       '<input class="reserve-amount order-amount" type="number" min="0" value="10"> ' +
       '<button class="small" data-action="set-reserve">Festlegen</button></div>'
     );
@@ -306,7 +307,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     if (!type.road && !type.warehouse && b.connected) lines.push('<p class="good">Mit Hafen/Lager verbunden</p>');
     if (type.warehouse) lines.push(`<p>Lagerplatz: +${storageOf(game, b)} je Ware</p>`);
     if (type.residents) lines.push(`<p>${data.tierById[type.residents.tier].name} · Bewohner ${b.residents} (fest, ohne Bedürfnisse)</p>`);
-    if (type.harbor) lines.push(reserveEditor(game, b.territoryId));
+    if (type.warehouse || type.dock) lines.push(reserveEditor(game, b.territoryId));
     if (type.dock) lines.push(`<p>${b.connected ? 'Schiffe können hier anlegen' : 'Schiffe legen erst mit Wegverbindung an'}</p>`);
     if (type.defends) lines.push(`<p>Schützt in der Nähe vor: ${type.defends}</p>`);
     for (const ev of eventsFor(game, b)) {

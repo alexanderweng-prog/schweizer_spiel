@@ -206,7 +206,7 @@ const SECTIONS = {
       <p>Im Fenster «Handelsrouten» (U): «Neue Route», Halte hinzufügen (mindestens zwei), je Halt festlegen, welche Ware
       geladen («laden bis» Menge) oder entladen wird, Schiffe zuteilen und «Route starten». Eine Route kann mehrere Schiffe haben.
       Mit ↑ und ↓ änderst du die Reihenfolge der Halte. Zuteilen geht auch im Schiffsfenster. Ein Rechtsklick-Fahrbefehl nimmt ein Schiff aus seiner Route.<br>
-      <b>Mindestbestand:</b> Im Fenster des Hafens legst du je Ware fest, wie viel auf der Insel bleiben muss. Schiffe laden dort nur, was darüber liegt.</p>
+      <b>Mindestbestand:</b> Im Fenster des Hafens, eines Lagers oder einer Anlegestelle legst du je Ware fest, wie viel auf der Insel bleiben muss. Schiffe laden dort nur, was darüber liegt.</p>
       <h4>9b. Fähren</h4>
       ${ferryText(data)}
       <h4>9a. Überblick behalten</h4>

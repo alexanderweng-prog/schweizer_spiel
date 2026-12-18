@@ -157,7 +157,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
 ### Schiffe und Karte
 - Mindestbestand gilt je Insel, nicht je Route. Eine Route kann keinen eigenen, höheren Mindestbestand haben.
-- Mindestbestand stellt man nur im Hafen ein, nicht in Lagern oder in der Warenübersicht.
+- ~~Mindestbestand stellt man nur im Hafen ein~~ (behoben: auch in Lagern und Anlegestellen). In der Warenübersicht geht es noch nicht.
 - Die Route eines Schiffs ist auf der Karte nicht eingezeichnet; nur der aktuelle Fahrweg des gewählten Schiffs.
 - Mehrere Schiffe auf einer Route fahren unabhängig. Sie warten nicht aufeinander und verteilen sich nicht gleichmässig.
 - Kann ein Schiff einen Halt nicht erreichen, hält die ganze Route an, auch für die anderen Schiffe.
