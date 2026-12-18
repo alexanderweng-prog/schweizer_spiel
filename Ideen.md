@@ -160,21 +160,23 @@ Wunsch: Rum, Baumwolle, Zigarren, Tomaten, Bananen, viele Piraten, später Konku
 
 **Schritte (Vorschlag)**
 1. Technik + Seefahrt: data/regions/caribbean.json als zweite Seekarte in `world.maps` (rechts neben der Schweiz). Schiffe reisen über den Kartenrand hin (Weltkarte, Reisezeit) und tauchen am Rand der Karibik auf, wo sie selbst fahren, erkunden, besiedeln (Hafen aus der Ladung). Nebel, Wegsuche und Piraten je Seekarte. Ein Händler in der Karibik. Mehr Piraten dort (Faktor je Karte). Spielbar: hinfahren, erkunden, Insel besiedeln, handeln.
-2. Wirtschaft: Karibik-Stufen und Ketten. Vorschlag (Namen und Mengen Platzhalter): Stufe K1 «Tagelöhner» (Bananen, Fisch), Stufe K2 «Pflanzer» (dazu Tomaten, Rum). Ketten: Zuckerrohrfeld → Rumbrennerei (Rum); Tabakfeld → Zigarrenmanufaktur (Zigarren); Baumwollfeld (Baumwolle); Tomatenfeld; Bananenplantage. Heimat: Rum für Arbeiter (entschieden), Zigarren noch offen, Baumwolle als Rohstoff (z. B. Weberei).
+2. Wirtschaft: Karibik-Stufen und Ketten. Vorschlag (Namen und Mengen Platzhalter): Stufe K1 «Tagelöhner» (Bananen, Fisch), Stufe K2 «Pflanzer» (dazu Tomaten, Rum). Ketten: Zuckerrohrfeld → Rumbrennerei (Rum); Tabakfeld → Zigarrenmanufaktur (Zigarren); Baumwollfeld (Baumwolle); Tomatenfeld; Bananenplantage. Heimat: Rum für Arbeiter, Zigarren für Handwerker (beides entschieden), Baumwolle als Rohstoff (z. B. Weberei).
 3. Konkurrent mit Inseln (siehe «Konkurrenten»), auf beiden Seekarten.
 
 **Schritt 1 umgesetzt (18.12.2026):** Seekarte, Reise (120 s), Forschung «Fahrt in die Karibik», 5 Inseln + Freihafen (Händler), Piratenfaktor 2, Grundgebäude. Inselnamen, Grösse, Preise und Werte sind Platzhalter.
 
 **Entschieden (18.12.2026, Nutzer):** Stufen K1 «Tagelöhner», K2 «Pflanzer» (Namen bestätigt). Rum ist ein Bedürfnis der Heimatstufe Arbeiter. Weitere Karibik-Stufen über K2 hinaus einplanen (Namen und Bedürfnisse noch offen).
 
-**Ideen für Rohstoffe, die nur in der Karibik vorkommen (Vorschlag, nicht entschieden):**
+**Rohstoffe, die nur in der Karibik vorkommen (entschieden 18.12.2026: alle aufnehmen; Mengen, Zuordnung zu Stufen und Werte offen):**
 - Felder auf fruchtbarem Boden (wie Acker, aber eigenes Vorkommen): Zuckerrohr, Tabak, Baumwolle, Kakao, Kaffee.
 - Perlenbänke im Meer (wie Fischgrund): Perlentaucher → Perlen; mit Goldbarren → Schmuck (Luxus für Ingenieure).
 - Edelholz (Mahagoni) in eigenen Wäldern: Edelholzfäller → Möbel (Luxus Heimat).
 - Schwefel an der Vulkaninsel: Schwefelgrube → mit Kohle Schwarzpulver → Bedarf der Kanonengiesserei bzw. des Kriegsschiffs.
 - Gold liegt schon auf der Vulkaninsel.
 
-**Offen:** Bedürfnisse der Karibik-Stufen über K2 hinaus; welche Heimatstufe Zigarren braucht; Grösse der Karte und Zahl der Inseln; Reisezeit; ob Gold aus dem Konzept auch dorthin gehört. Historisches nicht aus dem Gedächtnis.
+Zigarren sind ein Bedürfnis der Heimatstufe Handwerker (entschieden 18.12.2026).
+
+**Offen:** Namen und Bedürfnisse der Karibik-Stufen über K2 hinaus; wer Kakao, Kaffee, Schmuck und Möbel braucht; ob Schwarzpulver die Kanonengiesserei oder das Kriegsschiff verteuert; Grösse der Karte und Zahl der Inseln; Reisezeit; ob Gold aus dem Konzept auch dorthin gehört. Historisches nicht aus dem Gedächtnis.
 
 ### Etappe 7: Schweiz als zweite Karte (Auftrag des Nutzers, Planung)
 
