@@ -2,14 +2,31 @@
   "id": "caribbean",
   "name": "Karibik",
   "climate": "tropisch",
-  "note": "Zweite Seekarte (Schritt 1: Seefahrt, Besiedeln, Händler). Inselnamen, Grösse, Reisezeit, Preise und Piratenfaktor sind Platzhalter.",
+  "note": "Zweite Seekarte. Inselnamen, Grösse, Reisezeit, Vorkommen, Preise und Piratenfaktor sind Platzhalter.",
   "description": "Warmes Meer mit vielen Inseln und vielen Piraten",
   "background": "sea",
   "travelTime": 120,
-  "unlock": { "research": "caribbean_voyage" },
+  "unlock": {
+    "research": "caribbean_voyage"
+  },
   "entry": "west",
   "pirateFactor": 2,
-  "resources": ["fish", "gold", "stone", "clay", "forest", "farmland"],
+  "resources": [
+    "pearls",
+    "fish",
+    "sulfur",
+    "gold",
+    "stone",
+    "clay",
+    "sugarcane",
+    "tobacco",
+    "cotton",
+    "cocoa",
+    "coffee",
+    "mahogany",
+    "forest",
+    "farmland"
+  ],
   "world": {
     "width": 260,
     "height": 220
@@ -37,7 +54,21 @@
       "y": 26,
       "width": 60,
       "height": 56,
-      "requires": { "forest": 100, "farmland": 100 }
+      "requires": {
+        "forest": 60,
+        "farmland": 60,
+        "sugarcane": 30,
+        "tobacco": 30
+      },
+      "resources": [
+        "fish",
+        "stone",
+        "clay",
+        "sugarcane",
+        "tobacco",
+        "forest",
+        "farmland"
+      ]
     },
     {
       "id": "coral",
@@ -46,8 +77,24 @@
       "y": 18,
       "width": 40,
       "height": 40,
-      "resourceOverrides": { "fish": { "noise": { "threshold": 0.45 } } },
-      "requires": { "fish": 25 }
+      "resourceOverrides": {
+        "fish": {
+          "noise": {
+            "threshold": 0.45
+          }
+        }
+      },
+      "requires": {
+        "fish": 15,
+        "pearls": 6
+      },
+      "resources": [
+        "pearls",
+        "fish",
+        "forest",
+        "farmland",
+        "cotton"
+      ]
     },
     {
       "id": "turtle",
@@ -56,7 +103,21 @@
       "y": 86,
       "width": 46,
       "height": 46,
-      "requires": { "forest": 60 }
+      "requires": {
+        "forest": 30,
+        "cocoa": 15,
+        "coffee": 10,
+        "cotton": 20
+      },
+      "resources": [
+        "fish",
+        "stone",
+        "cocoa",
+        "coffee",
+        "cotton",
+        "forest",
+        "farmland"
+      ]
     },
     {
       "id": "volcano",
@@ -65,9 +126,31 @@
       "y": 92,
       "width": 50,
       "height": 50,
-      "terrainGeneration": { "hillLevel": 0.6, "mountainLevel": 0.72 },
-      "resourceOverrides": { "gold": { "noise": { "threshold": 0.6 } } },
-      "requires": { "gold": 4, "stone": 10 }
+      "terrainGeneration": {
+        "hillLevel": 0.6,
+        "mountainLevel": 0.72
+      },
+      "resourceOverrides": {
+        "gold": {
+          "noise": {
+            "threshold": 0.6
+          }
+        }
+      },
+      "requires": {
+        "gold": 4,
+        "sulfur": 6,
+        "stone": 10
+      },
+      "resources": [
+        "fish",
+        "sulfur",
+        "gold",
+        "stone",
+        "coffee",
+        "forest",
+        "farmland"
+      ]
     },
     {
       "id": "mangrove",
@@ -76,8 +159,26 @@
       "y": 134,
       "width": 56,
       "height": 50,
-      "resourceOverrides": { "forest": { "noise": { "threshold": 0.5 } } },
-      "requires": { "forest": 200, "clay": 10 }
+      "resourceOverrides": {
+        "forest": {
+          "noise": {
+            "threshold": 0.5
+          }
+        }
+      },
+      "requires": {
+        "forest": 100,
+        "mahogany": 40,
+        "clay": 6
+      },
+      "resources": [
+        "fish",
+        "clay",
+        "mahogany",
+        "forest",
+        "farmland",
+        "sugarcane"
+      ]
     },
     {
       "id": "freeport",
@@ -89,8 +190,47 @@
       "owner": "trader",
       "trader": {
         "name": "Händler der Karibik",
-        "sells": { "wood": 6, "fish": 8, "boards": 15, "bricks": 20, "clay": 8, "tools": 50, "cannons": 70 },
-        "buys": { "wood": 2, "fish": 4, "boards": 6, "bricks": 9, "schnapps": 12, "beer": 14, "bread": 9, "tools": 22, "steel": 14, "cannons": 30, "gold_ore": 40, "emmentaler": 34, "salt": 4, "wine": 12 }
+        "sells": {
+          "wood": 6,
+          "fish": 8,
+          "boards": 15,
+          "bricks": 20,
+          "clay": 8,
+          "tools": 50,
+          "cannons": 70,
+          "bananas": 8,
+          "tomatoes": 8,
+          "rum": 30,
+          "sugarcane": 5
+        },
+        "buys": {
+          "wood": 2,
+          "fish": 4,
+          "boards": 6,
+          "bricks": 9,
+          "schnapps": 12,
+          "beer": 14,
+          "bread": 9,
+          "tools": 22,
+          "steel": 14,
+          "cannons": 30,
+          "gold_ore": 40,
+          "emmentaler": 34,
+          "salt": 4,
+          "wine": 12,
+          "bananas": 3,
+          "tomatoes": 3,
+          "sugarcane": 2,
+          "rum": 12,
+          "tobacco": 4,
+          "cigars": 28,
+          "cotton": 4,
+          "cocoa": 8,
+          "coffee": 8,
+          "pearls": 40,
+          "mahogany": 10,
+          "sulfur": 6
+        }
       }
     }
   ]

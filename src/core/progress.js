@@ -7,13 +7,15 @@ export const totalResidents = (game) => game.buildings.reduce((sum, b) => sum + 
 export const isUnlocked = (game, type) => !type.unlock || game.unlocked.includes(type.id);
 
 const tierIndex = (game, tierId) => game.data.tiers.findIndex((t) => t.id === tierId);
+// Stufenkette einer Stufe: Heimat (ohne `map`) oder z. B. Karibik. Verglichen wird nur innerhalb einer Kette.
+const chainOf = (game, tierId) => game.data.tierById[tierId]?.map || 'home';
 
-// Gebäude mit `unlock.tier` werden frei, sobald ein Wohnhaus diese Stufe (oder eine höhere) erreicht; sie bleiben frei.
+// Gebäude mit `unlock.tier` werden frei, sobald ein Wohnhaus diese Stufe (oder eine höhere derselben Kette) erreicht; sie bleiben frei.
 export function checkTierUnlocks(game) {
-  const highest = Math.max(-1, ...game.buildings.filter((b) => b.tier && !b.site).map((b) => tierIndex(game, b.tier)));
-  const fresh = game.data.buildings.filter(
-    (type) => type.unlock?.tier && !game.unlocked.includes(type.id) && highest >= tierIndex(game, type.unlock.tier),
-  );
+  const houses = game.buildings.filter((b) => b.tier && !b.site);
+  const reached = (tierId) =>
+    houses.some((b) => chainOf(game, b.tier) === chainOf(game, tierId) && tierIndex(game, b.tier) >= tierIndex(game, tierId));
+  const fresh = game.data.buildings.filter((type) => type.unlock?.tier && !game.unlocked.includes(type.id) && reached(type.unlock.tier));
   for (const type of fresh) game.unlocked.push(type.id);
   return fresh;
 }

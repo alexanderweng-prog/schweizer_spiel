@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, settleFrom } from '../src/core/game.js';
+import { canPlace, createGame, findFreeSpot, placeBuilding, settleFrom } from '../src/core/game.js';
+import { checkTierUnlocks } from '../src/core/progress.js';
 import { simulate } from '../src/core/economy.js';
 import { atMapEdge, edgeSpot, locationOf, startVoyage } from '../src/core/voyage.js';
 import { addStop, assignTransport, canDockAt, createRoute, setRouteActive } from '../src/core/route.js';
@@ -190,5 +191,91 @@ test('Spielstand: Schiff in der Karibik und Nebel bleiben erhalten; Version 14 w
 
 test('Gebäude der Karibik: Hafen, Lager, Weg, Holzfäller, Fischer, Sägewerk, Anlegestelle, Werft', () => {
   const ids = data.buildings.filter((b) => b.maps?.includes('caribbean')).map((b) => b.id).sort();
-  assert.deepEqual(ids, ['dock', 'fisher', 'harbor', 'road', 'sawmill', 'shipyard', 'warehouse', 'woodcutter']);
+  for (const id of ['dock', 'fisher', 'harbor', 'road', 'sawmill', 'shipyard', 'warehouse', 'woodcutter', 'hut', 'rum_distillery', 'cigar_factory']) {
+    assert.ok(ids.includes(id), id);
+  }
+  assert.ok(!data.buildingById.house.maps, 'das Wohnhaus der Heimat gibt es in der Karibik nicht');
+});
+
+// --- Schritt 2: Stufen, Vorkommen und Ketten der Karibik ---
+
+const CARIBBEAN_ONLY = ['pearls', 'sulfur', 'sugarcane', 'tobacco', 'cotton', 'cocoa', 'coffee', 'mahogany'];
+
+test('Karibik-Vorkommen liegen nur in der Karibik; jede Sorte gibt es auf mindestens einer Insel', () => {
+  for (const seed of ['karibik', 'a', 'b', 'c']) {
+    const game = createGame(seed, data);
+    const found = new Set();
+    for (const t of game.world.territories) {
+      if (t.offMap) continue;
+      const here = new Set(t.resource.filter(Boolean));
+      if (t.map === 'caribbean') here.forEach((r) => found.add(r));
+      else for (const id of CARIBBEAN_ONLY) assert.ok(!here.has(id), `${id} auf ${t.name}`);
+    }
+    for (const id of CARIBBEAN_ONLY) assert.ok(found.has(id), `${seed}: ${id} fehlt`);
+  }
+});
+
+test('Jedes Karibik-Vorkommen hat einen Betrieb, der es abbaut', () => {
+  for (const id of CARIBBEAN_ONLY) {
+    const type = data.buildings.find((b) => b.nearResource?.id === id);
+    assert.ok(type, id);
+    assert.deepEqual(type.maps, ['caribbean']);
+    assert.equal(type.unlock.research, 'caribbean_voyage');
+  }
+});
+
+test('Stufen der Karibik: Tagelöhner → Pflanzer, eigene Kette neben der Heimat', () => {
+  assert.deepEqual(['ctier1', 'ctier2'].map((id) => data.tierById[id].name), ['Tagelöhner', 'Pflanzer']);
+  assert.equal(data.tierById.ctier1.upgrade.to, 'ctier2');
+  assert.deepEqual(data.tierById.ctier1.needs.map((n) => n.good), ['fish', 'bananas']);
+  assert.deepEqual(data.tierById.ctier2.needs.map((n) => n.good), ['fish', 'bananas', 'tomatoes', 'rum']);
+  assert.equal(data.buildingById.hut.tier, 'ctier1');
+  assert.ok(!data.tiers.some((t) => t.upgrade?.to === 'ctier1'), 'keine Heimatstufe steigt in die Karibik auf');
+});
+
+test('Heimat: Arbeiter brauchen Rum, Handwerker Rum und Zigarren', () => {
+  const goods = (id) => data.tierById[id].needs.map((n) => n.good);
+  assert.ok(goods('tier3').includes('rum') && !goods('tier3').includes('cigars'));
+  assert.ok(goods('tier4').includes('rum') && goods('tier4').includes('cigars'));
+});
+
+test('Ein Pflanzer-Haus schaltet keine Gebäude der Heimatstufen frei (Fähranleger braucht Handwerker)', () => {
+  const game = createGame('karibik', data);
+  const house = game.buildings.find((b) => b.tier) || { tier: null };
+  game.buildings.push({ ...house, id: 999, type: 'hut', tier: 'ctier2', residents: 10 });
+  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), []);
+  assert.ok(!game.unlocked.includes('ferry_pier'));
+});
+
+test('Karibik besiedeln, Hütte bauen; Rum- und Zigarrenkette in den Daten', () => {
+  const { game, ship } = inCaribbean();
+  game.discovered.push('palm');
+  for (const b of data.buildings) if (b.unlock?.research === 'caribbean_voyage') game.unlocked.push(b.id);
+  const palm = game.world.territories.find((t) => t.id === 'palm');
+  // Schiff auf die Wasserkachel beim Startplatz setzen und von dort einen Hafen bauen
+  const sx = palm.x + palm.start.x;
+  const sy = palm.y + palm.start.y;
+  let best = null;
+  for (let dy = -4; dy <= 4; dy++) {
+    for (let dx = -4; dx <= 4; dx++) {
+      if (game.tileAt(sx + dx, sy + dy)?.terrain === 'sea' && (!best || Math.hypot(dx, dy) < best.d)) best = { x: sx + dx, y: sy + dy, d: Math.hypot(dx, dy) };
+    }
+  }
+  Object.assign(ship, { x: best.x + 0.5, y: best.y + 0.5, path: [], cargo: { wood: 40 } });
+  const harbor = settleFrom(game, ship);
+  assert.ok(harbor.ok, harbor.reason);
+  const spot = harbor.building;
+  game.stock.palm.wood = 20;
+  const near = findFreeSpot(game, 'hut', spot.x + 3, spot.y, 10);
+  assert.ok(near, 'Platz für eine Hütte');
+  assert.ok(canPlace(game, 'hut', near.x, near.y).ok);
+  assert.match(canPlace(game, 'house', near.x, near.y).reason || '', /Karte|hier|nicht/);
+  const hut = placeBuilding(game, 'hut', near.x, near.y);
+  assert.ok(hut.ok, hut.reason);
+  assert.equal(hut.building.tier, 'ctier1');
+  const rum = data.buildingById.rum_distillery.production;
+  assert.deepEqual([Object.keys(rum.inputs), Object.keys(rum.outputs)], [['sugarcane'], ['rum']]);
+  const cigars = data.buildingById.cigar_factory.production;
+  assert.deepEqual([Object.keys(cigars.inputs), Object.keys(cigars.outputs)], [['tobacco'], ['cigars']]);
+  assert.deepEqual(Object.keys(data.buildingById.cotton_weaving.production.inputs), ['cotton']);
 });

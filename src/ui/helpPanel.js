@@ -107,15 +107,29 @@ function caribbeanText(data) {
   if (!sea) return '<p>Noch keine weitere Seekarte.</p>';
   const research = data.researchById[sea.unlock?.research];
   const trader = sea.territories.find((t) => t.trader);
-  const buildings = data.buildings.filter((b) => b.maps?.includes(sea.id)).map((b) => b.name);
+  const buildings = data.buildings.filter((b) => b.maps?.includes(sea.id) && !b.unlock).map((b) => b.name);
+  const tiers = data.tiers.filter((t) => t.map === sea.id);
+  const local = new Set(data.buildings.filter((b) => b.maps?.length === 1 && b.maps[0] === sea.id).flatMap((b) => Object.keys(b.production?.outputs || {})));
+  const homeNeeds = data.tiers
+    .filter((t) => !t.map)
+    .flatMap((t) => t.needs.filter((n) => local.has(n.good)).map((n) => `${goodName(data, n.good)} für ${t.name}`))
+    .filter((text, i, all) => all.findIndex((x) => x.split(' für ')[0] === text.split(' für ')[0]) === i);
+  const special = [...new Set(sea.territories.flatMap((t) => t.resources || []))]
+    .filter((id) => ![...(data.region.resources || []), ...data.region.territories.flatMap((t) => t.resources || [])].includes(id))
+    .map((id) => data.resourceById[id].name);
   return `
       <p><b>Anreise:</b> Die ${sea.name} ist eine eigene Seekarte mit ${sea.territories.length - (trader ? 1 : 0)} Inseln${trader ? ` und dem ${trader.name}` : ''}.
       Mit der Forschung «${research?.name}» fährt ein Schiff an den Rand der Seekarte und reist über die <b>Weltkarte</b> (K) dorthin
       (${sea.travelTime} s). Beim ersten Mal kommt es an der ${{ west: 'West', east: 'Ost', north: 'Nord', south: 'Süd' }[sea.entry || 'west']}seite an,
       später dort, wo es die ${sea.name} zuletzt verlassen hat. Zurück in die Heimat geht es ebenso über den Rand.</p>
       <p><b>Vor Ort:</b> Dort fährt das Schiff wie zu Hause: erkunden (Nebel), Inseln entdecken, mit Holz in der Ladung einen <b>Hafen</b> bauen.
-      Jede Insel hat ihren eigenen Vorrat. Bauen lassen sich bisher: ${buildings.join(', ')}. Wohnhäuser und eigene Waren der ${sea.name} folgen.
+      Jede Insel hat ihren eigenen Vorrat. Grundgebäude: ${buildings.join(', ')}.
       Handelsrouten fahren selbst über den Kartenrand, auch zwischen Heimat und ${sea.name}. <b>Taste M</b> wechselt die Karte.</p>
+      <p><b>Bewohner:</b> In der ${sea.name} wohnt man in der <b>${data.buildingById.hut?.name}</b>. Die Stufen dort sind eine eigene Kette:
+      ${tiers.map((t) => `<b>${t.name}</b> (${t.needs.map((n) => goodName(data, n.good)).join(', ')})`).join(' → ')}.
+      Sie arbeiten in den Betrieben der ${sea.name} (Kategorien «Karibik» und «Plantagen»).</p>
+      <p><b>Waren für die Heimat:</b> ${homeNeeds.join(", ") || "–"}. Nur in der ${sea.name} gibt es: ${special.join(', ')}.
+      Was noch kein Bedürfnis ist, verkauft man beim Händler.</p>
       <p><b>Piraten:</b> In der ${sea.name} erscheinen Piraten ${sea.pirateFactor ?? 1}-mal so oft, und es sind ${sea.pirateFactor ?? 1}-mal so viele gleichzeitig unterwegs wie in der Heimat.</p>`;
 }
 

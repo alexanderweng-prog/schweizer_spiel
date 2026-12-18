@@ -21,7 +21,7 @@ test('Stufennamen und Bedürfnisse der Arbeiter', () => {
   assert.deepEqual(data.tiers.slice(0, 3).map((t) => t.name), ['Bauern', 'Bürger', 'Arbeiter']);
   assert.deepEqual(
     data.tierById.tier3.needs.map((n) => n.good),
-    ['fish', 'schnapps', 'bread', 'beer', 'sausage', 'tools'],
+    ['fish', 'schnapps', 'bread', 'beer', 'sausage', 'tools', 'rum'],
   );
 });
 

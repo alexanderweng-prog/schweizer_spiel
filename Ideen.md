@@ -176,6 +176,8 @@ Wunsch: Rum, Baumwolle, Zigarren, Tomaten, Bananen, viele Piraten, später Konku
 
 Zigarren sind ein Bedürfnis der Heimatstufe Handwerker (entschieden 18.12.2026).
 
+**Schritt 2 umgesetzt (18.12.2026):** Stufen Tagelöhner und Pflanzer, Hütte, alle Karibik-Vorkommen mit Betrieben, Rum- und Zigarrenkette, Baumwollweberei in der Heimat. Mengen, Preise, Zeiten sind Platzhalter.
+
 **Offen:** Namen und Bedürfnisse der Karibik-Stufen über K2 hinaus; wer Kakao, Kaffee, Schmuck und Möbel braucht; ob Schwarzpulver die Kanonengiesserei oder das Kriegsschiff verteuert; Grösse der Karte und Zahl der Inseln; Reisezeit; ob Gold aus dem Konzept auch dorthin gehört. Historisches nicht aus dem Gedächtnis.
 
 ### Etappe 7: Schweiz als zweite Karte (Auftrag des Nutzers, Planung)
@@ -254,9 +256,14 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - Piraten erscheinen, sobald die Kanonengiesserei freigeschaltet ist (Forschung «Bergbau»), unabhängig davon, ob schon ein Kriegsschiff da ist; Abstand und Erstverzögerung sind Platzhalter.
 - ~~Rechtsklick aufs Meer nahe einer Insel liess das Schiff zum Hafen statt zum angeklickten Punkt fahren (Meerkacheln im Inselrechteck zählten als Insel; gemeldet vom Nutzer).~~ (behoben)
 - Karibik: In der Bauleiste und Kopfzeile bleibt nach dem Kartenwechsel die zuletzt angezeigte Heimatinsel stehen, bis eine Insel der Karibik besiedelt ist; besiedeln geht nur über das Schiffsfenster («Hafen hier bauen»).
-- Karibik: Es gibt dort noch keine Wohnhäuser und eigenen Waren (Schritt 2); Arbeitskräfte nur die festen Bauern des Hafens.
+- ~~Karibik: Es gibt dort noch keine Wohnhäuser und eigenen Waren (Schritt 2).~~ (behoben)
 - Karibik: Selbstversorgung und «Zur Werft fahren» suchen nur auf der eigenen Seekarte; ohne Werft in der Karibik keine Reparatur dort.
 - Karibik: Eine Route zwischen Heimat und Karibik reist bei jeder Fahrt 2 × 120 s; ob das zu lang ist, nach dem Probespiel prüfen.
+- Rum und Zigarren als neue Bedürfnisse: Bestehende Arbeiter und Handwerker verlieren ohne Karibik einen Teil ihrer Bewohner bzw. Steuern. Als Überbrückung verkauft der Händler der Heimat Rum (45) und Zigarren (80); das habe ich so gesetzt, nicht der Nutzer.
+- Karibik-Vorkommen: Inseln der Karibik werden mit den neuen Vorkommen anders erzeugt als in Schritt 1 (gleiches Gelände, andere Rohstoffe; bei geänderten Mindestmengen kann auch das Gelände anders ausfallen). Wer in der kurzen Zeit seit Schritt 1 schon eine Karibik-Insel besiedelt hat, kann Gebäude auf veränderten Kacheln haben. SAVE_VERSION nicht erhöht.
+- Kakao, Kaffee, Perlen, Edelholz, Schwefel sind nur Handelswaren (kein Bedürfnis, keine Weiterverarbeitung); Schmuck, Möbel, Schwarzpulver offen.
+- Karibik-Betriebe zeichnen sich mit Standardformen (Feld bzw. Schornstein); eigene Formen für Plantagen, Rumbrennerei, Zigarrenmanufaktur fehlen.
+- Pflanzer haben keine eigene Einrichtung fürs Wohlbefinden (Kirche, Gaststätte gibt es nur in der Heimat).
 - Piraten greifen keine Inseln an (bewusst, Wunsch Nutzer «erst einmal»); Küstenverteidigung fehlt deshalb noch.
 - Meldungen überschreiben sich gegenseitig (nur die letzte ist sichtbar); bei Piraten werden Meldungen desselben Augenblicks zusammengefasst, sonst nicht.
 - Konkurrent mit Inseln (Schritt 2 nach den Piraten, Wunsch Nutzer) ist noch nicht gebaut; Fragen siehe «Konkurrenten».

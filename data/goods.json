@@ -43,5 +43,17 @@
   {"id": "milk", "name": "Milch"},
   {"id": "salt", "name": "Salz"},
   {"id": "wine", "name": "Wein"},
-  {"id": "emmentaler", "name": "Emmentaler"}
+  {"id": "emmentaler", "name": "Emmentaler"},
+  {"id": "bananas", "name": "Bananen"},
+  {"id": "tomatoes", "name": "Tomaten"},
+  {"id": "sugarcane", "name": "Zuckerrohr"},
+  {"id": "rum", "name": "Rum"},
+  {"id": "tobacco", "name": "Tabak"},
+  {"id": "cigars", "name": "Zigarren"},
+  {"id": "cotton", "name": "Baumwolle"},
+  {"id": "cocoa", "name": "Kakao"},
+  {"id": "coffee", "name": "Kaffee"},
+  {"id": "pearls", "name": "Perlen"},
+  {"id": "mahogany", "name": "Edelholz"},
+  {"id": "sulfur", "name": "Schwefel"}
 ]

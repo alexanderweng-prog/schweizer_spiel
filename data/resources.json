@@ -1,5 +1,22 @@
 [
   {
+    "id": "pearls",
+    "look": "fish",
+    "name": "Perlenbank",
+    "yields": "pearls",
+    "color": "#efe3ef",
+    "terrain": [
+      "sea"
+    ],
+    "coastDistance": {
+      "max": 3
+    },
+    "noise": {
+      "scale": 0.15,
+      "threshold": 0.66
+    }
+  },
+  {
     "id": "fish",
     "look": "fish",
     "name": "Fischgrund",
@@ -14,6 +31,19 @@
     "noise": {
       "scale": 0.15,
       "threshold": 0.55
+    }
+  },
+  {
+    "id": "sulfur",
+    "name": "Schwefelvorkommen",
+    "yields": "sulfur",
+    "color": "#e3d24a",
+    "terrain": [
+      "mountain"
+    ],
+    "noise": {
+      "scale": 0.25,
+      "threshold": 0.6
     }
   },
   {
@@ -120,6 +150,98 @@
     "noise": {
       "scale": 0.18,
       "threshold": 0.68
+    }
+  },
+  {
+    "id": "sugarcane",
+    "look": "furrows",
+    "name": "Zuckerrohrboden",
+    "yields": "sugarcane",
+    "color": "#9acd5a",
+    "terrain": [
+      "plains"
+    ],
+    "noise": {
+      "scale": 0.12,
+      "threshold": 0.6
+    }
+  },
+  {
+    "id": "tobacco",
+    "look": "furrows",
+    "name": "Tabakboden",
+    "yields": "tobacco",
+    "color": "#8a6a3a",
+    "terrain": [
+      "plains"
+    ],
+    "noise": {
+      "scale": 0.12,
+      "threshold": 0.6
+    }
+  },
+  {
+    "id": "cotton",
+    "look": "patch",
+    "name": "Baumwollboden",
+    "yields": "cotton",
+    "color": "#ece8dc",
+    "terrain": [
+      "plains"
+    ],
+    "noise": {
+      "scale": 0.12,
+      "threshold": 0.6
+    }
+  },
+  {
+    "id": "cocoa",
+    "look": "trees",
+    "name": "Kakaobäume",
+    "yields": "cocoa",
+    "color": "#6b3e26",
+    "terrain": [
+      "plains",
+      "hill"
+    ],
+    "coastDistance": {
+      "min": 2
+    },
+    "noise": {
+      "scale": 0.12,
+      "threshold": 0.6
+    }
+  },
+  {
+    "id": "coffee",
+    "look": "trees",
+    "name": "Kaffeesträucher",
+    "yields": "coffee",
+    "color": "#4e6b2e",
+    "terrain": [
+      "hill"
+    ],
+    "noise": {
+      "scale": 0.12,
+      "threshold": 0.58
+    }
+  },
+  {
+    "id": "mahogany",
+    "look": "trees",
+    "name": "Edelholzwald",
+    "yields": "mahogany",
+    "color": "#7a2e1e",
+    "terrain": [
+      "plains",
+      "hill"
+    ],
+    "coastDistance": {
+      "min": 3
+    },
+    "noise": {
+      "scale": 0.09,
+      "threshold": 0.6
     }
   },
   {
