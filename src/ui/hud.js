@@ -254,7 +254,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     if (!button) return;
     e.preventDefault();
     if (button.dataset.overviewTerritory) onOverview('territory', button.dataset.overviewTerritory);
-    else if (button.dataset.overviewShow) onOverview('show', Number(button.dataset.overviewShow));
+    else if (button.dataset.overviewShow) onOverview('show', button.dataset.overviewShow.split(',').map(Number));
     else onOverview('toggle');
   });
   el('speed').addEventListener('pointerdown', (e) => {

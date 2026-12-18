@@ -94,7 +94,8 @@ export function efficiencyOf(game, b, workforce) {
 
 // Gebäude eines Gebiets, gruppiert nach Typ (ohne Wege).
 // Zeilen: { type, count, sites, paused, efficiency (Durchschnitt der Betriebe in Betrieb oder null),
-//           problems: [{ key, level, text, count }], firstProblem (Gebäude mit dem ersten Problem) }.
+//           problems: [{ key, level, text, count }],
+//           problemBuildings (alle Gebäude mit Problem, schwere zuerst) }.
 // Häuser zusätzlich je Stufe: { tier, count, residents, maxResidents }.
 export function territorySummary(game, territoryId) {
   const data = game.data;
@@ -105,7 +106,7 @@ export function territorySummary(game, territoryId) {
     if (b.territoryId !== territoryId) continue;
     const type = data.buildingById[b.type];
     if (type.road) continue;
-    const row = rows.get(b.type) || { type: b.type, count: 0, sites: 0, paused: 0, effSum: 0, effCount: 0, problems: new Map(), firstProblem: null };
+    const row = rows.get(b.type) || { type: b.type, count: 0, sites: 0, paused: 0, effSum: 0, effCount: 0, problems: new Map(), bad: [], warn: [] };
     rows.set(b.type, row);
     row.count++;
     if (b.site) row.sites++;
@@ -114,16 +115,13 @@ export function territorySummary(game, territoryId) {
       row.effSum += efficiencyOf(game, b, workforce);
       row.effCount++;
     }
-    for (const p of problemsOf(game, b, workforce)) {
+    const found = problemsOf(game, b, workforce);
+    if (found.length) row[found.some((p) => p.level === 'bad') ? 'bad' : 'warn'].push(b);
+    for (const p of found) {
       const entry = row.problems.get(p.key) || { key: p.key, level: p.level, text: p.text, count: 0 };
       entry.count++;
       if (p.level === 'bad') entry.level = 'bad';
       row.problems.set(p.key, entry);
-      // Zum Anspringen: bevorzugt ein Gebäude mit schwerem Problem.
-      if (!row.firstProblem || (p.level === 'bad' && row.firstLevel !== 'bad')) {
-        row.firstProblem = b;
-        row.firstLevel = p.level;
-      }
     }
     if (b.tier && !b.site) {
       const tier = data.tierById[b.tier];
@@ -137,8 +135,9 @@ export function territorySummary(game, territoryId) {
   const order = (id) => data.buildings.findIndex((t) => t.id === id);
   const buildings = [...rows.values()]
     .sort((a, b) => order(a.type) - order(b.type))
-    .map(({ effSum, effCount, problems, firstLevel, ...row }) => ({
+    .map(({ effSum, effCount, problems, bad, warn, ...row }) => ({
       ...row,
+      problemBuildings: [...bad, ...warn],
       efficiency: effCount ? effSum / effCount : null,
       problems: [...problems.values()],
     }));

@@ -25,7 +25,9 @@ function problemCell(row) {
     .sort((a, b) => (a.level === b.level ? 0 : a.level === 'bad' ? -1 : 1))
     .map((p) => `<div class="${p.level}">${p.count}× ${p.text}</div>`);
   if (!items.length) return '<td><span class="good">✓</span></td>';
-  const show = `<button class="small" data-overview-show="${row.firstProblem.id}" title="Gebäude anzeigen">zeigen</button>`;
+  const ids = row.problemBuildings.map((b) => b.id);
+  const title = ids.length > 1 ? `Nächstes von ${ids.length} Gebäuden anzeigen (schwere Probleme zuerst)` : 'Gebäude anzeigen';
+  const show = `<button class="small" data-overview-show="${ids.join(',')}" title="${title}">zeigen${ids.length > 1 ? ` (${ids.length})` : ''}</button>`;
   return `<td>${items.join('')}${show}</td>`;
 }
 

@@ -214,7 +214,7 @@ const SECTIONS = {
       einen Kasten mit allem, was fehlt oder stört: fehlende Wegverbindung, fehlende Eingangsware, zu wenig Arbeitskräfte,
       wenig Rohstoffe in Reichweite, volles Ausgangslager, fehlendes Baumaterial, unerfüllte Bedürfnisse.<br>
       Das Fenster «Gebäude» (B) listet je Insel alle Gebäude mit Anzahl, Effizienz und Problemen. «zeigen» springt zu einem
-      betroffenen Gebäude. Effizienz = Rohstoffe in Reichweite × Arbeitstempo; stehende Betriebe zählen mit 0 %.</p>
+      betroffenen Gebäude, jeder weitere Klick zum nächsten (die Zahl in Klammern sagt, wie viele es sind; schwere Probleme zuerst). Effizienz = Rohstoffe in Reichweite × Arbeitstempo; stehende Betriebe zählen mit 0 %.</p>
       <p>Das Fenster «Statistik» (L) zeigt Diagramme: den Vorrat von bis zu drei Waren über die Zeit (Waren wählen und mit × entfernen),
       die Veränderung pro Minute aller Waren, Anzahl und Effizienz der Gebäude, die Bewohner je Stufe und die Münzen.
       Fährt die Maus über ein Diagramm, stehen die genauen Werte daneben. Alle 10 s wird ein Wert festgehalten, höchstens eine Stunde lang;

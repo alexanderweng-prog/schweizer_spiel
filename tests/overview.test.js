@@ -67,7 +67,7 @@ test('Übersicht zählt Gebäude je Typ, mittelt die Effizienz und fasst Problem
   assert.ok(Math.abs(row.efficiency - expected) < 1e-9, `${row.efficiency} ≈ ${expected}`);
   assert.equal(lonely.connected, false);
   assert.equal(row.problems.find((p) => p.key === 'notConnected').count, 1);
-  assert.equal(row.firstProblem, lonely);
+  assert.equal(row.problemBuildings[0], lonely, 'schweres Problem zuerst');
   assert.deepEqual(settledTerritories(game).map((t) => t.id), ['test']);
 });
 

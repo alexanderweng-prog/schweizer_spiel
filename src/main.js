@@ -549,7 +549,10 @@ function overviewAction(action, value) {
     ui.overviewTerritoryId = null; // beim Öffnen die angezeigte Insel
   } else if (action === 'territory') ui.overviewTerritoryId = value;
   else if (action === 'show') {
-    const b = game.buildings.find((x) => x.id === value);
+    // Mehrmals klicken: der Reihe nach durch alle Gebäude mit Problem.
+    const at = value.indexOf(ui.selected?.id);
+    const id = value[(at + 1) % value.length];
+    const b = game.buildings.find((x) => x.id === id);
     if (b) focusBuilding(b);
   }
 }
