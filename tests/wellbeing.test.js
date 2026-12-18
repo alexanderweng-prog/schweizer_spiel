@@ -128,3 +128,10 @@ test('ohne Wohlbefinden (Tests ohne Schalter) bleiben die Steuern unverändert',
   run(game, 2);
   assert.equal(taxFactorOf(game, house), 1);
 });
+
+test('Tierhaltung stört, Ackerbau und Alp nicht', () => {
+  const game = { data, era: 'industrial' };
+  assert.ok(nuisanceOf(game, 'pig_farm').value < 0);
+  assert.ok(nuisanceOf(game, 'sheep_farm').value < 0);
+  for (const id of ['wheat_farm', 'potato_farm', 'hop_farm', 'alp']) assert.equal(nuisanceOf(game, id), null, id);
+});

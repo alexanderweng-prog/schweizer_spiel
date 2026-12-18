@@ -126,7 +126,7 @@ Freischaltung mit der jeweiligen Stufe (wie beim Fähranleger) oder per Forschun
 **Radius mit positiver und negativer Wirkung**
 - Jede Einrichtung wirkt in einem Radius (wie `defenseRadius` bei Feuerwache und Jäger). Dadurch zählt die Stadtplanung.
 - Industrie wirkt in ihrem Radius negativ auf Wohnhäuser (Lärm, Rauch, Gestank).
-- Klarstellung Nutzer (18.12.2026): Auch Tierhaltung stört: Schweinezucht und Schaffarm, Stärke wie bei der Industrie je Zeitalter. Ackerbau und übrige Landwirtschaft stören nicht. Im Spiel noch nicht eingebaut (Nutzer: «noch nicht»). Die Alp in der Schweiz stört nicht (Entscheid Nutzer, 18.12.2026).
+- Klarstellung Nutzer (18.12.2026): Auch Tierhaltung stört: Schweinezucht und Schaffarm, Stärke wie bei der Industrie je Zeitalter. Ackerbau und übrige Landwirtschaft stören nicht. Eingebaut (18.12.2026) als leichte Störung wie Werkstoffe und Minen. Die Alp in der Schweiz stört nicht (Entscheid Nutzer, 18.12.2026).
 - Ebenfalls störend (Entscheid Nutzer, 18.12.2026): Kläranlage, Mülldeponie und ähnliche Entsorgungsanlagen. Wohnhäuser sollte man nicht daneben bauen.
 - Die Stärke hängt vom Zeitalter ab. Früher stört ein Schwerindustriebetrieb die Leute wenig, in späteren Zeitaltern immer mehr. Dafür eine Wirkung je Zeitalter in den Daten, z. B. `nuisance: { radius, byEra: { … } }`.
 - Folgen von schlechtem Wohlbefinden: siehe Entscheid unten.
