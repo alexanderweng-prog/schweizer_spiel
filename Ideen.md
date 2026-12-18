@@ -255,7 +255,7 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - Ein Pirat verfolgt ein entdecktes Schiff ohne Grenze über die ganze Seekarte, solange es nicht anlegt; ein schnelles Schiff kann ihn nur über einen Hafen, eine Anlegestelle oder Werft abschütteln. Beobachten, ob das zu hart ist.
 - Piraten erscheinen, sobald die Kanonengiesserei freigeschaltet ist (Forschung «Bergbau»), unabhängig davon, ob schon ein Kriegsschiff da ist; Abstand und Erstverzögerung sind Platzhalter.
 - ~~Rechtsklick aufs Meer nahe einer Insel liess das Schiff zum Hafen statt zum angeklickten Punkt fahren (Meerkacheln im Inselrechteck zählten als Insel; gemeldet vom Nutzer).~~ (behoben)
-- Karibik: In der Bauleiste und Kopfzeile bleibt nach dem Kartenwechsel die zuletzt angezeigte Heimatinsel stehen, bis eine Insel der Karibik besiedelt ist; besiedeln geht nur über das Schiffsfenster («Hafen hier bauen»).
+- Karibik: In der Kopfzeile (Vorrat) bleibt nach dem Kartenwechsel die zuletzt angezeigte Heimatinsel stehen, bis eine Insel der Karibik besiedelt ist; besiedeln geht nur über das Schiffsfenster («Hafen hier bauen»). (Die Bauleiste zeigt seit 18.12.2026 nur noch Gebäude der angezeigten Karte.)
 - ~~Karibik: Es gibt dort noch keine Wohnhäuser und eigenen Waren (Schritt 2).~~ (behoben)
 - Karibik: Selbstversorgung und «Zur Werft fahren» suchen nur auf der eigenen Seekarte; ohne Werft in der Karibik keine Reparatur dort.
 - Karibik: Eine Route zwischen Heimat und Karibik reist bei jeder Fahrt 2 × 120 s; ob das zu lang ist, nach dem Probespiel prüfen.

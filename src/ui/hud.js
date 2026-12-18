@@ -1,6 +1,6 @@
 // Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
 import { exodus, nuisanceOf, taxFactorOf, wellbeingOf, wellbeingOn } from '../core/wellbeing.js';
-import { cartsOf, immediateCost, levelName, levelStatus, storageCapacity, storageOf, territoryBlock } from '../core/game.js';
+import { cartsOf, immediateCost, levelName, levelStatus, onMap, storageCapacity, storageOf, territoryBlock } from '../core/game.js';
 import { previousTier, upgradeStatus } from '../core/population.js';
 import { trendOf } from '../core/trend.js';
 import { isUnlocked, lockedText, unlockEra } from '../core/progress.js';
@@ -562,9 +562,10 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
 
     // Gebäude eines späteren Zeitalters erst zeigen, wenn es erreicht ist; leere Kategorien ausblenden.
     const eraIndex = (id) => data.eras.findIndex((e) => e.id === id);
+    // Nur Gebäude der angezeigten Karte (z. B. Plantagen nur in der Karibik, Wohnhaus nur in der Heimat).
     const reached = (tool) => {
       const era = unlockEra(game, tool);
-      return !era || eraIndex(era) <= eraIndex(game.era);
+      return (!era || eraIndex(era) <= eraIndex(game.era)) && onMap(game, tool, ui.mapId);
     };
     // Häfen und Handelsposten zählen nicht: Sie entstehen beim Besiedeln.
     shownCategories = data.categories.filter((c) => data.buildings.some((b) => b.category === c.id && !b.harbor && reached(b))).map((c) => c.id);
