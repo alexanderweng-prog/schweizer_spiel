@@ -103,6 +103,19 @@ function voyageSection(game, transport) {
   return '';
 }
 
+// Rumpf, Kanonen und Verfolgung.
+function combatText(game, transport, type) {
+  const hull = Math.ceil(transport.hull ?? type.hull);
+  const parts = [`Rumpf ${hull}/${type.hull}${hull < type.hull ? ' (wird im eigenen Hafen repariert)' : ''}`];
+  if (type.weapon) {
+    const w = type.weapon;
+    parts.push(`Kanonen: ${w.damage} Schaden alle ${w.reload} s, Reichweite ${w.range}`);
+    const target = transport.chaseId != null && game.pirates.find((p) => p.id === transport.chaseId);
+    if (target) parts.push(`<b>Verfolgt ${target.name}</b>`);
+  }
+  return `<p${hull < type.hull / 4 ? ' class="bad"' : ''}>${parts.join(' · ')}</p>`;
+}
+
 // Dampfschiff: wie lange die Kohle an Bord reicht; ohne Kohle nur Segel.
 function fuelText(game, transport, type) {
   if (!type.fuel) return '';
@@ -126,6 +139,7 @@ export function shipInfo(game, transport, goods) {
     `<h3>${esc(transport.name)} <small>${type.name}</small></h3>` +
     `<div><input class="ship-name" value="${esc(transport.name)}" maxlength="24"> <button class="small" data-action="rename">Umbenennen</button></div>` +
     `<p>${statusText(game, transport, dock)}</p>` +
+    combatText(game, transport, type) +
     `<p>Ladung ${cargoTotal(transport)}/${type.capacity}${cargo ? `: ${cargo}` : ''}</p>` +
     fuelText(game, transport, type) +
     voyageSection(game, transport) +
@@ -133,7 +147,7 @@ export function shipInfo(game, transport, goods) {
     routeSection(game, transport) +
     (transport.away || transport.voyage
       ? ''
-      : '<p class="hint">Rechtsklick aufs Meer: dorthin fahren (nimmt das Schiff aus seiner Route). Am Kartenrand geht es in andere Regionen.</p>') +
+      : `<p class="hint">Rechtsklick aufs Meer: dorthin fahren (nimmt das Schiff aus seiner Route). Am Kartenrand geht es in andere Regionen.${type.weapon ? ' Rechtsklick auf ein Piratenschiff: verfolgen und angreifen.' : ''}</p>`) +
     '<button data-action="close">Schliessen</button>'
   );
 }

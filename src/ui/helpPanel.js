@@ -135,10 +135,28 @@ export function difficultyText(d) {
   const factor = (n) => `×${String(n ?? 1).replace('.', ',')}`;
   return [
     d.eventInterval ? `Ereignisse etwa alle ${d.eventInterval} s` : 'keine Ereignisse',
+    d.pirateInterval ? `Piraten etwa alle ${d.pirateInterval} s, höchstens ${d.maxPirates} zugleich` : 'keine Piraten',
     `Steuern ${factor(d.taxFactor)}`,
     `Unterhalt ${factor(d.upkeepFactor)}`,
     `Startgeld ${factor(d.startCoinsFactor)}`,
   ].join(' · ');
+}
+
+// Piraten, Gefechte und Treibgut: Werte aus den Daten.
+function pirateText(data) {
+  const p = data.rules.pirates;
+  const c = data.rules.combat;
+  const pirate = data.transportById[p.ship];
+  const warships = data.transports.filter((t) => t.weapon && !t.enemy);
+  return `<p>Ab dem Zeitalter ${data.eraById[p.fromEra].name} tauchen je nach Schwierigkeit Piratenschiffe auf (schwarzes Segel, roter Kreis).
+      Sie jagen Schiffe in bis zu ${p.hunt} Kacheln Entfernung und schiessen, sobald sie nahe genug sind (${pirate.weapon.damage} Schaden alle ${pirate.weapon.reload} s).
+      Schiffe an Hafen oder Anlegestelle greifen sie nicht an. Nach etwa ${Math.round(p.leaveAfter / 60)} min ziehen sie ab, wenn sie kein Ziel haben.<br>
+      Jedes Schiff hat einen <b>Rumpf</b> (Balken über dem Schiff bei Schaden). Fällt er auf 0, sinkt das Schiff; seine Ladung treibt
+      ${Math.round(c.flotsamSeconds / 60)} min lang als <b>Treibgut</b> (braune Kisten) im Meer. Ein eigenes Schiff, das in die Nähe fährt, nimmt es auf, soweit Platz ist.
+      Im eigenen Hafen oder an einer Anlegestelle wird der Rumpf repariert (${c.repairPerSecond} je s).<br>
+      ${warships.map((t) => `Das <b>${t.name}</b> (Werft, Forschung «${data.researchById[t.unlock.research].name}») hat ${t.weapon.damage} Schaden alle ${t.weapon.reload} s, Reichweite ${t.weapon.range}`).join('; ')}.
+      Kriegsschiffe schiessen von selbst auf Piraten in Reichweite. Kriegsschiff wählen und Rechtsklick auf ein Piratenschiff: Es verfolgt und greift an.
+      Versenkte Piraten lassen ihre Beute als Treibgut zurück. Inseln greifen Piraten (noch) nicht an.</p>`;
 }
 
 // Fähranleger: Freischaltung, Kosten und Wirkung aus den Daten.
@@ -232,6 +250,8 @@ const SECTIONS = {
       eine Feuerwache löscht Brände, auch einen schon laufenden, sobald sie fertig gebaut und verbunden ist. Ein Brand ohne Feuerwache greift nach einiger Zeit auf ein Nachbargebäude über (auch über einen Weg hinweg),
       von dort auf das nächste. Beim Bauen und Anwählen von Feuerwache oder Jäger zeigt ein gestrichelter Kreis die Reichweite;
       beim Bauen siehst du auch die Kreise der schon stehenden. Bei «Friedlich» gibt es keine Ereignisse.</p>
+      <h4>11a. Piraten und Kriegsschiffe</h4>
+      ${pirateText(data)}
       <h4>12. Speichern</h4>
       <p>Das Spiel speichert automatisch alle 30 s und beim Schliessen im Browser. «Export» lädt den Spielstand als Datei herunter,
       «Import» lädt ihn wieder. Derselbe Seed ergibt immer dieselbe Karte.</p>
@@ -342,8 +362,9 @@ const SECTIONS = {
     data.transports
       .map(
         (t) =>
-          `<tr><td><b>${t.name}</b></td><td>Ladung ${t.capacity} · ${String(t.speed).replace('.', ',')} Kacheln/s · Sicht ${t.sight}` +
-          `${t.cost ? ` · in der Werft: ${formatCost(data, t.cost)}, ${t.buildTime} s` : ' · Startschiff'}` +
+          `<tr><td><b>${t.name}</b></td><td>Ladung ${t.capacity} · ${String(t.speed).replace('.', ',')} Kacheln/s · Sicht ${t.sight} · Rumpf ${t.hull}` +
+          `${t.weapon ? ` · Kanonen ${t.weapon.damage} Schaden / ${t.weapon.reload} s, Reichweite ${t.weapon.range}` : ''}` +
+          `${t.enemy ? ' · <b>Gegner</b>' : t.cost ? ` · in der Werft: ${formatCost(data, t.cost)}, ${t.buildTime} s` : ' · Startschiff'}` +
           `${t.unlock ? ` · Forschung «${data.researchById[t.unlock.research].name}»` : ''}` +
           `${t.fuel ? `<br><small>Verbraucht während der Fahrt 1 ${data.goodById[t.fuel.good].name} je ${t.fuel.secondsPerUnit} s aus der eigenen Ladung; ohne ${data.goodById[t.fuel.good].name} nur ${String(t.fuel.withoutSpeed).replace('.', ',')} Kacheln/s.</small>` : ''}</td></tr>`,
       )
@@ -368,6 +389,11 @@ const SECTIONS = {
       ['#7b2cbf', 'Händler'],
       ['#616161', 'Landkarte (Schweiz): abgedunkeltes Gebirge ausserhalb der Täler, dort kein Bau; kein Nebel, keine Schiffe'],
       ['#f1e3c6', 'Schiff: Bug zeigt die Fahrtrichtung, weisse Spur beim Fahren (gewählt: gestrichelter Fahrweg)'],
+      ['#a32020', 'Kriegsschiff: rotes Segel'],
+      ['#1a1a1a', 'Piratenschiff: schwarzes Segel mit rotem Kreis'],
+      ['#5cc46a', 'Balken über einem Schiff: Rumpf (grün, orange, rot), nur bei Schaden'],
+      ['#8b5a2b', 'Braune Kisten im Meer: Treibgut, ein Schiff in der Nähe nimmt es auf'],
+      ['#ffe696', 'Helle Linie mit Feuer: Kanonenschuss'],
       ['rgba(80, 220, 120, 0.8)', 'Bauvorschau: hier möglich'],
       ['rgba(230, 57, 70, 0.8)', 'Bauvorschau: nicht möglich'],
       ['rgba(255, 209, 102, 0.6)', 'Kopierbereich'],
@@ -418,6 +444,7 @@ const SECTIONS = {
       <tr><td>Rechts ziehen, WASD</td><td>Karte verschieben</td></tr>
       <tr><td>Mausrad, + / −</td><td>zoomen</td></tr>
       <tr><td>Rechtsklick, Esc</td><td>abbrechen; bei gewähltem Schiff: dorthin fahren (nimmt es aus seiner Route)</td></tr>
+      <tr><td>Rechtsklick auf Piratenschiff</td><td>gewähltes Kriegsschiff verfolgt und greift an</td></tr>
       <tr><td>Rechtsklick auf eigene Insel</td><td>gewähltes Schiff fährt zum nächsten Hafen oder zur nächsten Anlegestelle</td></tr>
       <tr><td>Q / E, Ziffern</td><td>Baukategorie wechseln, Gebäude wählen</td></tr>
       <tr><td>R</td><td>Gebäude oder Bauplan drehen</td></tr>

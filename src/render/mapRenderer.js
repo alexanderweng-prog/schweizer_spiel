@@ -1,6 +1,7 @@
 // Zeichnet Weltkarte, Gebäude und Bauvorschau auf ein Canvas. Enthält keine Spielregeln.
 import { buildingAt } from '../core/game.js';
 import { defenseRadius } from '../core/events.js';
+import { isExplored } from '../core/fog.js';
 import { drawBadge, drawShape, hasShape } from './buildingShapes.js';
 import { drawBuilding, drawCart, drawResource, drawRoad, drawShip, drawSite, drawTerrainDetail, drawWave, hash, tones } from './sprites.js';
 
@@ -263,7 +264,21 @@ export function createMapRenderer(canvas, data) {
         ctx.stroke();
         ctx.setLineDash([]);
       }
-      for (const t of game.transports) {
+      // Treibgut versenkter Schiffe: kleine Kisten
+      for (const f of game.flotsam) {
+        if (!isExplored(game, f.x, f.y)) continue;
+        const s = Math.max(4, zoom * 0.35);
+        for (const [dx, dy] of [[-0.25, -0.1], [0.2, 0.15], [0, -0.3]]) {
+          ctx.fillStyle = '#8b5a2b';
+          ctx.fillRect(sx(f.x + dx) - s / 2, sy(f.y + dy) - s / 2, s, s);
+          ctx.strokeStyle = '#3b2412';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(sx(f.x + dx) - s / 2, sy(f.y + dy) - s / 2, s, s);
+        }
+      }
+      // Eigene Schiffe und Piraten (Piraten nur in erkundeten Gebieten)
+      const pirates = game.pirates.filter((p) => isExplored(game, p.x, p.y));
+      for (const t of [...game.transports, ...pirates]) {
         if (t.away || t.voyage) continue; // ausserhalb der Karte
         const type = data.transportById[t.type];
         // Grösse nach Ladung: Boot 20 → 1,4 Kacheln, grosses Handelsschiff 140 → 2,6 Kacheln
@@ -271,6 +286,37 @@ export function createMapRenderer(canvas, data) {
         const next = t.path[0];
         if (next) headings.set(t, Math.atan2(next.y + 0.5 - t.y, next.x + 0.5 - t.x));
         drawShip(ctx, type.color || '#f1e3c6', sx(t.x), sy(t.y), length, headings.get(t) || 0, !!next, t === selected);
+        // Rumpfbalken bei Schaden, rot umrandet bei Piraten
+        if (t.hull != null && t.hull < type.hull) {
+          const w = Math.max(16, length);
+          const x0 = sx(t.x) - w / 2;
+          const y0 = sy(t.y) - length * 0.75;
+          ctx.fillStyle = 'rgba(0,0,0,0.6)';
+          ctx.fillRect(x0 - 1, y0 - 1, w + 2, 6);
+          const share = Math.max(0, t.hull / type.hull);
+          ctx.fillStyle = share > 0.5 ? '#5cc46a' : share > 0.25 ? '#f4a261' : '#e63946';
+          ctx.fillRect(x0, y0, w * share, 4);
+        }
+        if (type.enemy) {
+          ctx.strokeStyle = '#e63946';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(sx(t.x), sy(t.y), length * 0.75, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      // Kanonenschüsse: kurze helle Linie mit Mündungsfeuer
+      for (const s of game.shots) {
+        ctx.strokeStyle = 'rgba(255, 230, 150, 0.9)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sx(s.from.x), sy(s.from.y));
+        ctx.lineTo(sx(s.to.x), sy(s.to.y));
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 140, 40, 0.9)';
+        ctx.beginPath();
+        ctx.arc(sx(s.to.x), sy(s.to.y), Math.max(3, zoom * 0.3), 0, Math.PI * 2);
+        ctx.fill();
       }
     }
 

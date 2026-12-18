@@ -20,7 +20,8 @@ import { orderTransport } from './core/shipyard.js';
 import { homeTerritory, mapAt, mapById } from './core/world.js';
 import { lockedText, startResearch } from './core/progress.js';
 import { defenseRadius, setDifficulty } from './core/events.js';
-import { isVisible } from './core/fog.js';
+import { isExplored, isVisible } from './core/fog.js';
+import { chasePirate } from './core/combat.js';
 import { createHelpPanel, difficultyText } from './ui/helpPanel.js';
 import { atMapEdge, isAway, startVoyage } from './core/voyage.js';
 import { chosenGoods } from './ui/statsPanel.js';
@@ -297,6 +298,11 @@ function onArea(from, to, done) {
 }
 
 // Transportmittel unter dem Mauszeiger (Klick auf die Kachel oder direkt daneben).
+// Sichtbares Piratenschiff nahe einer Kachel.
+function pirateAt(tile) {
+  return game.pirates.find((p) => isExplored(game, p.x, p.y) && Math.hypot(p.x - (tile.x + 0.5), p.y - (tile.y + 0.5)) < 1.5) || null;
+}
+
 function transportAt(tile) {
   let best = null;
   let bestDistance = 1.2;
@@ -322,6 +328,15 @@ function onRightClick(tile) {
     showMessage(`${t.name} fährt nicht mehr auf ${routeById(game, t.routeId).name}`);
     assignTransport(game, t, null);
   }
+  // Kriegsschiff: Rechtsklick auf ein Piratenschiff verfolgt es.
+  const pirate = data.transportById[t.type].weapon && pirateAt(tile);
+  if (pirate) {
+    const chase = chasePirate(game, t, pirate);
+    showMessage(chase.ok ? `${t.name} verfolgt ${pirate.name}` : chase.reason);
+    dirty = true;
+    return;
+  }
+  t.chaseId = null;
   const territory = game.tileAt(tile.x, tile.y)?.territory;
   const target = (territory && canDockAt(game, territory.id) && dockSpot(game, territory.id, 'ship', t)) || tile;
   const result = sendTransport(game, t, target.x, target.y);
@@ -698,7 +713,11 @@ function frame(now) {
   lastFrame = now;
   if (!ui.paused) pending += elapsed * ui.speed;
   while (pending >= STEP) {
-    const { available, unlocked, discovered, built, events, arrived } = simulate(game, STEP);
+    const { available, unlocked, discovered, built, events, arrived, naval } = simulate(game, STEP);
+    // Mehrere Meldungen im selben Schritt (z. B. versenkt und Treibgut aufgenommen) zusammen zeigen.
+    const navalTexts = naval.map(navalText).filter(Boolean);
+    if (navalTexts.length) showMessage(navalTexts.join(' · '));
+    if (ui.selectedTransport && !game.transports.includes(ui.selectedTransport)) ui.selectedTransport = null;
     for (const { transport, to } of arrived) {
       const where = to ? `am ${game.world.territories.find((x) => x.id === to).name}` : 'zurück auf dem Meer';
       showMessage(`${transport.name} ist ${where} angekommen`);
@@ -727,6 +746,17 @@ function frame(now) {
     lastHud = now;
   }
   requestAnimationFrame(frame);
+}
+
+// Meldung zu Piraten und Seegefechten.
+function navalText({ kind, transport, pirate, goods }) {
+  if (kind === 'sighted') return `${pirate.name} gesichtet (von ${transport.name})! Kriegsschiffe schützen, im Hafen sind Schiffe sicher.`;
+  if (kind === 'left') return `${pirate.name} ist abgezogen`;
+  if (kind === 'attacked') return `${transport.name} wird von Piraten angegriffen!`;
+  if (kind === 'sunk') return `${transport.name} ist gesunken. Die Ladung treibt im Meer.`;
+  if (kind === 'pirateSunk') return `${pirate.name} versenkt! Die Beute treibt im Meer.`;
+  if (kind === 'collected') return `${transport.name} hat Treibgut aufgenommen: ${Object.entries(goods).map(([id, n]) => `${n} ${data.goodById[id].name}`).join(', ')}`;
+  return null;
 }
 
 // Meldung zu einem Ereignis (Beginn, Abwehr, Ende, Zerstörung).

@@ -41,6 +41,7 @@ Nicht im Etappenplan. Grundlage vorhanden: Gebiete haben einen Besitzer (`owner`
 3. **Schwer:** Diplomatie, Verträge, Inseln übernehmen. Gehört zum Krieg (Etappe 9).
 
 Offen: Anzahl, Namen, ob sie dem Spieler freie Inseln wegnehmen dürfen, wo im Etappenplan.
+Entschieden (18.12.2026): erst Piraten mit Kriegsschiffen (umgesetzt), danach als eigener Schritt ein Konkurrent mit Inseln.
 
 ## Etappe 7: Weitere Regionen (nächste Etappe laut Plan)
 
@@ -112,7 +113,7 @@ Ausgangslage: Die Karte ist ein zufälliges Tal in einer grauen Fläche und sieh
 
 ### Weitere offene Punkte für andere Regionen
 - Welche Waren und Ketten (Produktionsketten-PDF des Nutzers)?
-- Piraten jetzt oder erst mit dem Krieg (Etappe 9)?
+- ~~Piraten jetzt oder erst mit dem Krieg (Etappe 9)?~~ (entschieden: jetzt, mit Kriegsschiffen)
 
 ## Probespielen und Abstimmung
 
@@ -120,6 +121,11 @@ Alle Mengen, Preise, Zeiten und Arbeitskräfte sind Platzhalter. Noch niemand ha
 Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 
 ## Bekannte Schwächen
+
+- Kriegsschiffe können eine Route nicht begleiten; Schutz nur durch Hinschicken oder Verfolgen.
+- Piraten greifen keine Inseln an (bewusst, Wunsch Nutzer «erst einmal»); Küstenverteidigung fehlt deshalb noch.
+- Meldungen überschreiben sich gegenseitig (nur die letzte ist sichtbar); bei Piraten werden Meldungen desselben Augenblicks zusammengefasst, sonst nicht.
+- Konkurrent mit Inseln (Schritt 2 nach den Piraten, Wunsch Nutzer) ist noch nicht gebaut; Fragen siehe «Konkurrenten».
 
 - ~~Werft baut nur eine Schiffsart, Bauzeit (60 s) zu kurz.~~ (behoben: vier Schiffsarten, Bauzeiten 120–360 s)
 - ~~Das Dampfschiff verbraucht keine Kohle.~~ (behoben: 1 Kohle je 30 s Fahrt aus der Ladung, ohne Kohle nur Segel)
