@@ -286,3 +286,20 @@ test('Baumwollweberei gibt es in der Heimat und in der Karibik (dort mit Pflanze
   assert.deepEqual(maps, ['caribbean', 'home']);
   assert.equal(loadData({ workers: true }).buildingById.cotton_weaving_caribbean.workers.tier, 'ctier2');
 });
+
+test('Weiterverarbeitung in der Heimat: Kaffee, Möbel, Schmuck, Schwarzpulver', () => {
+  const chain = { coffee_roaster: ['coffee', 'roasted_coffee'], furniture_workshop: ['mahogany', 'furniture'], goldsmith: ['pearls', 'jewelry'], powder_mill: ['sulfur', 'gunpowder'] };
+  for (const [id, [input, output]] of Object.entries(chain)) {
+    const type = data.buildingById[id];
+    assert.ok(!type.maps, `${id} steht nur in der Heimat`);
+    assert.ok(input in type.production.inputs && output in type.production.outputs, id);
+  }
+  assert.equal(data.goodById.coffee.name, 'Kaffeebohnen');
+  assert.equal(data.goodById.roasted_coffee.name, 'Kaffee');
+  assert.ok('gunpowder' in data.buildingById.cannon_foundry.production.inputs, 'Kanonen brauchen Schwarzpulver');
+  const needs = (tier) => data.tierById[tier].needs.map((n) => n.good);
+  for (const good of ['roasted_coffee', 'furniture']) assert.ok(needs('tier4').includes(good) && needs('tier5').includes(good), good);
+  assert.ok(needs('tier5').includes('jewelry') && !needs('tier4').includes('jewelry'), 'Schmuck nur für Ingenieure');
+  const trader = data.region.territories.find((t) => t.trader?.sells.rum).trader;
+  for (const good of ['roasted_coffee', 'furniture', 'jewelry', 'gunpowder']) assert.ok(trader.sells[good] > trader.buys[good], `Händler überbrückt ${good}`);
+});

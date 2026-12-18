@@ -114,6 +114,10 @@ function caribbeanText(data) {
     .filter((t) => !t.map)
     .flatMap((t) => t.needs.filter((n) => local.has(n.good)).map((n) => `${goodName(data, n.good)} für ${t.name}`))
     .filter((text, i, all) => all.findIndex((x) => x.split(' für ')[0] === text.split(' für ')[0]) === i);
+  // Heimatbetriebe, die Waren aus der Karibik verarbeiten.
+  const processing = data.buildings
+    .filter((b) => !b.maps && Object.keys(b.production?.inputs || {}).some((g) => local.has(g)))
+    .map((b) => `${b.name} (${Object.keys(b.production.inputs).map((g) => goodName(data, g)).join(' + ')} → ${Object.keys(b.production.outputs).map((g) => goodName(data, g)).join(', ') || '–'})`);
   const special = [...new Set(sea.territories.flatMap((t) => t.resources || []))]
     .filter((id) => ![...(data.region.resources || []), ...data.region.territories.flatMap((t) => t.resources || [])].includes(id))
     .map((id) => data.resourceById[id].name);
@@ -130,6 +134,8 @@ function caribbeanText(data) {
       Sie arbeiten in den Betrieben der ${sea.name} (Kategorien «Karibik» und «Plantagen»).</p>
       <p><b>Waren für die Heimat:</b> ${homeNeeds.join(", ") || "–"}. Nur in der ${sea.name} gibt es: ${special.join(', ')}.
       Was noch kein Bedürfnis ist, verkauft man beim Händler.</p>
+      <p><b>Weiterverarbeitung in der Heimat:</b> ${processing.join('; ') || '–'}.
+      Der Händler der Heimat verkauft diese Erzeugnisse teuer, bis die eigene Kette läuft.</p>
       <p><b>Piraten:</b> In der ${sea.name} erscheinen Piraten ${sea.pirateFactor ?? 1}-mal so oft, und es sind ${sea.pirateFactor ?? 1}-mal so viele gleichzeitig unterwegs wie in der Heimat.</p>`;
 }
 

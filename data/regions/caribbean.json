@@ -201,7 +201,8 @@
           "bananas": 8,
           "tomatoes": 8,
           "rum": 30,
-          "sugarcane": 5
+          "sugarcane": 5,
+          "gunpowder": 25
         },
         "buys": {
           "wood": 2,
@@ -229,7 +230,11 @@
           "coffee": 8,
           "pearls": 40,
           "mahogany": 10,
-          "sulfur": 6
+          "sulfur": 6,
+          "roasted_coffee": 20,
+          "furniture": 30,
+          "jewelry": 56,
+          "gunpowder": 12
         }
       }
     }

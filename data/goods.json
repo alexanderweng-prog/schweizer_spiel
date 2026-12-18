@@ -52,8 +52,12 @@
   {"id": "cigars", "name": "Zigarren"},
   {"id": "cotton", "name": "Baumwolle"},
   {"id": "cocoa", "name": "Kakao"},
-  {"id": "coffee", "name": "Kaffee"},
+  {"id": "coffee", "name": "Kaffeebohnen"},
   {"id": "pearls", "name": "Perlen"},
   {"id": "mahogany", "name": "Edelholz"},
-  {"id": "sulfur", "name": "Schwefel"}
+  {"id": "sulfur", "name": "Schwefel"},
+  {"id": "roasted_coffee", "name": "Kaffee"},
+  {"id": "furniture", "name": "Möbel"},
+  {"id": "jewelry", "name": "Schmuck"},
+  {"id": "gunpowder", "name": "Schwarzpulver"}
 ]

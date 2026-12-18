@@ -33,7 +33,7 @@ test('Bergbau und Münzwesen gibt es erst in der Frühen Neuzeit', () => {
   game.researchPoints = 100;
   assert.equal(researchStatus(game, data.researchById.mining).reason, 'ab Frühe Neuzeit');
   game.era = 'early_modern';
-  assert.deepEqual(startResearch(game, 'mining').unlocked.map((t) => t.id), ['iron_mine', 'coal_mine', 'foundry', 'smithy', 'cannon_foundry']);
+  assert.deepEqual(startResearch(game, 'mining').unlocked.map((t) => t.id), ['iron_mine', 'coal_mine', 'foundry', 'smithy', 'cannon_foundry', 'powder_mill']);
   assert.deepEqual(startResearch(game, 'coinage').unlocked.map((t) => t.id), ['gold_mine', 'mint']);
 });
 
@@ -114,15 +114,16 @@ test('Wege im Gebirge sind möglich und kosten den Aufschlag aus terrainCost, Ab
   assert.equal(canPlace(game, 'road', 2, 6).ok, false, 'ohne Holz kein Bergweg');
 });
 
-test('Kanonengiesserei macht aus Stahl und Kohle Kanonen; das Kriegsschiff braucht Kanonen', () => {
+test('Kanonengiesserei macht aus Stahl, Kohle und Schwarzpulver Kanonen; das Kriegsschiff braucht Kanonen', () => {
   const game = metalGame();
   game.unlocked.push('cannon_foundry');
   for (let x = 2; x <= 16; x++) build(game, 'road', x, 4);
-  Object.assign(game.stock.test, { steel: 4, coal: 2, cannons: 0 });
+  Object.assign(game.stock.test, { steel: 4, coal: 2, gunpowder: 2, cannons: 0 });
   build(game, 'cannon_foundry', 8, 5);
   const time = data.buildingById.cannon_foundry.production.time;
   run(game, 2 * time + 1);
   assert.equal(game.stock.test.cannons, 2);
   assert.equal(game.stock.test.steel, 0);
+  assert.equal(game.stock.test.gunpowder, 0);
   assert.ok(data.transportById.warship.cost.cannons > 0, 'Kriegsschiff kostet Kanonen');
 });

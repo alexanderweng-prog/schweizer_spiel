@@ -178,7 +178,9 @@ Zigarren sind ein Bedürfnis der Heimatstufe Handwerker (entschieden 18.12.2026)
 
 **Schritt 2 umgesetzt (18.12.2026):** Stufen Tagelöhner und Pflanzer, Hütte, alle Karibik-Vorkommen mit Betrieben, Rum- und Zigarrenkette, Baumwollweberei in der Heimat. Mengen, Preise, Zeiten sind Platzhalter.
 
-**Offen:** Namen und Bedürfnisse der Karibik-Stufen über K2 hinaus; wer Kakao, Kaffee, Schmuck und Möbel braucht; ob Schwarzpulver die Kanonengiesserei oder das Kriegsschiff verteuert; Grösse der Karte und Zahl der Inseln; Reisezeit; ob Gold aus dem Konzept auch dorthin gehört. Historisches nicht aus dem Gedächtnis.
+**Entschieden:** Schmuck für Ingenieure; Möbel (Heimat) und Kaffee (Heimat) für Handwerker und Ingenieure; Schwarzpulver für die Kanonengiesserei; Kakao später für Schokolade.
+
+**Offen:** Namen und Bedürfnisse der Karibik-Stufen über K2 hinaus; Grösse der Karte und Zahl der Inseln; Reisezeit; ob Gold aus dem Konzept auch dorthin gehört. Historisches nicht aus dem Gedächtnis.
 
 ### Etappe 7: Schweiz als zweite Karte (Auftrag des Nutzers, Planung)
 
@@ -261,7 +263,10 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - Karibik: Eine Route zwischen Heimat und Karibik reist bei jeder Fahrt 2 × 120 s; ob das zu lang ist, nach dem Probespiel prüfen.
 - Rum und Zigarren als neue Bedürfnisse: Bestehende Arbeiter und Handwerker verlieren ohne Karibik einen Teil ihrer Bewohner bzw. Steuern. Als Überbrückung verkauft der Händler der Heimat Rum (45) und Zigarren (80) (vom Nutzer bestätigt, 18.12.2026).
 - Karibik-Vorkommen: Inseln der Karibik werden mit den neuen Vorkommen anders erzeugt als in Schritt 1 (gleiches Gelände, andere Rohstoffe; bei geänderten Mindestmengen kann auch das Gelände anders ausfallen). Wer in der kurzen Zeit seit Schritt 1 schon eine Karibik-Insel besiedelt hat, kann Gebäude auf veränderten Kacheln haben. SAVE_VERSION nicht erhöht.
-- Kakao, Kaffee, Perlen, Edelholz, Schwefel sind nur Handelswaren (kein Bedürfnis, keine Weiterverarbeitung); Schmuck, Möbel, Schwarzpulver offen.
+- ~~Kakao, Kaffee, Perlen, Edelholz, Schwefel sind nur Handelswaren (kein Bedürfnis, keine Weiterverarbeitung); Schmuck, Möbel, Schwarzpulver offen.~~ (behoben: Kaffee, Möbel, Schmuck, Schwarzpulver; Kakao bleibt bis zur Schokolade Handelsware)
+- Schwarzpulver in der Kanonengiesserei: Bestehende Kanonengiessereien stehen ohne Pulver still, bis man es beim Händler kauft (30) oder aus der Karibik holt. Kanonen und damit Kriegsschiffe werden vor der Karibik deutlich teurer.
+- Neue Bedürfnisse Kaffee und Möbel treffen bestehende Handwerker und Ingenieure sofort (wie Rum und Zigarren); bis zur eigenen Kette hilft nur der teure Händler.
+- Pulvermühle, Möbelschreinerei, Kaffeerösterei und Goldschmiede haben noch keine eigene Form (Standardform der Kategorie).
 - Karibik-Betriebe zeichnen sich mit Standardformen (Feld bzw. Schornstein); eigene Formen für Plantagen, Rumbrennerei, Zigarrenmanufaktur fehlen.
 - Pflanzer haben keine eigene Einrichtung fürs Wohlbefinden (Kirche, Gaststätte gibt es nur in der Heimat).
 - Kriegsschiffe auf Patrouille verfolgen einen erkannten Piraten ohne Grenze; sie kehren erst zur Patrouille zurück, wenn er versenkt ist oder abzieht. Eine Höchstentfernung von der Patrouillenstrecke fehlt.

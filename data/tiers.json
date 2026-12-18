@@ -150,6 +150,14 @@
       {
         "good": "cigars",
         "perResidentPerMinute": 0.012
+      },
+      {
+        "good": "roasted_coffee",
+        "perResidentPerMinute": 0.02
+      },
+      {
+        "good": "furniture",
+        "perResidentPerMinute": 0.01
       }
     ],
     "upgrade": {
@@ -222,6 +230,18 @@
       {
         "good": "cigars",
         "perResidentPerMinute": 0.012
+      },
+      {
+        "good": "roasted_coffee",
+        "perResidentPerMinute": 0.02
+      },
+      {
+        "good": "furniture",
+        "perResidentPerMinute": 0.01
+      },
+      {
+        "good": "jewelry",
+        "perResidentPerMinute": 0.008
       }
     ]
   },
