@@ -87,6 +87,15 @@ Noch nicht programmieren. Erst gemeinsam besprechen. Die Grundlagen sollten aber
 
 Freischaltung mit der jeweiligen Stufe (wie beim Fähranleger) oder per Forschung; noch offen. Die Einrichtungen sind keine Pflicht für den Aufstieg, sie heben nur das Wohlbefinden. Werte, Waren und Reichweiten noch offen.
 
+**Tourismus und öffentlicher Verkehr (Wunsch Nutzer, 18.12.2026, Planung)**
+- Tourismus: Attraktionen locken Gäste an, die Geld bringen. Die Einrichtungen für das Wohlbefinden zählen dazu (Pluspunkte). Zusätzlich ein Zoo: Touristenattraktion und hebt das Wohlbefinden der Einwohner. In der Schweiz die Skigebiete (siehe Etappe 7, Punkt 7).
+- ÖV auf Schienen: Personenzüge auf denselben Schienen wie die Brennstoffzüge, zwischen Bahnhöfen.
+- ÖV erweitert die Reichweite der Einrichtungen. Die Entfernung zählt so: Fussweg bis zum Bahnhof + Bahnstrecke × 0,1 + Fussweg vom Bahnhof zum Gebäude. Ein Zoo mit Bahnanschluss wirkt so auch in einem anderen Stadtteil.
+- Busse: Bushaltestellen und ein zentraler Busbahnhof, von dem die Busse losfahren. Busse fahren auf den Strassen (Wegen). Wirkung auf die Entfernung wie bei der Bahn, Faktor noch offen.
+- Technisch: Die Reichweite wird dann nicht mehr als Kreis gemessen, sondern als kürzester Weg über Fusswege, Bus und Bahn (Wegsuche mit Kosten je Strecke). Das ist rechenaufwendiger; nur neu berechnen, wenn sich Gebäude oder Netze ändern.
+- Offen: Ist die Fussstrecke Luftlinie (wie heute der Kreis) oder über Wege? Fahren Personen- und Brennstoffzüge auf derselben Strecke (dann sind Kreuzungen und Wartezeiten nötig)? Busfaktor? Bringen Touristen Geld je Besuch oder als feste Einnahme je Attraktion? Brauchen Touristen eigene Unterkünfte (Hotel)?
+- Hinweis: Der Entscheid «Züge nur für Brennstoffe» gilt für den Güterverkehr. Personenzüge für den ÖV kommen als eigene Zugart dazu.
+
 **Radius mit positiver und negativer Wirkung**
 - Jede Einrichtung wirkt in einem Radius (wie `defenseRadius` bei Feuerwache und Jäger). Dadurch zählt die Stadtplanung.
 - Industrie wirkt in ihrem Radius negativ auf Wohnhäuser (Lärm, Rauch, Gestank).
