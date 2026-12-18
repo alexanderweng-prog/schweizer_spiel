@@ -10,7 +10,7 @@ import { shipInfo } from './shipPanel.js';
 import { routeInfo } from './routePanel.js';
 import { routeGoods } from '../core/route.js';
 import { ferryPartners, workforceOf } from '../core/workforce.js';
-import { productionRate } from '../core/economy.js';
+import { productionRate, recentCycles } from '../core/economy.js';
 import { problemsOf } from '../core/overview.js';
 import { overviewInfo } from './overviewPanel.js';
 import { worldInfo } from './worldPanel.js';
@@ -70,7 +70,7 @@ export function supplyText(data, type) {
 }
 
 // Leistung im Gebäudefenster: bei vollem Betrieb und jetzt.
-function rateHtml(data, rate) {
+function rateHtml(data, rate, production, recent) {
   const outputs = { ...rate.outputs };
   if (rate.research) outputs.research = rate.research;
   if (rate.coins) outputs.coins = rate.coins;
@@ -80,8 +80,17 @@ function rateHtml(data, rate) {
   return (
     `<p><b>Leistung bei vollem Betrieb:</b> ${perMinute(data, outputs).join(', ')} pro Minute${uses}<br>` +
     `<b>Jetzt:</b> <span class="${rate.factor >= 1 ? 'good' : 'bad'}">${perMinute(data, scaled(outputs)).join(', ')} pro Minute` +
-    ` (${percent(rate.factor)})</span>${nowUses}</p>`
+    ` (${percent(rate.factor)})</span>${nowUses}<br>` +
+    `<b>Letzte Minute:</b> ${recent.span >= 59 ? `${recent.count} Arbeitsgänge = ${perMinute(data, made(production, recent.count)).join(', ') || '–'}` : 'wird noch gemessen'}</p>`
   );
+}
+
+// Was `count` Arbeitsgänge hergestellt haben (Waren, Forschung, Münzen).
+function made(production, count) {
+  const goods = Object.fromEntries(Object.entries(production.outputs || {}).map(([id, n]) => [id, n * count]));
+  if (production.research) goods.research = production.research * count;
+  if (production.coins) goods.coins = production.coins * count;
+  return goods;
 }
 
 // «6 Bauern» für den Personalbedarf eines Gebäudes.
@@ -332,7 +341,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       if (type.nearResource) {
         lines.push(`<p>Rohstoffe in Reichweite: <b class="${b.efficiency >= 1 ? 'good' : b.efficiency >= 0.75 ? 'warn' : 'bad'}">${percent(b.efficiency)}</b></p>`);
       }
-      lines.push(rateHtml(data, productionRate(game, b)));
+      lines.push(rateHtml(data, productionRate(game, b), type.production, recentCycles(game, b)));
       const supply = supplyText(data, type);
       if (supply) lines.push(`<p class="hint">${supply} (bei vollem Betrieb).</p>`);
       lines.push(`<p>Fortschritt: ${percent(Math.floor(b.progress * 10) / 10)}</p>`);

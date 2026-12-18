@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { placeBuilding, startGame } from '../src/core/game.js';
-import { simulate } from '../src/core/economy.js';
+import { recentCycles, simulate } from '../src/core/economy.js';
 import { moneyFlow } from '../src/core/money.js';
 import { loadData } from './helpers.js';
 import { makeWorld } from './testMap.js';
@@ -43,4 +43,14 @@ test('Schwierigkeit verändert Steuern, Unterhalt und Startgeld', () => {
   assert.ok(Math.abs(easy.flow.income.tier1 - normal.flow.income.tier1 * e.taxFactor) < 1e-9);
   assert.ok(Math.abs(hard.flow.expenses.woodcutter - normal.flow.expenses.woodcutter * h.upkeepFactor) < 1e-9);
   assert.equal(n.taxFactor, 1);
+});
+
+test('Gebäude zählen ihre Arbeitsgänge der letzten Minute (nicht gespeichert)', () => {
+  const game = startGame(makeWorld(), data);
+  const cutter = placeBuilding(game, 'woodcutter', 3, 4).building;
+  for (let t = 0; t < 90; t += 0.5) simulate(game, 0.5);
+  const recent = recentCycles(game, cutter);
+  assert.equal(recent.span, 60);
+  const expected = Math.floor((60 * cutter.efficiency) / data.buildingById.woodcutter.production.time);
+  assert.ok(Math.abs(recent.count - expected) <= 1, `${recent.count} ≈ ${expected}`);
 });

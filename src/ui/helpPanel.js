@@ -182,7 +182,7 @@ const SECTIONS = {
       Welche Betriebe zusammengehören, zeigt der Reiter «Produktionsketten».</p>
       <h4>5. Überblick behalten</h4>
       <p><b>Gebäudefenster</b> (Gebäude anklicken): Status, Arbeitskräfte und die <b>Leistung pro Minute</b>, einmal bei vollem Betrieb
-      und einmal, was der Betrieb gerade schafft.<br>
+      und einmal, was der Betrieb gerade schafft; dazu, wie viele Arbeitsgänge er in der letzten Minute wirklich geschafft hat.<br>
       <b>Waren (G)</b>: Vorrat der Insel in der Bildmitte und Arbeitskräfte je Stufe. Der Pfeil neben jeder Ware zeigt, ob der Vorrat
       steigt (▲ grün) oder fällt (▼ rot), gemessen über die letzte Minute; «voll» heisst: Lager voll, es kommt nichts mehr dazu. Die Kopfzeile zeigt dasselbe für das Baumaterial.<br>
       <b>Kopieren (C)</b>: Gebäude anklicken oder ein Rechteck ziehen, dann den Bauplan beliebig oft setzen. R dreht ihn.</p>

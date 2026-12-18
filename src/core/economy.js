@@ -17,6 +17,7 @@ import { recordStats } from './stats.js';
 const hasAll = (stock, goods) => Object.entries(goods).every(([id, n]) => (stock[id] || 0) >= n);
 
 function runProduction(game, building, production, dt, workforce) {
+  building.watchedFrom ??= game.time;
   if (!building.connected) {
     building.status = 'notConnected';
     return;
@@ -51,7 +52,14 @@ function runProduction(game, building, production, dt, workforce) {
     game.coins += production.coins || 0;
     building.working = false;
     building.progress = Math.max(0, building.progress - 1); // Überschuss zählt für den nächsten Gang
+    (building.done ??= []).push(game.time);
   }
+}
+
+// Fertige Arbeitsgänge der letzten Minute (nicht gespeichert). `span`: wie lange schon gemessen wird, höchstens 60 s.
+export function recentCycles(game, building) {
+  building.done = (building.done || []).filter((t) => t > game.time - 60);
+  return { count: building.done.length, span: Math.min(60, game.time - (building.watchedFrom ?? game.time)) };
 }
 
 // Leistung eines Betriebs pro Minute: `full` bei vollem Betrieb (Rohstoffe in Reichweite eingerechnet),
