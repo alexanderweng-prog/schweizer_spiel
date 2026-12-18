@@ -91,3 +91,26 @@ test('Schiffe und Entdeckungen werden gespeichert', () => {
   assert.deepEqual(loaded.transports, game.transports);
   assert.deepEqual(loaded.discovered, game.discovered);
 });
+
+test('Dampfschiff verbraucht Kohle aus der Ladung; ohne Kohle fährt es langsamer', async () => {
+  const { addTransport, speedOf, updateTransports } = await import('../src/core/transport.js');
+  const game = startGame(makeWorld(), data);
+  const type = data.transportById.steamship;
+  const ship = addTransport(game, 'steamship', 10, 0);
+  ship.cargo.coal = 1;
+  // Fährt «auf der Stelle»: vor jedem Schritt ein Fahrziel auf der eigenen Kachel.
+  const sail = (seconds) => {
+    ship.path = [{ x: Math.floor(ship.x), y: Math.floor(ship.y) }];
+    updateTransports(game, seconds);
+  };
+  assert.equal(speedOf(game, ship), type.speed);
+  sail(1);
+  assert.equal(ship.cargo.coal, undefined, 'eine Kohle verfeuert');
+  assert.equal(ship.steam, type.fuel.secondsPerUnit - 1);
+  sail(type.fuel.secondsPerUnit);
+  assert.equal(speedOf(game, ship), type.fuel.withoutSpeed, 'Kohle aufgebraucht: nur Segel');
+  ship.path = [];
+  ship.cargo.coal = 2;
+  updateTransports(game, 10);
+  assert.equal(ship.cargo.coal, 2, 'im Stand wird nichts verbraucht');
+});

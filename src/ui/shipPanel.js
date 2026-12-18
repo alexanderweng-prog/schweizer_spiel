@@ -103,6 +103,18 @@ function voyageSection(game, transport) {
   return '';
 }
 
+// Dampfschiff: wie lange die Kohle an Bord reicht; ohne Kohle nur Segel.
+function fuelText(game, transport, type) {
+  if (!type.fuel) return '';
+  const good = game.data.goodById[type.fuel.good].name;
+  const seconds = (transport.cargo[type.fuel.good] || 0) * type.fuel.secondsPerUnit + (transport.steam || 0);
+  const speed = (n) => String(n).replace('.', ',');
+  if (seconds <= 0) {
+    return `<p class="bad">Keine ${good} an Bord: nur Segel (${speed(type.fuel.withoutSpeed)} statt ${speed(type.speed)} Kacheln/s). ${good} laden!</p>`;
+  }
+  return `<p>${good} reicht für ${Math.floor(seconds / 60)} min ${Math.round(seconds % 60)} s Fahrt (1 ${good} je ${type.fuel.secondsPerUnit} s).</p>`;
+}
+
 export function shipInfo(game, transport, goods) {
   const type = game.data.transportById[transport.type];
   const dock = dockedAt(game, transport);
@@ -115,6 +127,7 @@ export function shipInfo(game, transport, goods) {
     `<div><input class="ship-name" value="${esc(transport.name)}" maxlength="24"> <button class="small" data-action="rename">Umbenennen</button></div>` +
     `<p>${statusText(game, transport, dock)}</p>` +
     `<p>Ladung ${cargoTotal(transport)}/${type.capacity}${cargo ? `: ${cargo}` : ''}</p>` +
+    fuelText(game, transport, type) +
     voyageSection(game, transport) +
     (dock ? tradeTable(game, transport, dock, goods) : transport.voyage ? '' : settleSection(game, transport)) +
     routeSection(game, transport) +

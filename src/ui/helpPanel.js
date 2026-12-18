@@ -344,7 +344,8 @@ const SECTIONS = {
         (t) =>
           `<tr><td><b>${t.name}</b></td><td>Ladung ${t.capacity} · ${String(t.speed).replace('.', ',')} Kacheln/s · Sicht ${t.sight}` +
           `${t.cost ? ` · in der Werft: ${formatCost(data, t.cost)}, ${t.buildTime} s` : ' · Startschiff'}` +
-          `${t.unlock ? ` · Forschung «${data.researchById[t.unlock.research].name}»` : ''}</td></tr>`,
+          `${t.unlock ? ` · Forschung «${data.researchById[t.unlock.research].name}»` : ''}` +
+          `${t.fuel ? `<br><small>Verbraucht während der Fahrt 1 ${data.goodById[t.fuel.good].name} je ${t.fuel.secondsPerUnit} s aus der eigenen Ladung; ohne ${data.goodById[t.fuel.good].name} nur ${String(t.fuel.withoutSpeed).replace('.', ',')} Kacheln/s.</small>` : ''}</td></tr>`,
       )
       .join('') +
     '</table>',

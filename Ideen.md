@@ -122,7 +122,8 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 ## Bekannte Schwächen
 
 - ~~Werft baut nur eine Schiffsart, Bauzeit (60 s) zu kurz.~~ (behoben: vier Schiffsarten, Bauzeiten 120–360 s)
-- Das Dampfschiff verbraucht keine Kohle; das wäre eine eigene Regel (Idee, nicht entschieden).
+- ~~Das Dampfschiff verbraucht keine Kohle.~~ (behoben: 1 Kohle je 30 s Fahrt aus der Ladung, ohne Kohle nur Segel)
+- Auf Reisen über den Kartenrand (Rheintor) verbraucht das Dampfschiff keine Kohle und reist gleich schnell wie andere Schiffe.
 
 - ~~Schiffe zu schnell (Rückmeldung Nutzer 18.12.2026; Startboot 6, Handelsschiff 8 Kacheln/s).~~ (behoben: 20 % langsamer, 4,8 / 6,4)
 - ~~Wege lassen sich nicht ins Gebirge bauen; Minen und Alp im Gebirge blieben ohne Verbindung.~~ (behoben: Wege im Gebirge erlaubt, Aufschlag 5 Münzen + 1 Holz je Kachel)

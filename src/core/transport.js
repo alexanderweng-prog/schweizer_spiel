@@ -109,8 +109,32 @@ function discover(game) {
   return found;
 }
 
+// Tempo eines Transportmittels. Mit `fuel` (Dampfschiff) nur volle Fahrt, solange Brennstoff da ist:
+// t.steam = verbleibende Sekunden aus der zuletzt verfeuerten Einheit; sonst `fuel.withoutSpeed` (nur Segel).
+export function speedOf(game, t) {
+  const type = typeOf(game, t);
+  if (!type.fuel) return type.speed;
+  return (t.steam || 0) > 0 || (t.cargo[type.fuel.good] || 0) >= 1 ? type.speed : type.fuel.withoutSpeed;
+}
+
+// Brennstoff nur während der Fahrt verbrauchen: eine Einheit aus der Ladung reicht `secondsPerUnit` Sekunden.
+function burnFuel(game, t, dt) {
+  const fuel = typeOf(game, t).fuel;
+  if (!fuel || !t.path.length) return;
+  if ((t.steam || 0) <= 0 && (t.cargo[fuel.good] || 0) >= 1) {
+    t.cargo[fuel.good] -= 1;
+    if (t.cargo[fuel.good] <= 0) delete t.cargo[fuel.good];
+    t.steam = (t.steam || 0) + fuel.secondsPerUnit;
+  }
+  if (t.steam > 0) t.steam = Math.max(0, t.steam - dt);
+}
+
 export function updateTransports(game, dt) {
-  for (const t of onSeaMap(game)) move(t, typeOf(game, t).speed * speedFactor(game, t) * dt);
+  for (const t of onSeaMap(game)) {
+    const speed = speedOf(game, t);
+    burnFuel(game, t, dt);
+    move(t, speed * speedFactor(game, t) * dt);
+  }
   updateFog(game);
   return discover(game);
 }
