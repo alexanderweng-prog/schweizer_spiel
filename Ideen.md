@@ -43,6 +43,46 @@ Nicht im Etappenplan. Grundlage vorhanden: Gebiete haben einen Besitzer (`owner`
 Offen: Anzahl, Namen, ob sie dem Spieler freie Inseln wegnehmen dürfen, wo im Etappenplan.
 Entschieden (18.12.2026): erst Piraten mit Kriegsschiffen (umgesetzt), danach als eigener Schritt ein Konkurrent mit Inseln.
 
+## Stadtentwicklung: Verkehr, Versorgungsnetze, Wohlbefinden (Wunsch des Nutzers, 18.12.2026, nur Planung)
+
+Noch nicht programmieren. Erst gemeinsam besprechen. Die Grundlagen sollten aber früh mitgedacht werden, damit spätere Schritte ohne Umbau passen.
+
+**Schienen und Züge (Transport auf der Insel)**
+- Schienen als zweite Art von Verbindung neben den Wegen der Handkarren.
+- Züge fahren zuerst mit Kohle, später mit Öl oder Strom. Antrieb und Treibstoff deshalb als Daten anlegen, wie `fuel` bei den Schiffen.
+- Strecken lassen sich später elektrifizieren: Oberleitungen werden als Ausbaustufe auf bestehende Schienen gebaut (wie `levels` beim Lager).
+- Offen: Ersetzen Züge die Karren zwischen Lagern, oder fahren sie zusätzlich zwischen Bahnhöfen? Gibt es Bahnhöfe als eigene Gebäude? Braucht es Kreuzungen von Weg und Schiene?
+
+**Strom**
+- Kraftwerke ab einem späteren Zeitalter oder einer späteren Stufe, ähnlich wie in Anno 1800.
+- Ein Stromnetz zuerst mit Freileitungen. Diese lassen sich überall bauen, wo Wege sind (auf den Weg gelegt).
+- Später unterirdische Kabel.
+- Strom verbessert Betriebe und versorgt elektrische Züge.
+
+**Wasser und Abwasser**
+- Wasserversorgung über Brunnen, über Quellen im Gebirge und später über Entsalzungsanlagen an der Küste.
+- Kanalisation (unterirdisch) mit Kläranlage.
+- Die Netze (Wasser, Abwasser, Strom) sind eine eigene Ebene unter oder über den Wegen. Sie brauchen eine eigene Ansicht zum Bauen.
+
+**Wohlbefinden und Einrichtungen**
+- Gaststätte, Bordell, Zirkus, Kirche und Bibliothek. Sie wirken auf das Wohlbefinden, damit ein «Ökosystem» wie in einer echten Gesellschaft entsteht.
+- Ergänzungen aus dem Gespräch (Vorschläge, nicht bestätigt): Marktplatz und Badehaus früh, später Schule, Theater, Park, Hospital und Friedhof. Sicherheit durch Wache und Gefängnis (eine Feuerwache gibt es schon).
+- Hygiene als Zusammenhang: Ohne Wasser und Kanalisation drohen Seuchen. Das macht Brunnen und Kläranlage erst sinnvoll und passt zu den Ereignissen (data/events.json).
+- Feste wie ein Markttag oder ein Zirkus heben das Wohlbefinden zeitweise.
+- Vorschlag Bordell: wie eine Gaststätte, aber mit Nebenwirkungen (Krankheit, Unruhe), damit es ein Abwägen bleibt und nicht nur ein Vorteil ist.
+
+**Radius mit positiver und negativer Wirkung**
+- Jede Einrichtung wirkt in einem Radius (wie `defenseRadius` bei Feuerwache und Jäger). Dadurch zählt die Stadtplanung.
+- Industrie wirkt in ihrem Radius negativ auf Wohnhäuser (Lärm, Rauch, Gestank).
+- Die Stärke hängt vom Zeitalter ab. Früher stört ein Schwerindustriebetrieb die Leute wenig, in späteren Zeitaltern immer mehr. Dafür eine Wirkung je Zeitalter in den Daten, z. B. `nuisance: { radius, byEra: { … } }`.
+- Folgen von schlechtem Wohlbefinden: z. B. weniger Steuern, Unruhe, keine Aufstiege oder Auszug. Noch offen.
+
+**Offene Fragen**
+- Wie wird Wohlbefinden gezählt? Als eigener Wert je Haus (wie in Anno 1800) oder als zusätzliche Bedürfnisse je Stufe?
+- Welche Einrichtungen gehören zu welchem Zeitalter oder welcher Stufe? Die Zeitalter nach der Industrialisierung sind im Konzept noch nicht festgelegt (Spielkonzept Abschnitt 11 und 13).
+- Wo im Etappenplan? Vermutlich nach Etappe 7, mit den späteren Zeitaltern.
+- Historische Zuordnung (wann gab es Kanalisation, Elektrifizierung, Kläranlagen) nicht aus dem Gedächtnis festlegen, sondern Quellen des Nutzers abwarten.
+
 ## Etappe 7: Weitere Regionen (nächste Etappe laut Plan)
 
 Beispiele aus dem Konzept: Karibik (Rum, Baumwolle, Gold, Piraten), Polarregion (Eis, Pelze), weitere möglich.
