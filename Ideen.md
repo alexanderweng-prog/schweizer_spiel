@@ -85,6 +85,7 @@ Noch nicht programmieren. Erst gemeinsam besprechen. Die Grundlagen sollten aber
 | Handwerker | Schule, Bibliothek, Zirkus |
 | Ingenieure | Theater, Park, Gefängnis |
 
+Marktplatz mit Ausbaustufen (Wunsch Nutzer, 18.12.2026): Der Marktplatz wächst in späteren Zeitaltern zum grossen Warenhaus und später zum Supermarkt. Umsetzung wie die Ausbaustufen des Lagers (`levels` in data/buildings.json): jede Stufe mit eigenem Namen, Aussehen, grösserer Reichweite und mehr Wohlbefinden, bezahlt per Ausbau. Offen: welche Stufe in welchem Zeitalter, ob der Ausbau an das Zeitalter gebunden ist und ob auch andere Einrichtungen so mitwachsen (z. B. Badehaus → Hallenbad).
 Freischaltung mit der jeweiligen Stufe (wie beim Fähranleger) oder per Forschung; noch offen. Die Einrichtungen sind keine Pflicht für den Aufstieg, sie heben nur das Wohlbefinden. Werte, Waren und Reichweiten noch offen.
 
 **Tourismus und öffentlicher Verkehr (Wunsch Nutzer, 18.12.2026, Planung)**
