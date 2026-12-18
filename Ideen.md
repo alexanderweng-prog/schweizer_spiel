@@ -200,7 +200,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Effizienz im Fenster «Gebäude» ist ein Mittelwert der Betriebe in Betrieb; stillgelegte zählen nicht, stehende mit 0 %. Wohnhäuser, Hafen und Lager haben keine Effizienz («–»).
 - ~~«zeigen» springt nur zum ersten betroffenen Gebäude eines Typs, nicht der Reihe nach durch alle.~~ (behoben)
 - Ein Bedürfnis gilt unter 90 % als nicht erfüllt (gelb). Bei vielen Häusern meldet die Übersicht das fast immer, das kann zu viel Gelb werden.
-- Das Fenster «Gebäude» zeigt keine Schiffe und keine Karren. Es merkt sich die gewählte Insel nur, solange es offen ist.
+- ~~Das Fenster «Gebäude» zeigt keine Schiffe und keine Karren.~~ (behoben) Es merkt sich die gewählte Insel nur, solange es offen ist. Ein Karren auf dem leeren Rückweg zählt als «unterwegs».
 - Grenzen der Farben (Rohstoffe unter 75 % gelb, Effizienz ab 90 % grün, ab 50 % gelb) sind gesetzt, nicht erprobt.
 
 ### Logistik (Baustellen und Karren)

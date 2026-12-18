@@ -1,5 +1,7 @@
 // Fenster «Gebäude» (Taste B): Gebäude je Insel mit Anzahl, Effizienz und Problemen.
-import { settledTerritories, territorySummary } from '../core/overview.js';
+import { cartSummary, settledTerritories, territorySummary } from '../core/overview.js';
+import { isMoving } from '../core/transport.js';
+import { esc } from './routePanel.js';
 import { ferryPartners } from '../core/workforce.js';
 
 const ferryNote = (game, territoryId) => {
@@ -29,6 +31,20 @@ function problemCell(row) {
   const title = ids.length > 1 ? `Nächstes von ${ids.length} Gebäuden anzeigen (schwere Probleme zuerst)` : 'Gebäude anzeigen';
   const show = `<button class="small" data-overview-show="${ids.join(',')}" title="${title}">zeigen${ids.length > 1 ? ` (${ids.length})` : ''}</button>`;
   return `<td>${items.join('')}${show}</td>`;
+}
+
+// Karren der Insel und alle Schiffe (Schiffe gehören zu keiner Insel).
+function transportHtml(game, territoryId) {
+  const carts = cartSummary(game, territoryId);
+  const cartLine = carts.total
+    ? `<p>Karren: <b>${carts.total}</b>, davon ${carts.busy} unterwegs${carts.busy === carts.total ? ' <span class="warn">(alle beschäftigt: Lager ausbauen oder weiteres Lager bauen)</span>' : ''}</p>`
+    : '';
+  const ships = game.transports.map((t) => {
+    const route = t.routeId != null && game.routes.find((r) => r.id === t.routeId);
+    const where = t.voyage ? 'auf Reise' : t.away ? 'ausserhalb der Seekarte' : isMoving(t) ? 'fährt' : 'liegt still';
+    return `<tr><td>${esc(t.name)}</td><td>${game.data.transportById[t.type].name}</td><td>${route ? `Route «${esc(route.name)}»` : 'frei'}</td><td>${where}</td></tr>`;
+  });
+  return `<h4>Karren und Schiffe</h4>${cartLine}` + (ships.length ? `<table class="overview">${ships.join('')}</table>` : '<p class="hint">Keine Schiffe.</p>');
 }
 
 export function overviewInfo(game, territoryId) {
@@ -65,6 +81,7 @@ export function overviewInfo(game, territoryId) {
     '<p class="hint">Effizienz: Rohstoffe in Reichweite × Arbeitstempo der Betriebe in Betrieb (stehende zählen 0 %).</p>' +
     `<table class="overview"><tr><th>Gebäude</th><th>Anzahl</th><th>Effizienz</th><th>Probleme</th></tr>${rows.join('')}</table>` +
     (houseRows.length ? `<h4>Wohnhäuser</h4><table class="overview">${houseRows.join('')}</table>` : '') +
+    transportHtml(game, current.id) +
     (staff.length ? `<h4>Arbeitskräfte (vorhanden/benötigt)</h4>${ferryNote(game, current.id)}<table class="overview">${staff.join('')}</table>` : '') +
     '<button data-overview-close>Schliessen</button>'
   );

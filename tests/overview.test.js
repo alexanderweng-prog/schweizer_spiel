@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
-import { problemsOf, settledTerritories, territorySummary } from '../src/core/overview.js';
+import { cartSummary, problemsOf, settledTerritories, territorySummary } from '../src/core/overview.js';
 import { loadData } from './helpers.js';
 import { makeWorld } from './testMap.js';
 
@@ -91,4 +91,14 @@ test('Volles Inselllager bei der eigenen Ware: Hinweis auf zu viele Betriebe', (
   const problem = problemsOf(game, cutter).find((p) => p.key === 'oversupply');
   assert.ok(problem, keys(problemsOf(game, cutter)).join());
   assert.match(problem.text, /Zu viel Holz.*Stilllegen/);
+});
+
+test('Karren je Insel: Anzahl und unterwegs', () => {
+  const game = startGame(makeWorld(), data);
+  game.carts = [
+    { territoryId: 'test', cargo: null, path: [], legs: [] },
+    { territoryId: 'test', cargo: { good: 'wood', amount: 2 }, path: [{ x: 1, y: 1 }], legs: [] },
+    { territoryId: 'other', cargo: null, path: [], legs: [] },
+  ];
+  assert.deepEqual(cartSummary(game, 'test'), { total: 2, busy: 1 });
 });

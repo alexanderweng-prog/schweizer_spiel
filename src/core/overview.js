@@ -151,3 +151,10 @@ export function settledTerritories(game) {
     game.buildings.some((b) => b.territoryId === t.id && !b.site && game.data.buildingById[b.type].warehouse),
   );
 }
+
+// Karren eines Gebiets: wie viele es gibt und wie viele gerade unterwegs sind.
+export function cartSummary(game, territoryId) {
+  const carts = (game.carts || []).filter((c) => c.territoryId === territoryId);
+  const busy = carts.filter((c) => c.cargo || c.path.length || c.legs.length).length;
+  return { total: carts.length, busy };
+}
