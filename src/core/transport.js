@@ -3,6 +3,7 @@ import { findPath, nearestPassable } from './pathfinding.js';
 import { distanceToRect } from './footprint.js';
 import { speedFactor } from './events.js';
 import { revealTerritory, updateFog } from './fog.js';
+import { isSeaMap, mapAt, mapById, worldExtent } from './world.js';
 
 const PASSABLE_TERRAIN = { ship: ['sea'] };
 
@@ -48,7 +49,10 @@ export function sendTransport(game, transport, x, y) {
   const passable = passableFor(game, typeOf(game, transport).kind);
   const goal = nearestPassable(passable, x, y, 40);
   if (!goal) return { ok: false, reason: 'Dort kann das Schiff nicht hinfahren' };
-  const path = findPath(game.world.width, game.world.height, passable, tileOf(transport), goal);
+  const here = mapAt(game.world, Math.floor(transport.x), Math.floor(transport.y));
+  if (here !== mapAt(game.world, goal.x, goal.y)) return { ok: false, reason: 'Das Ziel liegt auf einer anderen Seekarte (Reise über den Kartenrand)' };
+  const { width, height } = worldExtent(game.world);
+  const path = findPath(width, height, passable, tileOf(transport), goal);
   if (!path) return { ok: false, reason: 'Kein Seeweg dorthin' };
   transport.path = path;
   return { ok: true };
@@ -94,8 +98,8 @@ function discover(game) {
   const found = [];
   for (const territory of game.world.territories) {
     if (game.discovered.includes(territory.id)) continue;
-    // Nur Gebiete der Seekarte; Tore erst nach ihrer Forschung (Täler öffnen sich über ihr Tor).
-    if (territory.offMap || (territory.map && territory.map !== game.world.regionId)) continue;
+    // Nur Gebiete auf Seekarten; Tore erst nach ihrer Forschung (Täler öffnen sich über ihr Tor).
+    if (territory.offMap || (territory.map && game.world.maps && !isSeaMap(mapById(game.world, territory.map)))) continue;
     if (territory.unlock && !game.researched.includes(territory.unlock.research)) continue;
     const seen = onSeaMap(game).some(
       (t) => distanceToRect(t.x, t.y, territory.x, territory.y, territory.width, territory.height) <= typeOf(game, t).sight,

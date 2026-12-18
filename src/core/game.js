@@ -36,7 +36,7 @@ export function createState(world, data, difficulty = data.mode.difficulty) {
     carts: [],
     pirates: [], // Piratenschiffe (src/core/pirates.js)
     flotsam: [], // Treibgut versenkter Schiffe (src/core/combat.js)
-    nextPirateAt: null,
+    nextPirateAt: {}, // je Seekarte: Zeitpunkt des nächsten Piraten
     shots: [], // Schüsse der letzten Augenblicke (nur Darstellung, nicht gespeichert)
     stats: { samples: [], next: 0 }, // Verlauf für das Statistikfenster (src/core/stats.js), nicht gespeichert
     occupancy: new Map(),

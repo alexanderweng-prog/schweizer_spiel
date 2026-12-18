@@ -4,7 +4,7 @@ import { attachBuilding, createState } from './game.js';
 import { refresh } from './network.js';
 import { fogFromString, fogToString } from './fog.js';
 
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 
 // Diese Felder eines Gebäudes gehören in den Spielstand; alles andere wird beim Laden neu berechnet.
 const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'order', 'site', 'input', 'output', 'level'];
@@ -29,6 +29,7 @@ export function serialize(game) {
     available: [...game.available],
     discovered: [...game.discovered],
     fog: fogToString(game),
+    fogCols: game.fog.cols,
     transports: structuredClone(game.transports),
     routes: structuredClone(game.routes),
     reserves: structuredClone(game.reserves),
@@ -51,6 +52,13 @@ export function deserialize(save, data, world = null) {
   if (save?.version === 12) save = { ...save, version: 13 };
   // 13 → 14: Piraten, Treibgut und Rumpf (fehlender Rumpf = unbeschädigt).
   if (save?.version === 13) save = { ...save, version: 14, pirates: [], flotsam: [], nextPirateAt: null };
+  // 14 → 15: weitere Seekarte (Karibik). Das Nebelraster deckt jetzt alle Karten ab (mehr Spalten),
+  // Piraten werden je Seekarte geplant (nextPirateAt je Karte).
+  if (save?.version === 14) {
+    const cols = Math.ceil(data.region.world.width / data.rules.fogCell);
+    const nextPirateAt = save.nextPirateAt == null ? {} : { [data.region.id]: save.nextPirateAt };
+    save = { ...save, version: 15, fogCols: cols, nextPirateAt };
+  }
   if (save?.version !== SAVE_VERSION) {
     throw new Error('Der Spielstand passt nicht zu dieser Spielversion');
   }
@@ -71,14 +79,14 @@ export function deserialize(save, data, world = null) {
   }
   game.available = [...save.available];
   game.discovered = [...save.discovered];
-  fogFromString(game, save.fog);
+  fogFromString(game, save.fog, save.fogCols);
   game.transports = structuredClone(save.transports);
   game.routes = structuredClone(save.routes);
   game.reserves = structuredClone(save.reserves);
   game.carts = structuredClone(save.carts || []);
   game.pirates = structuredClone(save.pirates);
   game.flotsam = structuredClone(save.flotsam);
-  game.nextPirateAt = save.nextPirateAt;
+  game.nextPirateAt = { ...save.nextPirateAt };
   for (const [territoryId, goods] of Object.entries(save.stock)) Object.assign(game.stock[territoryId], goods);
   for (const saved of save.buildings) {
     if (!data.buildingById[saved.type]) throw new Error(`Unbekanntes Gebäude im Spielstand: ${saved.type}`);

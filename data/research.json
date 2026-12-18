@@ -92,6 +92,16 @@
     ]
   },
   {
+    "id": "caribbean_voyage",
+    "name": "Fahrt in die Karibik",
+    "era": "early_modern",
+    "residents": 300,
+    "points": 12,
+    "requires": [
+      "shipbuilding"
+    ]
+  },
+  {
     "id": "industrial",
     "name": "Aufbruch in die Industrialisierung",
     "era": "early_modern",

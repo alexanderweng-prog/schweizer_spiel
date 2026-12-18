@@ -94,7 +94,14 @@ export function createWorld(seed, region, data) {
   const maps = [{ id: region.id, name: region.name, x: 0, y: 0, ...region.world, background: 'sea' }];
   let offsetX = region.world.width + MAP_GAP;
   for (const extra of data.extraRegions || []) {
-    maps.push({ id: extra.id, name: extra.name, x: offsetX, y: 0, ...extra.world, background: extra.background });
+    maps.push({
+      id: extra.id, name: extra.name, x: offsetX, y: 0, ...extra.world, background: extra.background,
+      // Weitere Seekarte (z. B. Karibik): über den Kartenrand erreichbar (Reisezeit, Forschung, Einfahrt, Piraten).
+      ...(extra.background === 'sea' && {
+        description: extra.description || '', travelTime: extra.travelTime || 0, unlock: extra.unlock || null,
+        entry: extra.entry || 'west', pirateFactor: extra.pirateFactor ?? 1,
+      }),
+    });
     for (const entry of extra.territories) {
       const placed = { ...entry, x: entry.x + offsetX };
       territories.push(generateTerritory(deriveSeed(seed, 'territory', entry.id), placed, extra, data));
@@ -105,12 +112,30 @@ export function createWorld(seed, region, data) {
 }
 
 // Welche Karte enthält die Weltkachel? Welten ohne Kartenliste (Testkarten) sind eine einzige Meereskarte.
+// Für Welten ohne Kartenliste wird die eine Karte einmal je Welt angelegt (gleiches Objekt bei jedem Aufruf).
+const singleMap = new WeakMap();
+function allMaps(world) {
+  if (world.maps) return world.maps;
+  if (!singleMap.has(world)) singleMap.set(world, [{ id: world.regionId || 'home', x: 0, y: 0, width: world.width, height: world.height, background: 'sea' }]);
+  return singleMap.get(world);
+}
+
 export function mapAt(world, wx, wy) {
-  const maps = world.maps || [{ id: 'home', x: 0, y: 0, width: world.width, height: world.height, background: 'sea' }];
+  const maps = allMaps(world);
   return maps.find((m) => wx >= m.x && wy >= m.y && wx < m.x + m.width && wy < m.y + m.height) || null;
 }
 
 export const mapById = (world, id) => (world.maps || []).find((m) => m.id === id) || null;
+
+// Alle Karten mit Meer als Hintergrund (die Seekarte der Heimat und z. B. die Karibik).
+export const seaMaps = (world) => allMaps(world).filter((m) => (m.background || 'sea') === 'sea');
+export const isSeaMap = (map) => !!map && (map.background || 'sea') === 'sea';
+
+// Ausdehnung aller Karten zusammen (für Wegsuche und Nebel, die mit Weltkoordinaten arbeiten).
+export function worldExtent(world) {
+  const maps = allMaps(world);
+  return { width: Math.max(...maps.map((m) => m.x + m.width)), height: Math.max(...maps.map((m) => m.y + m.height)) };
+}
 export const territoryById = (world, id) => world.territories.find((t) => t.id === id) || null;
 
 export const homeTerritory = (world) => world.territories.find((t) => t.home) || world.territories[0];

@@ -3,6 +3,7 @@
 // Am Schiff: escortId (begleitetes Schiff), patrol { points: [{x, y}], index }, autoSupply (an/aus),
 // supplying ('repair' zur Werft, 'fuel' zum Hafen, sonst false), orderAt (nächste Prüfung).
 import { nearestPassable } from './pathfinding.js';
+import { mapAt } from './world.js';
 import { distanceToRect } from './footprint.js';
 import { isAway, isMoving, onSeaMap, passableFor, sendTransport } from './transport.js';
 import { dockedAt, loadGood } from './trade.js';
@@ -82,14 +83,16 @@ export function shipyardNear(game, t) {
   return shipyards(game).find((b) => distanceToRect(t.x - 0.5, t.y - 0.5, b.x, b.y, b.w, b.h) <= range) || null;
 }
 
-const closest = (t, spots) =>
-  spots.filter(Boolean).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y))[0] || null;
+// Nur Ziele auf derselben Seekarte wie das Schiff (über den Kartenrand fährt die Selbstversorgung nicht).
+const closest = (game, t, spots) =>
+  spots.filter((s) => s && mapAt(game.world, Math.floor(t.x), Math.floor(t.y)) === mapAt(game.world, s.x, s.y)).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y))[0] || null;
 
 // Wasserkachel in Anlegeweite der nächsten Werft.
 function nearestShipyard(game, t) {
   const passable = passableFor(game, 'ship');
   const range = game.data.rules.dockRange;
   return closest(
+    game,
     t,
     shipyards(game).map((b) => {
       const spot = nearestPassable(passable, Math.floor(b.x + b.w / 2), Math.floor(b.y + b.h / 2), range + 2);
@@ -114,7 +117,7 @@ export function sendToShipyard(game, t) {
 // Nächster eigener Hafen bzw. nächste Anlegestelle auf der Seekarte.
 function nearestHome(game, t) {
   const territories = new Set(dockPoints(game).map((b) => b.territoryId));
-  return closest(t, [...territories].map((id) => dockSpot(game, id, 'ship', t)));
+  return closest(game, t, [...territories].map((id) => dockSpot(game, id, 'ship', t)));
 }
 
 // Am eigenen Hafen: Brennstoff bis `fuel.tank` aus dem Inselvorrat nachladen (Mindestbestand gilt).

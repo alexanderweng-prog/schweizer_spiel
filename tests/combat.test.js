@@ -47,8 +47,8 @@ test('Piraten erscheinen erst, wenn Kanonen baubar sind, und nicht auf «Friedli
   assert.equal(game.pirates.length, 0, 'ohne Kanonengiesserei: keine Piraten');
   game.unlocked.push(data.rules.pirates.fromBuilding);
   updatePirates(game, 0.5);
-  assert.equal(game.nextPirateAt, game.time + data.rules.pirates.firstDelay);
-  game.time = game.nextPirateAt;
+  assert.equal(game.nextPirateAt.home, game.time + data.rules.pirates.firstDelay);
+  game.time = game.nextPirateAt.home;
   updatePirates(game, 0.5);
   assert.equal(game.pirates.length, 1);
   setDifficulty(game, 'peaceful');
@@ -101,18 +101,24 @@ test('Ein versenktes Schiff fällt aus seiner Handelsroute', () => {
 
 test('Ein Pirat verfolgt ein entdecktes Schiff auch ausserhalb seines Jagdradius', () => {
   const { game, merchant } = seaGame();
-  const pirate = pirateAt(game, 19.5, 0.5);
-  pirate.retargetAt = 0;
-  updatePirates(game, 0.1);
-  assert.equal(pirate.targetId, merchant.id);
-  merchant.x += data.rules.pirates.hunt + 5; // weit weg, aber noch auf See
-  pirate.retargetAt = 0;
-  updatePirates(game, 0.1);
-  assert.equal(pirate.targetId, merchant.id, 'bleibt am Ziel');
-  const other = pirateAt(game, 19.5, 0.5);
-  other.retargetAt = 0;
-  updatePirates(game, 0.1);
-  assert.equal(other.targetId, null, 'ein neuer Pirat sieht das Schiff nicht');
+  const rules = data.rules;
+  data.rules = { ...rules, pirates: { ...rules.pirates, hunt: 3 } }; // kleiner Jagdradius für die kleine Testwelt
+  try {
+    const pirate = pirateAt(game, 17.5, 0.5);
+    pirate.retargetAt = 0;
+    updatePirates(game, 0.1);
+    assert.equal(pirate.targetId, merchant.id);
+    merchant.x = 30.5; // weit weg, aber noch auf See
+    pirate.retargetAt = 0;
+    updatePirates(game, 0.1);
+    assert.equal(pirate.targetId, merchant.id, 'bleibt am Ziel');
+    const other = pirateAt(game, 17.5, 0.5);
+    other.retargetAt = 0;
+    updatePirates(game, 0.1);
+    assert.equal(other.targetId, null, 'ein neuer Pirat sieht das Schiff nicht');
+  } finally {
+    data.rules = rules;
+  }
 });
 
 test('Treibgut vergeht nach der Zeit aus den Regeln', () => {
@@ -167,11 +173,11 @@ test('Piraten, Treibgut und Rumpf werden gespeichert', () => {
   merchant.hull = 33;
   pirateAt(game, 25.5, 0.5);
   game.flotsam.push({ id: 98, x: 30.5, y: 0.5, goods: { wood: 5 }, until: 500 });
-  game.nextPirateAt = 1234;
+  game.nextPirateAt = { home: 1234 };
   const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
   assert.equal(loaded.pirates.length, 1);
   assert.deepEqual(loaded.flotsam, game.flotsam);
-  assert.equal(loaded.nextPirateAt, 1234);
+  assert.deepEqual(loaded.nextPirateAt, { home: 1234 });
   assert.equal(hullOf(loaded, loaded.transports.find((t) => t.id === merchant.id)), 33);
 });
 

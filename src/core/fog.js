@@ -1,15 +1,32 @@
 // Nebel: Die Weltkarte ist in Felder zu `rules.fogCell` Kacheln geteilt. Ein Feld ist erkundet, sobald
 // ein Transportmittel es in Sichtweite hatte. Ein Gebiet ist erst sichtbar, wenn es entdeckt ist,
 // dann aber ganz.
+// Das Raster deckt alle Karten ab (Weltkoordinaten); Nebel gibt es aber nur auf Seekarten.
 import { distanceToRect } from './footprint.js';
+import { mapAt, seaMaps, worldExtent } from './world.js';
 
 const cellSize = (game) => game.data.rules.fogCell;
 
 export function initFog(game) {
   const size = cellSize(game);
-  const cols = Math.ceil(game.world.width / size);
-  const rows = Math.ceil(game.world.height / size);
+  const { width, height } = worldExtent(game.world);
+  const cols = Math.ceil(width / size);
+  const rows = Math.ceil(height / size);
   game.fog = { cols, rows, explored: new Uint8Array(cols * rows) };
+  clearOutsideSeas(game);
+}
+
+// Felder, die keine Seekarte berühren (Landkarten, Lücken), gelten als erkundet: dort liegt kein Nebel.
+function clearOutsideSeas(game) {
+  const size = cellSize(game);
+  const { cols, rows, explored } = game.fog;
+  const seas = seaMaps(game.world);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const touches = seas.some((m) => c * size < m.x + m.width && (c + 1) * size > m.x && r * size < m.y + m.height && (r + 1) * size > m.y);
+      if (!touches) explored[r * cols + c] = 1;
+    }
+  }
 }
 
 // Erkundet alle Felder, die näher als `radius` an (x, y) liegen.
@@ -52,13 +69,20 @@ export function isExplored(game, x, y) {
 export function isVisible(game, x, y) {
   const tile = game.tileAt(x, y);
   if (tile?.territory) return game.discovered.includes(tile.territory.id);
-  // Nebel gibt es nur auf der Seekarte; ausserhalb (Gebirge einer Landkarte) ist alles sichtbar.
-  if (x >= game.world.width || y >= game.world.height) return !!tile;
+  // Nebel gibt es nur auf Seekarten; ausserhalb (Gebirge einer Landkarte) ist alles sichtbar.
+  if ((mapAt(game.world, x, y)?.background || 'sea') !== 'sea') return !!tile;
   return isExplored(game, x, y);
 }
 
-// Für den Spielstand: erkundete Felder als Zeichenkette aus 0 und 1.
+// Für den Spielstand: erkundete Felder als Zeichenkette aus 0 und 1, zeilenweise mit `cols` Spalten.
 export const fogToString = (game) => game.fog.explored.join('');
-export function fogFromString(game, text) {
-  for (let i = 0; i < game.fog.explored.length; i++) game.fog.explored[i] = text[i] === '1' ? 1 : 0;
+// Ältere Spielstände haben weniger Spalten (Raster nur über der Seekarte): Zeilen einzeln übernehmen.
+export function fogFromString(game, text, cols = game.fog.cols) {
+  const { explored } = game.fog;
+  explored.fill(0);
+  const rows = Math.min(game.fog.rows, Math.floor(text.length / cols));
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < Math.min(cols, game.fog.cols); c++) explored[r * game.fog.cols + c] = text[r * cols + c] === '1' ? 1 : 0;
+  }
+  clearOutsideSeas(game);
 }

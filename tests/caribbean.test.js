@@ -1,0 +1,194 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createGame, settleFrom } from '../src/core/game.js';
+import { simulate } from '../src/core/economy.js';
+import { atMapEdge, edgeSpot, locationOf, startVoyage } from '../src/core/voyage.js';
+import { addStop, assignTransport, canDockAt, createRoute, setRouteActive } from '../src/core/route.js';
+import { isMoving, sendTransport } from '../src/core/transport.js';
+import { isExplored, isVisible } from '../src/core/fog.js';
+import { updatePirates } from '../src/core/pirates.js';
+import { setDifficulty } from '../src/core/events.js';
+import { mapAt, mapById } from '../src/core/world.js';
+import { deserialize, serialize } from '../src/core/save.js';
+import { loadData } from './helpers.js';
+
+const data = loadData();
+const caribbean = data.extraRegions.find((r) => r.id === 'caribbean');
+const run = (game, seconds, step = 0.5) => {
+  for (let t = 0; t < seconds; t += step) simulate(game, step);
+};
+const mapIdOf = (game, t) => mapAt(game.world, Math.floor(t.x), Math.floor(t.y))?.id;
+
+// Schiff an die nächste Stelle des Kartenrands setzen (ohne Fahrt).
+function toEdge(game, ship) {
+  const spot = edgeSpot(game, ship);
+  Object.assign(ship, { x: spot.x + 0.5, y: spot.y + 0.5, path: [] });
+  return ship;
+}
+
+// Spiel mit Forschung und einem Handelsschiff, das schon in der Karibik liegt (an der Einfahrt).
+function inCaribbean(seed = 'karibik') {
+  const game = createGame(seed, data);
+  game.researched.push('caribbean_voyage');
+  const ship = game.transports[0];
+  toEdge(game, ship);
+  startVoyage(game, ship, 'caribbean');
+  run(game, caribbean.travelTime + 1);
+  return { game, ship };
+}
+
+test('Die Karibik ist eine eigene Seekarte rechts neben der Schweiz', () => {
+  const game = createGame('karibik', data);
+  const sea = mapById(game.world, 'caribbean');
+  const swiss = mapById(game.world, 'swiss');
+  assert.equal(sea.background, 'sea');
+  assert.ok(sea.x >= swiss.x + swiss.width, 'rechts der Schweiz');
+  assert.equal(sea.travelTime, caribbean.travelTime);
+  for (const entry of caribbean.territories) {
+    const t = game.world.territories.find((x) => x.id === entry.id);
+    assert.equal(t.map, 'caribbean');
+    assert.equal(mapAt(game.world, t.x, t.y), sea);
+  }
+  assert.ok(!game.discovered.some((id) => caribbean.territories.some((t) => t.id === id)), 'am Anfang unentdeckt');
+  const middle = { x: sea.x + 5, y: sea.y + 5 };
+  assert.ok(!isVisible(game, middle.x, middle.y), 'im Nebel');
+});
+
+test('Reise in die Karibik: erst nach der Forschung, Ankunft an der Einfahrt, zurück an der Austrittsstelle', () => {
+  const game = createGame('karibik', data);
+  const ship = game.transports[0];
+  toEdge(game, ship);
+  const exit = { x: ship.x, y: ship.y };
+  assert.match(startVoyage(game, ship, 'caribbean').reason, /Fahrt in die Karibik/);
+  game.researched.push('caribbean_voyage');
+  assert.ok(startVoyage(game, ship, 'caribbean').ok);
+  assert.equal(locationOf(game, ship), 'caribbean');
+  run(game, caribbean.travelTime - 1);
+  assert.ok(ship.voyage, 'noch unterwegs');
+  run(game, 2);
+  assert.ok(!ship.voyage && !ship.away);
+  assert.equal(mapIdOf(game, ship), 'caribbean');
+  assert.equal(game.tileAt(Math.floor(ship.x), Math.floor(ship.y)).terrain, 'sea');
+  const sea = mapById(game.world, 'caribbean');
+  assert.ok(ship.x - sea.x <= data.rules.mapEdge + 1, 'an der Westseite');
+  assert.ok(atMapEdge(game, ship));
+  assert.ok(isExplored(game, ship.x, ship.y), 'Nebel um das Schiff gelichtet');
+  // Fahren auf der Karibik geht, über die Karte hinaus nicht.
+  assert.ok(sendTransport(game, ship, sea.x + 20, Math.floor(ship.y)).ok);
+  assert.match(sendTransport(game, ship, 10, 10).reason, /anderen Seekarte/);
+  run(game, 10);
+  toEdge(game, ship);
+  const caribbeanExit = { x: ship.x, y: ship.y };
+  assert.ok(startVoyage(game, ship, null).ok);
+  run(game, caribbean.travelTime + 1);
+  assert.equal(mapIdOf(game, ship), 'home');
+  assert.deepEqual({ x: ship.x, y: ship.y }, exit, 'zurück an der Stelle, an der es die Heimat verlassen hat');
+  toEdge(game, ship);
+  startVoyage(game, ship, 'caribbean');
+  run(game, caribbean.travelTime + 1);
+  assert.deepEqual({ x: ship.x, y: ship.y }, caribbeanExit, 'in der Karibik dort, wo es zuletzt war');
+});
+
+test('In der Karibik entdecken Schiffe Inseln und besiedeln sie mit einem Hafen aus der Ladung', () => {
+  const { game, ship } = inCaribbean();
+  const palm = game.world.territories.find((t) => t.id === 'palm');
+  const spot = palm.start;
+  Object.assign(ship, { x: palm.x + spot.x + 0.5, y: palm.y + spot.y + 0.5, path: [] });
+  // Das Schiff auf die nächste Wasserkachel beim Startplatz setzen
+  let best = null;
+  for (let dy = -4; dy <= 4; dy++) {
+    for (let dx = -4; dx <= 4; dx++) {
+      const x = Math.floor(ship.x) + dx;
+      const y = Math.floor(ship.y) + dy;
+      if (game.tileAt(x, y)?.terrain === 'sea' && (!best || Math.hypot(dx, dy) < best.d)) best = { x, y, d: Math.hypot(dx, dy) };
+    }
+  }
+  Object.assign(ship, { x: best.x + 0.5, y: best.y + 0.5 });
+  const found = simulate(game, 0.5).discovered.map((t) => t.id);
+  assert.ok(found.includes('palm'));
+  ship.cargo = { wood: 20 };
+  const result = settleFrom(game, ship);
+  assert.ok(result.ok, result.reason);
+  const harbor = game.buildings.find((b) => b.type === 'harbor' && b.territoryId === 'palm');
+  assert.ok(harbor);
+  assert.ok(canDockAt(game, 'palm'));
+});
+
+test('Händler der Karibik: nach der Entdeckung als Halt wählbar, Route fährt über den Kartenrand hin', () => {
+  const { game, ship } = inCaribbean();
+  assert.ok(!canDockAt(game, 'freeport'), 'unentdeckt');
+  game.discovered.push('freeport');
+  assert.ok(canDockAt(game, 'freeport'));
+  // Schiff zurück in die Heimat, dann Route Startinsel ↔ Freihafen
+  toEdge(game, ship);
+  startVoyage(game, ship, null);
+  run(game, caribbean.travelTime + 1);
+  const home = game.world.territories.find((t) => t.home);
+  const route = createRoute(game);
+  assert.ok(addStop(game, route, home.id).ok);
+  assert.ok(addStop(game, route, 'freeport').ok);
+  assignTransport(game, ship, route.id);
+  ship.routeIndex = 1; // gleich zum Freihafen
+  assert.ok(setRouteActive(route, true).ok);
+  simulate(game, 0.5);
+  assert.ok(isMoving(ship), 'fährt an den Rand');
+  run(game, 400);
+  const there = ship.voyage?.to === 'caribbean' || mapIdOf(game, ship) === 'caribbean';
+  assert.ok(there, 'ist in die Karibik gereist');
+  assert.ok(route.active, route.problem);
+});
+
+test('In der Karibik kommen Piraten häufiger, je Seekarte für sich', () => {
+  const { game, ship } = inCaribbean();
+  setDifficulty(game, 'normal');
+  game.unlocked.push(data.rules.pirates.fromBuilding);
+  game.pirates = [];
+  game.nextPirateAt = {};
+  updatePirates(game, 0.5);
+  const delay = data.rules.pirates.firstDelay;
+  assert.equal(game.nextPirateAt.home, game.time + delay);
+  assert.equal(game.nextPirateAt.caribbean, game.time + delay / caribbean.pirateFactor);
+  game.time = game.nextPirateAt.caribbean;
+  updatePirates(game, 0.5);
+  assert.equal(game.pirates.length, 1);
+  assert.equal(mapIdOf(game, game.pirates[0]), 'caribbean', 'nahe dem eigenen Schiff in der Karibik');
+  assert.ok(Math.hypot(game.pirates[0].x - ship.x, game.pirates[0].y - ship.y) <= data.rules.pirates.spawnDistance[1] + 8);
+  game.time = game.nextPirateAt.home;
+  updatePirates(game, 0.5);
+  assert.equal(game.pirates.length, 1, 'in der Heimat ist kein eigenes Schiff auf See (das Boot ist in der Karibik)');
+});
+
+test('Spielstand: Schiff in der Karibik und Nebel bleiben erhalten; Version 14 wird übernommen', () => {
+  const { game, ship } = inCaribbean();
+  const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
+  const again = loaded.transports.find((t) => t.id === ship.id);
+  assert.equal(mapIdOf(loaded, again), 'caribbean');
+  assert.ok(isExplored(loaded, ship.x, ship.y));
+  assert.deepEqual(again.exits, ship.exits);
+
+  // Version 14: Nebelraster nur über der Seekarte der Heimat, nextPirateAt eine Zahl
+  const home = createGame('alt', data);
+  const boat = home.transports[0];
+  const old = serialize(home);
+  const size = data.rules.fogCell;
+  const oldCols = Math.ceil(data.region.world.width / size);
+  const oldRows = Math.ceil(data.region.world.height / size);
+  old.fog = Array.from({ length: oldCols * oldRows }, (_, i) => {
+    const c = i % oldCols;
+    const r = Math.floor(i / oldCols);
+    return c === Math.floor(boat.x / size) && r === Math.floor(boat.y / size) ? '1' : '0';
+  }).join('');
+  delete old.fogCols;
+  old.nextPirateAt = 777;
+  old.version = 14;
+  const migrated = deserialize(JSON.parse(JSON.stringify(old)), data, home.world);
+  assert.ok(isExplored(migrated, boat.x, boat.y), 'erkundetes Feld an derselben Stelle');
+  assert.ok(!isExplored(migrated, boat.x + size * 3, boat.y + size * 3));
+  assert.deepEqual(migrated.nextPirateAt, { home: 777 });
+  assert.ok(isVisible(migrated, mapById(home.world, 'swiss').x + 2, 2), 'Landkarte ohne Nebel');
+});
+
+test('Gebäude der Karibik: Hafen, Lager, Weg, Holzfäller, Fischer, Sägewerk, Anlegestelle, Werft', () => {
+  const ids = data.buildings.filter((b) => b.maps?.includes('caribbean')).map((b) => b.id).sort();
+  assert.deepEqual(ids, ['dock', 'fisher', 'harbor', 'road', 'sawmill', 'shipyard', 'warehouse', 'woodcutter']);
+});

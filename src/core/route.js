@@ -6,7 +6,8 @@ import { distanceToRect } from './footprint.js';
 import { isMoving, passableFor, sendTransport } from './transport.js';
 import { dockedAt, loadGood, traderPost, unloadGood } from './trade.js';
 import { dockPoints } from './game.js';
-import { atMapEdge, edgeSpot, isAway, placeStatus, startVoyage } from './voyage.js';
+import { atMapEdge, edgeSpot, isAway, locationOf, placeStatus, startVoyage } from './voyage.js';
+import { isSeaMap, mapById } from './world.js';
 
 const territoryById = (game, id) => game.world.territories.find((t) => t.id === id);
 
@@ -14,7 +15,7 @@ const territoryById = (game, id) => game.world.territories.find((t) => t.id === 
 export function canDockAt(game, territoryId) {
   const territory = territoryById(game, territoryId);
   if (territory.offMap) return placeStatus(game, territory).ok; // über den Kartenrand erreichbar
-  if (territory.map && territory.map !== game.world.regionId) return false; // Täler erreicht man über ihr Tor
+  if (territory.map && game.world.maps && !isSeaMap(mapById(game.world, territory.map))) return false; // Täler erreicht man über ihr Tor
   if (territory.trader) return game.discovered.includes(territoryId);
   return dockPoints(game, territoryId).length > 0;
 }
@@ -119,10 +120,16 @@ function sail(game, transport, stop) {
   return spot && sendTransport(game, transport, spot.x, spot.y);
 }
 
-// Halt ausserhalb der Karte bzw. Schiff ausserhalb der Karte: über den Rand reisen.
-function travel(game, transport, target) {
-  if (isAway(transport)) return startVoyage(game, transport, target.offMap ? target.id : null);
-  if (atMapEdge(game, transport)) return startVoyage(game, transport, target.id);
+// Wo liegt ein Halt? Ort ausserhalb der Karte, weitere Seekarte (z. B. Karibik) oder null (Seekarte der Heimat).
+export function stopLocation(game, territory) {
+  if (territory.offMap) return territory.id;
+  const map = territory.map || game.world.regionId || 'home';
+  return map === (game.world.regionId || 'home') ? null : map;
+}
+
+// Halt auf einer anderen Karte bzw. an einem Ort: zuerst an den Rand fahren, dann über den Rand reisen.
+function travel(game, transport, to) {
+  if (isAway(transport) || atMapEdge(game, transport)) return startVoyage(game, transport, to);
   const spot = edgeSpot(game, transport);
   return spot && sendTransport(game, transport, spot.x, spot.y);
 }
@@ -140,7 +147,8 @@ export function updateRoutes(game) {
       continue;
     }
     const target = territoryById(game, stop.territoryId);
-    const sent = target.offMap || isAway(transport) ? travel(game, transport, target) : sail(game, transport, stop);
+    const to = stopLocation(game, target);
+    const sent = to !== locationOf(game, transport) ? travel(game, transport, to) : sail(game, transport, stop);
     if (!sent?.ok || !isMoving(transport)) {
       route.active = false;
       route.problem = `Halt ${target.name} ist für ${transport.name} nicht erreichbar`;

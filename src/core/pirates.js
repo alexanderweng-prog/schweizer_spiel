@@ -8,6 +8,7 @@ import { move, onSeaMap, passableFor } from './transport.js';
 import { speedFactor } from './events.js';
 import { dockedAt } from './trade.js';
 import { shipyardNear } from './fleet.js';
+import { mapAt, seaMaps, worldExtent } from './world.js';
 
 const rules = (game) => game.data.rules.pirates;
 
@@ -17,8 +18,13 @@ function random(game) {
   return step.value;
 }
 
-// Schiffe des Spielers, die Piraten angreifen können: auf der Seekarte, nicht an Hafen, Anlegestelle oder Werft.
-export const exposedShips = (game) => onSeaMap(game).filter((t) => !dockedAt(game, t) && !shipyardNear(game, t));
+const mapOf = (game, ship) => mapAt(game.world, Math.floor(ship.x), Math.floor(ship.y));
+const shipsOnMap = (game, map) => onSeaMap(game).filter((t) => mapOf(game, t) === map);
+
+// Schiffe des Spielers, die Piraten angreifen können: auf einer Seekarte, nicht an Hafen, Anlegestelle oder Werft.
+// Mit `map` nur die Schiffe dieser Karte.
+export const exposedShips = (game, map = null) =>
+  (map ? shipsOnMap(game, map) : onSeaMap(game)).filter((t) => !dockedAt(game, t) && !shipyardNear(game, t));
 
 const nearest = (from, ships, radius) => {
   let best = null;
@@ -30,24 +36,25 @@ const nearest = (from, ships, radius) => {
   return best;
 };
 
-// Wasserkachel in zufälliger Richtung und Entfernung [min, max] um (x, y), innerhalb der Seekarte.
+// Wasserkachel in zufälliger Richtung und Entfernung [min, max] um (x, y), innerhalb derselben Seekarte.
 function seaSpotAround(game, x, y, min, max) {
   const passable = passableFor(game, 'ship');
+  const map = mapAt(game.world, Math.floor(x), Math.floor(y));
   for (let attempt = 0; attempt < 20; attempt++) {
     const angle = random(game) * Math.PI * 2;
     const r = min + random(game) * (max - min);
     const px = Math.floor(x + Math.cos(angle) * r);
     const py = Math.floor(y + Math.sin(angle) * r);
-    if (px < 0 || py < 0 || px >= game.world.width || py >= game.world.height) continue;
+    if (mapAt(game.world, px, py) !== map) continue;
     const spot = nearestPassable(passable, px, py, 6);
-    if (spot) return spot;
+    if (spot && mapAt(game.world, spot.x, spot.y) === map) return spot;
   }
   return null;
 }
 
-// Neues Piratenschiff in einiger Entfernung von einem Schiff des Spielers.
-export function spawnPirate(game) {
-  const ships = onSeaMap(game);
+// Neues Piratenschiff in einiger Entfernung von einem Schiff des Spielers (mit `map` auf dieser Seekarte).
+export function spawnPirate(game, map = null) {
+  const ships = map ? shipsOnMap(game, map) : onSeaMap(game);
   if (!ships.length) return null;
   const near = ships[Math.floor(random(game) * ships.length)];
   const [min, max] = rules(game).spawnDistance;
@@ -65,27 +72,34 @@ export function spawnPirate(game) {
 // Piraten kommen, sobald der Spieler Kanonen bauen kann (Gebäude `fromBuilding` freigeschaltet).
 export const piratesActive = (game) => game.unlocked.includes(rules(game).fromBuilding);
 
-// Plant und erzeugt neue Piraten in regelmässigen Abständen, erstmals `firstDelay` s nach der Freischaltung.
+// Plant und erzeugt neue Piraten in regelmässigen Abständen, je Seekarte für sich, erstmals `firstDelay` s
+// nach der Freischaltung. Eine Seekarte mit `pirateFactor` (z. B. Karibik 2) hat entsprechend kürzere Abstände
+// und mehr Piraten gleichzeitig. Auf einer Karte ohne eigene Schiffe erscheinen keine.
 function schedule(game) {
   const difficulty = game.data.difficultyById[game.difficulty];
   if (!difficulty?.pirateInterval || !piratesActive(game)) return;
-  if (game.nextPirateAt == null) game.nextPirateAt = game.time + rules(game).firstDelay;
-  if (game.time < game.nextPirateAt) return;
-  game.nextPirateAt = game.time + difficulty.pirateInterval * (0.75 + random(game) * 0.5);
-  if (game.pirates.length < difficulty.maxPirates) spawnPirate(game);
+  for (const map of seaMaps(game.world)) {
+    const factor = map.pirateFactor ?? 1;
+    const clock = game.nextPirateAt;
+    if (clock[map.id] == null) clock[map.id] = game.time + rules(game).firstDelay / factor;
+    if (game.time < clock[map.id]) continue;
+    clock[map.id] = game.time + (difficulty.pirateInterval / factor) * (0.75 + random(game) * 0.5);
+    const here = game.pirates.filter((p) => mapOf(game, p) === map).length;
+    if (here < Math.round(difficulty.maxPirates * factor)) spawnPirate(game, map);
+  }
 }
 
 // Ein Pirat bleibt an einem Schiff, das er einmal entdeckt hat, auch ausserhalb seines Jagdradius,
 // solange es angreifbar bleibt (nicht im Hafen, an einer Anlegestelle oder Werft, nicht über den Rand gereist).
-function chooseTarget(game, pirate) {
-  const ships = exposedShips(game);
+function chooseTarget(game, pirate, map) {
+  const ships = exposedShips(game, map);
   const known = pirate.targetId != null && ships.find((s) => s.id === pirate.targetId);
   return known || nearest(pirate, ships, rules(game).hunt);
 }
 
 function steer(game, pirate) {
   const passable = passableFor(game, 'ship');
-  const target = chooseTarget(game, pirate);
+  const target = chooseTarget(game, pirate, mapOf(game, pirate));
   pirate.targetId = target?.id ?? null;
   const from = { x: Math.floor(pirate.x), y: Math.floor(pirate.y) };
   let goal = null;
@@ -93,7 +107,8 @@ function steer(game, pirate) {
   else if (game.time - pirate.spawnedAt > rules(game).leaveAfter) return 'leave';
   else if (!pirate.path.length) goal = seaSpotAround(game, pirate.x, pirate.y, 5, 20);
   if (!goal) return null;
-  const path = findPath(game.world.width, game.world.height, passable, from, goal);
+  const { width, height } = worldExtent(game.world);
+  const path = findPath(width, height, passable, from, goal);
   if (path) pirate.path = path;
   return null;
 }
