@@ -116,6 +116,11 @@ Freischaltung mit der jeweiligen Stufe (wie beim Fähranleger) oder per Forschun
 - Fehlt Polizei, kommt es zu Ausschreitungen und Randale: ein neues Ereignis, das ähnlich wie der Brand wirkt (Gebäude beschädigt oder stillgelegt). Eine Wache in Reichweite verhindert oder beendet es, so wie die Feuerwache beim Brand.
 - Offen: Was richtet Randale an (Betrieb steht eine Zeit, Gebäude zerstört, Waren gestohlen)? Steigt das Risiko mit schlechtem Wohlbefinden, Einwohnerzahl oder Bordell? Ab welcher Stufe (Plan: Wache bei den Arbeitern)?
 
+**Gesundheit (Wunsch Nutzer, 18.12.2026, Planung)**
+- Wie bei der Polizei: Krankenhäuser, dazu kleinere Einrichtungen wie Arztpraxis oder Physiotherapie, heben das Wohlbefinden in ihrer Reichweite.
+- Fehlen sie, kommt es zu Krankheiten oder Seuchen: ein Ereignis wie Brand oder Randale. Ein Krankenhaus oder eine Praxis in Reichweite verhindert oder beendet es. Passt zur Hygiene (Wasser, Kanalisation).
+- Offen: Was richtet eine Krankheit an (Bewohner fallen als Arbeitskräfte aus, Bewohner sterben, Haus zahlt weniger Steuern)? Stufen: Plan hat «Hospital» bei den Arbeitern; Arztpraxis vielleicht früher (Bürger), Physiotherapie später. Name «Hospital» oder «Krankenhaus» vereinheitlichen.
+
 **Radius mit positiver und negativer Wirkung**
 - Jede Einrichtung wirkt in einem Radius (wie `defenseRadius` bei Feuerwache und Jäger). Dadurch zählt die Stadtplanung.
 - Industrie wirkt in ihrem Radius negativ auf Wohnhäuser (Lärm, Rauch, Gestank).
