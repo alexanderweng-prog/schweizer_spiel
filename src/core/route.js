@@ -158,8 +158,10 @@ export function updateRoutes(game) {
 
 // Waren, die für Anweisungen in Frage kommen: was es irgendwo gibt (Vorrat, Ladung), was freigeschaltete
 // Gebäude herstellen oder brauchen, was ein erreichbarer Markt verkauft, und was schon in einer Route steht.
-export function routeGoods(game) {
-  const ids = new Set();
+// Waren für die Auswahl in Routen. `known` sammelt über Aufrufe hinweg: Eine Ware bleibt in der
+// Liste, auch wenn ihr Bestand wieder unter 1 fällt; so verschiebt sich die Liste nicht beim Anklicken.
+export function routeGoods(game, known = new Set()) {
+  const ids = known;
   const add = (goods) => Object.keys(goods || {}).forEach((id) => id !== 'coins' && ids.add(id));
   for (const stock of Object.values(game.stock)) for (const [id, n] of Object.entries(stock)) if (n >= 1) ids.add(id);
   for (const t of game.transports) for (const [id, n] of Object.entries(t.cargo || {})) if (n >= 1) ids.add(id);

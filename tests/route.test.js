@@ -222,6 +222,17 @@ test('Routen bieten nur bekannte Waren an', () => {
   assert.ok(ids().includes('glasses'), 'Waren aus bestehenden Anweisungen bleiben');
 });
 
+test('Warenliste der Routen bleibt stabil, wenn ein Bestand unter 1 fällt', () => {
+  const game = startGame(makeArchipelago(), data);
+  const known = new Set();
+  game.stock.test.glasses = 3;
+  const before = routeGoods(game, known).map((g) => g.id);
+  assert.ok(before.includes('glasses'));
+  game.stock.test.glasses = 0;
+  assert.deepEqual(routeGoods(game, known).map((g) => g.id), before);
+  assert.ok(!routeGoods(game).some((g) => g.id === 'glasses'), 'ohne Gedächtnis fällt die Ware weg');
+});
+
 test('Schiffsarten werden per Forschung frei; die Werft baut gesperrte nicht', () => {
   const game = startGame(makeArchipelago(), data);
   game.unlocked.push('shipyard');

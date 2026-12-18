@@ -9,7 +9,7 @@ import { eventsFor } from '../core/events.js';
 import { buildTime, inputTarget, outputCapacity } from '../core/logistics.js';
 import { shipInfo } from './shipPanel.js';
 import { transportLock } from '../core/shipyard.js';
-import { routeInfo } from './routePanel.js';
+import { restoreFields, routeInfo, saveFields } from './routePanel.js';
 import { routeGoods } from '../core/route.js';
 import { ferryPartners, workforceOf } from '../core/workforce.js';
 import { goodsBalance, productionRate, recentCycles } from '../core/economy.js';
@@ -189,6 +189,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     if (!button || button.disabled) return;
     e.preventDefault();
     onRouteAction(button.dataset.routeAction, button);
+    routesChanged = true;
     if (el('routes').contains(document.activeElement)) document.activeElement.blur();
   });
   el('goods').addEventListener('pointerdown', (e) => {
@@ -296,6 +297,8 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   let lastResearchHtml = '';
   let lastGoodsHtml = '';
   let lastRoutesHtml = '';
+  let routesChanged = false; // eigener Klick im Routenfenster: sofort neu zeichnen
+  const knownRouteGoods = new Set();
   let lastOverviewHtml = '';
   let lastWorldHtml = '';
   let lastStatsHtml = '';
@@ -312,7 +315,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     return (
       '<h4>Mindestbestand der Insel</h4><p class="hint">Diese Mengen bleiben im Vorrat der Insel. Schiffe laden nur, was darüber liegt (auch auf Routen). Gilt für alle Lager und Anlegestellen der Insel.</p>' +
       (rows.length ? `<ul>${rows.join('')}</ul>` : '<p class="hint">Keiner festgelegt.</p>') +
-      `<div><select class="reserve-good">${routeGoods(game).map((g) => `<option value="${g.id}">${g.name}</option>`).join('')}</select> ` +
+      `<div><select class="reserve-good">${routeGoods(game, knownRouteGoods).map((g) => `<option value="${g.id}">${g.name}</option>`).join('')}</select> ` +
       '<input class="reserve-amount order-amount" type="number" min="0" value="10"> ' +
       '<button class="small" data-action="set-reserve">Festlegen</button></div>'
     );
@@ -611,14 +614,21 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       lastResearchHtml = researchHtml;
     }
 
-    // Routenfenster: nicht neu zeichnen, während dort ein Eingabefeld bedient wird.
+    // Routenfenster: nicht neu zeichnen, während dort ein Eingabefeld bedient wird oder die Maus
+    // darüber ist (sonst verschiebt sich der Inhalt unter dem Zeiger). Nach einem eigenen Klick schon.
     const routesPanel = el('routes');
     const editingRoutes = routesPanel.contains(document.activeElement) && document.activeElement.matches('select, input');
-    const routesHtml = ui.showRoutes ? routeInfo(game, ui.editRouteId) : '';
-    if (!editingRoutes && routesHtml !== lastRoutesHtml) {
+    const hovered = !routesPanel.hidden && routesPanel.matches(':hover');
+    const routesHtml = ui.showRoutes ? routeInfo(game, ui.editRouteId, knownRouteGoods) : '';
+    if (!editingRoutes && (!hovered || routesChanged || !routesHtml) && routesHtml !== lastRoutesHtml) {
+      const fields = saveFields(routesPanel);
+      const scroll = routesPanel.scrollTop;
       routesPanel.innerHTML = routesHtml;
+      restoreFields(routesPanel, fields);
+      routesPanel.scrollTop = scroll;
       routesPanel.hidden = !routesHtml;
       lastRoutesHtml = routesHtml;
+      routesChanged = false;
     }
 
     const overviewHtml = ui.showOverview ? overviewInfo(game, ui.overviewTerritoryId || territoryId) : '';

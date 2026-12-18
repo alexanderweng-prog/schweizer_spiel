@@ -63,7 +63,7 @@ function shipsEditor(game, route) {
   );
 }
 
-export function routeInfo(game, editRouteId) {
+export function routeInfo(game, editRouteId, knownGoods) {
   const route = editRouteId != null && routeById(game, editRouteId);
   const list = game.routes.map((r) => {
     const ships = shipsOn(game, r).map((t) => esc(t.name));
@@ -79,7 +79,7 @@ export function routeInfo(game, editRouteId) {
     ? `<div class="route-editor"><h4>${esc(route.name)} bearbeiten</h4>` +
       `<div><input class="route-name" value="${esc(route.name)}" maxlength="24"> ` +
       '<button class="small" data-route-action="rename">Umbenennen</button></div>' +
-      stopsEditor(game, route, routeGoods(game)) +
+      stopsEditor(game, route, routeGoods(game, knownGoods)) +
       shipsEditor(game, route) +
       `<p><button data-route-action="toggle">${route.active ? 'Route anhalten' : 'Route starten'}</button> ` +
       '<button data-route-action="delete">Route löschen</button></p></div>'
@@ -92,6 +92,25 @@ export function routeInfo(game, editRouteId) {
     `<p class="hint">Schiffe ohne Route: ${free.join(', ') || 'keine'}</p>` +
     '<button data-route-action="close">Schliessen</button>'
   );
+}
+
+// Eingaben (gewählte Ware, Art, Menge, Ziel) über das Neuzeichnen retten.
+const FIELDS = 'select, input';
+const fieldKey = (field) => `${field.className}|${field.closest('[data-stop]')?.dataset.stop ?? ''}`;
+
+export function saveFields(panel) {
+  const values = new Map();
+  for (const field of panel.querySelectorAll(FIELDS)) values.set(fieldKey(field), field.value);
+  return values;
+}
+
+export function restoreFields(panel, values) {
+  for (const field of panel.querySelectorAll(FIELDS)) {
+    const value = values.get(fieldKey(field));
+    if (value == null || field.classList.contains('route-name')) continue;
+    if (field.tagName === 'SELECT' && ![...field.options].some((o) => o.value === value)) continue;
+    field.value = value;
+  }
 }
 
 // Liest die Eingaben eines Routenhalts (Ware, Art, Menge) aus dem Formular.
