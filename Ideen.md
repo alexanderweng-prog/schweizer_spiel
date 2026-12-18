@@ -157,6 +157,7 @@ Lange Ketten: Schokolade (Milch + importierter Kakao), Uhren (Metall → Zahnrä
 4. Schokolade und Uhren (Verlegung der Uhrenwerkstatt).
 5. Abnehmer der Luxusgüter auf der Seekarte.
 6. Später: Sprachregionen, Passausbau, Winter, Wasserkraft, Sonderereignisse, spielbare Nachbarländer.
+7. Skigebiete (Wunsch Nutzer, 18.12.2026): Einrichtung für das Wohlbefinden in der Schweiz. Im Winter zum Skifahren, im Sommer zum Wandern. Offen: Das Spiel kennt noch keine Jahreszeiten (siehe «Winter» in Punkt 6). Ohne sie wäre das Skigebiet eine Einrichtung mit gleicher Wirkung das ganze Jahr. Wirkt es auf die Bewohner der Täler oder lockt es Gäste an, die Geld bringen (Tourismus)? Ab welchem Zeitalter: nicht aus dem Gedächtnis festlegen.
 
 **Noch offen** (vor Schritt 1 klären; der Nutzer will das später tun):
 - Wer verbraucht Schokolade, Käse, Wein auf der Seekarte (Ingenieure, Stufe 6, nur Verkauf)?
