@@ -4,7 +4,7 @@ import { placeBuilding, setPaused, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { sendTransport } from '../src/core/transport.js';
 import { loadGood, setReserve } from '../src/core/trade.js';
-import { addStop, assignTransport, createRoute, deleteRoute, moveStop, removeStop, setOrder, setRouteActive } from '../src/core/route.js';
+import { addStop, assignTransport, createRoute, deleteRoute, routeGoods, moveStop, removeStop, setOrder, setRouteActive } from '../src/core/route.js';
 import { orderTransport } from '../src/core/shipyard.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { loadData } from './helpers.js';
@@ -203,4 +203,16 @@ test('Mindestbestand: Schiffe laden nur, was darüber liegt; gilt auch für Rout
   deleteRoute(game, route);
   const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
   assert.equal(loaded.reserves.test.wood, 20);
+});
+
+test('Routen bieten nur bekannte Waren an', () => {
+  const game = startGame(makeArchipelago(), data);
+  const ids = () => routeGoods(game).map((g) => g.id);
+  assert.ok(ids().includes('wood'), 'Holz im Vorrat');
+  assert.ok(ids().includes('fish'), 'Fisch: Fischer ist frei');
+  assert.ok(!ids().includes('reinforced_concrete') && !ids().includes('glasses'), 'späte Waren fehlen');
+  const route = createRoute(game);
+  addStop(game, route, 'test');
+  setOrder(route, 0, 'glasses', { load: 5 });
+  assert.ok(ids().includes('glasses'), 'Waren aus bestehenden Anweisungen bleiben');
 });

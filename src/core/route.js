@@ -146,3 +146,23 @@ export function updateRoutes(game) {
     }
   }
 }
+
+// Waren, die für Anweisungen in Frage kommen: was es irgendwo gibt (Vorrat, Ladung), was freigeschaltete
+// Gebäude herstellen oder brauchen, was ein erreichbarer Markt verkauft, und was schon in einer Route steht.
+export function routeGoods(game) {
+  const ids = new Set();
+  const add = (goods) => Object.keys(goods || {}).forEach((id) => id !== 'coins' && ids.add(id));
+  for (const stock of Object.values(game.stock)) for (const [id, n] of Object.entries(stock)) if (n >= 1) ids.add(id);
+  for (const t of game.transports) for (const [id, n] of Object.entries(t.cargo || {})) if (n >= 1) ids.add(id);
+  for (const type of game.data.buildings) {
+    if (type.unlock && !game.unlocked.includes(type.id)) continue;
+    add(type.production?.inputs);
+    add(type.production?.outputs);
+    add(type.cost);
+  }
+  for (const territory of game.world.territories) {
+    if (territory.trader && canDockAt(game, territory.id)) add(territory.trader.sells);
+  }
+  for (const route of game.routes) for (const stop of route.stops) add(stop.orders);
+  return game.data.goods.filter((g) => ids.has(g.id));
+}

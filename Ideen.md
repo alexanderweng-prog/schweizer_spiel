@@ -161,7 +161,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Die Route eines Schiffs ist auf der Karte nicht eingezeichnet; nur der aktuelle Fahrweg des gewählten Schiffs.
 - Mehrere Schiffe auf einer Route fahren unabhängig. Sie warten nicht aufeinander und verteilen sich nicht gleichmässig.
 - Kann ein Schiff einen Halt nicht erreichen, hält die ganze Route an, auch für die anderen Schiffe.
-- Im Routenfenster ist die Warenauswahl eine lange Liste mit allen Waren, auch solchen, die es noch nicht gibt.
+- ~~Im Routenfenster ist die Warenauswahl eine lange Liste mit allen Waren, auch solchen, die es noch nicht gibt.~~ (behoben: nur Waren im Vorrat oder an Bord, von freigeschalteten Gebäuden, von erreichbaren Märkten oder schon in einer Route)
 - Schiffe sind doppelt so schnell (Boot 6, Handelsschiff 8 Kacheln/s). Quer über die Karte dauert es mit dem Boot noch etwa 1 Minute bei 1×. Ob das passt, zeigt erst das Probespielen.
 
 ### Bauleiste und Bedienung

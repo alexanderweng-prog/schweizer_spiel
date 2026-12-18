@@ -527,7 +527,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     // Routenfenster: nicht neu zeichnen, während dort ein Eingabefeld bedient wird.
     const routesPanel = el('routes');
     const editingRoutes = routesPanel.contains(document.activeElement) && document.activeElement.matches('select, input');
-    const routesHtml = ui.showRoutes ? routeInfo(game, ui.editRouteId, goods) : '';
+    const routesHtml = ui.showRoutes ? routeInfo(game, ui.editRouteId) : '';
     if (!editingRoutes && routesHtml !== lastRoutesHtml) {
       routesPanel.innerHTML = routesHtml;
       routesPanel.hidden = !routesHtml;

@@ -1,5 +1,5 @@
 // Fenster «Handelsrouten»: alle Routen, eine davon bearbeiten (Name, Halte, Anweisungen, Schiffe).
-import { canDockAt, routeById, shipsOn } from '../core/route.js';
+import { canDockAt, routeById, routeGoods, shipsOn } from '../core/route.js';
 
 // Namen tippt der Spieler selbst; vor dem Einsetzen ins HTML entschärfen.
 export const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -63,7 +63,7 @@ function shipsEditor(game, route) {
   );
 }
 
-export function routeInfo(game, editRouteId, goods) {
+export function routeInfo(game, editRouteId) {
   const route = editRouteId != null && routeById(game, editRouteId);
   const list = game.routes.map((r) => {
     const ships = shipsOn(game, r).map((t) => esc(t.name));
@@ -79,7 +79,7 @@ export function routeInfo(game, editRouteId, goods) {
     ? `<div class="route-editor"><h4>${esc(route.name)} bearbeiten</h4>` +
       `<div><input class="route-name" value="${esc(route.name)}" maxlength="24"> ` +
       '<button class="small" data-route-action="rename">Umbenennen</button></div>' +
-      stopsEditor(game, route, goods) +
+      stopsEditor(game, route, routeGoods(game)) +
       shipsEditor(game, route) +
       `<p><button data-route-action="toggle">${route.active ? 'Route anhalten' : 'Route starten'}</button> ` +
       '<button data-route-action="delete">Route löschen</button></p></div>'
