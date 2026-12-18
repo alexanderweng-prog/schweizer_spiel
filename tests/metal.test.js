@@ -5,6 +5,7 @@ import { simulate } from '../src/core/economy.js';
 import { researchStatus, startResearch } from '../src/core/progress.js';
 import { createWorld } from '../src/core/world.js';
 import { countResources } from '../src/core/fairness.js';
+import { moneyFlow } from '../src/core/money.js';
 import { loadData } from './helpers.js';
 import { MOUNTAIN_MAP, makeWorld } from './testMap.js';
 
@@ -66,9 +67,13 @@ test('Münzprägerei macht aus Golderz und Kohle Münzen für die Kasse', () => 
   const game = metalGame();
   Object.assign(game.stock.test, { gold_ore: 1, coal: 1 });
   build(game, 'mint', 2, 4);
+  run(game, 0.5);
+  const flow = moneyFlow(game);
+  assert.equal(flow.minted.mint, 250, 'Münzprägerei als Einnahme: 250 pro Minute');
+  assert.equal(flow.net, flow.minted.mint + (flow.income.tier1 || 0) - flow.expenses.mint);
   const coins = game.coins;
-  run(game, 60.5);
-  const upkeep = (data.buildingById.mint.upkeep * 60.5) / 60;
+  run(game, 60);
+  const upkeep = data.buildingById.mint.upkeep;
   assert.ok(Math.abs(game.coins - (coins + 250 - upkeep)) < 1, `${game.coins - coins}`);
   assert.equal(game.stock.test.gold_ore, 0);
 });

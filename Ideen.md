@@ -118,7 +118,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 ### Schwierigkeit und Geld
 - Geldbalance auf Mittel: erst zu schwer (60 Bauern +30/min), nach Steueranhebung zu leicht (+120/min). Jetzt alte Steuern mit gesenktem Unterhalt: etwa +60/min für 60 Bauern, +70/min für 60 Bürger. Höhere Stufen nicht nachgerechnet.
 - Betriebe, die nur langsamer arbeiten (zu wenig Arbeitskräfte, wenig Rohstoffe), zahlen weiter vollen Unterhalt; nur ganz stehende zahlen die Hälfte.
-- Die Münzprägerei erscheint nicht als Einnahme in der Aufschlüsselung (Statistik «Münzen»), nur Steuern.
+- ~~Die Münzprägerei erscheint nicht als Einnahme in der Aufschlüsselung (Statistik «Münzen»), nur Steuern.~~ (behoben: zählt in Einnahmen und Saldo der Kopfzeile)
 - Die Versorgungsangabe gilt bei vollem Betrieb; Rohstoffe in Reichweite und fehlende Arbeitskräfte senken sie. Waren als Baumaterial (Ziegel, Bretter) haben keine solche Angabe.
 - «Zu viel …» erscheint erst, wenn das Inselllager bei dieser Ware ganz voll ist.
 - Die Schwierigkeit lässt sich mitten im Spiel ändern; das verändert Steuern und Unterhalt sofort (lädt zum Umschalten ein).

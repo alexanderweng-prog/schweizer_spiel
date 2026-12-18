@@ -104,7 +104,11 @@ function flowSection(game) {
   const perMin = (n) => `${Math.round(n)}/min`;
   const income = data.tiers
     .filter((t) => flow.income[t.id])
-    .map((t) => ({ label: t.name, value: flow.income[t.id], text: perMin(flow.income[t.id]), tip: `Steuern der ${t.name}: ${perMin(flow.income[t.id])}` }));
+    .map((t) => ({ label: t.name, value: flow.income[t.id], text: perMin(flow.income[t.id]), tip: `Steuern der ${t.name}: ${perMin(flow.income[t.id])}` }))
+    .concat(Object.entries(flow.minted).map(([id, value]) => {
+      const name = data.buildingById[id].name;
+      return { label: name, value, text: perMin(value), tip: `${name}: ${perMin(value)} (jetzt, mit Arbeitstempo)` };
+    }));
   const expenses = Object.entries(flow.expenses)
     .sort((a, b) => b[1] - a[1])
     .map(([id, value]) => {
@@ -119,8 +123,8 @@ function flowSection(game) {
   const sign = flow.net >= 0 ? '+' : '';
   return (
     '<h4>Einnahmen und Ausgaben jetzt</h4>' +
-    `<div class="tiles">${statTile('Steuern', perMin(total(income)))}${statTile('Unterhalt', perMin(total(expenses)))}${statTile('Saldo', `${sign}${perMin(flow.net)}`)}</div>` +
-    `<h4>Steuern je Stufe</h4>${barChart(income, { color: UP, max })}` +
+    `<div class="tiles">${statTile('Einnahmen', perMin(total(income)))}${statTile('Unterhalt', perMin(total(expenses)))}${statTile('Saldo', `${sign}${perMin(flow.net)}`)}</div>` +
+    `<h4>Steuern je Stufe und Münzprägung</h4>${barChart(income, { color: UP, max })}` +
     `<h4>Unterhalt je Gebäude</h4><p class="hint">Stillstehende Betriebe zahlen ${Math.round((data.rules.idleUpkeepShare ?? 1) * 100)} %, stillgelegte ${Math.round(data.rules.pausedUpkeepShare * 100)} % des Unterhalts.</p>` +
     barChart(expenses, { color: DOWN, max })
   );

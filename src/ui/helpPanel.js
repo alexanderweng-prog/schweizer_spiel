@@ -178,7 +178,7 @@ const SECTIONS = {
       auf derselben Insel. Fehlen Leute, arbeiten alle Betriebe dieser Stufe langsamer. Rohstoffbetriebe brauchen ein Vorkommen
       in Reichweite; die Vorschau zeigt den Kreis. Betriebe lassen sich stilllegen, dann kosten sie weniger Unterhalt.
       Ein Betrieb, der gerade steht (keine Eingangsware, keine Arbeitskräfte, volles Lager, kein Weg), zahlt nur ${Math.round(data.rules.idleUpkeepShare * 100)} % Unterhalt.
-      Wofür das Geld ausgegeben wird, zeigt die Statistik (L) im Reiter «Münzen»: Steuern je Stufe und Unterhalt je Gebäude.
+      Wofür das Geld ausgegeben wird, zeigt die Statistik (L) im Reiter «Münzen»: Steuern je Stufe, Münzen aus der Münzprägerei und Unterhalt je Gebäude.
       Welche Betriebe zusammengehören, zeigt der Reiter «Produktionsketten».</p>
       <h4>5. Überblick behalten</h4>
       <p><b>Gebäudefenster</b> (Gebäude anklicken): Status, Arbeitskräfte und die <b>Leistung pro Minute</b>, einmal bei vollem Betrieb

@@ -1,7 +1,9 @@
 // Geldhaushalt: Steuern je Stufe und Unterhalt je Gebäudetyp, jeweils pro Minute.
-// Dieselben Regeln nutzt die Simulation (economy.js, population.js) und die Anzeige.
+// Dazu Münzen aus Betrieben (Münzprägerei). Dieselben Regeln nutzt die Simulation (economy.js, population.js) und die Anzeige.
 
 // Betriebe, die gerade nichts herstellen, zahlen nur den Anteil `idleUpkeepShare` (data/rules.json).
+import { productionRate } from './economy.js';
+
 const IDLE = ['notConnected', 'noInputs', 'storageFull', 'outputFull', 'noWorkers', 'disrupted'];
 
 export const isIdle = (game, b) => !!game.data.buildingById[b.type].production && IDLE.includes(b.status);
@@ -33,6 +35,7 @@ export function taxOf(game, b) {
 export function moneyFlow(game) {
   const income = {};
   const expenses = {};
+  const minted = {};
   for (const b of game.buildings) {
     const type = game.data.buildingById[b.type];
     const tax = taxOf(game, b);
@@ -42,7 +45,11 @@ export function moneyFlow(game) {
     }
     const cost = upkeepOf(game, b);
     if (cost) expenses[b.type] = (expenses[b.type] || 0) + cost;
+    if (type.production?.coins && !b.site) {
+      const rate = productionRate(game, b);
+      if (rate.factor) minted[b.type] = (minted[b.type] || 0) + rate.coins * rate.factor;
+    }
   }
   const sum = (o) => Object.values(o).reduce((a, n) => a + n, 0);
-  return { income, expenses, net: sum(income) - sum(expenses) };
+  return { income, minted, expenses, net: sum(income) + sum(minted) - sum(expenses) };
 }
