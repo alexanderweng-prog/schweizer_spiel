@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { startGame } from '../src/core/game.js';
+import { placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { addTransport, isMoving } from '../src/core/transport.js';
 import { addPatrolPoint, fuelSeconds, needsSupply, setAutoSupply, setEscort } from '../src/core/fleet.js';
@@ -68,8 +68,11 @@ test('Patrouille: das Kriegsschiff fährt die Punkte immer wieder ab', () => {
   assert.ok(seen.has(20) && seen.has(12), 'beide Enden erreicht');
 });
 
-test('Selbstversorgung: beschädigt fährt das Schiff zum Hafen, wird repariert und fährt weiter', () => {
+test('Selbstversorgung: beschädigt fährt das Schiff zur Werft, wird repariert und fährt weiter', () => {
   const game = startGame(makeArchipelago(), data);
+  game.unlocked.push('shipyard');
+  Object.assign(game.stock.test, { wood: 50, boards: 40 });
+  assert.ok(placeBuilding(game, 'shipyard', 4, 2).ok);
   const warship = addTransport(game, 'warship', 20, 0);
   warship.cargo.coal = 10;
   warship.hull = 30;
@@ -79,7 +82,7 @@ test('Selbstversorgung: beschädigt fährt das Schiff zum Hafen, wird repariert 
   assert.ok(!warship.supplying, 'ohne Schalter keine Rückkehr');
   setAutoSupply(warship, true);
   run(game, 2);
-  assert.equal(warship.supplying, true);
+  assert.equal(warship.supplying, 'repair');
   run(game, 120);
   assert.equal(warship.supplying, false, 'versorgt');
   assert.equal(warship.hull, undefined, 'ganz repariert');
@@ -95,5 +98,19 @@ test('Selbstversorgung bei Kohlemangel: tankt im Hafen nach', () => {
   setAutoSupply(warship, true);
   run(game, 90);
   assert.equal(warship.cargo.coal, data.transportById.warship.fuel.tank);
+  assert.equal(warship.supplying, false);
+});
+
+test('Ohne Werft keine Reparatur: Selbstversorgung fährt dann nur zum Tanken', () => {
+  const game = startGame(makeArchipelago(), data);
+  game.stock.test.coal = 30;
+  const warship = addTransport(game, 'warship', 20, 0);
+  warship.hull = 30;
+  setAutoSupply(warship, true);
+  run(game, 2);
+  assert.equal(warship.supplying, 'fuel');
+  run(game, 90);
+  assert.equal(warship.cargo.coal, data.transportById.warship.fuel.tank);
+  assert.equal(warship.hull, 30, 'nicht repariert');
   assert.equal(warship.supplying, false);
 });

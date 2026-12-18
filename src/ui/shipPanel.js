@@ -11,7 +11,8 @@ const option = (value, label, selected = false) => `<option value="${value}"${se
 const placeName = (game, id) => (id ? game.world.territories.find((t) => t.id === id).name : (game.world.maps || [])[0]?.name || 'Meer');
 
 function statusText(game, transport, dock) {
-  if (transport.supplying) return dock ? 'Liegt zur Versorgung im Hafen (Reparatur, Kohle)' : 'Fährt zur Versorgung in den nächsten Hafen';
+  if (transport.supplying === 'repair') return isMoving(transport) ? 'Fährt zur Reparatur an die nächste Werft' : 'Wird an der Werft repariert';
+  if (transport.supplying === 'fuel') return isMoving(transport) ? 'Fährt zum Tanken an Hafen oder Anlegestelle' : 'Tankt Kohle';
   if (transport.voyage) return `Reist nach ${placeName(game, transport.voyage.to)}, noch ${Math.ceil(transport.voyage.left)} s`;
   if (isMoving(transport)) return 'Unterwegs';
   if (dock?.trader) return `Liegt beim ${dock.territory.trader.name} (${dock.territory.name})`;
@@ -109,7 +110,7 @@ function ordersSection(game, transport, type, ui) {
   if (transport.away || transport.voyage) return '';
   const lines = [
     `<button data-action="autoSupply" class="${transport.autoSupply ? 'active' : ''}">Selbstversorgung: ${transport.autoSupply ? 'an' : 'aus'}</button>` +
-      ' <small>fährt bei Schaden oder Kohlemangel selbst in den nächsten Hafen und danach weiter</small>',
+      ' <small>bei Schaden selbst zur Werft, bei Kohlemangel zu Hafen oder Anlegestelle, danach weiter</small>',
   ];
   if (type.weapon) {
     const escorted = transport.escortId != null && game.transports.find((t) => t.id === transport.escortId);
@@ -130,7 +131,7 @@ function ordersSection(game, transport, type, ui) {
 // Rumpf, Kanonen und Verfolgung.
 function combatText(game, transport, type) {
   const hull = Math.ceil(transport.hull ?? type.hull);
-  const parts = [`Rumpf ${hull}/${type.hull}${hull < type.hull ? ' (wird im eigenen Hafen repariert)' : ''}`];
+  const parts = [`Rumpf ${hull}/${type.hull}${hull < type.hull ? ' (Reparatur an einer eigenen Werft)' : ''}`];
   if (type.weapon) {
     const w = type.weapon;
     parts.push(`Kanonen: ${w.damage} Schaden alle ${w.reload} s, Reichweite ${w.range}`);

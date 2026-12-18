@@ -7,6 +7,7 @@ import { randomStep } from './rng.js';
 import { move, onSeaMap, passableFor } from './transport.js';
 import { speedFactor } from './events.js';
 import { dockedAt } from './trade.js';
+import { shipyardNear } from './fleet.js';
 
 const rules = (game) => game.data.rules.pirates;
 const eraIndex = (game, id) => game.data.eras.findIndex((e) => e.id === id);
@@ -17,8 +18,8 @@ function random(game) {
   return step.value;
 }
 
-// Schiffe des Spielers, die Piraten angreifen können: auf der Seekarte und nicht an Hafen oder Anlegestelle.
-export const exposedShips = (game) => onSeaMap(game).filter((t) => !dockedAt(game, t));
+// Schiffe des Spielers, die Piraten angreifen können: auf der Seekarte, nicht an Hafen, Anlegestelle oder Werft.
+export const exposedShips = (game) => onSeaMap(game).filter((t) => !dockedAt(game, t) && !shipyardNear(game, t));
 
 const nearest = (from, ships, radius) => {
   let best = null;

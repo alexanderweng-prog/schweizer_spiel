@@ -32,10 +32,6 @@ Am Anfang ist die Versorgung (v. a. Schnaps) hinderlich, später läuft die Wirt
 Mögliche Wege: Verbrauch oder Unterhalt steigen mit Einwohnerzahl oder Zeitalter; eine eigene Einstellung «wird mit der Zeit schwerer»;
 Konkurrenten oder Ereignisse, die mit dem Wachstum zunehmen. Noch offen, welcher Weg gewünscht ist.
 
-## Reparatur nur in einer Werft (Idee des Nutzers, später)
-
-Schiffe werden heute in jedem eigenen Hafen und an jeder Anlegestelle repariert. Später könnte die Reparatur eine Werft (oder ein eigenes Trockendock) brauchen. Nicht entschieden.
-
 ## Konkurrenten
 
 Nicht im Etappenplan. Grundlage vorhanden: Gebiete haben einen Besitzer (`owner`, z. B. Händlerinsel).

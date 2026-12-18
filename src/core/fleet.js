@@ -1,8 +1,9 @@
 // Befehle für Schiffe neben Routen: Begleitschutz, Patrouille und selbstständige Versorgung
-// (Auftanken und Reparatur im eigenen Hafen). Werte in `supply` (data/rules.json).
+// (Reparatur an einer eigenen Werft, Auftanken am eigenen Hafen oder an einer Anlegestelle). Werte in `supply` (data/rules.json).
 // Am Schiff: escortId (begleitetes Schiff), patrol { points: [{x, y}], index }, autoSupply (an/aus),
-// supplying (fährt gerade zur Versorgung oder liegt dafür im Hafen), orderAt (nächste Prüfung).
+// supplying ('repair' zur Werft, 'fuel' zum Hafen, sonst false), orderAt (nächste Prüfung).
 import { nearestPassable } from './pathfinding.js';
+import { distanceToRect } from './footprint.js';
 import { isAway, isMoving, onSeaMap, passableFor, sendTransport } from './transport.js';
 import { dockedAt, loadGood } from './trade.js';
 import { dockPoints } from './game.js';
@@ -66,36 +67,92 @@ export function setAutoSupply(t, on) {
   if (!on) t.supplying = false;
 }
 
-// Braucht das Schiff den Hafen? Schaden unter `lowHullShare` oder Brennstoff für weniger als `lowFuelSeconds`.
-export const needsSupply = (game, t) =>
-  hullShare(game, t) < rules(game).lowHullShare || fuelSeconds(game, t) < rules(game).lowFuelSeconds;
+// Versorgung: Reparatur an einer eigenen Werft, Brennstoff an Hafen oder Anlegestelle.
+export const needsRepair = (game, t) => hullShare(game, t) < rules(game).lowHullShare;
+export const needsFuel = (game, t) => fuelSeconds(game, t) < rules(game).lowFuelSeconds;
+export const needsSupply = (game, t) => needsRepair(game, t) || needsFuel(game, t);
 
-// Fertig versorgt: Rumpf ganz und Tank voll (oder kein Brennstoff mehr im Lager).
-function serviced(game, t, dock) {
-  if (hullShare(game, t) < 1) return false;
-  const fuel = typeOf(game, t).fuel;
-  if (!fuel) return true;
-  const full = (t.cargo[fuel.good] || 0) >= fuel.tank;
-  return full || game.stock[dock.territory.id][fuel.good] < 1;
+// Fertige, nicht stillgelegte Werften (dort wird repariert).
+const shipyards = (game) => game.buildings.filter((b) => game.data.buildingById[b.type].shipyard && !b.site && !b.paused);
+
+// Werft, an der das Schiff gerade liegt (stehend in Anlegeweite), sonst null.
+export function shipyardNear(game, t) {
+  if (isMoving(t) || isAway(t)) return null;
+  const range = game.data.rules.dockRange;
+  return shipyards(game).find((b) => distanceToRect(t.x - 0.5, t.y - 0.5, b.x, b.y, b.w, b.h) <= range) || null;
+}
+
+const closest = (t, spots) =>
+  spots.filter(Boolean).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y))[0] || null;
+
+// Wasserkachel in Anlegeweite der nächsten Werft.
+function nearestShipyard(game, t) {
+  const passable = passableFor(game, 'ship');
+  const range = game.data.rules.dockRange;
+  return closest(
+    t,
+    shipyards(game).map((b) => {
+      const spot = nearestPassable(passable, Math.floor(b.x + b.w / 2), Math.floor(b.y + b.h / 2), range + 2);
+      return spot && distanceToRect(spot.x, spot.y, b.x, b.y, b.w, b.h) <= range ? spot : null;
+    }),
+  );
 }
 
 // Nächster eigener Hafen bzw. nächste Anlegestelle auf der Seekarte.
 function nearestHome(game, t) {
   const territories = new Set(dockPoints(game).map((b) => b.territoryId));
-  let best = null;
-  for (const id of territories) {
-    const spot = dockSpot(game, id, 'ship', t);
-    if (spot && (!best || Math.hypot(spot.x - t.x, spot.y - t.y) < Math.hypot(best.x - t.x, best.y - t.y))) best = spot;
-  }
-  return best;
+  return closest(t, [...territories].map((id) => dockSpot(game, id, 'ship', t)));
 }
 
-// Im eigenen Hafen: Brennstoff bis `fuel.tank` aus dem Inselvorrat nachladen (Mindestbestand gilt).
+// Am eigenen Hafen: Brennstoff bis `fuel.tank` aus dem Inselvorrat nachladen (Mindestbestand gilt).
 function refuel(game, t) {
   const fuel = typeOf(game, t).fuel;
   if (!fuel || isMoving(t) || !ownDock(game, t)) return;
   const missing = fuel.tank - (t.cargo[fuel.good] || 0);
   if (missing >= 1) loadGood(game, t, fuel.good, Math.floor(missing));
+}
+
+// Tank voll oder kein Brennstoff mehr im Lager dieses Hafens.
+function tanked(game, t, dock) {
+  const fuel = typeOf(game, t).fuel;
+  return !fuel || (t.cargo[fuel.good] || 0) >= fuel.tank || game.stock[dock.territory.id][fuel.good] < 1;
+}
+
+// Nächstes Versorgungsziel: zuerst Reparatur (Werft), dann Brennstoff (Hafen). { kind, spot } oder null.
+function nextStop(game, t) {
+  if (needsRepair(game, t) && !shipyardNear(game, t)) {
+    const spot = nearestShipyard(game, t);
+    if (spot) return { kind: 'repair', spot };
+  }
+  if (needsFuel(game, t) && !ownDock(game, t)) {
+    const spot = nearestHome(game, t);
+    if (spot) return { kind: 'fuel', spot };
+  }
+  return null;
+}
+
+// Liegt das Schiff gerade zur Versorgung an der richtigen Stelle und ist noch nicht fertig?
+function stillServicing(game, t) {
+  if (t.supplying === 'repair') return !!shipyardNear(game, t) && hullShare(game, t) < 1;
+  const dock = ownDock(game, t);
+  return !!dock && !tanked(game, t, dock);
+}
+
+function supply(game, t, reports) {
+  if (t.supplying && (isMoving(t) || stillServicing(game, t))) return;
+  const next = nextStop(game, t);
+  if (next && sendTransport(game, t, next.spot.x, next.spot.y).ok) {
+    if (!t.supplying) reports.push({ kind: 'supplying', transport: t, to: next.kind });
+    t.supplying = next.kind;
+    t.chaseId = null;
+    return;
+  }
+  if (t.supplying) {
+    t.supplying = false;
+    // Noch nicht versorgt (keine Werft, kein Brennstoff im Lager): eine Weile nicht wieder umkehren, sonst pendelt das Schiff.
+    if (needsSupply(game, t)) t.supplyAgainAt = game.time + 60;
+    reports.push({ kind: 'supplied', transport: t, partly: needsSupply(game, t) });
+  }
 }
 
 function follow(game, t) {
@@ -126,28 +183,9 @@ export function updateFleet(game) {
     refuel(game, t);
     if (game.time < (t.orderAt || 0)) continue;
     t.orderAt = game.time + CHECK_SECONDS;
-    const again = game.time >= (t.supplyAgainAt || 0);
-    if (t.autoSupply && again && !t.supplying && needsSupply(game, t) && !ownDock(game, t)) {
-      const home = nearestHome(game, t);
-      if (home && sendTransport(game, t, home.x, home.y).ok) {
-        t.supplying = true;
-        t.chaseId = null;
-        reports.push({ kind: 'supplying', transport: t });
-      }
-    }
-    if (t.supplying) {
-      const dock = ownDock(game, t);
-      if (dock && serviced(game, t, dock)) {
-        t.supplying = false;
-        // Ohne Brennstoff im Lager: eine Weile nicht wieder umkehren, sonst pendelt das Schiff.
-        if (needsSupply(game, t)) t.supplyAgainAt = game.time + 60;
-        reports.push({ kind: 'supplied', transport: t });
-      } else if (!dock && !isMoving(t)) {
-        const home = nearestHome(game, t);
-        if (home) sendTransport(game, t, home.x, home.y);
-      }
-      if (t.supplying) continue;
-    }
+    if (t.supplying === true) t.supplying = false; // ältere Spielstände
+    if (t.supplying || (t.autoSupply && game.time >= (t.supplyAgainAt || 0) && needsSupply(game, t))) supply(game, t, reports);
+    if (t.supplying) continue;
     if (t.chaseId != null) continue; // Verfolgung (src/core/combat.js) geht vor
     if (t.escortId != null) follow(game, t);
     else if (t.patrol) patrol(game, t);

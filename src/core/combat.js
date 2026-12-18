@@ -1,10 +1,11 @@
 // Seegefechte: Schiffe mit `weapon` (data/transports.json) schiessen selbst auf Gegner in Reichweite.
 // Rumpf (`hull`) sinkt bei Treffern; bei 0 sinkt das Schiff, seine Ladung treibt als Treibgut im Meer
-// und kann von Schiffen des Spielers aufgenommen werden. Im eigenen Hafen werden Schiffe repariert.
+// und kann von Schiffen des Spielers aufgenommen werden. An einer eigenen Werft werden Schiffe repariert.
 // Werte in `combat` (data/rules.json). Treibgut: { id, x, y, goods, until }
-import { cargoTotal, dockedAt } from './trade.js';
+import { cargoTotal } from './trade.js';
 import { onSeaMap, sendTransport } from './transport.js';
 import { exposedShips } from './pirates.js';
+import { shipyardNear } from './fleet.js';
 
 const typeOf = (game, t) => game.data.transportById[t.type];
 const rules = (game) => game.data.rules.combat;
@@ -90,12 +91,10 @@ function sinkWrecks(game, reports) {
   }
 }
 
-// Schiffe im eigenen Hafen (oder an einer Anlegestelle) werden repariert.
+// Schiffe an einer eigenen Werft werden repariert (nicht im Hafen).
 function repair(game, dt) {
   for (const t of onSeaMap(game)) {
-    if (t.hull == null) continue;
-    const dock = dockedAt(game, t);
-    if (!dock?.building) continue;
+    if (t.hull == null || !shipyardNear(game, t)) continue;
     t.hull = Math.min(maxHull(game, t), t.hull + rules(game).repairPerSecond * dt);
     if (t.hull >= maxHull(game, t)) delete t.hull;
   }

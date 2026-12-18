@@ -153,15 +153,16 @@ function pirateText(data) {
       Schiffe an Hafen oder Anlegestelle greifen sie nicht an. Nach etwa ${Math.round(p.leaveAfter / 60)} min ziehen sie ab, wenn sie kein Ziel haben.<br>
       Jedes Schiff hat einen <b>Rumpf</b> (Balken über dem Schiff bei Schaden). Fällt er auf 0, sinkt das Schiff; seine Ladung treibt
       ${Math.round(c.flotsamSeconds / 60)} min lang als <b>Treibgut</b> (braune Kisten) im Meer. Ein eigenes Schiff, das in die Nähe fährt, nimmt es auf, soweit Platz ist.
-      Im eigenen Hafen oder an einer Anlegestelle wird der Rumpf repariert (${c.repairPerSecond} je s).<br>
+      Repariert wird der Rumpf nur an einer eigenen <b>Werft</b> (${c.repairPerSecond} je s; das Schiff muss dort liegen). Auch an der Werft greifen Piraten nicht an.<br>
       ${warships.map((t) => `Das <b>${t.name}</b> (Werft, Forschung «${data.researchById[t.unlock.research].name}») hat ${t.weapon.damage} Schaden alle ${t.weapon.reload} s, Reichweite ${t.weapon.range}`).join('; ')}.
       Kriegsschiffe schiessen von selbst auf Piraten in Reichweite. Kriegsschiff wählen und Rechtsklick auf ein Piratenschiff: Es verfolgt und greift an.
       Versenkte Piraten lassen ihre Beute als Treibgut zurück. Inseln greifen Piraten (noch) nicht an.</p>
       <p><b>Kohle:</b> Kriegsschiff und Dampfschiff verbrennen während der Fahrt Kohle aus der eigenen Ladung; ohne Kohle fahren sie langsamer.
       Im eigenen Hafen oder an einer Anlegestelle tanken sie selbst aus dem Inselvorrat nach (bis zum Tank, der Mindestbestand bleibt).<br>
       <b>Befehle im Schiffsfenster:</b> «Selbstversorgung» an: Bei Schaden unter ${Math.round(data.rules.supply.lowHullShare * 100)} % oder wenn die Kohle
-      für weniger als ${data.rules.supply.lowFuelSeconds} s reicht, fährt das Schiff selbst in den nächsten Hafen, lässt sich reparieren, tankt
-      und nimmt danach seine Aufgabe wieder auf (Route, Begleitschutz, Patrouille). Schiffe reparieren sich nur im Hafen.<br>
+      für weniger als ${data.rules.supply.lowFuelSeconds} s reicht, fährt das Schiff selbst los: zur Reparatur an die nächste Werft, zum Tanken an den nächsten
+      Hafen oder die nächste Anlegestelle (beides nötig: zuerst Werft, dann Tanken). Danach nimmt es seine Aufgabe wieder auf (Route, Begleitschutz, Patrouille).
+      Ohne Werft gibt es keine Reparatur.<br>
       <b>Begleitschutz:</b> Kriegsschiff wählen, Rechtsklick auf ein eigenes Schiff: Es fährt mit ihm (blaue Linie).
       <b>Patrouille:</b> «Patrouille festlegen», dann mit Rechtsklick Punkte aufs Meer setzen (gelb gestrichelt); das Schiff fährt sie immer wieder ab.
       Ein gewöhnlicher Fahrbefehl (Rechtsklick aufs Meer) beendet Begleitschutz und Patrouille.</p>`;

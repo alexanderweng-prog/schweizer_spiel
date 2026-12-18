@@ -780,9 +780,9 @@ function frame(now) {
 }
 
 // Meldung zu Piraten und Seegefechten.
-function navalText({ kind, transport, pirate, goods }) {
-  if (kind === 'supplying') return `${transport.name} fährt zur Versorgung in den Hafen`;
-  if (kind === 'supplied') return `${transport.name} ist versorgt und fährt weiter`;
+function navalText({ kind, transport, pirate, goods, to, partly }) {
+  if (kind === 'supplying') return `${transport.name} fährt ${to === 'repair' ? 'zur Reparatur an die Werft' : 'zum Tanken'}`;
+  if (kind === 'supplied') return partly ? `${transport.name} fährt weiter, ist aber nicht ganz versorgt (keine Werft oder keine Kohle im Lager)` : `${transport.name} ist versorgt und fährt weiter`;
   if (kind === 'sighted') return `${pirate.name} gesichtet (von ${transport.name})! Kriegsschiffe schützen, im Hafen sind Schiffe sicher.`;
   if (kind === 'left') return `${pirate.name} ist abgezogen`;
   if (kind === 'attacked') return `${transport.name} wird von Piraten angegriffen!`;

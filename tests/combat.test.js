@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { startGame } from '../src/core/game.js';
+import { placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { addTransport } from '../src/core/transport.js';
 import { spawnPirate, updatePirates } from '../src/core/pirates.js';
@@ -115,14 +115,20 @@ test('Kriegsschiff verfolgt ein Piratenschiff auf Befehl; ein Handelsschiff kann
   assert.ok(warship.path.length > 0);
 });
 
-test('Im Hafen sind Schiffe geschützt und werden repariert', () => {
+test('Im Hafen sind Schiffe geschützt, repariert werden sie nur an der Werft', () => {
   const game = startGame(makeArchipelago(), data);
   const boat = game.transports[0]; // liegt am Hafen
   boat.hull = 10;
   pirateAt(game, boat.x + 1, boat.y);
   fight(game, 10);
-  assert.ok(game.transports.includes(boat));
-  assert.ok(hullOf(game, boat) > 10, 'repariert statt beschossen');
+  assert.ok(game.transports.includes(boat), 'nicht beschossen');
+  assert.equal(hullOf(game, boat), 10, 'im Hafen keine Reparatur');
+  game.pirates = [];
+  game.unlocked.push('shipyard');
+  Object.assign(game.stock.test, { wood: 50, boards: 40 });
+  assert.ok(placeBuilding(game, 'shipyard', 4, 2).ok);
+  fight(game, 10);
+  assert.ok(hullOf(game, boat) > 10, 'an der Werft repariert');
 });
 
 test('Piraten, Treibgut und Rumpf werden gespeichert', () => {
