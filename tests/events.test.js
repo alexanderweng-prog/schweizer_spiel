@@ -149,3 +149,16 @@ test('Ereignisse und Zufallszustand werden gespeichert', () => {
   for (const key of ['difficulty', 'rngState', 'nextEventAt', 'events']) assert.deepEqual(loaded[key], game[key], key);
   assert.deepEqual(run(loaded, 1000), run(game, 1000));
 });
+
+test('Eine Feuerwache, die nach dem Ausbruch fertig wird, löscht den laufenden Brand', () => {
+  const game = richGame();
+  const house = build(game, 'house', 4, 2);
+  triggerEvent(game, 'fire', { buildingId: house.id });
+  run(game, 5);
+  build(game, 'fire_station', 2, 4);
+  const reports = run(game, 12);
+  assert.ok(reports.some((r) => r.kind === 'responding'), reports.map((r) => r.kind).join());
+  assert.equal(reports.at(-1).kind, 'ended');
+  assert.ok(game.buildings.includes(house));
+  assert.equal(game.events.length, 0);
+});

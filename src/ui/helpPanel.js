@@ -229,7 +229,7 @@ const SECTIONS = {
       bei vollem Betrieb versorgt. Ist das Lager der Insel bei einer Ware voll, meldet der Betrieb «Zu viel …»: Stilllegen spart Unterhalt.</p>
       <h4>11. Ereignisse</h4>
       <p>Je nach Schwierigkeit kommen Sturm, Missernte, wilde Tiere und Brände. Ein Jäger in der Nähe schützt vor wilden Tieren,
-      eine Feuerwache löscht Brände. Ein Brand ohne Feuerwache greift nach einiger Zeit auf ein Nachbargebäude über (auch über einen Weg hinweg),
+      eine Feuerwache löscht Brände, auch einen schon laufenden, sobald sie fertig gebaut und verbunden ist. Ein Brand ohne Feuerwache greift nach einiger Zeit auf ein Nachbargebäude über (auch über einen Weg hinweg),
       von dort auf das nächste. Beim Bauen und Anwählen von Feuerwache oder Jäger zeigt ein gestrichelter Kreis die Reichweite;
       beim Bauen siehst du auch die Kreise der schon stehenden. Bei «Friedlich» gibt es keine Ereignisse.</p>
       <h4>12. Speichern</h4>

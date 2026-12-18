@@ -146,6 +146,12 @@ export function updateEvents(game) {
       continue;
     }
     const def = eventDef(game, ev);
+    // Eine Abwehr, die erst nach dem Ausbruch fertig wird (oder Anschluss bekommt), greift sofort ein.
+    if (!ev.defended && def.defense && defended(game, def, ev)) {
+      ev.defended = true;
+      ev.endsAt = Math.min(ev.endsAt, game.time + def.defense.duration);
+      reports.push({ kind: 'responding', event: ev, building });
+    }
     if (def.spread && !ev.defended && game.time >= (ev.spreadAt ?? Infinity)) {
       ev.spreadAt += def.spread.interval;
       const targets = spreadTargets(game, def, building);

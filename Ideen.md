@@ -132,7 +132,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 ### Ereignisse
 - Brände springen auch über einen Weg (Lücke 1 Kachel). In dichten Wohnvierteln ohne Feuerwache kann so ein ganzes Viertel abbrennen. Werte (alle 15 s, Lücke 1) sind Platzhalter.
 - Brände aus Spielständen vor der Ausbreitung springen nicht über.
-- Eine Feuerwache, die nach dem Ausbruch gebaut wird, löscht den laufenden Brand nicht.
+- ~~Eine Feuerwache, die nach dem Ausbruch gebaut wird, löscht den laufenden Brand nicht.~~ (behoben)
 
 ### Statistik
 - Der Verlauf wird nicht gespeichert; nach dem Laden beginnt er leer.
