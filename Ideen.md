@@ -119,6 +119,8 @@ Freischaltung mit der jeweiligen Stufe (wie beim Fähranleger) oder per Forschun
 **Gesundheit (Wunsch Nutzer, 18.12.2026, Planung)**
 - Wie bei der Polizei: Krankenhäuser, dazu kleinere Einrichtungen wie Arztpraxis oder Physiotherapie, heben das Wohlbefinden in ihrer Reichweite.
 - Fehlen sie, kommt es zu Krankheiten oder Seuchen: ein Ereignis wie Brand oder Randale. Ein Krankenhaus oder eine Praxis in Reichweite verhindert oder beendet es. Passt zur Hygiene (Wasser, Kanalisation).
+- Bäder (Badehaus, später Hallenbad) zählen ebenfalls zur Gesundheit: Sie heben das Wohlbefinden und sorgen für Hygiene.
+- Hygienische Missstände (keine Bäder, kein Wasser, keine Kanalisation) lösen Krankheiten aus, die sich ausbreiten: Wie der Brand springt die Krankheit von Haus zu Haus über, bis sie eingedämmt wird (Krankenhaus, Praxis in Reichweite; vielleicht auch Bäder als Vorbeugung).
 - Offen: Was richtet eine Krankheit an (Bewohner fallen als Arbeitskräfte aus, Bewohner sterben, Haus zahlt weniger Steuern)? Stufen: Plan hat «Hospital» bei den Arbeitern; Arztpraxis vielleicht früher (Bürger), Physiotherapie später. Name «Hospital» oder «Krankenhaus» vereinheitlichen.
 
 **Radius mit positiver und negativer Wirkung**
