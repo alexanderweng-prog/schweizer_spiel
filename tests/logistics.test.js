@@ -187,3 +187,26 @@ test('Lager lassen sich zweimal ausbauen und bekommen mehr Karren', () => {
   const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
   assert.equal(loaded.buildings.find((b) => b.id === wh.id).level, 2);
 });
+
+test('Abreissen gibt Ein-/Ausgangslager und einen Teil der Ausbaukosten zurück', () => {
+  const game = newGame();
+  const stock = game.stock.test;
+  const wh = build(game, 'warehouse', 14, 2);
+  finishSites(game);
+  Object.assign(stock, { boards: 20, bricks: 20 });
+  game.coins = 5000;
+  assert.ok(levelUp(game, wh).ok);
+  const boards = stock.boards;
+  const coins = game.coins;
+  assert.ok(demolish(game, 14, 2).ok);
+  const share = data.rules.refundShare;
+  assert.equal(stock.boards, boards + Math.trunc(6 * share), 'Ausbaumaterial anteilig zurück');
+  assert.equal(game.coins, coins + Math.trunc(200 * share) + Math.trunc(300 * share));
+
+  const cutter = build(game, 'woodcutter', 3, 5);
+  finishSites(game);
+  cutter.output = { wood: 3 };
+  const wood = stock.wood;
+  assert.ok(demolish(game, 3, 5).ok);
+  assert.equal(stock.wood, wood + 3, 'Holz im Ausgangslager geht in den Vorrat');
+});

@@ -152,7 +152,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Laden und Entladen geschieht sofort, eine Ladezeit gibt es nicht.
 - Lager-Ausbaustufen (Grosses Lager, Handelslager): Kosten, Karrenzahl und Lagerplatz (+75, +100 statt +50) sind Platzhalter.
 - Ein ausgebautes Lager sieht auf der Karte gleich aus wie ein einfaches; die Stufe steht nur im Gebäudefenster.
-- Abreissen erstattet nur den Anteil der Grundkosten, nicht die Ausbaukosten. Kopieren (C) übernimmt die Ausbaustufe nicht.
+- ~~Abreissen erstattet nur den Anteil der Grundkosten, nicht die Ausbaukosten.~~ (behoben: gleicher Anteil auch für den Ausbau.) Kopieren (C) übernimmt die Ausbaustufe nicht.
 - Der Hafen und der Handelsposten lassen sich nicht ausbauen.
 
 ### Schiffe und Karte
@@ -212,7 +212,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Die Produktion ist durch die Fahrten langsamer geworden. Mengen, Karrenzahl, Tempo (2,5 Kacheln/s), Ladung (4), Ausgangslager (6) und Bauzeiten sind Platzhalter, nicht durchgespielt.
 - Die Bauleiste markiert Gebäude weiter als «zu teuer», wenn Material im Vorrat fehlt, obwohl die Baustelle trotzdem gesetzt werden kann.
 - Freie Karren suchen jede Sekunde nach Arbeit. Bei sehr vielen Gebäuden ist die Rechenlast nicht gemessen.
-- Bei «Abreissen» eines fertigen Gebäudes geht der Inhalt seines Ein- und Ausgangslagers verloren.
+- ~~Bei «Abreissen» eines fertigen Gebäudes geht der Inhalt seines Ein- und Ausgangslagers verloren.~~ (behoben: geht in den Vorrat der Insel, auch über den Lagerplatz hinaus)
 
 ### Warenverlauf
 - Der Pfeil misst die tatsächliche Veränderung der letzten Minute. Einmalige Ereignisse (Bauen, Laden aufs Schiff) wirken eine Minute lang wie ein Dauertrend.

@@ -321,7 +321,16 @@ export function demolish(game, x, y) {
     // Baustelle abbrechen: Münzen und geliefertes Material zurück
     refundSite(game, building);
     game.coins += type.cost.coins || 0;
-  } else pay(game, game.stock[building.territoryId], type.cost, -game.data.rules.refundShare);
+  } else {
+    // Anteil der Bau- und Ausbaukosten zurück; Waren im Ein- und Ausgangslager gehen in den Vorrat.
+    const stock = game.stock[building.territoryId];
+    const share = -game.data.rules.refundShare;
+    pay(game, stock, type.cost, share);
+    for (const level of (type.levels || []).slice(0, building.level || 0)) pay(game, stock, level.cost, share);
+    for (const buffer of [building.input, building.output]) {
+      for (const [good, n] of Object.entries(buffer || {})) stock[good] = (stock[good] || 0) + Math.floor(n);
+    }
+  }
   return { ok: true };
 }
 
