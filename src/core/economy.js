@@ -112,3 +112,32 @@ export function simulate(game, dt) {
   recordStats(game);
   return { available: checkResearch(game), unlocked: checkTierUnlocks(game), discovered, built, events, arrived };
 }
+
+// Herstellung und Verbrauch je Ware auf einem Gebiet, jetzt, pro Minute:
+// { made, usedByBuildings, usedByResidents, producers } (je Ware eine Zahl, producers = Anzahl Betriebe).
+export function goodsBalance(game, territoryId) {
+  const workforce = workforceOf(game, territoryId);
+  const made = {};
+  const usedByBuildings = {};
+  const usedByResidents = {};
+  const producers = {};
+  const add = (into, goods, factor) => {
+    for (const [id, n] of Object.entries(goods)) into[id] = (into[id] || 0) + n * factor;
+  };
+  for (const b of game.buildings) {
+    if (b.territoryId !== territoryId || b.site) continue;
+    const type = game.data.buildingById[b.type];
+    if (type.production && !b.paused) {
+      const rate = productionRate(game, b, workforce);
+      add(made, rate.outputs, rate.factor);
+      add(usedByBuildings, rate.inputs, rate.factor);
+      for (const id of Object.keys(rate.outputs)) producers[id] = (producers[id] || 0) + 1;
+    }
+    if (b.tier && b.connected) {
+      for (const need of game.data.tierById[b.tier].needs) {
+        usedByResidents[need.good] = (usedByResidents[need.good] || 0) + b.residents * need.perResidentPerMinute;
+      }
+    }
+  }
+  return { made, usedByBuildings, usedByResidents, producers };
+}

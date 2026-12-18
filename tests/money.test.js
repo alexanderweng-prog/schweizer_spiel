@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { placeBuilding, startGame } from '../src/core/game.js';
-import { recentCycles, simulate } from '../src/core/economy.js';
+import { goodsBalance, recentCycles, simulate } from '../src/core/economy.js';
 import { moneyFlow } from '../src/core/money.js';
 import { loadData } from './helpers.js';
 import { makeWorld } from './testMap.js';
@@ -53,4 +53,17 @@ test('Gebäude zählen ihre Arbeitsgänge der letzten Minute (nicht gespeichert)
   assert.equal(recent.span, 60);
   const expected = Math.floor((60 * cutter.efficiency) / data.buildingById.woodcutter.production.time);
   assert.ok(Math.abs(recent.count - expected) <= 1, `${recent.count} ≈ ${expected}`);
+});
+
+test('Warenbilanz: Herstellung der Betriebe und Verbrauch der Bewohner je Minute', () => {
+  const game = startGame(makeWorld(), data);
+  const cutter = placeBuilding(game, 'woodcutter', 3, 4).building;
+  const house = placeBuilding(game, 'house', 4, 2).building;
+  assert.ok(house, 'Haus gebaut');
+  simulate(game, 0.5);
+  const balance = goodsBalance(game, 'test');
+  assert.equal(balance.producers.wood, 1);
+  assert.ok(Math.abs(balance.made.wood - (60 / 15) * cutter.efficiency) < 1e-9);
+  const fish = data.tierById[house.tier].needs.find((n) => n.good === 'fish');
+  assert.ok(Math.abs(balance.usedByResidents.fish - house.residents * fish.perResidentPerMinute) < 1e-9);
 });

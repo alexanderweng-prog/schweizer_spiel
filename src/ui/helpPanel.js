@@ -184,7 +184,7 @@ const SECTIONS = {
       <p><b>Gebäudefenster</b> (Gebäude anklicken): Status, Arbeitskräfte und die <b>Leistung pro Minute</b>, einmal bei vollem Betrieb
       und einmal, was der Betrieb gerade schafft; dazu, wie viele Arbeitsgänge er in der letzten Minute wirklich geschafft hat. «Produktionskette in der Hilfe» springt zur passenden Kette.<br>
       <b>Waren (G)</b>: Vorrat der Insel in der Bildmitte und Arbeitskräfte je Stufe. Der Pfeil neben jeder Ware zeigt, ob der Vorrat
-      steigt (▲ grün) oder fällt (▼ rot), gemessen über die letzte Minute; «voll» heisst: Lager voll, es kommt nichts mehr dazu. Die Kopfzeile zeigt dasselbe für das Baumaterial.<br>
+      steigt (▲ grün) oder fällt (▼ rot), gemessen über die letzte Minute; «voll» heisst: Lager voll, es kommt nichts mehr dazu. Mit der Maus auf einer Ware siehst du, wie viel Betriebe gerade herstellen und wie viel Betriebe und Bewohner verbrauchen. Die Kopfzeile zeigt dasselbe für das Baumaterial.<br>
       <b>Kopieren (C)</b>: Gebäude anklicken oder ein Rechteck ziehen, dann den Bauplan beliebig oft setzen. R dreht ihn.</p>
       <h4>6. Aufsteigen</h4>
       <p>Sind alle Bedürfnisse eines Hauses erfüllt, erscheint ein gelbes Viereck. Haus anklicken und «Aufsteigen» wählen.

@@ -216,7 +216,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
 ### Warenverlauf
 - Der Pfeil misst die tatsächliche Veränderung der letzten Minute. Einmalige Ereignisse (Bauen, Laden aufs Schiff) wirken eine Minute lang wie ein Dauertrend.
-- Die Warenübersicht zeigt nicht, welche Betriebe wie viel beitragen (Summe Produktion gegen Verbrauch der Bewohner). Das Gebäudefenster zeigt die Leistung nur je Betrieb.
+- ~~Die Warenübersicht zeigt nicht, welche Betriebe wie viel beitragen~~ (behoben: Tooltip mit Herstellung, Verbrauch der Betriebe und der Bewohner, jetzt pro Minute). Schiffe, Bau und Aufstieg fehlen darin; mit Logistik kann die Ware noch im Ausgangslager liegen, darum weicht der Pfeil davon ab.
 - ~~«Jetzt» im Gebäudefenster ist eine Momentaufnahme~~ (behoben: dazu «Letzte Minute» mit den wirklich fertigen Arbeitsgängen; nicht gespeichert, nach dem Laden erst nach einer Minute sichtbar). Langsame Betriebe (z. B. Goldmine 150 s) zeigen dort oft 0 oder 1.
 - ~~Zahlen erscheinen mit Punkt statt Komma (2.0 statt 2,0).~~ (behoben)
 - ~~Ist das Lager voll, zeigt der Pfeil «→», obwohl mehr hergestellt würde.~~ (behoben)

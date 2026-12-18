@@ -10,7 +10,7 @@ import { shipInfo } from './shipPanel.js';
 import { routeInfo } from './routePanel.js';
 import { routeGoods } from '../core/route.js';
 import { ferryPartners, workforceOf } from '../core/workforce.js';
-import { productionRate, recentCycles } from '../core/economy.js';
+import { goodsBalance, productionRate, recentCycles } from '../core/economy.js';
 import { problemsOf } from '../core/overview.js';
 import { overviewInfo } from './overviewPanel.js';
 import { worldInfo } from './worldPanel.js';
@@ -254,6 +254,21 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     tip.hidden = true;
     el('statistics').querySelectorAll('.crosshair').forEach((c) => c.setAttribute('visibility', 'hidden'));
   });
+  // Warenübersicht: Herstellung und Verbrauch im selben Tooltip; bleibt beim Neuzeichnen stehen.
+  let hoverGood = null;
+  el('goods').addEventListener('pointermove', (e) => {
+    const row = e.target.closest('tr[data-tip]');
+    hoverGood = row?.dataset.good ?? null;
+    tip.hidden = !row;
+    if (!row) return;
+    tip.textContent = row.dataset.tip;
+    tip.style.left = `${e.clientX + 14}px`;
+    tip.style.top = `${e.clientY + 14}px`;
+  });
+  el('goods').addEventListener('pointerleave', () => {
+    hoverGood = null;
+    tip.hidden = true;
+  });
   el('world').addEventListener('pointerdown', (e) => {
     const button = e.target.closest('[data-world-ship], [data-world-go], [data-world-close]');
     if (!button || button.disabled) return;
@@ -444,11 +459,21 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   }
 
   // ui.territoryId: Gebiet, dessen Vorrat oben angezeigt wird.
-  function goodsInfo(place, stock, capacity, workforce, trend, partners = []) {
+  // Tooltip je Ware: wer herstellt und wer verbraucht, jetzt pro Minute.
+  function balanceTip(balance, id) {
+    const parts = [];
+    const fmt = (n) => `${decimal(n)}/min`;
+    if (balance.producers[id]) parts.push(`Herstellung ${fmt(balance.made[id] || 0)} (${balance.producers[id]} ${balance.producers[id] === 1 ? 'Betrieb' : 'Betriebe'})`);
+    if (balance.usedByBuildings[id]) parts.push(`Betriebe brauchen ${fmt(balance.usedByBuildings[id])}`);
+    if (balance.usedByResidents[id]) parts.push(`Bewohner brauchen ${fmt(balance.usedByResidents[id])}`);
+    return parts.length ? parts.join(' · ') + ' (jetzt, ohne Schiffe und Bau)' : 'Wird auf dieser Insel weder hergestellt noch verbraucht';
+  }
+
+  function goodsInfo(place, stock, capacity, workforce, trend, partners = [], balance) {
     const rows = goods.map((g) => {
       const n = Math.floor(stock[g.id]);
       const change = trend[g.id];
-      return `<tr class="${n || Math.abs(change) >= 0.1 ? '' : 'empty'}"><td>${g.name}</td><td class="n"><b>${n}</b>/${capacity}</td><td class="n">${n || Math.abs(change) >= 0.1 ? trendText(change, n >= capacity) : ''}</td></tr>`;
+      return `<tr class="${n || Math.abs(change) >= 0.1 ? '' : 'empty'}" data-good="${g.id}" data-tip="${balanceTip(balance, g.id)}"><td>${g.name}</td><td class="n"><b>${n}</b>/${capacity}</td><td class="n">${n || Math.abs(change) >= 0.1 ? trendText(change, n >= capacity) : ''}</td></tr>`;
     });
     const staff = data.tiers
       .filter((t) => workforce[t.id])
@@ -458,7 +483,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       });
     const ferry = partners.length ? `<p class="hint">Fährverbund mit ${partners.map((t) => t.name).join(', ')}: Arbeitskräfte gemeinsam</p>` : '';
     const staffHtml = staff.length ? `<h3>Arbeitskräfte (vorhanden/benötigt)</h3>${ferry}<table>${staff.join('')}</table>` : '';
-    return `<h3>Waren: ${place}</h3><p class="hint">Pfeil: Veränderung in der letzten Minute</p><table>${rows.join('')}</table>${staffHtml}<button data-goods-close>Schliessen</button>`;
+    return `<h3>Waren: ${place}</h3><p class="hint">Pfeil: Veränderung in der letzten Minute. Maus auf eine Ware: Herstellung und Verbrauch.</p><table>${rows.join('')}</table>${staffHtml}<button data-goods-close>Schliessen</button>`;
   }
 
   function update(game, ui) {
@@ -486,11 +511,14 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         .map((g) => `<span>${g.name} <b>${Math.floor(stock[g.id])}</b>/${capacity} ${trendText(trend[g.id])}</span>`)
         .join('');
 
-    const goodsHtml = ui.showGoods ? goodsInfo(territory.name, stock, capacity, workforceOf(game, territoryId), trend, ferryPartners(game, territoryId)) : '';
+    const goodsHtml = ui.showGoods ? goodsInfo(territory.name, stock, capacity, workforceOf(game, territoryId), trend, ferryPartners(game, territoryId), goodsBalance(game, territoryId)) : '';
     if (goodsHtml !== lastGoodsHtml) {
       el('goods').innerHTML = goodsHtml;
       el('goods').hidden = !goodsHtml;
       lastGoodsHtml = goodsHtml;
+      const row = hoverGood && el('goods').querySelector(`tr[data-good="${hoverGood}"]`);
+      if (row) tip.textContent = row.dataset.tip;
+      else if (hoverGood) tip.hidden = true;
     }
     el('goods-toggle').textContent = ui.showGoods ? 'Waren ▴' : 'Waren ▾';
 
