@@ -184,7 +184,7 @@ const SECTIONS = {
       <p><b>Gebäudefenster</b> (Gebäude anklicken): Status, Arbeitskräfte und die <b>Leistung pro Minute</b>, einmal bei vollem Betrieb
       und einmal, was der Betrieb gerade schafft.<br>
       <b>Waren (G)</b>: Vorrat der Insel in der Bildmitte und Arbeitskräfte je Stufe. Der Pfeil neben jeder Ware zeigt, ob der Vorrat
-      steigt (▲ grün) oder fällt (▼ rot), gemessen über die letzte Minute. Die Kopfzeile zeigt dasselbe für das Baumaterial.<br>
+      steigt (▲ grün) oder fällt (▼ rot), gemessen über die letzte Minute; «voll» heisst: Lager voll, es kommt nichts mehr dazu. Die Kopfzeile zeigt dasselbe für das Baumaterial.<br>
       <b>Kopieren (C)</b>: Gebäude anklicken oder ein Rechteck ziehen, dann den Bauplan beliebig oft setzen. R dreht ihn.</p>
       <h4>6. Aufsteigen</h4>
       <p>Sind alle Bedürfnisse eines Hauses erfüllt, erscheint ein gelbes Viereck. Haus anklicken und «Aufsteigen» wählen.
@@ -397,7 +397,7 @@ const SECTIONS = {
       '<h4>Bauleiste</h4><p>Grau mit Begründung: auf der angezeigten Insel oder Karte nicht möglich (z. B. «Nicht auf dieser Karte», ' +
       'fehlendes Vorkommen, schon ein Hafen). Grau mit Hinweis auf eine Forschung: noch nicht freigeschaltet. Gebäude späterer Zeitalter erscheinen erst, wenn das Zeitalter erreicht ist. Blass: zu wenig Münzen. Orange gestrichelt: Material fehlt, die Baustelle lässt sich trotzdem setzen und wartet auf die Lieferung.</p>' +
       panel +
-      '<h4>Pfeile bei Waren</h4><p><span class="good">▲ +2.0/min</span> Vorrat steigt · <span class="bad">▼ -1.5/min</span> Vorrat fällt · → gleichbleibend</p>' +
+      '<h4>Pfeile bei Waren</h4><p><span class="good">▲ +2,0/min</span> Vorrat steigt · <span class="bad">▼ -1,5/min</span> Vorrat fällt · → gleichbleibend · <span style="color:#f4a261">voll</span> Lager voll, Betriebe dieser Ware stehen</p>' +
       '<h4>Diagramme (Statistik)</h4><p>Linien: je Ware oder Stufe eine Farbe, Name am Linienende. Balken «Veränderung pro Minute»: ' +
       '<span style="color:#338ced">blau nach rechts</span> = Vorrat steigt, <span style="color:#eb6263">rot nach links</span> = Vorrat fällt.</p>'
     );

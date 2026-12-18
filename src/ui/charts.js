@@ -2,6 +2,9 @@
 // Farben: dunkle Stufen der geprüften Kategorienpalette (Skill «dataviz», geprüft gegen den Fensterhintergrund #141e28).
 // Hover: Die Daten der Liniendiagramme liegen in `chartData` (Schlüssel = data-chart), hud.js zeigt Fadenkreuz und Tooltip.
 
+// Eine Nachkommastelle mit Komma (2,5).
+export const decimal = (n) => n.toFixed(1).replace('.', ',');
+
 export const SERIES = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b'];
 export const UP = '#338ced'; // zweiseitige Balken: Zunahme (blau)
 export const DOWN = '#eb6263'; // Abnahme (rot)

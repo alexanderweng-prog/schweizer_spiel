@@ -4,7 +4,7 @@ import { coinSeries, goodsSeen, residentsByTier, sampleTimes, stockSeries, tierS
 import { settledTerritories, territorySummary } from '../core/overview.js';
 import { trendOf } from '../core/trend.js';
 import { isIdle, moneyFlow } from '../core/money.js';
-import { DOWN, SERIES, UP, barChart, compact, lineChart, statTile } from './charts.js';
+import { DOWN, SERIES, UP, barChart, compact, decimal, lineChart, statTile } from './charts.js';
 
 const TABS = [
   ['goods', 'Waren'],
@@ -41,7 +41,7 @@ function goodsTab(game, territoryId, view) {
     .filter(([, v]) => Math.abs(v) >= 0.1)
     .sort((a, b) => b[1] - a[1])
     .map(([id, v]) => {
-      const text = `${v > 0 ? '+' : ''}${Math.abs(v) < 10 ? v.toFixed(1) : Math.round(v)}/min`;
+      const text = `${v > 0 ? '+' : ''}${Math.abs(v) < 10 ? decimal(v) : Math.round(v)}/min`;
       return { label: name(id), value: v, text, tip: `${name(id)}: ${text} (${v > 0 ? 'Vorrat steigt' : 'Vorrat fällt'})` };
     });
   return (

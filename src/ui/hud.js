@@ -16,7 +16,7 @@ import { worldInfo } from './worldPanel.js';
 import { isIdle, moneyFlow, upkeepOf } from '../core/money.js';
 import { supplyOf } from '../core/guide.js';
 import { statsInfo } from './statsPanel.js';
-import { chartData } from './charts.js';
+import { chartData, decimal } from './charts.js';
 
 const STATUS_TEXT = {
   idle: 'Bereit',
@@ -52,7 +52,7 @@ const percent = (v) => `${Math.round(v * 100)} %`;
 
 // «2,0 Fisch/min»; mehrere Waren mit Komma
 const perMinute = (data, goods) =>
-  Object.entries(goods).map(([id, n]) => `${n.toFixed(1)} ${id === 'coins' ? 'Münzen' : id === 'research' ? 'Forschungspunkte' : data.goodById[id].name}`);
+  Object.entries(goods).map(([id, n]) => `${decimal(n)} ${id === 'coins' ? 'Münzen' : id === 'research' ? 'Forschungspunkte' : data.goodById[id].name}`);
 
 // Wen ein Betrieb bei vollem Betrieb versorgt, als Text (Gebäudefenster und Hilfe); leer, wenn nichts.
 const about = (n) => (n >= 10 ? String(Math.round(n)) : n.toFixed(1).replace('.0', '').replace('.', ','));
@@ -102,10 +102,11 @@ function relevantGoods(data) {
 const HEADER_GOODS = ['wood', 'boards', 'bricks', 'tools'];
 
 // Pfeil mit Veränderung pro Minute; unter 0,1/min gilt als gleichbleibend.
-function trendText(rate) {
+function trendText(rate, full = false) {
   if (rate === undefined) return '';
+  if (full && rate < 0.1) return '<small class="trend warn" title="Lager voll: Betriebe dieser Ware stehen">voll</small>';
   if (Math.abs(rate) < 0.1) return '<small class="trend">→</small>';
-  const shown = Math.abs(rate) < 10 ? rate.toFixed(1) : Math.round(rate);
+  const shown = Math.abs(rate) < 10 ? decimal(rate) : Math.round(rate);
   return rate > 0
     ? `<small class="trend good">▲ +${shown}/min</small>`
     : `<small class="trend bad">▼ ${shown}/min</small>`;
@@ -354,7 +355,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     }
     if (type.upkeep) {
       const note = b.paused ? ' (stillgelegt)' : isIdle(game, b) ? ' (steht still, zahlt weniger)' : '';
-      lines.push(`<p>Unterhalt: ${Math.round(upkeepOf(game, b) * 10) / 10} Münzen/min${note}</p>`);
+      lines.push(`<p>Unterhalt: ${String(Math.round(upkeepOf(game, b) * 10) / 10).replace(".", ",")} Münzen/min${note}</p>`);
     }
     if (type.shipyard) {
       const ships = data.transports.filter((t) => t.buildTime);
@@ -434,7 +435,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     const rows = goods.map((g) => {
       const n = Math.floor(stock[g.id]);
       const change = trend[g.id];
-      return `<tr class="${n || Math.abs(change) >= 0.1 ? '' : 'empty'}"><td>${g.name}</td><td class="n"><b>${n}</b>/${capacity}</td><td class="n">${n || Math.abs(change) >= 0.1 ? trendText(change) : ''}</td></tr>`;
+      return `<tr class="${n || Math.abs(change) >= 0.1 ? '' : 'empty'}"><td>${g.name}</td><td class="n"><b>${n}</b>/${capacity}</td><td class="n">${n || Math.abs(change) >= 0.1 ? trendText(change, n >= capacity) : ''}</td></tr>`;
     });
     const staff = data.tiers
       .filter((t) => workforce[t.id])
