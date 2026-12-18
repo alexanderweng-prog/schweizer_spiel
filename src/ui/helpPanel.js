@@ -182,7 +182,7 @@ const SECTIONS = {
       Welche Betriebe zusammengehören, zeigt der Reiter «Produktionsketten».</p>
       <h4>5. Überblick behalten</h4>
       <p><b>Gebäudefenster</b> (Gebäude anklicken): Status, Arbeitskräfte und die <b>Leistung pro Minute</b>, einmal bei vollem Betrieb
-      und einmal, was der Betrieb gerade schafft; dazu, wie viele Arbeitsgänge er in der letzten Minute wirklich geschafft hat.<br>
+      und einmal, was der Betrieb gerade schafft; dazu, wie viele Arbeitsgänge er in der letzten Minute wirklich geschafft hat. «Produktionskette in der Hilfe» springt zur passenden Kette.<br>
       <b>Waren (G)</b>: Vorrat der Insel in der Bildmitte und Arbeitskräfte je Stufe. Der Pfeil neben jeder Ware zeigt, ob der Vorrat
       steigt (▲ grün) oder fällt (▼ rot), gemessen über die letzte Minute; «voll» heisst: Lager voll, es kommt nichts mehr dazu. Die Kopfzeile zeigt dasselbe für das Baumaterial.<br>
       <b>Kopieren (C)</b>: Gebäude anklicken oder ein Rechteck ziehen, dann den Bauplan beliebig oft setzen. R dreht ihn.</p>
@@ -451,5 +451,14 @@ export function createHelpPanel(data, panel) {
     if (button) show(button.dataset.help);
   });
   show('start');
-  return { toggle: () => (panel.open = !panel.open) };
+  // Öffnet die Produktionsketten und springt zur ersten Kette, in der das Gebäude vorkommt.
+  const showChain = (buildingName) => {
+    panel.open = true;
+    show('chains');
+    const goals = [...body.querySelectorAll('.goal')].filter((g) => g.textContent.includes(buildingName));
+    for (const g of goals) g.classList.add('found');
+    goals[0]?.scrollIntoView({ block: 'center' });
+    return goals.length > 0;
+  };
+  return { toggle: () => (panel.open = !panel.open), showChain };
 }

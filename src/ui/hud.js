@@ -379,6 +379,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         }
       }
     }
+    if (type.production && !b.site) lines.push('<button data-action="chain">Produktionskette in der Hilfe</button>');
     if (type.production || type.shipyard) {
       lines.push(`<button data-action="pause">${b.paused ? 'Wieder in Betrieb nehmen' : 'Stilllegen'}</button>`);
     }

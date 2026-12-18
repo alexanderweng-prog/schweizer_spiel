@@ -596,6 +596,8 @@ const hud = createHud(data, {
     } else if (action === 'upgrade') {
       const result = upgradeHouse(game, b);
       if (!result.ok) showMessage(result.reason);
+    } else if (action === 'chain') {
+      if (!help.showChain(data.buildingById[b.type].name)) showMessage('Keine Kette mit diesem Gebäude gefunden');
     } else if (action === 'levelUp') {
       const result = levelUp(game, b);
       showMessage(result.ok ? `Ausgebaut zu ${result.level.name}` : result.reason);
