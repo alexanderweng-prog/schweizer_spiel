@@ -52,7 +52,8 @@ Noch nicht programmieren. Erst gemeinsam besprechen. Die Grundlagen sollten aber
 - Auf den Wegen liegt später das Stromnetz (Freileitungen über den Wegen), nicht die Schiene.
 - Züge fahren zuerst mit Kohle, später mit Öl oder Strom. Antrieb und Treibstoff deshalb als Daten anlegen, wie `fuel` bei den Schiffen.
 - Strecken lassen sich später elektrifizieren: Oberleitungen werden als Ausbaustufe auf bestehende Schienen gebaut (wie `levels` beim Lager).
-- Offen: Ersetzen Züge die Karren zwischen Lagern, oder fahren sie zusätzlich zwischen Bahnhöfen? Gibt es Bahnhöfe als eigene Gebäude? Braucht es Kreuzungen von Weg und Schiene?
+- Entschieden (18.12.2026): Züge fahren nur zwischen Bahnhöfen (eigene Gebäude). Sie ersetzen die Karren nicht, sondern kommen dazu. Sie transportieren nur Industriegüter (z. B. Kohle, Erze, später Öl), dafür viel mehr auf einmal als Karren.
+- Offen: Welche Waren genau gelten als Industriegüter (Feld in data/goods.json)? Wie kommen die Waren zum Bahnhof und weg (Karren über Wege, oder Betriebe direkt am Bahnhof)? Fahren Züge feste Routen wie Schiffe? Wie kreuzen sich Weg und Schiene? Fahren Züge auch zwischen Inseln (nein, vermutlich nur auf einer Insel)?
 
 **Strom**
 - Kraftwerke ab einem späteren Zeitalter oder einer späteren Stufe, ähnlich wie in Anno 1800.
