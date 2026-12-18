@@ -77,8 +77,10 @@ Noch nicht programmieren. Erst gemeinsam besprechen. Die Grundlagen sollten aber
 - Die Stärke hängt vom Zeitalter ab. Früher stört ein Schwerindustriebetrieb die Leute wenig, in späteren Zeitaltern immer mehr. Dafür eine Wirkung je Zeitalter in den Daten, z. B. `nuisance: { radius, byEra: { … } }`.
 - Folgen von schlechtem Wohlbefinden: z. B. weniger Steuern, Unruhe, keine Aufstiege oder Auszug. Noch offen.
 
+**Entschieden (18.12.2026):** Wohlbefinden ist ein eigener Wert je Wohnhaus, wie bei Anno 1800. Es wird nicht als zusätzliches Bedürfnis je Stufe gezählt. Der Wert entsteht aus den Einrichtungen in Reichweite (positiv) und der Industrie in Reichweite (negativ, je Zeitalter).
+
 **Offene Fragen**
-- Wie wird Wohlbefinden gezählt? Als eigener Wert je Haus (wie in Anno 1800) oder als zusätzliche Bedürfnisse je Stufe?
+- Folgen des Werts: Steuern, Aufstieg, Unruhe, Auszug? Ab welcher Schwelle?
 - Welche Einrichtungen gehören zu welchem Zeitalter oder welcher Stufe? Die Zeitalter nach der Industrialisierung sind im Konzept noch nicht festgelegt (Spielkonzept Abschnitt 11 und 13).
 - Wo im Etappenplan? Vermutlich nach Etappe 7, mit den späteren Zeitaltern.
 - Historische Zuordnung (wann gab es Kanalisation, Elektrifizierung, Kläranlagen) nicht aus dem Gedächtnis festlegen, sondern Quellen des Nutzers abwarten.
