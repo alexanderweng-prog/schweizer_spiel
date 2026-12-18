@@ -68,6 +68,35 @@ test('Patrouille: das Kriegsschiff fährt die Punkte immer wieder ab', () => {
   assert.ok(seen.has(20) && seen.has(12), 'beide Enden erreicht');
 });
 
+test('Patrouille: ein Kriegsschiff greift ein erkanntes Piratenschiff an und patrouilliert danach weiter', () => {
+  const game = startGame(makeArchipelago(), data);
+  const warship = addTransport(game, 'warship', 12, 0);
+  warship.cargo.coal = 10;
+  addPatrolPoint(game, warship, { x: 20, y: 0 });
+  const type = data.transportById.pirate_ship;
+  const pirate = { id: game.nextId++, type: type.id, name: type.name, x: 30.5, y: 0.5, path: [], cargo: {}, hull: type.hull, reload: 0, spawnedAt: game.time, targetId: null, retargetAt: 1e9, seen: false };
+  game.pirates.push(pirate);
+  assert.ok(Math.hypot(pirate.x - warship.x, pirate.y - warship.y) > data.transportById.warship.sight, 'noch ausser Sicht');
+  const reports = [];
+  for (let t = 0; t < 40 && warship.chaseId == null; t += 0.5) reports.push(...simulate(game, 0.5).naval);
+  assert.equal(warship.chaseId, pirate.id, 'greift an, sobald der Pirat in Sicht ist');
+  assert.ok(reports.some((r) => r.kind === 'engaging' && r.pirate === pirate));
+  assert.ok(warship.patrol, 'Patrouille bleibt gespeichert');
+  game.pirates = []; // Pirat versenkt oder abgezogen
+  run(game, 3);
+  assert.equal(warship.chaseId, null);
+  assert.ok(isMoving(warship), 'fährt wieder Patrouille');
+});
+
+test('Ohne Patrouille greift ein Kriegsschiff nicht von selbst an', () => {
+  const game = startGame(makeArchipelago(), data);
+  const warship = addTransport(game, 'warship', 12, 0);
+  const type = data.transportById.pirate_ship;
+  game.pirates.push({ id: game.nextId++, type: type.id, name: type.name, x: 14.5, y: 0.5, path: [], cargo: {}, hull: type.hull, reload: 0, spawnedAt: game.time, targetId: null, retargetAt: 1e9, seen: false });
+  run(game, 2);
+  assert.equal(warship.chaseId ?? null, null);
+});
+
 test('Selbstversorgung: beschädigt fährt das Schiff zur Werft, wird repariert und fährt weiter', () => {
   const game = startGame(makeArchipelago(), data);
   game.unlocked.push('shipyard');

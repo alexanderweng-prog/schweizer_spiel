@@ -216,7 +216,7 @@ function pirateText(data) {
       Hafen oder die nächste Anlegestelle (beides nötig: zuerst Werft, dann Tanken). Danach nimmt es seine Aufgabe wieder auf (Route, Begleitschutz, Patrouille).
       Ohne Werft gibt es keine Reparatur. «Zur Werft fahren» schickt jedes Schiff von Hand zur nächsten Werft; dort wird es repariert und bleibt liegen (Route und Befehle sind dann aufgehoben).<br>
       <b>Begleitschutz:</b> Kriegsschiff wählen, Rechtsklick auf ein eigenes Schiff: Es fährt mit ihm (blaue Linie).
-      <b>Patrouille:</b> «Patrouille festlegen», dann mit Rechtsklick Punkte aufs Meer setzen (gelb gestrichelt); das Schiff fährt sie immer wieder ab.
+      <b>Patrouille:</b> «Patrouille festlegen», dann mit Rechtsklick Punkte aufs Meer setzen (gelb gestrichelt); das Schiff fährt sie immer wieder ab. Erkennt ein Kriegsschiff auf Patrouille ein Piratenschiff (Sichtweite), greift es an und patrouilliert danach weiter.
       Ein gewöhnlicher Fahrbefehl (Rechtsklick aufs Meer) beendet Begleitschutz und Patrouille.</p>`;
 }
 

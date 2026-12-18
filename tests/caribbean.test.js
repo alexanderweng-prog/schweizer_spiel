@@ -279,3 +279,10 @@ test('Karibik besiedeln, Hütte bauen; Rum- und Zigarrenkette in den Daten', () 
   assert.deepEqual([Object.keys(cigars.inputs), Object.keys(cigars.outputs)], [['tobacco'], ['cigars']]);
   assert.deepEqual(Object.keys(data.buildingById.cotton_weaving.production.inputs), ['cotton']);
 });
+
+test('Baumwollweberei gibt es in der Heimat und in der Karibik (dort mit Pflanzern)', () => {
+  const weaving = data.buildings.filter((b) => b.production?.inputs?.cotton);
+  const maps = weaving.flatMap((b) => b.maps || ['home']).sort();
+  assert.deepEqual(maps, ['caribbean', 'home']);
+  assert.equal(loadData({ workers: true }).buildingById.cotton_weaving_caribbean.workers.tier, 'ctier2');
+});

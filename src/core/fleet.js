@@ -185,6 +185,24 @@ function follow(game, t) {
   } else if (!isMoving(target)) t.path = [];
 }
 
+// Kriegsschiff auf Patrouille: Erkennt es ein Piratenschiff in Sichtweite (auf derselben Seekarte), greift es an.
+// Die Verfolgung läuft dann in src/core/combat.js; ist der Pirat versenkt oder abgezogen, geht die Patrouille weiter.
+function engage(game, t, reports) {
+  if (!typeOf(game, t).weapon) return false;
+  const sight = typeOf(game, t).sight;
+  const here = mapAt(game.world, Math.floor(t.x), Math.floor(t.y));
+  let best = null;
+  for (const p of game.pirates) {
+    const d = Math.hypot(p.x - t.x, p.y - t.y);
+    if (d <= sight && mapAt(game.world, Math.floor(p.x), Math.floor(p.y)) === here && (!best || d < best.d)) best = { p, d };
+  }
+  if (!best) return false;
+  t.chaseId = best.p.id;
+  sendTransport(game, t, Math.floor(best.p.x), Math.floor(best.p.y));
+  reports.push({ kind: 'engaging', transport: t, pirate: best.p });
+  return true;
+}
+
 function patrol(game, t) {
   if (isMoving(t) || t.patrol.points.length < 2) return;
   t.patrol.index = (t.patrol.index + 1) % t.patrol.points.length;
@@ -192,7 +210,7 @@ function patrol(game, t) {
   sendTransport(game, t, p.x, p.y);
 }
 
-// Ein Simulationsschritt. Gibt Meldungen zurück: { kind: 'supplying' | 'supplied', transport }.
+// Ein Simulationsschritt. Gibt Meldungen zurück: { kind: 'supplying' | 'supplied' | 'engaging', transport, pirate }.
 export function updateFleet(game) {
   const reports = [];
   for (const t of onSeaMap(game)) {
@@ -204,7 +222,7 @@ export function updateFleet(game) {
     if (t.supplying) continue;
     if (t.chaseId != null) continue; // Verfolgung (src/core/combat.js) geht vor
     if (t.escortId != null) follow(game, t);
-    else if (t.patrol) patrol(game, t);
+    else if (t.patrol && !engage(game, t, reports)) patrol(game, t);
   }
   return reports;
 }

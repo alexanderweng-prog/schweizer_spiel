@@ -816,6 +816,7 @@ function navalText({ kind, transport, pirate, goods, to, partly, route }) {
   if (kind === 'supplied') return partly ? `${transport.name} fährt weiter, ist aber nicht ganz versorgt (keine Werft oder keine Kohle im Lager)` : `${transport.name} ist versorgt und fährt weiter`;
   if (kind === 'sighted') return `${pirate.name} gesichtet (von ${transport.name})! Kriegsschiffe schützen, im Hafen sind Schiffe sicher.`;
   if (kind === 'left') return `${pirate.name} ist abgezogen`;
+  if (kind === 'engaging') return `${transport.name} (Patrouille) greift ${pirate.name} an`;
   if (kind === 'attacked') return `${transport.name} wird von Piraten angegriffen!`;
   if (kind === 'sunk') return `${transport.name} ist gesunken. Die Ladung treibt im Meer.${route ? ` Das Schiff ist aus der Route «${route.name}» genommen.` : ''}`;
   if (kind === 'pirateSunk') return `${pirate.name} versenkt! Die Beute treibt im Meer.`;
