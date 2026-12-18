@@ -133,6 +133,16 @@ const EMBLEM = {
     line(ctx, '#333', Math.max(1, s * 0.05), [[cx, cy], [cx, cy - r * 0.6]]);
     line(ctx, '#333', Math.max(1, s * 0.05), [[cx, cy], [cx + r * 0.45, cy]]);
   },
+  // Ring mit Perle (Goldschmiede)
+  ring(ctx, { cx, cy, r }, s) {
+    ctx.strokeStyle = '#e0b52b';
+    ctx.lineWidth = Math.max(1, r * 0.28);
+    ctx.beginPath();
+    ctx.arc(cx, cy + r * 0.15, r * 0.6, 0, Math.PI * 2);
+    ctx.stroke();
+    circle(ctx, cx, cy - r * 0.5, r * 0.32, '#f4efe6');
+    circle(ctx, cx - r * 0.1, cy - r * 0.6, r * 0.1, '#ffffff');
+  },
   needle(ctx, { cx, cy, r }, s) {
     ctx.fillStyle = '#2f3e46';
     ctx.fillRect(cx - r, cy, r * 2, r * 0.45);
@@ -208,6 +218,7 @@ export const FACTORY_SHAPES = {
   goldSmelter: withEmblem('ingots', '#e0b52b'),
   watchmaker: withEmblem('clock'),
   sewingFactory: withEmblem('needle'),
+  goldsmith: withEmblem('ring'),
 
   // Betonwerk: Halle, runde Zementsilos und Mischtrommel
   concreteWorks(ctx, color, x, y, w, h, s, phase) {

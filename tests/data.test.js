@@ -78,3 +78,9 @@ test('Jedes Gebäude gehört zu einer bekannten Kategorie, keine Kategorie hat m
   for (const b of data.buildings) assert.ok(ids.includes(b.category), `${b.id}: ${b.category}`);
   for (const id of ids) assert.ok(data.buildings.filter((b) => b.category === id).length <= 10, id);
 });
+
+test('Jede Gebäudeform aus den Daten ist gezeichnet', async () => {
+  const { hasShape } = await import('../src/render/buildingShapes.js');
+  const missing = loadData().buildings.filter((b) => b.look && !hasShape(b.look)).map((b) => `${b.id}: ${b.look}`);
+  assert.deepEqual(missing, []);
+});

@@ -2,6 +2,7 @@
 // (x, y) linke obere Ecke in Pixeln, w/h Grösse in Pixeln, s Kachelgrösse, phase 0..1 für Bewegung (0 = steht still).
 import { circle, gableRoof, line, shade, yard } from './sprites.js';
 import { FACTORY_SHAPES } from './factoryShapes.js';
+import { CARIBBEAN_SHAPES } from './caribbeanShapes.js';
 
 const WOOD = '#8b5a2b';
 const PLANK = '#b08250';
@@ -72,6 +73,7 @@ function cheese(ctx, cx, cy, r, s) {
 
 const SHAPES = {
   ...FACTORY_SHAPES,
+  ...CARIBBEAN_SHAPES,
   // Windmühle: runder Turm, vier Flügel (drehen sich, solange gemahlen wird)
   mill(ctx, color, x, y, w, h, s, phase) {
     yard(ctx, '#a89f80', x, y, w, h, s);
