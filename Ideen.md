@@ -24,6 +24,12 @@ Zusätzlich, unabhängig vom Stil: Animationen (Rauch über Betrieben, Wellen, K
 
 Offene Frage: Wer zeichnet die Grafiken? Davon hängt die Wahl zwischen Pixel, Vektor und Isometrie ab.
 
+## Schwierigkeit im Spielverlauf (Idee des Nutzers, nicht entschieden)
+
+Am Anfang ist die Versorgung (v. a. Schnaps) hinderlich, später läuft die Wirtschaft von selbst und Geld wird zu leicht.
+Mögliche Wege: Verbrauch oder Unterhalt steigen mit Einwohnerzahl oder Zeitalter; eine eigene Einstellung «wird mit der Zeit schwerer»;
+Konkurrenten oder Ereignisse, die mit dem Wachstum zunehmen. Noch offen, welcher Weg gewünscht ist.
+
 ## Konkurrenten
 
 Nicht im Etappenplan. Grundlage vorhanden: Gebiete haben einen Besitzer (`owner`, z. B. Händlerinsel).
@@ -239,7 +245,8 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Wege sind schmale Bänder; Kreuzungen und Anschlüsse an Gebäude sind einfache Rechtecke.
 
 ### Spielbalance
-- Forschung auf 25 % verlangsamt (Schreibstube 1 Punkt alle 120 s). Jede Schreibstube zählt weiter voll; mit vielen Schreibstuben bleibt die Forschung schnell. Nicht durchgespielt.
+- Probespiel des Nutzers (bis Stufe Handwerker, Forschung Messingguss/Glühlicht): Steuern −10 %, Schnaps −10 %, Forschung −20 % angepasst. Die Münzprägerei (250 Münzen je Gang) ist unverändert und kann das Geld weiter leicht machen. Ab wann es nach der Anpassung passt, zeigt erst das nächste Probespiel.
+- Forschung verlangsamt (Schreibstube 1 Punkt alle 150 s). Jede Schreibstube zählt weiter voll; mit vielen Schreibstuben bleibt die Forschung schnell. Nicht durchgespielt.
 - Die Ware «Stein» wird weder hergestellt noch gebraucht (in der Hilfe unter «Waren» sichtbar).
 - Alle Mengen, Preise, Zeiten, Arbeitskräfte und Forschungskosten sind Platzhalter.
 - Niemand hat das Spiel bis zur Industrialisierung durchgespielt. Ob der Weg dorthin zu lang oder zu kurz ist, ist unbekannt.

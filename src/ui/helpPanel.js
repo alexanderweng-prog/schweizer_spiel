@@ -269,7 +269,7 @@ const SECTIONS = {
         const work = data.buildings.filter((b) => b.workers?.tier === t.id).map((b) => b.name);
         const fixed = data.buildings.filter((b) => b.residents?.tier === t.id).map((b) => `${b.name} (${b.residents.count})`);
         return `<h4><span class="swatch" style="background:${t.color}"></span> ${t.name}</h4>
-          <p>Bewohner je Haus: ${t.baseResidents} bis ${t.maxResidents} · Steuer: ${t.tax} Münzen je Bewohner und Minute<br>
+          <p>Bewohner je Haus: ${t.baseResidents} bis ${t.maxResidents} · Steuer: ${String(t.tax).replace(".", ",")} Münzen je Bewohner und Minute<br>
           Bedürfnisse: ${list(needs)}<br>${upgrade}<br>
           <small>Arbeiten in: ${list(work)}</small>${fixed.length ? `<br><small>Feste Leute (brauchen keine Waren): ${fixed.join(', ')}</small>` : ''}</p>`;
       })

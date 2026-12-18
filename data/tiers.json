@@ -6,7 +6,7 @@
     "baseResidents": 2,
     "maxResidents": 10,
     "growInterval": 5,
-    "tax": 2,
+    "tax": 1.8,
     "needs": [
       {
         "good": "fish",
@@ -14,7 +14,7 @@
       },
       {
         "good": "schnapps",
-        "perResidentPerMinute": 0.033
+        "perResidentPerMinute": 0.03
       }
     ],
     "upgrade": {
@@ -32,7 +32,7 @@
     "baseResidents": 10,
     "maxResidents": 20,
     "growInterval": 5,
-    "tax": 3,
+    "tax": 2.7,
     "needs": [
       {
         "good": "fish",
@@ -40,7 +40,7 @@
       },
       {
         "good": "schnapps",
-        "perResidentPerMinute": 0.033
+        "perResidentPerMinute": 0.03
       },
       {
         "good": "bread",
@@ -65,7 +65,7 @@
     "baseResidents": 20,
     "maxResidents": 30,
     "growInterval": 5,
-    "tax": 4,
+    "tax": 3.6,
     "needs": [
       {
         "good": "fish",
@@ -73,7 +73,7 @@
       },
       {
         "good": "schnapps",
-        "perResidentPerMinute": 0.033
+        "perResidentPerMinute": 0.03
       },
       {
         "good": "bread",
@@ -109,7 +109,7 @@
     "baseResidents": 30,
     "maxResidents": 40,
     "growInterval": 5,
-    "tax": 5,
+    "tax": 4.5,
     "needs": [
       {
         "good": "fish",
@@ -117,7 +117,7 @@
       },
       {
         "good": "schnapps",
-        "perResidentPerMinute": 0.033
+        "perResidentPerMinute": 0.03
       },
       {
         "good": "bread",
@@ -157,7 +157,7 @@
     "baseResidents": 40,
     "maxResidents": 50,
     "growInterval": 5,
-    "tax": 7,
+    "tax": 6.3,
     "needs": [
       {
         "good": "fish",
@@ -165,7 +165,7 @@
       },
       {
         "good": "schnapps",
-        "perResidentPerMinute": 0.033
+        "perResidentPerMinute": 0.03
       },
       {
         "good": "bread",
