@@ -1,0 +1,135 @@
+// Seegefechte: Schiffe mit `weapon` (data/transports.json) schiessen selbst auf Gegner in Reichweite.
+// Rumpf (`hull`) sinkt bei Treffern; bei 0 sinkt das Schiff, seine Ladung treibt als Treibgut im Meer
+// und kann von Schiffen des Spielers aufgenommen werden. Im eigenen Hafen werden Schiffe repariert.
+// Werte in `combat` (data/rules.json). Treibgut: { id, x, y, goods, until }
+import { cargoTotal, dockedAt } from './trade.js';
+import { onSeaMap, sendTransport } from './transport.js';
+import { exposedShips } from './pirates.js';
+
+const typeOf = (game, t) => game.data.transportById[t.type];
+const rules = (game) => game.data.rules.combat;
+
+// Rumpf jetzt und voll. Ohne Eintrag ist der Rumpf unbeschädigt.
+export const hullOf = (game, t) => t.hull ?? typeOf(game, t).hull;
+export const maxHull = (game, t) => typeOf(game, t).hull;
+
+const SHOT_SECONDS = 0.4;
+
+function nearestInRange(shooter, targets, range) {
+  let best = null;
+  let bestDistance = range;
+  for (const t of targets) {
+    const d = Math.hypot(t.x - shooter.x, t.y - shooter.y);
+    if (d <= bestDistance) [best, bestDistance] = [t, d];
+  }
+  return best;
+}
+
+function dropFlotsam(game, ship) {
+  const goods = Object.fromEntries(Object.entries(ship.cargo || {}).filter(([, n]) => n >= 1).map(([id, n]) => [id, Math.floor(n)]));
+  if (!Object.keys(goods).length) return;
+  game.flotsam.push({ id: game.nextId++, x: ship.x, y: ship.y, goods, until: game.time + rules(game).flotsamSeconds });
+}
+
+// Kriegsschiff verfolgt ein Piratenschiff (Befehl per Rechtsklick). Gibt false zurück, wenn das Ziel fehlt.
+export function chasePirate(game, transport, pirate) {
+  if (!typeOf(game, transport).weapon) return { ok: false, reason: `${transport.name} hat keine Kanonen` };
+  transport.chaseId = pirate.id;
+  transport.routeId = null;
+  return sendTransport(game, transport, Math.floor(pirate.x), Math.floor(pirate.y));
+}
+
+function updateChases(game) {
+  for (const t of game.transports) {
+    if (t.chaseId == null) continue;
+    const pirate = game.pirates.find((p) => p.id === t.chaseId);
+    if (!pirate) {
+      t.chaseId = null;
+      continue;
+    }
+    if (game.time >= (t.chaseAt || 0)) {
+      t.chaseAt = game.time + game.data.rules.pirates.retarget;
+      if (Math.hypot(pirate.x - t.x, pirate.y - t.y) > typeOf(game, t).weapon.range * 0.6) {
+        sendTransport(game, t, Math.floor(pirate.x), Math.floor(pirate.y));
+      } else t.path = [];
+    }
+  }
+}
+
+// Ein Schuss pro Nachladezeit auf den nächsten Gegner in Reichweite.
+function fire(game, shooter, targets, dt, reports) {
+  const weapon = typeOf(game, shooter).weapon;
+  if (!weapon) return;
+  shooter.reload = Math.max(0, (shooter.reload || 0) - dt);
+  if (shooter.reload > 0) return;
+  const target = nearestInRange(shooter, targets, weapon.range);
+  if (!target) return;
+  shooter.reload = weapon.reload;
+  target.hull = hullOf(game, target) - weapon.damage;
+  game.shots.push({ from: { x: shooter.x, y: shooter.y }, to: { x: target.x, y: target.y }, until: game.time + SHOT_SECONDS });
+  if (game.pirates.includes(shooter) && game.time >= (target.alertAt || 0)) {
+    target.alertAt = game.time + rules(game).alertInterval;
+    reports.push({ kind: 'attacked', transport: target, pirate: shooter });
+  }
+}
+
+function sinkWrecks(game, reports) {
+  for (const t of [...game.transports]) {
+    if (hullOf(game, t) > 0) continue;
+    dropFlotsam(game, t);
+    game.transports.splice(game.transports.indexOf(t), 1);
+    reports.push({ kind: 'sunk', transport: t });
+  }
+  for (const p of [...game.pirates]) {
+    if (p.hull > 0) continue;
+    dropFlotsam(game, p);
+    game.pirates.splice(game.pirates.indexOf(p), 1);
+    for (const t of game.transports) if (t.chaseId === p.id) t.chaseId = null;
+    reports.push({ kind: 'pirateSunk', pirate: p });
+  }
+}
+
+// Schiffe im eigenen Hafen (oder an einer Anlegestelle) werden repariert.
+function repair(game, dt) {
+  for (const t of onSeaMap(game)) {
+    if (t.hull == null) continue;
+    const dock = dockedAt(game, t);
+    if (!dock?.building) continue;
+    t.hull = Math.min(maxHull(game, t), t.hull + rules(game).repairPerSecond * dt);
+    if (t.hull >= maxHull(game, t)) delete t.hull;
+  }
+}
+
+// Schiffe des Spielers sammeln Treibgut in ihrer Nähe auf, soweit Platz ist. Treibgut vergeht nach einiger Zeit.
+function collectFlotsam(game, reports) {
+  for (const f of [...game.flotsam]) {
+    for (const t of onSeaMap(game)) {
+      if (Math.hypot(t.x - f.x, t.y - f.y) > rules(game).pickupRange) continue;
+      const taken = {};
+      for (const [id, n] of Object.entries(f.goods)) {
+        const move = Math.min(n, typeOf(game, t).capacity - cargoTotal(t));
+        if (move <= 0) continue;
+        t.cargo[id] = (t.cargo[id] || 0) + move;
+        f.goods[id] -= move;
+        taken[id] = move;
+        if (!f.goods[id]) delete f.goods[id];
+      }
+      if (Object.keys(taken).length) reports.push({ kind: 'collected', transport: t, goods: taken });
+    }
+    if (!Object.keys(f.goods).length || game.time >= f.until) game.flotsam.splice(game.flotsam.indexOf(f), 1);
+  }
+}
+
+// Ein Simulationsschritt. Gibt Meldungen zurück: attacked, sunk, pirateSunk, collected.
+export function updateCombat(game, dt) {
+  const reports = [];
+  game.shots = game.shots.filter((s) => s.until > game.time);
+  updateChases(game);
+  const exposed = exposedShips(game);
+  for (const t of onSeaMap(game)) fire(game, t, game.pirates, dt, reports);
+  for (const p of game.pirates) fire(game, p, exposed, dt, reports);
+  sinkWrecks(game, reports);
+  repair(game, dt);
+  collectFlotsam(game, reports);
+  return reports;
+}

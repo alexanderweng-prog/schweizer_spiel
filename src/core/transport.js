@@ -69,7 +69,7 @@ export function shipsNear(game, area) {
   );
 }
 
-function move(transport, distance) {
+export function move(transport, distance) {
   let left = distance;
   while (left > 0 && transport.path.length) {
     const target = { x: transport.path[0].x + 0.5, y: transport.path[0].y + 0.5 };

@@ -6,6 +6,8 @@ import { checkResearch, checkTierUnlocks } from './progress.js';
 import { updateTransports } from './transport.js';
 import { updateRoutes } from './route.js';
 import { updateShipyards } from './shipyard.js';
+import { updatePirates } from './pirates.js';
+import { updateCombat } from './combat.js';
 import { productionFactor, updateEvents } from './events.js';
 import { workforceFactor, workforceOf } from './workforce.js';
 import { logisticsOn, outputCapacity, updateCarts, updateSites } from './logistics.js';
@@ -107,10 +109,11 @@ export function simulate(game, dt) {
     const valley = territory.gate && openGate(game, territory);
     if (valley) discovered.push(valley);
   }
+  const naval = [...updatePirates(game, dt), ...updateCombat(game, dt)];
   const events = updateEvents(game);
   recordTrend(game);
   recordStats(game);
-  return { available: checkResearch(game), unlocked: checkTierUnlocks(game), discovered, built, events, arrived };
+  return { available: checkResearch(game), unlocked: checkTierUnlocks(game), discovered, built, events, arrived, naval };
 }
 
 // Herstellung und Verbrauch je Ware auf einem Gebiet, jetzt, pro Minute:

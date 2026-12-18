@@ -1,0 +1,116 @@
+// Piraten: tauchen ab einem Zeitalter auf der Seekarte auf (Häufigkeit nach Schwierigkeit), jagen Schiffe
+// des Spielers in ihrer Nähe und ziehen nach einiger Zeit wieder ab. Werte in `pirates` (data/rules.json).
+// Piratenschiff: { id, type, name, x, y, path, cargo, hull, reload, spawnedAt, targetId, retargetAt, seen }
+// Gefechte, Versenken und Treibgut stehen in src/core/combat.js.
+import { findPath, nearestPassable } from './pathfinding.js';
+import { randomStep } from './rng.js';
+import { move, onSeaMap, passableFor } from './transport.js';
+import { speedFactor } from './events.js';
+import { dockedAt } from './trade.js';
+
+const rules = (game) => game.data.rules.pirates;
+const eraIndex = (game, id) => game.data.eras.findIndex((e) => e.id === id);
+
+function random(game) {
+  const step = randomStep(game.rngState);
+  game.rngState = step.state;
+  return step.value;
+}
+
+// Schiffe des Spielers, die Piraten angreifen können: auf der Seekarte und nicht an Hafen oder Anlegestelle.
+export const exposedShips = (game) => onSeaMap(game).filter((t) => !dockedAt(game, t));
+
+const nearest = (from, ships, radius) => {
+  let best = null;
+  let bestDistance = radius;
+  for (const s of ships) {
+    const d = Math.hypot(s.x - from.x, s.y - from.y);
+    if (d <= bestDistance) [best, bestDistance] = [s, d];
+  }
+  return best;
+};
+
+// Wasserkachel in zufälliger Richtung und Entfernung [min, max] um (x, y), innerhalb der Seekarte.
+function seaSpotAround(game, x, y, min, max) {
+  const passable = passableFor(game, 'ship');
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const angle = random(game) * Math.PI * 2;
+    const r = min + random(game) * (max - min);
+    const px = Math.floor(x + Math.cos(angle) * r);
+    const py = Math.floor(y + Math.sin(angle) * r);
+    if (px < 0 || py < 0 || px >= game.world.width || py >= game.world.height) continue;
+    const spot = nearestPassable(passable, px, py, 6);
+    if (spot) return spot;
+  }
+  return null;
+}
+
+// Neues Piratenschiff in einiger Entfernung von einem Schiff des Spielers.
+export function spawnPirate(game) {
+  const ships = onSeaMap(game);
+  if (!ships.length) return null;
+  const near = ships[Math.floor(random(game) * ships.length)];
+  const [min, max] = rules(game).spawnDistance;
+  const spot = seaSpotAround(game, near.x, near.y, min, max);
+  if (!spot) return null;
+  const type = game.data.transportById[rules(game).ship];
+  const pirate = {
+    id: game.nextId++, type: type.id, name: type.name, x: spot.x + 0.5, y: spot.y + 0.5, path: [],
+    cargo: { ...rules(game).loot }, hull: type.hull, reload: 0, spawnedAt: game.time, targetId: null, retargetAt: 0, seen: false,
+  };
+  game.pirates.push(pirate);
+  return pirate;
+}
+
+// Plant und erzeugt neue Piraten. Ab dem Zeitalter `fromEra`, erstmals `firstDelay` s danach.
+function schedule(game) {
+  const difficulty = game.data.difficultyById[game.difficulty];
+  if (!difficulty?.pirateInterval || eraIndex(game, game.era) < eraIndex(game, rules(game).fromEra)) return;
+  if (game.nextPirateAt == null) game.nextPirateAt = game.time + rules(game).firstDelay;
+  if (game.time < game.nextPirateAt) return;
+  game.nextPirateAt = game.time + difficulty.pirateInterval * (0.75 + random(game) * 0.5);
+  if (game.pirates.length < difficulty.maxPirates) spawnPirate(game);
+}
+
+function steer(game, pirate) {
+  const passable = passableFor(game, 'ship');
+  const target = nearest(pirate, exposedShips(game), rules(game).hunt);
+  pirate.targetId = target?.id ?? null;
+  const from = { x: Math.floor(pirate.x), y: Math.floor(pirate.y) };
+  let goal = null;
+  if (target) goal = { x: Math.floor(target.x), y: Math.floor(target.y) };
+  else if (game.time - pirate.spawnedAt > rules(game).leaveAfter) return 'leave';
+  else if (!pirate.path.length) goal = seaSpotAround(game, pirate.x, pirate.y, 5, 20);
+  if (!goal) return null;
+  const path = findPath(game.world.width, game.world.height, passable, from, goal);
+  if (path) pirate.path = path;
+  return null;
+}
+
+// Ein Simulationsschritt für alle Piraten. Gibt Meldungen zurück: { kind: 'sighted' | 'left', pirate }.
+export function updatePirates(game, dt) {
+  const reports = [];
+  schedule(game);
+  for (const pirate of [...game.pirates]) {
+    if (game.time >= pirate.retargetAt) {
+      pirate.retargetAt = game.time + rules(game).retarget;
+      if (steer(game, pirate) === 'leave') {
+        game.pirates.splice(game.pirates.indexOf(pirate), 1);
+        if (pirate.seen) reports.push({ kind: 'left', pirate });
+        continue;
+      }
+    }
+    const type = game.data.transportById[pirate.type];
+    move(pirate, type.speed * speedFactor(game, pirate) * dt);
+    if (!pirate.seen) {
+      const spotter = onSeaMap(game).find(
+        (t) => Math.hypot(t.x - pirate.x, t.y - pirate.y) <= game.data.transportById[t.type].sight,
+      );
+      if (spotter) {
+        pirate.seen = true;
+        reports.push({ kind: 'sighted', pirate, transport: spotter });
+      }
+    }
+  }
+  return reports;
+}

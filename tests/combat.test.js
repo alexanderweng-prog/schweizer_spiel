@@ -1,0 +1,151 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { startGame } from '../src/core/game.js';
+import { simulate } from '../src/core/economy.js';
+import { addTransport } from '../src/core/transport.js';
+import { spawnPirate, updatePirates } from '../src/core/pirates.js';
+import { chasePirate, hullOf, updateCombat } from '../src/core/combat.js';
+import { setDifficulty } from '../src/core/events.js';
+import { deserialize, serialize } from '../src/core/save.js';
+import { loadData } from './helpers.js';
+import { makeArchipelago } from './testMap.js';
+
+// Kleine Testwelt: Piraten erscheinen nahe (statt 30–50 Kacheln entfernt).
+const data = loadData();
+data.rules = { ...data.rules, pirates: { ...data.rules.pirates, spawnDistance: [3, 6] } };
+
+// Schiffe weit genug vom Hafen (2,2), damit sie nicht als «im Hafen» gelten.
+function seaGame() {
+  const game = startGame(makeArchipelago(), data);
+  const merchant = addTransport(game, 'merchant_ship', 16, 0);
+  return { game, merchant };
+}
+
+function pirateAt(game, x, y) {
+  const type = data.transportById.pirate_ship;
+  const pirate = { id: game.nextId++, type: type.id, name: type.name, x, y, path: [], cargo: { tools: 5 }, hull: type.hull, reload: 0, spawnedAt: game.time, targetId: null, retargetAt: 1e9, seen: false };
+  game.pirates.push(pirate);
+  return pirate;
+}
+
+const fight = (game, seconds) => {
+  const reports = [];
+  for (let t = 0; t < seconds; t += 0.5) {
+    game.time += 0.5;
+    reports.push(...updateCombat(game, 0.5));
+  }
+  return reports;
+};
+
+test('Piraten erscheinen erst ab dem Zeitalter aus den Regeln und nicht auf «Friedlich»', () => {
+  const { game } = seaGame();
+  setDifficulty(game, 'normal');
+  game.time = 10000;
+  updatePirates(game, 0.5);
+  assert.equal(game.pirates.length, 0, 'Mittelalter: keine Piraten');
+  game.era = data.rules.pirates.fromEra;
+  updatePirates(game, 0.5);
+  assert.equal(game.nextPirateAt, game.time + data.rules.pirates.firstDelay);
+  game.time = game.nextPirateAt;
+  updatePirates(game, 0.5);
+  assert.equal(game.pirates.length, 1);
+  setDifficulty(game, 'peaceful');
+  game.pirates = [];
+  game.time += 100000;
+  updatePirates(game, 0.5);
+  assert.equal(game.pirates.length, 0);
+});
+
+test('Ein Piratenschiff entsteht auf dem Meer und jagt das nächste Schiff', () => {
+  const { game, merchant } = seaGame();
+  const pirate = spawnPirate(game);
+  assert.ok(pirate);
+  assert.equal(game.tileAt(Math.floor(pirate.x), Math.floor(pirate.y)).terrain, 'sea');
+  updatePirates(game, 0.5);
+  assert.equal(pirate.targetId, merchant.id);
+  assert.ok(pirate.path.length > 0 || Math.hypot(pirate.x - merchant.x, pirate.y - merchant.y) < 1.5);
+});
+
+test('Piraten versenken ein Handelsschiff; die Ladung treibt und ein anderes Schiff nimmt sie auf', () => {
+  const { game, merchant } = seaGame();
+  merchant.cargo = { wood: 30 };
+  pirateAt(game, 19.5, 0.5);
+  const reports = fight(game, 120);
+  assert.ok(reports.some((r) => r.kind === 'attacked' && r.transport === merchant));
+  assert.ok(reports.some((r) => r.kind === 'sunk' && r.transport === merchant));
+  assert.ok(!game.transports.includes(merchant));
+  assert.equal(game.flotsam.length, 1);
+  assert.deepEqual(game.flotsam[0].goods, { wood: 30 });
+  game.pirates = [];
+  const rescuer = addTransport(game, 'small_merchant', Math.floor(game.flotsam[0].x), Math.floor(game.flotsam[0].y));
+  const picked = fight(game, 0.5);
+  assert.equal(rescuer.cargo.wood, 30);
+  assert.equal(game.flotsam.length, 0);
+  assert.ok(picked.some((r) => r.kind === 'collected'));
+});
+
+test('Treibgut vergeht nach der Zeit aus den Regeln', () => {
+  const { game } = seaGame();
+  game.flotsam.push({ id: 99, x: 30.5, y: 0.5, goods: { wood: 5 }, until: game.time + 10 });
+  game.transports = game.transports.filter((t) => t.type === 'boat');
+  fight(game, 11);
+  assert.equal(game.flotsam.length, 0);
+});
+
+test('Ein Kriegsschiff versenkt Piraten; deren Beute treibt im Meer', () => {
+  const { game, merchant } = seaGame();
+  game.transports.splice(game.transports.indexOf(merchant), 1);
+  const warship = addTransport(game, 'warship', 16, 0);
+  pirateAt(game, 18.5, 0.5);
+  const reports = fight(game, 120);
+  assert.ok(reports.some((r) => r.kind === 'pirateSunk'));
+  assert.equal(game.pirates.length, 0);
+  assert.ok(game.transports.includes(warship), 'Kriegsschiff überlebt');
+  assert.ok(hullOf(game, warship) < data.transportById.warship.hull);
+  assert.ok(game.flotsam.some((f) => f.goods.tools === 5));
+});
+
+test('Kriegsschiff verfolgt ein Piratenschiff auf Befehl; ein Handelsschiff kann das nicht', () => {
+  const { game, merchant } = seaGame();
+  const warship = addTransport(game, 'warship', 30, 0);
+  const pirate = pirateAt(game, 16.5, 0.5);
+  assert.equal(chasePirate(game, merchant, pirate).ok, false);
+  assert.ok(chasePirate(game, warship, pirate).ok);
+  assert.equal(warship.chaseId, pirate.id);
+  assert.ok(warship.path.length > 0);
+});
+
+test('Im Hafen sind Schiffe geschützt und werden repariert', () => {
+  const game = startGame(makeArchipelago(), data);
+  const boat = game.transports[0]; // liegt am Hafen
+  boat.hull = 10;
+  pirateAt(game, boat.x + 1, boat.y);
+  fight(game, 10);
+  assert.ok(game.transports.includes(boat));
+  assert.ok(hullOf(game, boat) > 10, 'repariert statt beschossen');
+});
+
+test('Piraten, Treibgut und Rumpf werden gespeichert', () => {
+  const { game, merchant } = seaGame();
+  merchant.hull = 33;
+  pirateAt(game, 25.5, 0.5);
+  game.flotsam.push({ id: 98, x: 30.5, y: 0.5, goods: { wood: 5 }, until: 500 });
+  game.nextPirateAt = 1234;
+  const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
+  assert.equal(loaded.pirates.length, 1);
+  assert.deepEqual(loaded.flotsam, game.flotsam);
+  assert.equal(loaded.nextPirateAt, 1234);
+  assert.equal(hullOf(loaded, loaded.transports.find((t) => t.id === merchant.id)), 33);
+});
+
+test('Ein Spielstand der Version 13 wird ohne Piraten übernommen', () => {
+  const { game } = seaGame();
+  const save = JSON.parse(JSON.stringify(serialize(game)));
+  delete save.pirates;
+  delete save.flotsam;
+  delete save.nextPirateAt;
+  save.version = 13;
+  const loaded = deserialize(save, data, game.world);
+  assert.deepEqual(loaded.pirates, []);
+  simulate(loaded, 0.5);
+});

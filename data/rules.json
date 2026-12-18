@@ -6,7 +6,10 @@
   "mapEdge": 2,
   "fogCell": 8,
   "trendWindow": 60,
-  "stats": { "interval": 10, "samples": 360 },
+  "stats": {
+    "interval": 10,
+    "samples": 360
+  },
   "logistics": {
     "enabled": true,
     "cartSpeed": 2.5,
@@ -16,5 +19,27 @@
     "buildSecondsPerTile": 3,
     "minBuildSeconds": 5,
     "idleRetry": 1
+  },
+  "pirates": {
+    "fromEra": "early_modern",
+    "firstDelay": 300,
+    "ship": "pirate_ship",
+    "spawnDistance": [
+      30,
+      50
+    ],
+    "hunt": 20,
+    "retarget": 3,
+    "leaveAfter": 900,
+    "loot": {
+      "wood": 10,
+      "tools": 5
+    }
+  },
+  "combat": {
+    "repairPerSecond": 2,
+    "flotsamSeconds": 300,
+    "pickupRange": 1.5,
+    "alertInterval": 20
   }
 }
