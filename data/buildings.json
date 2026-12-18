@@ -1,5 +1,5 @@
 [
-  {"id": "road", "maps": ["home", "swiss"], "name": "Weg", "category": "base", "size": [1, 1], "road": true, "cost": {}, "terrain": ["coast", "plains", "hill"], "color": "#a68a64"},
+  {"id": "road", "maps": ["home", "swiss"], "name": "Weg", "category": "base", "size": [1, 1], "road": true, "cost": {}, "terrain": ["coast", "plains", "hill", "mountain"], "terrainCost": {"mountain": {"coins": 5, "wood": 1}}, "color": "#a68a64"},
   {"id": "house", "name": "Wohnhaus", "category": "base", "size": [2, 2], "tier": "tier1", "cost": {"wood": 2}, "terrain": ["coast", "plains", "hill"], "symbol": "W"},
   {"id": "warehouse", "maps": ["home", "swiss"], "look": "warehouse", "name": "Lager", "category": "base", "size": [2, 2], "warehouse": true, "carts": 2, "storage": 50, "levels": [{"name": "Grosses Lager", "cost": {"coins": 300, "boards": 6, "bricks": 6}, "carts": 3, "storage": 75}, {"name": "Handelslager", "cost": {"coins": 500, "bricks": 10, "tools": 4}, "carts": 4, "storage": 100}], "cost": {"coins": 200, "wood": 10}, "terrain": ["coast", "plains", "hill"], "color": "#6b4226", "symbol": "L"},
   {"id": "dock", "name": "Anlegestelle", "category": "base", "size": [1, 1], "dock": true, "cost": {"coins": 100, "wood": 4}, "terrain": ["coast"], "color": "#8d6e63", "symbol": "A"},

@@ -192,7 +192,7 @@ export function canPlace(game, typeId, x, y, rotated = false, { free = false } =
   const source = free ? { goods: {} } : materialSource(game, type, territory, { x, y, w, h });
   if (source.reason) return { ok: false, reason: source.reason };
   // Mit Logistik bringen Karren das Material zur Baustelle; sofort bezahlt werden nur die Münzen.
-  const cost = immediateCost(game, type, territory.id);
+  const cost = immediateCost(game, type, territory.id, costAt(game, type, x, y, rotated));
   const missing = free ? {} : missingFor(game, source.goods, cost);
   if (Object.keys(missing).length) return { ok: false, reason: `Es fehlen ${describeMissing(game, missing)}` };
   const efficiency = efficiencyAt(game, type, { x, y, w, h });
@@ -200,12 +200,24 @@ export function canPlace(game, typeId, x, y, rotated = false, { free = false } =
   return { ok: true, efficiency, goods: source.goods };
 }
 
+// Baukosten an einer Stelle: Grundkosten plus Aufschlag je Kachel auf teurem Gelände (`terrainCost`, z. B. Wege im Gebirge).
+export function costAt(game, type, x, y, rotated = false) {
+  if (!type.terrainCost) return type.cost;
+  const cost = { ...type.cost };
+  const { w, h } = sizeOf(type, rotated);
+  for (const t of tilesOf(x, y, w, h)) {
+    const extra = type.terrainCost[game.tileAt(t.x, t.y)?.terrain];
+    for (const [id, n] of Object.entries(extra || {})) cost[id] = (cost[id] || 0) + n;
+  }
+  return cost;
+}
+
 // Baustelle statt sofortigem Bau: mit Logistik, auf besiedelten Gebieten, nicht für Wege.
 const deliveredLater = (game, type, territoryId) => logisticsOn(game) && !type.road && hasHarbor(game, territoryId);
 
 // Was beim Setzen sofort bezahlt wird (bei Baustellen nur die Münzen).
-export const immediateCost = (game, type, territoryId) =>
-  deliveredLater(game, type, territoryId) ? { coins: type.cost.coins || 0 } : type.cost;
+export const immediateCost = (game, type, territoryId, cost = type.cost) =>
+  deliveredLater(game, type, territoryId) ? { coins: cost.coins || 0 } : cost;
 
 // Unbesiedelte, entdeckte eigene Gebiete in Anlegeweite eines Transportmittels.
 export function settleTargets(game, transport) {
@@ -302,11 +314,12 @@ export function placeBuilding(game, typeId, x, y, rotated = false) {
   if (!check.ok) return check;
   const type = game.data.buildingById[typeId];
   const later = deliveredLater(game, type, game.tileAt(x, y).territory.id);
+  const cost = costAt(game, type, x, y, rotated);
   const building = addBuilding(game, typeId, x, y, rotated);
   if (later) {
     startSite(game, building);
-    pay(game, check.goods, { coins: type.cost.coins || 0 });
-  } else pay(game, check.goods, type.cost);
+    pay(game, check.goods, { coins: cost.coins || 0 });
+  } else pay(game, check.goods, cost);
   refresh(game);
   return { ok: true, building };
 }
@@ -317,15 +330,16 @@ export function demolish(game, x, y) {
   const type = game.data.buildingById[building.type];
   if (type.harbor) return { ok: false, reason: 'Der Hafen kann nicht abgerissen werden' };
   removeBuilding(game, building);
+  const cost = costAt(game, type, building.x, building.y, building.rotated);
   if (building.site) {
     // Baustelle abbrechen: Münzen und geliefertes Material zurück
     refundSite(game, building);
-    game.coins += type.cost.coins || 0;
+    game.coins += cost.coins || 0;
   } else {
     // Anteil der Bau- und Ausbaukosten zurück; Waren im Ein- und Ausgangslager gehen in den Vorrat.
     const stock = game.stock[building.territoryId];
     const share = -game.data.rules.refundShare;
-    pay(game, stock, type.cost, share);
+    pay(game, stock, cost, share);
     for (const level of (type.levels || []).slice(0, building.level || 0)) pay(game, stock, level.cost, share);
     for (const buffer of [building.input, building.output]) {
       for (const [good, n] of Object.entries(buffer || {})) stock[good] = (stock[good] || 0) + Math.floor(n);

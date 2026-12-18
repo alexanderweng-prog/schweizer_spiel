@@ -166,7 +166,7 @@ const SECTIONS = {
       <p>Du startest mit einem <b>${harbor.name}</b> an der Küste und einem Boot. Der ${harbor.name} ist Lager und bringt
       ${fixed} als feste Arbeitskräfte; sie zahlen Steuern, brauchen aber keine Waren. Pro Insel gibt es genau einen ${harbor.name}.</p>
       <h4>2. Wege, Lager, Anlegestellen</h4>
-      <p>Jedes Gebäude braucht eine Wegverbindung zum ${harbor.name} oder zu einem Lager. Wege baust du durch Ziehen.
+      <p>Jedes Gebäude braucht eine Wegverbindung zum ${harbor.name} oder zu einem Lager. Wege baust du durch Ziehen${roadExtra(data)}.
       Ein rotes Viereck auf einem Gebäude heisst: keine Verbindung. Lager erhöhen die Lagerkapazität der Insel und verbinden Wege;
       alle Lager einer Insel teilen sich einen Vorrat. Ein Lager lässt sich im Gebäudefenster zweimal ausbauen und bekommt dann mehr Karren und mehr Lagerplatz. Anlegestellen an der Küste sind zusätzliche Anlegeplätze für Schiffe.</p>
       ${logisticsText(data)}
@@ -342,7 +342,7 @@ const SECTIONS = {
     data.transports
       .map(
         (t) =>
-          `<tr><td><b>${t.name}</b></td><td>Ladung ${t.capacity} · ${t.speed} Kacheln/s · Sicht ${t.sight}` +
+          `<tr><td><b>${t.name}</b></td><td>Ladung ${t.capacity} · ${String(t.speed).replace('.', ',')} Kacheln/s · Sicht ${t.sight}` +
           `${t.cost ? ` · in der Werft: ${formatCost(data, t.cost)}, ${t.buildTime} s` : ' · Startschiff'}</td></tr>`,
       )
       .join('') +
@@ -436,6 +436,13 @@ const SECTIONS = {
       <tr><td>Enter im Feld «Seed»</td><td>Karte zu diesem Seed starten</td></tr>
     </table>`,
 };
+
+// Aufschlag für Wege auf teurem Gelände (z. B. Gebirge), aus den Daten.
+function roadExtra(data) {
+  const road = data.buildings.find((b) => b.road);
+  const extra = Object.entries(road?.terrainCost || {}).map(([t, cost]) => `im ${data.terrainById[t].name} ${formatCost(data, cost)} je Kachel`);
+  return extra.length ? `; ${extra.join(', ')}` : '';
+}
 
 export function createHelpPanel(data, panel) {
   const body = panel.querySelector('.help-body');

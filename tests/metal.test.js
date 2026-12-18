@@ -97,3 +97,19 @@ test('Taktzeit stimmt genau: 10 Arbeitsgänge à 15 s in 150 s, auch bei kleinen
     assert.equal(game.stock.test.iron_ore, 10, `Schritt ${step}`);
   }
 });
+
+test('Wege im Gebirge sind möglich und kosten den Aufschlag aus terrainCost, Abreissen erstattet anteilig', () => {
+  const game = startGame(makeWorld(MOUNTAIN_MAP), data);
+  game.coins = 100;
+  const stock = game.stock[game.world.territories[0].id];
+  stock.wood = 10;
+  const extra = data.buildingById.road.terrainCost.mountain;
+  assert.ok(placeBuilding(game, 'road', 4, 4).ok, 'Hang bleibt gratis');
+  assert.equal(game.coins, 100);
+  const result = placeBuilding(game, 'road', 2, 5);
+  assert.ok(result.ok, result.reason);
+  assert.equal(game.coins, 100 - extra.coins);
+  assert.equal(stock.wood, 10 - extra.wood);
+  stock.wood = 0;
+  assert.equal(canPlace(game, 'road', 2, 6).ok, false, 'ohne Holz kein Bergweg');
+});

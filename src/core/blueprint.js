@@ -1,6 +1,6 @@
 // Kopieren mehrerer Gebäude: Ein Bauplan hält Gebäudetypen mit ihrer Lage relativ zur linken
 // oberen Ecke. Er lässt sich drehen und an anderer Stelle wieder bauen (jedes Gebäude kostet normal).
-import { buildingAt, canPlace, immediateCost, placeBuilding } from './game.js';
+import { buildingAt, canPlace, costAt, immediateCost, placeBuilding } from './game.js';
 import { sizeOf } from './footprint.js';
 
 // Alle Gebäude, die das Rechteck zwischen a und b berühren, werden ganz übernommen (ausser dem Hafen,
@@ -62,7 +62,7 @@ export function checkBlueprint(game, plan, x, y) {
     if (!left.has(check.goods)) left.set(check.goods, { ...check.goods });
     const goods = left.get(check.goods);
     const have = (id) => (id === 'coins' ? coins : goods[id] || 0);
-    const cost = immediateCost(game, type, game.tileAt(part.x, part.y).territory.id);
+    const cost = immediateCost(game, type, game.tileAt(part.x, part.y).territory.id, costAt(game, type, part.x, part.y, item.rotated));
     if (Object.entries(cost).some(([id, n]) => have(id) < n)) {
       return { ...part, ok: false, reason: 'Material reicht nicht für alle Gebäude' };
     }
