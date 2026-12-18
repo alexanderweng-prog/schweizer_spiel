@@ -111,6 +111,7 @@ function ordersSection(game, transport, type, ui) {
   const lines = [
     `<button data-action="autoSupply" class="${transport.autoSupply ? 'active' : ''}">Selbstversorgung: ${transport.autoSupply ? 'an' : 'aus'}</button>` +
       ' <small>bei Schaden selbst zur Werft, bei Kohlemangel zu Hafen oder Anlegestelle, danach weiter</small>',
+    '<button class="small" data-action="to-shipyard">Zur Werft fahren</button> <small>dort wird repariert; hebt Route und Befehle auf</small>',
   ];
   if (type.weapon) {
     const escorted = transport.escortId != null && game.transports.find((t) => t.id === transport.escortId);

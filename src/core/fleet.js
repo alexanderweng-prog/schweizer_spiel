@@ -98,6 +98,19 @@ function nearestShipyard(game, t) {
   );
 }
 
+// Fahrbefehl von Hand: zur nächsten Werft (dort wird repariert). Hebt Route und andere Befehle auf.
+export function sendToShipyard(game, t) {
+  if (isAway(t)) return { ok: false, reason: `${t.name} ist nicht auf der Seekarte` };
+  if (shipyardNear(game, t)) return { ok: false, reason: `${t.name} liegt schon an einer Werft` };
+  const spot = nearestShipyard(game, t);
+  if (!spot) return { ok: false, reason: 'Keine fertige, betriebene eigene Werft erreichbar' };
+  const result = sendTransport(game, t, spot.x, spot.y);
+  if (!result.ok) return result;
+  clearOrders(t);
+  t.routeId = null;
+  return { ok: true };
+}
+
 // Nächster eigener Hafen bzw. nächste Anlegestelle auf der Seekarte.
 function nearestHome(game, t) {
   const territories = new Set(dockPoints(game).map((b) => b.territoryId));

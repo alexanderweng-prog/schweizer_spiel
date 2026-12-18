@@ -22,7 +22,7 @@ import { lockedText, startResearch } from './core/progress.js';
 import { defenseRadius, setDifficulty } from './core/events.js';
 import { isExplored, isVisible } from './core/fog.js';
 import { chasePirate } from './core/combat.js';
-import { addPatrolPoint, clearOrders, setAutoSupply, setEscort, stopPatrol } from './core/fleet.js';
+import { addPatrolPoint, clearOrders, sendToShipyard, setAutoSupply, setEscort, stopPatrol } from './core/fleet.js';
 import { createHelpPanel, difficultyText } from './ui/helpPanel.js';
 import { atMapEdge, isAway, startVoyage } from './core/voyage.js';
 import { chosenGoods } from './ui/statsPanel.js';
@@ -446,6 +446,12 @@ function shipAction(t, action, button) {
   } else if (action === 'autoSupply') {
     setAutoSupply(t, !t.autoSupply);
     showMessage(`${t.name}: Selbstversorgung ${t.autoSupply ? 'an' : 'aus'}`);
+  } else if (action === 'to-shipyard') {
+    result = sendToShipyard(game, t);
+    if (result.ok) {
+      ui.patrolShipId = null;
+      showMessage(`${t.name} fährt zur Werft`);
+    }
   } else if (action === 'escort-stop') {
     t.escortId = null;
   } else if (action === 'patrol-pick') {

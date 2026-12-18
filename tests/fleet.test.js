@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { addTransport, isMoving } from '../src/core/transport.js';
-import { addPatrolPoint, fuelSeconds, needsSupply, setAutoSupply, setEscort } from '../src/core/fleet.js';
+import { addPatrolPoint, fuelSeconds, needsSupply, sendToShipyard, setAutoSupply, setEscort } from '../src/core/fleet.js';
 import { dockedAt } from '../src/core/trade.js';
 import { loadData } from './helpers.js';
 import { makeArchipelago } from './testMap.js';
@@ -113,4 +113,21 @@ test('Ohne Werft keine Reparatur: Selbstversorgung fährt dann nur zum Tanken', 
   assert.equal(warship.cargo.coal, data.transportById.warship.fuel.tank);
   assert.equal(warship.hull, 30, 'nicht repariert');
   assert.equal(warship.supplying, false);
+});
+
+test('Von Hand zur Werft: Schiff fährt hin, wird repariert und bleibt dort', () => {
+  const game = startGame(makeArchipelago(), data);
+  const ship = addTransport(game, 'merchant_ship', 20, 0);
+  ship.hull = 20;
+  assert.match(sendToShipyard(game, ship).reason, /Keine fertige/);
+  game.unlocked.push('shipyard');
+  Object.assign(game.stock.test, { wood: 50, boards: 40 });
+  assert.ok(placeBuilding(game, 'shipyard', 4, 2).ok);
+  ship.routeId = 7;
+  assert.ok(sendToShipyard(game, ship).ok);
+  assert.equal(ship.routeId, null, 'Route aufgehoben');
+  run(game, 120);
+  assert.equal(ship.hull, undefined, 'ganz repariert');
+  assert.ok(!isMoving(ship), 'bleibt an der Werft');
+  assert.match(sendToShipyard(game, ship).reason, /schon an einer Werft/);
 });
