@@ -88,3 +88,14 @@ test('Kartoffeln wachsen auf Flachland ohne Acker und auf Weide am Hang', () => 
   assert.match(canPlace(game, 'potato_farm', 5, 2).reason, /nicht auf Hang/);
   assert.ok(canPlace(game, 'potato_farm', 8, 2).ok, 'Weide am Hang');
 });
+
+test('Handwerker brauchen Arztpraxis und Schule, bis Krankenhaus und Universität erforscht sind', () => {
+  const { game } = town();
+  const tier4 = data.tierById.tier4;
+  game.unlocked.push('doctor', 'school');
+  assert.deepEqual(activeServices(game, tier4).map((s) => s.name), ['Arztpraxis', 'Schule']);
+  game.unlocked.push('hospital');
+  assert.deepEqual(activeServices(game, tier4).map((s) => s.name), ['Krankenhaus', 'Schule']);
+  game.unlocked.push('university');
+  assert.deepEqual(activeServices(game, tier4).map((s) => s.name), ['Krankenhaus', 'Universität']);
+});

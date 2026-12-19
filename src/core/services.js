@@ -5,9 +5,13 @@
 import { distanceToRect } from './footprint.js';
 import { isIdle } from './money.js';
 
-// Einrichtungs-Bedürfnisse einer Stufe, die im Spiel schon gelten.
+// Einrichtungs-Bedürfnisse einer Stufe, die im Spiel schon gelten. Mit `before` gilt eine Vorstufe, solange die
+// eigentliche Einrichtung noch nicht freigeschaltet ist (Handwerker: Arztpraxis bis zum Krankenhaus).
 export function activeServices(game, tier) {
-  return (tier.services || []).filter((s) => s.buildings.some((id) => game.unlocked.includes(id)));
+  const unlocked = (ids) => ids.some((id) => game.unlocked.includes(id));
+  return (tier.services || [])
+    .map((s) => (unlocked(s.buildings) ? s : s.before && unlocked(s.before.buildings) ? { ...s, ...s.before } : null))
+    .filter(Boolean);
 }
 
 // Arbeitet die Einrichtung? Fertig, verbunden, nicht stillgelegt; mit Verbrauch nur, solange Waren da sind.

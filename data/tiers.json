@@ -202,14 +202,26 @@
         "name": "Krankenhaus",
         "buildings": [
           "hospital"
-        ]
+        ],
+        "before": {
+          "name": "Arztpraxis",
+          "buildings": [
+            "doctor"
+          ]
+        }
       },
       {
         "id": "education",
         "name": "Universität",
         "buildings": [
           "university"
-        ]
+        ],
+        "before": {
+          "name": "Schule",
+          "buildings": [
+            "school"
+          ]
+        }
       }
     ]
   },
@@ -290,14 +302,26 @@
         "name": "Krankenhaus",
         "buildings": [
           "hospital"
-        ]
+        ],
+        "before": {
+          "name": "Arztpraxis",
+          "buildings": [
+            "doctor"
+          ]
+        }
       },
       {
         "id": "education",
         "name": "Universität",
         "buildings": [
           "university"
-        ]
+        ],
+        "before": {
+          "name": "Schule",
+          "buildings": [
+            "school"
+          ]
+        }
       }
     ]
   },
