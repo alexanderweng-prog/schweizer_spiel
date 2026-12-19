@@ -445,3 +445,5 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
   - Anlegestellen und Besiedeln mit dem Hafen.
   - Aufdecken des Nebels während der Fahrt.
   - Gesamtkosten in der Kopiervorschau.
+- Produktionsketten (Prüfung 19.12.2026), unlogisch: Kanonengiesserei braucht Schwarzpulver (Pulver ist Munition, nicht Gussmaterial); Schwarzpulver ohne Salpeter (Hauptbestandteil); Universität verbraucht Brillen; Münzprägerei nimmt Golderz statt Goldbarren, obwohl es die Goldschmelze gibt; Schreibstube verbraucht Holz statt Papier.
+- Produktionsketten, vereinfacht (bewusst hinnehmbar): Bier aus Weizen statt Gerste; Giesserei macht direkt Stahl; Ziegelei, Glashütte und Seifensiederei ohne Brennstoff bzw. Zusatzstoffe; Papier aus Holz; Arztpraxis verbraucht Schnaps.
