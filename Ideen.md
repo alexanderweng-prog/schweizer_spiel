@@ -347,7 +347,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - ~~Im Routenfenster sprang die Warenauswahl zurück oder verschob sich beim Anklicken (Neuzeichnen, Liste hing vom Bestand ab); man traf die falsche Ware.~~ (behoben: Liste wächst nur noch, Eingaben bleiben beim Neuzeichnen, kein Neuzeichnen unter der Maus)
 - ~~Mindestbestand im Hafen: Nach zwei Waren liess sich keine weitere festlegen; die Auswahl sprang auf die erste Ware zurück und überschrieb sie.~~ (behoben: Pfeil- und Buchstabentasten in Auswahllisten lösten Spieltasten aus und wählten nichts; zudem bleiben Eingaben im Gebäudefenster beim Neuzeichnen erhalten)
 - ~~Einrichtungen: Handwerker haben vor Krankenhaus und Universität kein Einrichtungs-Bedürfnis.~~ (behoben: bis dahin Arztpraxis und Schule)
-- Die Universität verbraucht Brillen, die es erst spät gibt.
+- ~~Die Universität verbraucht Brillen, die es erst spät gibt.~~ (behoben: 2 Papier)
 - Sobald «Heilkunde» oder «Schulwesen» erforscht ist, sinkt die Höchstzahl der Bewohner bestehender Bürger- und Arbeiterhäuser ohne Einrichtung in Reichweite (gewollt wie bei Anno, aber spürbar in alten Spielständen).
 - ~~Arztpraxis, Schule, Krankenhaus, Universität und Papiermühle haben noch keine eigene Form.~~ (behoben)
 - Kartoffelfelder auf Weide nehmen Schaffarm und Alp den Platz weg.
@@ -429,7 +429,9 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Wege sind schmale Bänder; Kreuzungen und Anschlüsse an Gebäude sind einfache Rechtecke.
 
 ### Produktionsketten
-- Produktionsketten (Prüfung 19.12.2026), unlogisch: Kanonengiesserei braucht Schwarzpulver (Pulver ist Munition, nicht Gussmaterial); Schwarzpulver ohne Salpeter (Hauptbestandteil); Universität verbraucht Brillen; Münzprägerei nimmt Golderz statt Goldbarren, obwohl es die Goldschmelze gibt; Schreibstube verbraucht Holz statt Papier.
+- ~~Produktionsketten (Prüfung 19.12.2026), unlogisch: Kanonengiesserei braucht Schwarzpulver (Pulver ist Munition, nicht Gussmaterial); Schwarzpulver ohne Salpeter (Hauptbestandteil); Universität verbraucht Brillen; Münzprägerei nimmt Golderz statt Goldbarren, obwohl es die Goldschmelze gibt; Schreibstube verbraucht Holz statt Papier.~~ (behoben: Kanonen nur aus Stahl und Kohle, Pulver ist Munition des Kriegsschiffs; Salpetersiederei; Universität braucht 2 Papier; Münzprägerei nimmt Goldbarren, Goldschmelze mit «Münzwesen»; Schreibstube braucht Papier, Papiermühle von Anfang an)
+- Nach der Kettenänderung: In bestehenden Spielständen steht die Schreibstube, bis eine Papiermühle läuft; Kriegsschiffe schiessen erst, wenn sie Schwarzpulver geladen haben. Der Spielbeginn braucht ein Gebäude mehr (Papiermühle) für die Forschung.
+- Salpetersiederei hat keine eigene Form (Grube); kein Händler kauft oder verkauft Salpeter.
 - Produktionsketten, vereinfacht (bewusst hinnehmbar): Bier aus Weizen statt Gerste; Giesserei macht direkt Stahl; Ziegelei, Glashütte und Seifensiederei ohne Brennstoff bzw. Zusatzstoffe; Papier aus Holz; Arztpraxis verbraucht Schnaps.
 
 ### Spielbalance

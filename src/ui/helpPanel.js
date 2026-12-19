@@ -218,9 +218,10 @@ function pirateText(data) {
       Kriegsschiffe schiessen von selbst auf Piraten in Reichweite. Kriegsschiff wählen und Rechtsklick auf ein Piratenschiff: Es verfolgt und greift an.
       Versenkte Piraten lassen ihre Beute als Treibgut zurück. Inseln greifen Piraten (noch) nicht an.</p>
       <p><b>Kohle:</b> Kriegsschiff und Dampfschiff verbrennen während der Fahrt Kohle aus der eigenen Ladung; ohne Kohle fahren sie langsamer.
-      Im eigenen Hafen oder an einer Anlegestelle tanken sie selbst aus dem Inselvorrat nach (bis zum Tank, der Mindestbestand bleibt).<br>
+      <b>Munition:</b> Kriegsschiffe verschiessen Schwarzpulver aus der eigenen Ladung; ohne Schwarzpulver schiessen sie nicht.
+      Im eigenen Hafen oder an einer Anlegestelle laden sie Kohle und Schwarzpulver selbst aus dem Inselvorrat nach (bis zum Tank, der Mindestbestand bleibt).<br>
       <b>Befehle im Schiffsfenster:</b> «Selbstversorgung» an: Bei Schaden unter ${Math.round(data.rules.supply.lowHullShare * 100)} % oder wenn die Kohle
-      für weniger als ${data.rules.supply.lowFuelSeconds} s reicht, fährt das Schiff selbst los: zur Reparatur an die nächste Werft, zum Tanken an den nächsten
+      für weniger als ${data.rules.supply.lowFuelSeconds} s reicht oder kein Schwarzpulver mehr an Bord ist, fährt das Schiff selbst los: zur Reparatur an die nächste Werft, zum Tanken an den nächsten
       Hafen oder die nächste Anlegestelle (beides nötig: zuerst Werft, dann Tanken). Danach nimmt es seine Aufgabe wieder auf (Route, Begleitschutz, Patrouille).
       Ohne Werft gibt es keine Reparatur. «Zur Werft fahren» schickt jedes Schiff von Hand zur nächsten Werft; dort wird es repariert und bleibt liegen (Route und Befehle sind dann aufgehoben).<br>
       <b>Begleitschutz:</b> Kriegsschiff wählen, Rechtsklick auf ein eigenes Schiff: Es fährt mit ihm (blaue Linie).
@@ -286,6 +287,7 @@ const SECTIONS = {
       <h4>7. Forschung und Zeitalter</h4>
       <p>Die ${study.name} macht aus ${goodName(data, Object.keys(study.production.inputs)[0])} Forschungspunkte
       (${study.production.research} Punkt alle ${study.production.time} s; mehrere ${study.name}n forschen schneller).
+      Papier liefert die Papiermühle (aus Holz); sie ist von Anfang an baubar.
       Mit den Punkten schaltest du im Fenster «Forschung» (T) neue Gebäude frei. Eine Forschung wird erst ab einer Einwohnerzahl
       verfügbar. Teure Forschungen führen ins nächste Zeitalter. Übersicht im Reiter «Forschung».</p>
       <h4>8. Schiffe und neue Inseln</h4>
@@ -441,6 +443,7 @@ const SECTIONS = {
         (t) =>
           `<tr><td><b>${t.name}</b></td><td>Ladung ${t.capacity} · ${String(t.speed).replace('.', ',')} Kacheln/s · Sicht ${t.sight} · Rumpf ${t.hull}` +
           `${t.weapon ? ` · Kanonen ${t.weapon.damage} Schaden / ${t.weapon.reload} s, Reichweite ${t.weapon.range}` : ''}` +
+          `${t.weapon?.ammo ? `, Munition: 1 ${data.goodById[t.weapon.ammo.good].name} je ${t.weapon.ammo.shotsPerUnit} Schuss` : ''}` +
           `${t.enemy ? ' · <b>Gegner</b>' : t.cost ? ` · in der Werft: ${formatCost(data, t.cost)}, ${t.buildTime} s` : ' · Startschiff'}` +
           `${t.unlock ? ` · Forschung «${data.researchById[t.unlock.research].name}»` : ''}` +
           `${t.fuel ? `<br><small>Verbraucht während der Fahrt 1 ${data.goodById[t.fuel.good].name} je ${t.fuel.secondsPerUnit} s aus der eigenen Ladung; ohne ${data.goodById[t.fuel.good].name} nur ${String(t.fuel.withoutSpeed).replace('.', ',')} Kacheln/s.</small>` : ''}</td></tr>`,

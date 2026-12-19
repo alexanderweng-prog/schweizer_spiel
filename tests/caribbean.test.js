@@ -296,7 +296,9 @@ test('Weiterverarbeitung in der Heimat: Kaffee, Möbel, Schmuck, Schwarzpulver',
   }
   assert.equal(data.goodById.coffee.name, 'Kaffeebohnen');
   assert.equal(data.goodById.roasted_coffee.name, 'Kaffee');
-  assert.ok('gunpowder' in data.buildingById.cannon_foundry.production.inputs, 'Kanonen brauchen Schwarzpulver');
+  assert.ok(!('gunpowder' in data.buildingById.cannon_foundry.production.inputs), 'Pulver ist Munition, kein Gussmaterial');
+  assert.equal(data.transportById.warship.weapon.ammo.good, 'gunpowder', 'Kriegsschiff verschiesst Schwarzpulver');
+  assert.ok('saltpeter' in data.buildingById.powder_mill.production.inputs, 'Schwarzpulver braucht Salpeter');
   const needs = (tier) => data.tierById[tier].needs.map((n) => n.good);
   for (const good of ['roasted_coffee', 'furniture']) assert.ok(needs('tier4').includes(good) && needs('tier5').includes(good), good);
   assert.ok(needs('tier5').includes('jewelry') && !needs('tier4').includes('jewelry'), 'Schmuck nur für Ingenieure');

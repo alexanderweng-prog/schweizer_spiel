@@ -24,16 +24,16 @@ test('Forschungsdaten: Voraussetzungen, Zeitalter und Freischaltungen verweisen 
   for (const b of data.buildings) if (b.unlock) assert.ok(data.researchById[b.unlock.research] || data.tierById[b.unlock.tier], b.id);
 });
 
-test('Schreibstube macht aus Holz Forschungspunkte', () => {
+test('Schreibstube macht aus Papier Forschungspunkte', () => {
   const game = startGame(makeWorld(), data);
   const study = placeBuilding(game, 'study', 4, 2);
   assert.ok(study.ok, study.reason);
-  const wood = game.stock.test.wood;
+  game.stock.test.paper = 3;
   run(game, data.buildingById.study.production.time - 1);
   assert.equal(game.researchPoints, 0);
   run(game, 1);
   assert.equal(game.researchPoints, 1);
-  assert.equal(game.stock.test.wood, wood - 2);
+  assert.equal(game.stock.test.paper, 2);
 });
 
 test('Forschung wird ab einer Einwohnerzahl verfügbar und bleibt es', () => {

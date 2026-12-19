@@ -4,7 +4,7 @@ import { placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { addTransport } from '../src/core/transport.js';
 import { spawnPirate, updatePirates } from '../src/core/pirates.js';
-import { chasePirate, hullOf, updateCombat } from '../src/core/combat.js';
+import { chasePirate, hullOf, shotsLeft, updateCombat } from '../src/core/combat.js';
 import { setDifficulty } from '../src/core/events.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { loadData } from './helpers.js';
@@ -133,6 +133,7 @@ test('Ein Kriegsschiff versenkt Piraten; deren Beute treibt im Meer', () => {
   const { game, merchant } = seaGame();
   game.transports.splice(game.transports.indexOf(merchant), 1);
   const warship = addTransport(game, 'warship', 16, 0);
+  warship.cargo.gunpowder = 6;
   pirateAt(game, 18.5, 0.5);
   const reports = fight(game, 120);
   assert.ok(reports.some((r) => r.kind === 'pirateSunk'));
@@ -191,4 +192,21 @@ test('Ein Spielstand der Version 13 wird ohne Piraten übernommen', () => {
   const loaded = deserialize(save, data, game.world);
   assert.deepEqual(loaded.pirates, []);
   simulate(loaded, 0.5);
+});
+
+test('Kriegsschiff verschiesst Schwarzpulver; ohne Munition schweigen die Kanonen', () => {
+  const { game, merchant } = seaGame();
+  game.transports.splice(game.transports.indexOf(merchant), 1);
+  const warship = addTransport(game, 'warship', 16, 0);
+  const pirate = pirateAt(game, 18.5, 0.5);
+  const full = pirate.hull;
+  fight(game, 30);
+  assert.equal(pirate.hull, full, 'ohne Schwarzpulver kein Schuss');
+  warship.cargo.gunpowder = 1;
+  const ammo = data.transportById.warship.weapon.ammo;
+  assert.equal(shotsLeft(game, warship), ammo.shotsPerUnit);
+  fight(game, 60);
+  assert.ok(pirate.hull < full, 'mit Schwarzpulver wird geschossen');
+  assert.equal(warship.cargo.gunpowder || 0, 0, 'Pulver verbraucht');
+  assert.ok(shotsLeft(game, warship) < ammo.shotsPerUnit);
 });

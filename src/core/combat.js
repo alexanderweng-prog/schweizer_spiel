@@ -58,6 +58,27 @@ function updateChases(game) {
   }
 }
 
+// Munition (`weapon.ammo`): Jede Einheit der Ware an Bord reicht für `shotsPerUnit` Schüsse; `shots` = Rest der
+// zuletzt angebrochenen Einheit. Ohne Munition schiesst das Schiff nicht. Piratenschiffe haben keine `ammo`-Angabe.
+export const shotsLeft = (game, t) => {
+  const ammo = typeOf(game, t).weapon?.ammo;
+  if (!ammo) return Infinity;
+  return Math.floor(t.cargo?.[ammo.good] || 0) * ammo.shotsPerUnit + (t.shots || 0);
+};
+
+function takeShot(shooter, weapon) {
+  const ammo = weapon.ammo;
+  if (!ammo) return true;
+  if (!(shooter.shots > 0)) {
+    if ((shooter.cargo[ammo.good] || 0) < 1) return false;
+    shooter.cargo[ammo.good] -= 1;
+    if (!shooter.cargo[ammo.good]) delete shooter.cargo[ammo.good];
+    shooter.shots = ammo.shotsPerUnit;
+  }
+  shooter.shots -= 1;
+  return true;
+}
+
 // Ein Schuss pro Nachladezeit auf den nächsten Gegner in Reichweite.
 function fire(game, shooter, targets, dt, reports) {
   const weapon = typeOf(game, shooter).weapon;
@@ -65,7 +86,7 @@ function fire(game, shooter, targets, dt, reports) {
   shooter.reload = Math.max(0, (shooter.reload || 0) - dt);
   if (shooter.reload > 0) return;
   const target = nearestInRange(shooter, targets, weapon.range);
-  if (!target) return;
+  if (!target || !takeShot(shooter, weapon)) return;
   shooter.reload = weapon.reload;
   target.hull = hullOf(game, target) - weapon.damage;
   game.shots.push({ from: { x: shooter.x, y: shooter.y }, to: { x: target.x, y: target.y }, until: game.time + SHOT_SECONDS });

@@ -33,8 +33,8 @@ test('Bergbau und Münzwesen gibt es erst in der Frühen Neuzeit', () => {
   game.researchPoints = 100;
   assert.equal(researchStatus(game, data.researchById.mining).reason, 'ab Frühe Neuzeit');
   game.era = 'early_modern';
-  assert.deepEqual(startResearch(game, 'mining').unlocked.map((t) => t.id), ['iron_mine', 'coal_mine', 'foundry', 'smithy', 'cannon_foundry', 'powder_mill']);
-  assert.deepEqual(startResearch(game, 'coinage').unlocked.map((t) => t.id), ['gold_mine', 'mint']);
+  assert.deepEqual(startResearch(game, 'mining').unlocked.map((t) => t.id), ['iron_mine', 'coal_mine', 'foundry', 'smithy', 'cannon_foundry', 'saltpeter_works', 'powder_mill']);
+  assert.deepEqual(startResearch(game, 'coinage').unlocked.map((t) => t.id), ['gold_mine', 'mint', 'gold_smelter']);
 });
 
 test('Minen brauchen ihr Vorkommen im Gebirge und fördern Erz bzw. Kohle', () => {
@@ -63,9 +63,9 @@ test('Giesserei: Eisenerz + Kohle → Stahl; Schmiede: Stahl → Werkzeug', () =
   assert.equal(game.stock.test.tools, 21);
 });
 
-test('Münzprägerei macht aus Golderz und Kohle Münzen für die Kasse', () => {
+test('Münzprägerei macht aus Goldbarren Münzen für die Kasse', () => {
   const game = metalGame();
-  Object.assign(game.stock.test, { gold_ore: 1, coal: 1 });
+  Object.assign(game.stock.test, { gold_bars: 1 });
   build(game, 'mint', 2, 4);
   run(game, 0.5);
   const flow = moneyFlow(game);
@@ -75,7 +75,7 @@ test('Münzprägerei macht aus Golderz und Kohle Münzen für die Kasse', () => 
   run(game, 60);
   const upkeep = data.buildingById.mint.upkeep;
   assert.ok(Math.abs(game.coins - (coins + 250 - upkeep)) < 1, `${game.coins - coins}`);
-  assert.equal(game.stock.test.gold_ore, 0);
+  assert.equal(game.stock.test.gold_bars, 0);
 });
 
 test('Weltkarte: Startinsel hat Eisen und Kohle, aber kein Gold; Gold liegt auf der Waldinsel', () => {
@@ -118,7 +118,7 @@ test('Kanonengiesserei macht aus Stahl, Kohle und Schwarzpulver Kanonen; das Kri
   const game = metalGame();
   game.unlocked.push('cannon_foundry');
   for (let x = 2; x <= 16; x++) build(game, 'road', x, 4);
-  Object.assign(game.stock.test, { steel: 4, coal: 2, gunpowder: 2, cannons: 0 });
+  Object.assign(game.stock.test, { steel: 4, coal: 2, cannons: 0 });
   build(game, 'cannon_foundry', 8, 5);
   const time = data.buildingById.cannon_foundry.production.time;
   run(game, 2 * time + 1);

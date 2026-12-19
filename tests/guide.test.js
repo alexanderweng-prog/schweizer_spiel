@@ -30,9 +30,9 @@ test('Ziele: Bedürfnisse je Stufe ohne Wiederholung, danach Baumaterial', () =>
   assert.ok(!material.goods.includes('coins'));
 });
 
-test('Verwendung einer Ware: Kohle in Giesserei, Glashütte, Münzprägerei', () => {
+test('Verwendung einer Ware: Kohle in Giesserei, Glashütte, Goldschmelze', () => {
   const ids = usesOf(data, 'coal').buildings.map((b) => b.id);
-  for (const id of ['foundry', 'glassworks', 'mint']) assert.ok(ids.includes(id), id);
+  for (const id of ['foundry', 'glassworks', 'gold_smelter']) assert.ok(ids.includes(id), id);
   assert.ok(usesOf(data, 'fish').needs.length > 0);
 });
 

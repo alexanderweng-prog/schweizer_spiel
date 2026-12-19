@@ -160,3 +160,16 @@ test('Von Hand zur Werft: Schiff fährt hin, wird repariert und bleibt dort', ()
   assert.ok(!isMoving(ship), 'bleibt an der Werft');
   assert.match(sendToShipyard(game, ship).reason, /schon an einer Werft/);
 });
+
+test('Kriegsschiff lädt im eigenen Hafen Schwarzpulver bis zum Tank nach', () => {
+  const game = startGame(makeArchipelago(), data);
+  const ammo = data.transportById.warship.weapon.ammo;
+  const harborBoat = game.transports[0];
+  const warship = addTransport(game, 'warship', Math.floor(harborBoat.x), Math.floor(harborBoat.y));
+  assert.ok(needsSupply(game, warship), 'ohne Pulver muss es nachladen');
+  Object.assign(game.stock.test, { coal: 50, gunpowder: 20 });
+  run(game, 1);
+  assert.equal(warship.cargo.gunpowder, ammo.tank);
+  assert.equal(game.stock.test.gunpowder, 20 - ammo.tank);
+  assert.ok(!needsSupply(game, warship));
+});

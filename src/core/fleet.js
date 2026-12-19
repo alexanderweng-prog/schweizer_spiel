@@ -71,7 +71,12 @@ export function setAutoSupply(t, on) {
 // Versorgung: Reparatur an einer eigenen Werft, Brennstoff an Hafen oder Anlegestelle.
 export const needsRepair = (game, t) => hullShare(game, t) < rules(game).lowHullShare;
 export const needsFuel = (game, t) => fuelSeconds(game, t) < rules(game).lowFuelSeconds;
-export const needsSupply = (game, t) => needsRepair(game, t) || needsFuel(game, t);
+// Munition: ohne Schwarzpulver an Bord (angebrochene Einheit zählt nicht) muss ein Kriegsschiff nachladen.
+export const needsAmmo = (game, t) => {
+  const ammo = typeOf(game, t).weapon?.ammo;
+  return !!ammo && (t.cargo[ammo.good] || 0) < 1;
+};
+export const needsSupply = (game, t) => needsRepair(game, t) || needsFuel(game, t) || needsAmmo(game, t);
 
 // Fertige, nicht stillgelegte Werften (dort wird repariert).
 const shipyards = (game) => game.buildings.filter((b) => game.data.buildingById[b.type].shipyard && !b.site && !b.paused);
@@ -120,18 +125,21 @@ function nearestHome(game, t) {
   return closest(game, t, [...territories].map((id) => dockSpot(game, id, 'ship', t)));
 }
 
-// Am eigenen Hafen: Brennstoff bis `fuel.tank` aus dem Inselvorrat nachladen (Mindestbestand gilt).
+// Vorräte an Bord, die das Schiff selbst nachlädt: Brennstoff (`fuel`) und Munition (`weapon.ammo`), je mit `good` und `tank`.
+const supplies = (game, t) => [typeOf(game, t).fuel, typeOf(game, t).weapon?.ammo].filter(Boolean);
+
+// Am eigenen Hafen: Brennstoff und Munition bis `tank` aus dem Inselvorrat nachladen (Mindestbestand gilt).
 function refuel(game, t) {
-  const fuel = typeOf(game, t).fuel;
-  if (!fuel || isMoving(t) || !ownDock(game, t)) return;
-  const missing = fuel.tank - (t.cargo[fuel.good] || 0);
-  if (missing >= 1) loadGood(game, t, fuel.good, Math.floor(missing));
+  if (isMoving(t) || !ownDock(game, t)) return;
+  for (const s of supplies(game, t)) {
+    const missing = s.tank - (t.cargo[s.good] || 0);
+    if (missing >= 1) loadGood(game, t, s.good, Math.floor(missing));
+  }
 }
 
-// Tank voll oder kein Brennstoff mehr im Lager dieses Hafens.
+// Alles voll oder nichts mehr im Lager dieses Hafens.
 function tanked(game, t, dock) {
-  const fuel = typeOf(game, t).fuel;
-  return !fuel || (t.cargo[fuel.good] || 0) >= fuel.tank || game.stock[dock.territory.id][fuel.good] < 1;
+  return supplies(game, t).every((s) => (t.cargo[s.good] || 0) >= s.tank || game.stock[dock.territory.id][s.good] < 1);
 }
 
 // Nächstes Versorgungsziel: zuerst Reparatur (Werft), dann Brennstoff (Hafen). { kind, spot } oder null.
@@ -140,7 +148,7 @@ function nextStop(game, t) {
     const spot = nearestShipyard(game, t);
     if (spot) return { kind: 'repair', spot };
   }
-  if (needsFuel(game, t) && !ownDock(game, t)) {
+  if ((needsFuel(game, t) || needsAmmo(game, t)) && !ownDock(game, t)) {
     const spot = nearestHome(game, t);
     if (spot) return { kind: 'fuel', spot };
   }

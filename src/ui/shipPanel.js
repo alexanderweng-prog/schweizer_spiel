@@ -1,4 +1,5 @@
 // Infofenster für ein Transportmittel: Ladung, Handel am Anlegeplatz, Handelsroute.
+import { shotsLeft } from '../core/combat.js';
 import { isMoving } from '../core/transport.js';
 import { cargoTotal, dockedAt, reserveOf } from '../core/trade.js';
 import { routeById } from '../core/route.js';
@@ -136,6 +137,11 @@ function combatText(game, transport, type) {
   if (type.weapon) {
     const w = type.weapon;
     parts.push(`Kanonen: ${w.damage} Schaden alle ${w.reload} s, Reichweite ${w.range}`);
+    if (w.ammo) {
+      const shots = shotsLeft(game, transport);
+      const good = game.data.goodById[w.ammo.good].name;
+      parts.push(shots > 0 ? `Munition: ${shots} Schuss (1 ${good} = ${w.ammo.shotsPerUnit} Schuss)` : `<b class="bad">Kein ${good} an Bord: Kanonen schweigen</b>`);
+    }
     const target = transport.chaseId != null && game.pirates.find((p) => p.id === transport.chaseId);
     if (target) parts.push(`<b>Verfolgt ${target.name}</b>`);
   }
