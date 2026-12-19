@@ -2,7 +2,7 @@
 // Rumpf (`hull`) sinkt bei Treffern; bei 0 sinkt das Schiff, seine Ladung treibt als Treibgut im Meer
 // und kann von Schiffen des Spielers aufgenommen werden. An einer eigenen Werft werden Schiffe repariert.
 // Werte in `combat` (data/rules.json). Treibgut: { id, x, y, goods, until }
-import { cargoTotal } from './trade.js';
+import { freeSpace } from './trade.js';
 import { onSeaMap, sendTransport } from './transport.js';
 import { exposedShips } from './pirates.js';
 import { shipyardNear } from './fleet.js';
@@ -132,7 +132,7 @@ function collectFlotsam(game, reports) {
       if (Math.hypot(t.x - f.x, t.y - f.y) > rules(game).pickupRange) continue;
       const taken = {};
       for (const [id, n] of Object.entries(f.goods)) {
-        const move = Math.min(n, typeOf(game, t).capacity - cargoTotal(t));
+        const move = Math.min(n, freeSpace(game, t));
         if (move <= 0) continue;
         t.cargo[id] = (t.cargo[id] || 0) + move;
         f.goods[id] -= move;

@@ -4,7 +4,21 @@ import { isMoving } from './transport.js';
 import { distanceToRect } from './footprint.js';
 
 export const cargoTotal = (transport) => Object.values(transport.cargo).reduce((sum, n) => sum + n, 0);
-const freeSpace = (game, transport) => game.data.transportById[transport.type].capacity - cargoTotal(transport);
+// Tank für Brennstoff (`fuel`) und Munition (`weapon.ammo`): bis `tank` Einheiten liegen ausserhalb des Laderaums.
+export function tankOf(game, transport, good) {
+  const type = game.data.transportById[transport.type];
+  return [type.fuel, type.weapon?.ammo].reduce((sum, s) => sum + (s?.good === good ? s.tank : 0), 0);
+}
+
+// Belegter Laderaum: Ladung ohne den Inhalt der Tanks (was über den Tank hinausgeht, zählt als Ladung).
+export const usedSpace = (game, transport) =>
+  Object.entries(transport.cargo).reduce((sum, [good, n]) => sum + Math.max(0, n - tankOf(game, transport, good)), 0);
+
+export const freeSpace = (game, transport) => game.data.transportById[transport.type].capacity - usedSpace(game, transport);
+
+// Platz für eine Ware: freier Laderaum plus, was im Tank dieser Ware noch fehlt.
+const roomFor = (game, transport, good) =>
+  Math.max(0, freeSpace(game, transport)) + Math.max(0, tankOf(game, transport, good) - (transport.cargo[good] || 0));
 
 // Wo liegt das Transportmittel an? { territory, trader: bool, building, store } oder null.
 // store: an einem Tor das Tal dahinter, dessen Lager das Schiff hier beliefern kann.
@@ -63,7 +77,7 @@ export function setReserve(game, territoryId, good, amount) {
 export function loadGood(game, transport, good, amount, { useStore = false } = {}) {
   const dock = dockedAt(game, transport);
   if (!dock) return { ok: false, moved: 0, reason: 'Das Schiff liegt nicht an Hafen oder Anlegestelle' };
-  let n = Math.min(amount, freeSpace(game, transport));
+  let n = Math.min(amount, roomFor(game, transport, good));
   const store = storeFor(dock, useStore);
   if (!store) {
     const price = dock.territory.trader.sells[good];

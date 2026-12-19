@@ -4,7 +4,7 @@ import { placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { addTransport, isMoving } from '../src/core/transport.js';
 import { addPatrolPoint, fuelSeconds, needsSupply, sendToShipyard, setAutoSupply, setEscort } from '../src/core/fleet.js';
-import { dockedAt } from '../src/core/trade.js';
+import { dockedAt, loadGood, usedSpace } from '../src/core/trade.js';
 import { loadData } from './helpers.js';
 import { makeArchipelago } from './testMap.js';
 
@@ -172,4 +172,19 @@ test('Kriegsschiff lädt im eigenen Hafen Schwarzpulver bis zum Tank nach', () =
   assert.equal(warship.cargo.gunpowder, ammo.tank);
   assert.equal(game.stock.test.gunpowder, 20 - ammo.tank);
   assert.ok(!needsSupply(game, warship));
+});
+
+test('Kohle und Schwarzpulver im Tank belegen keinen Laderaum', () => {
+  const game = startGame(makeArchipelago(), data);
+  const type = data.transportById.warship;
+  const harborBoat = game.transports[0];
+  const warship = addTransport(game, 'warship', Math.floor(harborBoat.x), Math.floor(harborBoat.y));
+  Object.assign(game.stock.test, { coal: 50, gunpowder: 20, wood: 100 });
+  warship.cargo.wood = type.capacity;
+  assert.equal(usedSpace(game, warship), type.capacity, 'Laderaum voll');
+  run(game, 1);
+  assert.equal(warship.cargo.coal, type.fuel.tank, 'tankt trotz vollem Laderaum');
+  assert.equal(warship.cargo.gunpowder, type.weapon.ammo.tank);
+  assert.equal(usedSpace(game, warship), type.capacity, 'Tank zählt nicht zur Ladung');
+  assert.equal(loadGood(game, warship, 'coal', 5).moved, 0, 'mehr Kohle als der Tank ist Ladung');
 });

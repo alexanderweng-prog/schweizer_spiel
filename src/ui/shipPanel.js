@@ -1,7 +1,7 @@
 // Infofenster für ein Transportmittel: Ladung, Handel am Anlegeplatz, Handelsroute.
 import { shotsLeft } from '../core/combat.js';
 import { isMoving } from '../core/transport.js';
-import { cargoTotal, dockedAt, reserveOf } from '../core/trade.js';
+import { dockedAt, reserveOf, tankOf, usedSpace } from '../core/trade.js';
 import { routeById } from '../core/route.js';
 import { esc } from './routePanel.js';
 import { settleTargets } from '../core/game.js';
@@ -160,6 +160,14 @@ function fuelText(game, transport, type) {
   return `<p>${good} reicht für ${Math.floor(seconds / 60)} min ${Math.round(seconds % 60)} s Fahrt (1 ${good} je ${type.fuel.secondsPerUnit} s).</p>`;
 }
 
+// Inhalt der Tanks (Kohle, Schwarzpulver); belegt keinen Laderaum.
+function tankText(game, transport) {
+  const parts = Object.entries(transport.cargo)
+    .filter(([good, n]) => n > 0 && tankOf(game, transport, good) > 0)
+    .map(([good, n]) => `${Math.floor(Math.min(n, tankOf(game, transport, good)))}/${tankOf(game, transport, good)} ${game.data.goodById[good].name}`);
+  return parts.length ? `<br><small>Im Tank (zählt nicht zur Ladung): ${parts.join(', ')}</small>` : '';
+}
+
 export function shipInfo(game, transport, goods, ui = null) {
   const type = game.data.transportById[transport.type];
   const dock = dockedAt(game, transport);
@@ -172,7 +180,7 @@ export function shipInfo(game, transport, goods, ui = null) {
     `<div><input class="ship-name" value="${esc(transport.name)}" maxlength="24"> <button class="small" data-action="rename">Umbenennen</button></div>` +
     `<p>${statusText(game, transport, dock)}</p>` +
     combatText(game, transport, type) +
-    `<p>Ladung ${cargoTotal(transport)}/${type.capacity}${cargo ? `: ${cargo}` : ''}</p>` +
+    `<p>Ladung ${usedSpace(game, transport)}/${type.capacity}${cargo ? `: ${cargo}` : ''}${tankText(game, transport)}</p>` +
     fuelText(game, transport, type) +
     ordersSection(game, transport, type, ui) +
     voyageSection(game, transport) +
