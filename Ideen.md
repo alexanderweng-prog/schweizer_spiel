@@ -338,6 +338,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Der Hafen und der Handelsposten lassen sich nicht ausbauen.
 
 ### Schiffe und Karte
+- Flotten: Selbstversorgung läuft je Schiff (ein Schiff fährt allein zur Werft); Schiffe einer Flotte können sich am Ziel überlappen, wenn wenig Platz ist; die Flotte reist nicht gemeinsam über den Kartenrand. Rahmenwahl nur mit Umschalttaste (ohne sie verschiebt Ziehen die Karte).
 - Mindestbestand gilt je Insel, nicht je Route. Eine Route kann keinen eigenen, höheren Mindestbestand haben.
 - ~~Mindestbestand stellt man nur im Hafen ein~~ (behoben: auch in Lagern und Anlegestellen). In der Warenübersicht geht es noch nicht.
 - Die Route eines Schiffs ist auf der Karte nicht eingezeichnet; nur der aktuelle Fahrweg des gewählten Schiffs.

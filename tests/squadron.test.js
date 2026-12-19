@@ -22,11 +22,11 @@ function pirateAt(game, x, y) {
   return pirate;
 }
 
-test('Flotte bilden: mindestens zwei Schiffe, Name, gespeichert', () => {
+test('Flotte bilden: Name, gespeichert, löst sich auf, wenn leer', () => {
   const game = startGame(makeArchipelago(), data);
   const a = addTransport(game, 'merchant_ship', 16, 0);
   const b = addTransport(game, 'boat', 17, 0);
-  assert.equal(createFleet(game, [a]).ok, false);
+  assert.equal(createFleet(game, []).ok, false);
   const { fleet } = createFleet(game, [a, b]);
   assert.equal(fleet.name, 'Flotte 1');
   assert.deepEqual(fleetMembers(game, a), [a, b]);
@@ -34,8 +34,9 @@ test('Flotte bilden: mindestens zwei Schiffe, Name, gespeichert', () => {
   assert.equal(loaded.fleets[0].name, 'Flotte 1');
   assert.equal(loaded.transports.find((t) => t.name === a.name).fleetId, fleet.id);
   leaveFleet(game, a);
-  assert.equal(game.fleets.length, 0, 'mit einem Schiff löst sich die Flotte auf');
-  assert.equal(b.fleetId, null);
+  assert.equal(game.fleets.length, 1, 'ein Schiff bleibt Flotte');
+  leaveFleet(game, b);
+  assert.equal(game.fleets.length, 0, 'leer löst sich die Flotte auf');
 });
 
 test('Gemeinsam fahren: alle fahren los, im Tempo des langsamsten', () => {
@@ -50,16 +51,17 @@ test('Gemeinsam fahren: alle fahren los, im Tempo des langsamsten', () => {
   assert.ok(fast.x - 16 < data.transportById.merchant_ship.speed * 0.9, 'das schnelle Schiff wartet');
 });
 
-test('Route nimmt ein Schiff aus der Flotte; die Flotte löst sich auf', () => {
+test('Route nimmt Schiffe aus der Flotte; leer löst sie sich auf', () => {
   const game = startGame(makeArchipelago(), data);
   const a = addTransport(game, 'merchant_ship', 16, 0);
   const b = addTransport(game, 'boat', 17, 0);
   createFleet(game, [a, b]);
   const route = createRoute(game);
   assignTransport(game, a, route.id);
+  assert.equal(a.fleetId, null);
+  assignTransport(game, b, route.id);
   run(game, 0.5);
   assert.equal(game.fleets.length, 0);
-  assert.equal(b.fleetId, null);
 });
 
 test('Gemeinsam kämpfen: alle Kriegsschiffe der Flotte verfolgen denselben Piraten', () => {

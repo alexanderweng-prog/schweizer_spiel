@@ -28,7 +28,7 @@ export function fleetMembers(game, t) {
 // Flotte aus mehreren Schiffen bilden. Die Schiffe verlassen Routen und frühere Flotten.
 export function createFleet(game, ships, name = null) {
   const list = ships.filter((t) => !isAway(t) && !typeOf(game, t).enemy);
-  if (list.length < 2) return { ok: false, reason: 'Eine Flotte braucht mindestens zwei Schiffe auf der Seekarte' };
+  if (!list.length) return { ok: false, reason: 'Keine Schiffe auf der Seekarte gewählt' };
   const here = mapOfShip(game, list[0]);
   if (list.some((t) => mapOfShip(game, t) !== here)) return { ok: false, reason: 'Alle Schiffe einer Flotte müssen auf derselben Seekarte sein' };
   for (const t of list) leaveFleet(game, t);
@@ -50,18 +50,20 @@ export function joinFleet(game, t, fleetId) {
   return { ok: true };
 }
 
-// Flotte verlassen. Bleibt nur ein Schiff übrig, löst sich die Flotte auf.
+// Flotte verlassen. Ist kein Schiff mehr darin, löst sich die Flotte auf.
 export function leaveFleet(game, t) {
   const id = t.fleetId;
   if (id == null) return;
   t.fleetId = null;
   t.fleetMove = null;
   for (const m of game.transports) if (m.escortId === t.id && m.fleetId === id) m.escortId = null;
-  const rest = fleetShips(game, id);
-  if (rest.length <= 1) {
-    for (const m of rest) Object.assign(m, { fleetId: null, fleetMove: null });
-    game.fleets = game.fleets.filter((f) => f.id !== id);
-  }
+  if (!fleetShips(game, id).length) game.fleets = game.fleets.filter((f) => f.id !== id);
+}
+
+// Flotte auflösen: alle Schiffe bleiben, wo sie sind, ohne Flotte.
+export function dissolveFleet(game, fleetId) {
+  for (const m of fleetShips(game, fleetId)) Object.assign(m, { fleetId: null, fleetMove: null });
+  game.fleets = game.fleets.filter((f) => f.id !== fleetId);
 }
 
 export function renameFleet(game, fleetId, name) {
@@ -73,8 +75,10 @@ export function renameFleet(game, fleetId, name) {
 const OFFSETS = [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [0, 2], [-2, 0], [0, -2]];
 
 // Fahrbefehl an die Flotte von t: alle fahren los, im Tempo des langsamsten.
-export function sendFleet(game, t, x, y) {
-  const members = fleetMembers(game, t);
+export const sendFleet = (game, t, x, y) => sendGroup(game, fleetMembers(game, t), x, y);
+
+// Fahrbefehl an mehrere Schiffe (Flotte oder Auswahl per Rahmen): Plätze rund um das Ziel, gemeinsames Tempo.
+export function sendGroup(game, members, x, y) {
   const passable = passableFor(game, 'ship');
   const token = game.nextId++;
   let ok = 0;
@@ -125,13 +129,8 @@ export function followLeader(game, leader) {
 
 // Gemeinsam kämpfen: Verfolgt ein Schiff der Flotte einen Piraten, schliessen sich freie Kriegsschiffe an.
 export function updateSquadrons(game) {
-  // Flotten mit weniger als zwei Schiffen auflösen (Schiff gesunken oder einer Route zugeteilt).
-  for (const fleet of [...game.fleets]) {
-    const rest = fleetShips(game, fleet.id);
-    if (rest.length > 1) continue;
-    for (const m of rest) Object.assign(m, { fleetId: null, fleetMove: null });
-    game.fleets = game.fleets.filter((f) => f !== fleet);
-  }
+  // Leere Flotten auflösen (Schiffe gesunken oder Routen zugeteilt).
+  game.fleets = game.fleets.filter((f) => fleetShips(game, f.id).length);
   for (const fleet of game.fleets) {
     const ships = fleetShips(game, fleet.id).filter((t) => !isAway(t));
     const hunter = ships.find((t) => t.chaseId != null && game.pirates.some((p) => p.id === t.chaseId));

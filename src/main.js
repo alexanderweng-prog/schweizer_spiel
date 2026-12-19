@@ -23,6 +23,7 @@ import { defenseRadius, setDifficulty } from './core/events.js';
 import { isExplored, isVisible } from './core/fog.js';
 import { chasePirate } from './core/combat.js';
 import { addPatrolPoint, clearOrders, sendToShipyard, setAutoSupply, setEscort, stopPatrol } from './core/fleet.js';
+import { chaseWithFleet, createFleet, dissolveFleet, joinFleet, leaveFleet, renameFleet, sendFleet, sendGroup } from './core/squadron.js';
 import { createHelpPanel, difficultyText } from './ui/helpPanel.js';
 import { atMapEdge, destination, isAway, startVoyage } from './core/voyage.js';
 import { chosenGoods } from './ui/statsPanel.js';
@@ -54,7 +55,7 @@ let game = null;
 let camera = { x: 0, y: 0, zoom: 16 };
 let cameras = {}; // gemerkte Kamera je Karte (Seekarte, Schweiz)
 const ui = {
-  tool: null, rotated: false, blueprint: null, area: null, selected: null, selectedTransport: null, hover: null, preview: null,
+  tool: null, rotated: false, blueprint: null, area: null, selected: null, selectedTransport: null, shipGroup: null, hover: null, preview: null,
   speed: 1, paused: false, message: null, territoryId: null, showResearch: false, showGoods: false,
   showRoutes: false, editRouteId: null, mapId: null, showOverview: false, overviewTerritoryId: null,
   showWorld: false, worldShipId: null,
@@ -67,7 +68,7 @@ const randomSeed = () => Math.random().toString(36).slice(2, 8);
 function setGame(next) {
   game = next;
   Object.assign(ui, {
-    tool: null, blueprint: null, area: null, selected: null, selectedTransport: null, preview: null, editRouteId: null,
+    tool: null, blueprint: null, area: null, selected: null, selectedTransport: null, shipGroup: null, preview: null, editRouteId: null,
     territoryId: homeTerritory(game.world).id, mapId: game.world.regionId || 'home',
   });
   cameras = {};
@@ -294,16 +295,26 @@ function actOnTile(tile) {
     if (!result.ok) showMessage(result.reason);
   } else {
     ui.selectedTransport = transportAt(tile);
+    ui.shipGroup = null;
     ui.selected = ui.selectedTransport ? null : buildingAt(game, tile.x, tile.y);
   }
   updatePreview();
 }
 
 // Rechteck zum Kopieren: zeigt die Auswahl, beim Loslassen wird daraus ein Bauplan.
+// Ohne Werkzeug (Umschalt + Ziehen): wählt alle eigenen Schiffe im Rechteck.
 function onArea(from, to, done) {
   const x = Math.min(from.x, to.x);
   const y = Math.min(from.y, to.y);
   ui.area = done ? null : { x, y, w: Math.abs(from.x - to.x) + 1, h: Math.abs(from.y - to.y) + 1 };
+  if (done && ui.tool !== 'copy') {
+    const inside = (t) => !isAway(t) && t.x >= x && t.x <= x + Math.abs(from.x - to.x) + 1 && t.y >= y && t.y <= y + Math.abs(from.y - to.y) + 1;
+    const ships = game.transports.filter(inside);
+    Object.assign(ui, { selected: null, selectedTransport: ships.length === 1 ? ships[0] : null, shipGroup: ships.length > 1 ? ships.map((t) => t.id) : null });
+    if (!ships.length) showMessage('Keine eigenen Schiffe im Rahmen');
+    dirty = true;
+    return;
+  }
   if (done) {
     const plan = copyArea(game, from, to);
     if (plan) Object.assign(ui, { tool: 'blueprint', blueprint: plan });
@@ -333,6 +344,7 @@ function transportAt(tile) {
 // Rechtsklick: Mit gewähltem Schiff ist das ein Fahrbefehl, sonst Abbrechen.
 // Auf einer eigenen Insel fährt das Schiff zum nächsten Hafen oder zur nächsten Anlegestelle, sonst zum Händler.
 function onRightClick(tile) {
+  if (ui.shipGroup && !ui.tool && tile) return groupRightClick(tile);
   const t = ui.selectedTransport;
   if (!t || ui.tool || !tile) return cancel();
   if (isAway(t)) return showMessage(`${t.name} ist nicht auf der Seekarte. Zurück geht es im Schiffsfenster oder über die Weltkarte (K).`);
@@ -366,8 +378,8 @@ function onRightClick(tile) {
   // Kriegsschiff: Rechtsklick auf ein Piratenschiff verfolgt es.
   const pirate = data.transportById[t.type].weapon && pirateAt(tile);
   if (pirate) {
-    const chase = chasePirate(game, t, pirate);
-    showMessage(chase.ok ? `${t.name} verfolgt ${pirate.name}` : chase.reason);
+    const chase = t.fleetId != null ? chaseWithFleet(game, t, pirate) : chasePirate(game, t, pirate);
+    showMessage(chase.ok ? `${t.fleetId != null ? `${fleetName(t)} (${chase.count} Kriegsschiffe)` : t.name} verfolgt ${pirate.name}` : chase.reason);
     dirty = true;
     return;
   }
@@ -377,8 +389,31 @@ function onRightClick(tile) {
   const clicked = game.tileAt(tile.x, tile.y);
   const territory = clicked?.terrain !== 'sea' ? clicked?.territory : null;
   const target = (territory && canDockAt(game, territory.id) && dockSpot(game, territory.id, 'ship', t)) || tile;
-  const result = sendTransport(game, t, target.x, target.y);
+  const result = t.fleetId != null ? sendFleet(game, t, target.x, target.y) : sendTransport(game, t, target.x, target.y);
   if (!result.ok) showMessage(result.reason);
+  dirty = true;
+}
+
+const fleetName = (t) => game.fleets.find((f) => f.id === t.fleetId)?.name || 'Flotte';
+const groupShips = () => game.transports.filter((t) => ui.shipGroup?.includes(t.id));
+
+// Rechtsklick mit mehreren gewählten Schiffen: alle fahren hin; auf ein Piratenschiff greifen alle Kriegsschiffe an.
+function groupRightClick(tile) {
+  const map = viewedMap();
+  const ships = groupShips().filter((t) => !isAway(t) && (!map.id || mapAt(game.world, Math.floor(t.x), Math.floor(t.y))?.id === map.id));
+  if (!ships.length) return showMessage('Keines der gewählten Schiffe ist auf dieser Seekarte');
+  const pirate = pirateAt(tile);
+  if (pirate) {
+    const shooters = ships.filter((t) => data.transportById[t.type].weapon);
+    shooters.forEach((t) => chasePirate(game, t, pirate));
+    showMessage(shooters.length ? `${shooters.length} Kriegsschiffe verfolgen ${pirate.name}` : 'Keine Kriegsschiffe gewählt');
+  } else {
+    const clicked = game.tileAt(tile.x, tile.y);
+    const territory = clicked?.terrain !== 'sea' ? clicked?.territory : null;
+    const target = (territory && canDockAt(game, territory.id) && dockSpot(game, territory.id, 'ship', ships[0])) || tile;
+    const result = sendGroup(game, ships, target.x, target.y);
+    if (!result.ok) showMessage(result.reason);
+  }
   dirty = true;
 }
 
@@ -390,7 +425,10 @@ function cancel() {
   }
   if (ui.tool === 'blueprint') ui.tool = 'copy';
   else if (ui.tool) ui.tool = null;
-  else ui.selected = ui.selectedTransport = null;
+  else {
+    ui.selected = ui.selectedTransport = null;
+    ui.shipGroup = null;
+  }
   updatePreview();
 }
 
@@ -485,8 +523,35 @@ function shipAction(t, action, button) {
   } else if (action === 'open-routes') {
     ui.showRoutes = true;
     ui.editRouteId = t.routeId ?? ui.editRouteId;
+  } else if (action === 'fleet-new') {
+    result = createFleet(game, [t]);
+    if (result.ok) showMessage(`${result.fleet.name} gebildet. Weitere Schiffe treten im Schiffsfenster bei oder per Umschalt + Rahmen.`);
+  } else if (action === 'fleet-join') {
+    result = joinFleet(game, t, Number(button.parentElement.querySelector('.ship-fleet').value));
+  } else if (action === 'fleet-leave') {
+    leaveFleet(game, t);
+  } else if (action === 'fleet-dissolve') {
+    dissolveFleet(game, t.fleetId);
+  } else if (action === 'fleet-rename') {
+    renameFleet(game, t.fleetId, button.parentElement.querySelector('.fleet-name').value);
+  } else if (action === 'fleet-select') {
+    Object.assign(ui, { shipGroup: game.transports.filter((m) => m.fleetId === t.fleetId).map((m) => m.id), selectedTransport: null });
   }
   if (!result.ok) showMessage(result.reason);
+}
+
+// Knöpfe im Fenster für mehrere gewählte Schiffe.
+function groupAction(action, button) {
+  const ships = groupShips();
+  if (action === 'group-fleet') {
+    const result = createFleet(game, ships);
+    if (!result.ok) return showMessage(result.reason);
+    showMessage(`${result.fleet.name} gebildet (${ships.length} Schiffe). Rechtsklick gibt allen denselben Befehl.`);
+    Object.assign(ui, { shipGroup: null, selectedTransport: ships[0] });
+  } else if (action === 'group-pick') {
+    const t = game.transports.find((x) => x.id === Number(button.dataset.ship));
+    Object.assign(ui, { shipGroup: null, selectedTransport: t || null });
+  }
 }
 
 // Reise über den Kartenrand von Hand: nimmt das Schiff aus seiner Route.
@@ -662,7 +727,8 @@ const hud = createHud(data, {
   },
   onAction: (action, button) => {
     const b = ui.selected;
-    if (ui.selectedTransport && action !== 'close') shipAction(ui.selectedTransport, action, button);
+    if (ui.shipGroup && action !== 'close') groupAction(action, button);
+    else if (ui.selectedTransport && action !== 'close') shipAction(ui.selectedTransport, action, button);
     else if (action === 'order') {
       const result = orderTransport(game, b, button.dataset.transport);
       if (!result.ok) showMessage(result.reason);
@@ -695,6 +761,7 @@ const hud = createHud(data, {
       setReserve(game, b.territoryId, button.dataset.good, 0);
     } else if (action === 'close') {
       ui.selected = ui.selectedTransport = null;
+      ui.shipGroup = null;
     }
     dirty = true;
   },
@@ -707,7 +774,7 @@ attachControls(canvas, {
     dirty = true;
   },
   canPaint: () => ui.tool === 'road' || ui.tool === 'demolish',
-  canSelectArea: () => ui.tool === 'copy',
+  canSelectArea: (e) => ui.tool === 'copy' || (!ui.tool && e.shiftKey), // Umschalt + Ziehen: Schiffe wählen
   onTile: actOnTile,
   onArea,
   onRightClick,
@@ -778,6 +845,7 @@ function frame(now) {
     const navalTexts = naval.map(navalText).filter(Boolean);
     if (navalTexts.length) showMessage(navalTexts.join(' · '));
     if (ui.selectedTransport && !game.transports.includes(ui.selectedTransport)) ui.selectedTransport = null;
+    if (ui.shipGroup) ui.shipGroup = groupShips().length ? groupShips().map((t) => t.id) : null;
     for (const { transport, to } of arrived) {
       edgeAsked.add(transport.id); // angekommen am Rand: erst wieder fragen, wenn es den Rand verlassen hat
       const target = destination(game, to);

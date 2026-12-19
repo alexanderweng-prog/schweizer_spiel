@@ -278,6 +278,8 @@ export function createMapRenderer(canvas, data) {
 
     function drawTransports() {
       const selected = ui.selectedTransport;
+      // Mit hervorgehoben: per Rahmen gewählte Schiffe und die Flotte des gewählten Schiffs
+      const inGroup = (t) => !!ui.shipGroup?.includes(t.id) || (selected?.fleetId != null && t.fleetId === selected.fleetId);
       if (selected?.path.length) {
         ctx.strokeStyle = 'rgba(255,255,255,0.6)';
         ctx.lineWidth = 2;
@@ -336,7 +338,7 @@ export function createMapRenderer(canvas, data) {
         const length = Math.max(10, zoom * (1.2 + Math.min(1.4, type.capacity / 100)));
         const next = t.path[0];
         if (next) headings.set(t, Math.atan2(next.y + 0.5 - t.y, next.x + 0.5 - t.x));
-        drawShip(ctx, type.color || '#f1e3c6', sx(t.x), sy(t.y), length, headings.get(t) || 0, !!next, t === selected);
+        drawShip(ctx, type.color || '#f1e3c6', sx(t.x), sy(t.y), length, headings.get(t) || 0, !!next, t === selected || inGroup(t));
         // Rumpfbalken bei Schaden, rot umrandet bei Piraten
         if (t.hull != null && t.hull < type.hull) {
           const w = Math.max(16, length);

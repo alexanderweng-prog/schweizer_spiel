@@ -39,7 +39,7 @@ export function attachControls(canvas, handlers) {
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId);
     const painting = e.button === 0 && handlers.canPaint(); // Wege ziehen, flächig abreissen
-    const area = e.button === 0 && !painting && handlers.canSelectArea(); // Rechteck aufziehen (Kopieren)
+    const area = e.button === 0 && !painting && handlers.canSelectArea(e); // Rechteck aufziehen (Kopieren, Schiffe wählen)
     drag = { button: e.button, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, moved: false, painting, area };
     if (area) {
       drag.from = tileAtPointer(e);

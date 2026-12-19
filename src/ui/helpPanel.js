@@ -226,7 +226,12 @@ function pirateText(data) {
       Ohne Werft gibt es keine Reparatur. «Zur Werft fahren» schickt jedes Schiff von Hand zur nächsten Werft; dort wird es repariert und bleibt liegen (Route und Befehle sind dann aufgehoben).<br>
       <b>Begleitschutz:</b> Kriegsschiff wählen, Rechtsklick auf ein eigenes Schiff: Es fährt mit ihm (blaue Linie).
       <b>Patrouille:</b> «Patrouille festlegen», dann mit Rechtsklick Punkte aufs Meer setzen (gelb gestrichelt); das Schiff fährt sie immer wieder ab. Erkennt ein Kriegsschiff auf Patrouille ein Piratenschiff (Sichtweite), greift es an und patrouilliert danach weiter.
-      Ein gewöhnlicher Fahrbefehl (Rechtsklick aufs Meer) beendet Begleitschutz und Patrouille.</p>`;
+      Ein gewöhnlicher Fahrbefehl (Rechtsklick aufs Meer) beendet Begleitschutz und Patrouille.</p>
+      <p><b>Flotten:</b> Mit gedrückter Umschalttaste einen Rahmen um mehrere Schiffe ziehen wählt sie alle; Rechtsklick schickt alle los,
+      auf ein Piratenschiff greifen alle Kriegsschiffe an. «Als Flotte zusammenlegen» macht daraus eine feste Flotte (auch im Schiffsfenster: «Neue Flotte», «Beitreten»).
+      Ein Befehl an ein Schiff der Flotte gilt für alle: Sie fahren zusammen im Tempo des langsamsten, Kriegsschiffe verfolgen gemeinsam einen Piraten;
+      greift eines an, schliessen sich die anderen an. Bei Patrouille und Begleitschutz führt das befohlene Schiff, die anderen folgen ihm.
+      Eine Handelsroute nimmt ein Schiff aus der Flotte; eine leere Flotte löst sich auf. Schiffe der Flotte des gewählten Schiffs sind mit hervorgehoben.</p>`;
 }
 
 // Fähranleger: Freischaltung, Kosten und Wirkung aus den Daten.
@@ -530,7 +535,8 @@ const SECTIONS = {
       <tr><td>Rechts ziehen, WASD</td><td>Karte verschieben</td></tr>
       <tr><td>Mausrad, + / −</td><td>zoomen</td></tr>
       <tr><td>Rechtsklick, Esc</td><td>abbrechen; bei gewähltem Schiff: dorthin fahren (nimmt es aus seiner Route)</td></tr>
-      <tr><td>Rechtsklick auf Piratenschiff</td><td>gewähltes Kriegsschiff verfolgt und greift an</td></tr>
+      <tr><td>Rechtsklick auf Piratenschiff</td><td>gewähltes Kriegsschiff verfolgt und greift an (mit seiner Flotte)</td></tr>
+      <tr><td>Umschalt + Ziehen</td><td>Rahmen: alle eigenen Schiffe darin wählen (dann Rechtsklick für alle, «Als Flotte zusammenlegen»)</td></tr>
       <tr><td>Rechtsklick auf eigenes Schiff</td><td>gewähltes Kriegsschiff gibt Begleitschutz</td></tr>
       <tr><td>Rechtsklick bei «Patrouille festlegen»</td><td>setzt den nächsten Patrouillenpunkt (Esc beendet das Setzen)</td></tr>
       <tr><td>Rechtsklick auf Land einer eigenen Insel</td><td>gewähltes Schiff fährt zum nächsten Hafen oder zur nächsten Anlegestelle (Rechtsklick aufs Meer: genau dorthin)</td></tr>

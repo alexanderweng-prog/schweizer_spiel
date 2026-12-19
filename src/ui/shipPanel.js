@@ -76,6 +76,38 @@ function routeSection(game, transport) {
   );
 }
 
+// Flotte: Name, Mitglieder, beitreten, verlassen. Befehle an ein Schiff der Flotte gelten für alle.
+function fleetSection(game, transport) {
+  if (transport.away || transport.voyage) return '';
+  const fleet = transport.fleetId != null && game.fleets.find((f) => f.id === transport.fleetId);
+  if (fleet) {
+    const members = game.transports.filter((t) => t.fleetId === fleet.id);
+    return (
+      `<h4>Flotte</h4><p>Gehört zu <b>${esc(fleet.name)}</b> (${members.length} Schiffe: ${members.map((t) => esc(t.name)).join(', ')}). ` +
+      'Fahrbefehle gelten für alle; sie fahren im Tempo des langsamsten. Kriegsschiffe kämpfen gemeinsam.</p>' +
+      `<div><input class="fleet-name" value="${esc(fleet.name)}" maxlength="30"> <button class="small" data-action="fleet-rename">Umbenennen</button></div>` +
+      '<div><button class="small" data-action="fleet-select">Alle wählen</button> <button class="small" data-action="fleet-leave">Flotte verlassen</button> ' +
+      '<button class="small" data-action="fleet-dissolve">Flotte auflösen</button></div>'
+    );
+  }
+  const fleets = game.fleets.map((f) => option(f.id, esc(f.name), false));
+  return (
+    '<h4>Flotte</h4>' +
+    (fleets.length ? `<div><select class="ship-fleet">${fleets.join('')}</select> <button class="small" data-action="fleet-join">Beitreten</button></div>` : '') +
+    '<div><button class="small" data-action="fleet-new">Neue Flotte</button> <small>oder Umschalt + Rahmen um mehrere Schiffe ziehen</small></div>'
+  );
+}
+
+// Mehrere Schiffe gewählt (Umschalt + Rahmen): Liste, Flotte bilden.
+export function groupInfo(game, ships) {
+  const rows = ships.map((t) => `<li><button class="small" data-action="group-pick" data-ship="${t.id}">${esc(t.name)}</button> <small>${game.data.transportById[t.type].name}${t.fleetId != null ? ` · ${esc(game.fleets.find((f) => f.id === t.fleetId)?.name || '')}` : ''}</small></li>`);
+  return (
+    `<h3>${ships.length} Schiffe gewählt</h3><ul class="ship-group">${rows.join('')}</ul>` +
+    '<p>Rechtsklick aufs Meer: alle fahren hin, im Tempo des langsamsten. Rechtsklick auf ein Piratenschiff: alle Kriegsschiffe greifen an.</p>' +
+    '<button data-action="group-fleet">Als Flotte zusammenlegen</button> <button data-action="close">Schliessen</button>'
+  );
+}
+
 // Hinweis und Knopf zum Besiedeln, wenn das Schiff an einer unbesiedelten Insel liegt.
 function settleSection(game, transport) {
   const targets = settleTargets(game, transport);
@@ -186,6 +218,7 @@ export function shipInfo(game, transport, goods, ui = null) {
     voyageSection(game, transport) +
     (dock ? tradeTable(game, transport, dock, goods) : transport.voyage ? '' : settleSection(game, transport)) +
     routeSection(game, transport) +
+    fleetSection(game, transport) +
     (transport.away || transport.voyage
       ? ''
       : `<p class="hint">Rechtsklick aufs Meer: dorthin fahren (nimmt das Schiff aus seiner Route). Am Kartenrand geht es in andere Regionen.${type.weapon ? ' Rechtsklick auf ein Piratenschiff: verfolgen und angreifen.' : ''}</p>`) +

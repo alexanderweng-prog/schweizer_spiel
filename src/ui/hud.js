@@ -8,7 +8,7 @@ import { isUnlocked, lockedText, unlockEra } from '../core/progress.js';
 import { researchInfo } from './researchPanel.js';
 import { eventsFor } from '../core/events.js';
 import { buildTime, inputTarget, outputCapacity } from '../core/logistics.js';
-import { shipInfo } from './shipPanel.js';
+import { shipInfo, groupInfo } from './shipPanel.js';
 import { transportLock } from '../core/shipyard.js';
 import { restoreFields, routeInfo, saveFields } from './routePanel.js';
 import { routeGoods } from '../core/route.js';
@@ -674,11 +674,12 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     // Nicht neu zeichnen, während eine Auswahlliste oder ein Eingabefeld bedient wird.
     if (panel.contains(document.activeElement) && document.activeElement.matches('select, input')) return;
     let html = '';
-    if (ui.selectedTransport) html = shipInfo(game, ui.selectedTransport, goods, ui);
+    if (ui.shipGroup) html = groupInfo(game, game.transports.filter((t) => ui.shipGroup.includes(t.id)));
+    else if (ui.selectedTransport) html = shipInfo(game, ui.selectedTransport, goods, ui);
     else if (ui.selected) html = buildingInfo(game, ui.selected);
     if (html !== lastInfoHtml) {
       // Gewählte Werte (z. B. Ware für den Mindestbestand) bleiben, solange dasselbe Fenster offen ist.
-      const owner = ui.selectedTransport || ui.selected;
+      const owner = ui.shipGroup ? 'group' : ui.selectedTransport || ui.selected;
       const fields = owner === lastInfoOwner ? saveFields(panel) : new Map();
       const scroll = panel.scrollTop;
       el('building-info').innerHTML = html;
