@@ -4,7 +4,7 @@ import { canPlace, placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { upgradeHouse } from '../src/core/population.js';
 import { researchStatus, startResearch } from '../src/core/progress.js';
-import { loadData } from './helpers.js';
+import { loadData, addPolice } from './helpers.js';
 import { makeWorld } from './testMap.js';
 
 const data = loadData();
@@ -64,6 +64,7 @@ test('Aufstieg zu den Handwerkern: braucht Glasherstellung, kostet Fenster und Z
   const game = startGame(makeWorld(), data);
   const house = placeBuilding(game, 'house', 4, 2).building;
   Object.assign(house, { tier: 'tier3', residents: 30 });
+  addPolice(game);
   const plenty = Object.fromEntries(data.tierById.tier3.needs.map((n) => [n.good, 49]));
   Object.assign(game.stock.test, plenty, { windows: 2, bricks: 2 });
   run(game, 120);

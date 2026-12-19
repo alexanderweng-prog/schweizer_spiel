@@ -69,5 +69,27 @@
       "radius": 10,
       "duration": 10
     }
+  },
+  {
+    "id": "theft",
+    "name": "Diebstahl",
+    "target": "building",
+    "weight": 2,
+    "duration": 20,
+    "requiresUnlocked": "police_station",
+    "filter": {
+      "flags": [
+        "warehouse"
+      ]
+    },
+    "steal": {
+      "share": 0.2,
+      "max": 30
+    },
+    "defense": {
+      "building": "police_station",
+      "radius": 14,
+      "duration": 0
+    }
   }
 ]

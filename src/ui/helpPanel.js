@@ -264,6 +264,7 @@ const SECTIONS = {
       <p><b>Einrichtungen:</b> Höhere Stufen brauchen zusätzlich Einrichtungen in Reichweite, etwa ${list(data.buildings.filter((b) => b.service).map((b) => b.name))}.
       Eine Einrichtung zählt wie eine Ware und ist für den Aufstieg nötig. Sie wirkt nur, solange sie arbeitet (sie verbraucht Waren und braucht Arbeitskräfte).
       Das Bedürfnis gilt erst, sobald die Einrichtung erforscht ist. Krankenhaus und Universität ersetzen Arztpraxis und Schule.
+      Die <b>Polizeiwache</b> wird frei, sobald ein Haus Arbeiter erreicht; Arbeiter und höhere Stufen brauchen sie dann in Reichweite. Sie braucht keine Waren und keine Arbeitskräfte.
       Beim Bauen und Anwählen zeigt ein blauer Kreis die Reichweite. Arbeiter und höhere Stufen trinken Rum statt Schnaps.</p>
       <h4>3a. Wohlbefinden</h4>
       ${wellbeingHelp(data)}
@@ -328,7 +329,9 @@ const SECTIONS = {
       <p>Je nach Schwierigkeit kommen Sturm, Missernte, wilde Tiere und Brände. Ein Jäger in der Nähe schützt vor wilden Tieren,
       eine Feuerwache löscht Brände, auch einen schon laufenden, sobald sie fertig gebaut und verbunden ist. Ein Brand ohne Feuerwache greift nach einiger Zeit auf ein Nachbargebäude über (auch über einen Weg hinweg),
       von dort auf das nächste. Beim Bauen und Anwählen von Feuerwache oder Jäger zeigt ein gestrichelter Kreis die Reichweite;
-      beim Bauen siehst du auch die Kreise der schon stehenden. Bei «Friedlich» gibt es keine Ereignisse.</p>
+      beim Bauen siehst du auch die Kreise der schon stehenden. Bei «Friedlich» gibt es keine Ereignisse.<br>
+      <b>Diebstahl</b> (sobald es die Polizeiwache gibt): Diebe holen aus einem Lager oder Hafen einen Teil der Ware, von der die Insel am meisten hat
+      (${Math.round((data.eventById.theft?.steal.share || 0) * 100)} %, höchstens ${data.eventById.theft?.steal.max}). Eine Polizeiwache in der Nähe des Lagers verhindert das.</p>
       <h4>11a. Piraten und Kriegsschiffe</h4>
       ${pirateText(data)}
       <h4>12. Speichern</h4>
@@ -480,7 +483,7 @@ const SECTIONS = {
       ['rgba(230, 57, 70, 0.8)', 'Bauvorschau: nicht möglich'],
       ['rgba(255, 209, 102, 0.6)', 'Kopierbereich'],
       ['#ffffff', 'Weisser Rahmen: gewählt; weisser Kreis: Reichweite für Rohstoffe'],
-      ['#a0d2ff', 'Blau gestrichelter Kreis: Schutzbereich von Feuerwache oder Jäger, Reichweite von Kirche und Gaststätte (Wohlbefinden) und von Einrichtungen wie Arztpraxis und Schule'],
+      ['#a0d2ff', 'Blau gestrichelter Kreis: Schutzbereich von Feuerwache, Jäger oder Polizeiwache, Reichweite von Kirche und Gaststätte (Wohlbefinden) und von Einrichtungen wie Arztpraxis und Schule'],
       ['#f07864', 'Rot gestrichelter Kreis: Betrieb stört Wohnhäuser in diesem Umkreis (weniger Wohlbefinden)'],
       ['rgba(196, 160, 110, 1)', 'Baustelle (Bretter mit Kreuz); Balken unten: braun = Material geliefert, grün = Bauzeit'],
       ['#9a6a3a', 'Karren auf dem Weg; heller Fleck = beladen'],

@@ -1,4 +1,4 @@
-// Formen für Einrichtungen (Arztpraxis, Schule, Krankenhaus, Universität), die Papiermühle und die Salpetersiederei.
+// Formen für Einrichtungen (Arztpraxis, Schule, Krankenhaus, Universität), Polizeiwache, die Papiermühle und die Salpetersiederei.
 // Gleiche Aufrufweise wie in buildingShapes.js: (ctx, color, x, y, w, h, s, phase).
 import { circle, gableRoof, line, shade, yard } from './sprites.js';
 
@@ -119,5 +119,26 @@ export const PUBLIC_SHAPES = {
         circle(ctx, kx + t * s * 0.3, ky - s * (0.3 + t * 0.8), s * (0.1 + t * 0.12), `rgba(235,235,235,${0.5 * (1 - t)})`);
       }
     }
+  },
+
+  // Polizeiwache: Haus mit dunkelblauem Dach, blaue Laterne mit Stern, Hof mit Gittertor
+  policeStation(ctx, color, x, y, w, h, s) {
+    yard(ctx, GROUND, x, y, w, h, s);
+    gableRoof(ctx, color, x + s * 0.1, y + s * 0.1, w - s * 0.2, h * 0.55);
+    const cx = x + w * 0.72;
+    const cy = y + h * 0.8;
+    circle(ctx, cx, cy, s * 0.22, '#1f6feb');
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = (i % 2 ? 0.07 : 0.16) * s;
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    ctx.fill();
+    ctx.strokeStyle = '#3a3a3a';
+    ctx.lineWidth = Math.max(1, s * 0.04);
+    for (let i = 0; i < 5; i++) line(ctx, '#3a3a3a', Math.max(1, s * 0.04), [[x + w * (0.1 + i * 0.08), y + h * 0.68], [x + w * (0.1 + i * 0.08), y + h * 0.92]]);
+    line(ctx, '#3a3a3a', Math.max(1, s * 0.04), [[x + w * 0.08, y + h * 0.7], [x + w * 0.44, y + h * 0.7]]);
   },
 };

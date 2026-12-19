@@ -4,7 +4,7 @@ import { placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { defenseRadius, productionFactor, setDifficulty, speedFactor, triggerEvent } from '../src/core/events.js';
 import { deserialize, serialize } from '../src/core/save.js';
-import { loadData } from './helpers.js';
+import { addPolice, loadData } from './helpers.js';
 import { makeWorld } from './testMap.js';
 
 const data = loadData();
@@ -161,4 +161,23 @@ test('Eine Feuerwache, die nach dem Ausbruch fertig wird, löscht den laufenden 
   assert.equal(reports.at(-1).kind, 'ended');
   assert.ok(game.buildings.includes(house));
   assert.equal(game.events.length, 0);
+});
+
+test('Diebstahl gibt es erst mit der Polizeiwache; er nimmt einen Teil der grössten Ware, die Polizei verhindert ihn', () => {
+  const game = startGame(makeWorld(), data);
+  Object.assign(game.stock.test, { wood: 100, fish: 10 });
+  assert.equal(triggerEvent(game, 'theft'), null, 'vor der Polizeiwache kein Diebstahl');
+  game.unlocked.push('police_station');
+  const report = triggerEvent(game, 'theft');
+  assert.equal(report.kind, 'started');
+  assert.deepEqual(report.event.stolen, { good: 'wood', amount: 20 });
+  assert.equal(game.stock.test.wood, 80);
+  game.events = [];
+  addPolice(game);
+  run(game, 1);
+  const wood = game.stock.test.wood;
+  assert.equal(triggerEvent(game, 'theft').kind, 'prevented');
+  assert.equal(game.stock.test.wood, wood);
+  assert.ok(data.tierById.tier3.services.some((s) => s.buildings.includes('police_station')), 'Arbeiter brauchen die Polizei');
+  assert.ok(!data.tierById.tier2.services.some((s) => s.buildings.includes('police_station')), 'Bürger nicht');
 });

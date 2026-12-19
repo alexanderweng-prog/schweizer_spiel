@@ -432,6 +432,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - ~~Produktionsketten (Prüfung 19.12.2026), unlogisch: Kanonengiesserei braucht Schwarzpulver (Pulver ist Munition, nicht Gussmaterial); Schwarzpulver ohne Salpeter (Hauptbestandteil); Universität verbraucht Brillen; Münzprägerei nimmt Golderz statt Goldbarren, obwohl es die Goldschmelze gibt; Schreibstube verbraucht Holz statt Papier.~~ (behoben: Kanonen nur aus Stahl und Kohle, Pulver ist Munition des Kriegsschiffs; Salpetersiederei; Universität braucht 2 Papier; Münzprägerei nimmt Goldbarren, Goldschmelze mit «Münzwesen»; Schreibstube braucht Papier, Papiermühle von Anfang an)
 - Nach der Kettenänderung: In bestehenden Spielständen steht die Schreibstube, bis eine Papiermühle läuft; Kriegsschiffe schiessen erst, wenn sie Schwarzpulver geladen haben. Der Spielbeginn braucht ein Gebäude mehr (Papiermühle) für die Forschung.
 - ~~Salpetersiederei hat keine eigene Form (Grube); kein Händler kauft oder verkauft Salpeter.~~ (behoben)
+- Polizeiwache: Mit dem ersten Arbeiterhaus brauchen alle Arbeiterhäuser sofort eine Polizeiwache; ohne sie sinkt die Bewohnerzahl, bis man eine gebaut hat. Sie hat keine Arbeitskräfte, anders als Arztpraxis und Schule. In Schweiz und Karibik gibt es weder Polizei noch Diebstahl.
 - Produktionsketten, vereinfacht (bewusst hinnehmbar): Bier aus Weizen statt Gerste; Giesserei macht direkt Stahl; Ziegelei, Glashütte und Seifensiederei ohne Brennstoff bzw. Zusatzstoffe; Papier aus Holz; Arztpraxis verbraucht Schnaps.
 
 ### Spielbalance

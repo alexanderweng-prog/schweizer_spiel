@@ -68,7 +68,7 @@ test('Das Krankenhaus ersetzt die Arztpraxis; Handwerker brauchen das Krankenhau
   build(game, 'hospital', 8, 5);
   run(game, 2);
   assert.equal(house.services.health, true);
-  assert.deepEqual(data.tierById.tier4.services.map((s) => s.buildings), [['hospital'], ['university']]);
+  assert.deepEqual(data.tierById.tier4.services.map((s) => s.buildings), [['hospital'], ['university'], ['police_station']]);
 });
 
 test('Kartoffeln wachsen auf Flachland ohne Acker und auf Weide am Hang', () => {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { upgradeHouse } from '../src/core/population.js';
-import { loadData } from './helpers.js';
+import { loadData, addPolice } from './helpers.js';
 import { makeWorld } from './testMap.js';
 
 const data = loadData();
@@ -44,6 +44,7 @@ test('Aufstieg zu den Ingenieuren: braucht Betonbau, kostet Stahlbeton und Fenst
   const game = startGame(makeWorld(), data);
   const house = placeBuilding(game, 'house', 4, 2).building;
   Object.assign(house, { tier: 'tier4', residents: 40 });
+  addPolice(game);
   const plenty = Object.fromEntries(data.tierById.tier4.needs.map((n) => [n.good, 49]));
   Object.assign(game.stock.test, plenty, { reinforced_concrete: 2, windows: 2 });
   run(game, 120);

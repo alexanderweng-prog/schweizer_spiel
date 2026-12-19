@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { DATA_FILES, indexData } from '../src/core/data.js';
+import { placeBuilding } from '../src/core/game.js';
 
 const load = (path) => JSON.parse(readFileSync(new URL(`../data/${path}`, import.meta.url), 'utf8'));
 
@@ -19,4 +20,15 @@ export function loadData({ workers = false, logistics = false, economy = false, 
   // Wohlbefinden (Steuerbonus, Störung durch Betriebe) nur mit { wellbeing: true } (tests/wellbeing.test.js).
   data.rules = { ...data.rules, wellbeing: { ...data.rules.wellbeing, enabled: wellbeing } };
   return data;
+}
+
+// Polizeiwache auf der Testkarte bei (2,4), verbunden über den Hafen. Arbeiter und höhere Stufen brauchen sie in Reichweite.
+export function addPolice(game) {
+  if (!game.unlocked.includes('police_station')) game.unlocked.push('police_station');
+  const type = game.data.buildingById.police_station;
+  game.coins += type.cost.coins;
+  for (const [good, n] of Object.entries(type.cost)) if (good !== 'coins') game.stock.test[good] = (game.stock.test[good] || 0) + n;
+  const result = placeBuilding(game, 'police_station', 2, 4);
+  if (!result.ok) throw new Error(result.reason);
+  return result.building;
 }

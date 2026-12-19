@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { upgradeHouse } from '../src/core/population.js';
-import { loadData } from './helpers.js';
+import { loadData, addPolice } from './helpers.js';
 import { makeWorld } from './testMap.js';
 
 const data = loadData();
@@ -44,6 +44,7 @@ test('Arbeiter-Haus wächst nur mit allen sechs Waren auf 30 Bewohner', () => {
   const game = startGame(makeWorld(), data);
   const house = build(game, 'house', 4, 2);
   Object.assign(house, { tier: 'tier3', residents: 20 });
+  addPolice(game);
   Object.assign(game.stock.test, plenty('tier3'));
   game.stock.test.beer = 0;
   run(game, 200);

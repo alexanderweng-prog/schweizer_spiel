@@ -134,6 +134,13 @@
           "school",
           "university"
         ]
+      },
+      {
+        "id": "safety",
+        "name": "Polizeiwache",
+        "buildings": [
+          "police_station"
+        ]
       }
     ]
   },
@@ -222,6 +229,13 @@
             "school"
           ]
         }
+      },
+      {
+        "id": "safety",
+        "name": "Polizeiwache",
+        "buildings": [
+          "police_station"
+        ]
       }
     ]
   },
@@ -322,6 +336,13 @@
             "school"
           ]
         }
+      },
+      {
+        "id": "safety",
+        "name": "Polizeiwache",
+        "buildings": [
+          "police_station"
+        ]
       }
     ]
   },

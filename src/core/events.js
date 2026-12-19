@@ -1,11 +1,13 @@
 // Störfaktoren: zufällige Ereignisse aus data/events.json, Häufigkeit nach Schwierigkeit
 // (data/difficulties.json). Der Zufall hängt am Seed und wird mitgespeichert.
 // Aktives Ereignis: { type, territoryId | buildingId, endsAt, defended, spreadAt }
+// Ein Ereignis mit `steal` (Diebstahl) nimmt beim Ausbruch einen Anteil der grössten Ware aus dem Inselvorrat
+// (`share`, höchstens `max`); `requiresUnlocked` = erst möglich, wenn dieses Gebäude (die Abwehr) freigeschaltet ist.
 // Ein Ereignis mit `spread` (Brand) springt alle `interval` s auf ein Nachbargebäude über
 // (Lücke höchstens `distance` Kacheln), solange es nicht gelöscht wird.
 import { deriveSeed, randomStep } from './rng.js';
 import { distanceToRect } from './footprint.js';
-import { removeBuilding } from './game.js';
+import { onMap, removeBuilding } from './game.js';
 
 function random(game) {
   const step = randomStep(game.rngState);
@@ -31,6 +33,7 @@ function matches(type, filter) {
   // Felder: Ackerboden in der Nähe oder ausdrücklich genannt (`buildings`, z. B. Kartoffelfeld ohne Bodenbedingung).
   if (filter.nearResource && !filter.nearResource.includes(type.nearResource?.id) && !filter.buildings?.includes(type.id)) return false;
   if (filter.excludeFlags?.some((flag) => type[flag])) return false;
+  if (filter.flags && !filter.flags.every((flag) => type[flag])) return false;
   return true;
 }
 
@@ -65,8 +68,16 @@ export function speedFactor(game, transport) {
 
 // Mögliche Ziele eines Ereignistyps (Gebäude bzw. Gebiete mit passenden Gebäuden).
 function candidates(game, def) {
+  if (def.requiresUnlocked && !game.unlocked.includes(def.requiresUnlocked)) return [];
+  // Nur dort, wo man die Abwehr auch bauen kann (z. B. keine Polizei in der Karibik, also dort kein Diebstahl).
+  const defender = def.requiresUnlocked && game.data.buildingById[def.requiresUnlocked];
+  const mapOf = (b) => game.world.territories.find((t) => t.id === b.territoryId)?.map;
   const fitting = game.buildings.filter(
-    (b) => !b.site && matches(typeOf(game, b), def.filter) && !game.events.some((ev) => ev.type === def.id && affects(game, ev, b)),
+    (b) =>
+      !b.site &&
+      matches(typeOf(game, b), def.filter) &&
+      (!defender || onMap(game, defender, mapOf(b))) &&
+      !game.events.some((ev) => ev.type === def.id && affects(game, ev, b)),
   );
   if (def.target === 'building') return fitting.map((b) => ({ buildingId: b.id }));
   return [...new Set(fitting.map((b) => b.territoryId))].map((territoryId) => ({ territoryId }));
@@ -117,6 +128,18 @@ function weightedPick(game, options) {
   return options[options.length - 1];
 }
 
+// Diebstahl: Anteil der grössten Ware im Vorrat des Gebiets. Hält fest, was fehlt (ev.stolen = { good, amount }).
+function steal(game, def, ev) {
+  const territoryId = ev.territoryId || buildingById(game, ev.buildingId)?.territoryId;
+  const stock = game.stock[territoryId];
+  if (!stock) return;
+  const [good, have] = Object.entries(stock).sort((a, b) => b[1] - a[1])[0] || [];
+  const amount = Math.min(def.steal.max, Math.floor((have || 0) * def.steal.share));
+  if (amount < 1) return;
+  stock[good] -= amount;
+  ev.stolen = { good, amount };
+}
+
 // Löst ein Ereignis aus (in Tests auch gezielt mit typeId und target).
 export function triggerEvent(game, typeId = null, target = null) {
   const options = game.data.events
@@ -133,6 +156,7 @@ export function triggerEvent(game, typeId = null, target = null) {
     ev.endsAt = game.time + def.defense.duration;
     if (def.defense.duration === 0) return { kind: 'prevented', event: ev };
   }
+  if (def.steal) steal(game, def, ev);
   game.events.push(ev);
   return { kind: 'started', event: ev };
 }
