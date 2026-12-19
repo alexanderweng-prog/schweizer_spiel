@@ -1,5 +1,5 @@
 // Kleine Handkarte für Tests: jedes Zeichen ist eine Kachel.
-// ~ Meer, s Meer mit Fisch, c Küste, S Küste (Start), . Flachland, f Wald, k Ackerboden, h Hang, l Hang mit Lehm,
+// ~ Meer, s Meer mit Fisch, c Küste, S Küste (Start), . Flachland, f Wald, k Ackerboden, h Hang, l Hang mit Lehm, w Hang mit Weide,
 // m Gebirge, e/o/g Gebirge mit Eisen/Kohle/Gold
 const TILES = {
   '~': ['sea', null],
@@ -11,6 +11,7 @@ const TILES = {
   k: ['plains', 'farmland'],
   h: ['hill', null],
   l: ['hill', 'clay'],
+  w: ['hill', 'pasture'],
   m: ['mountain', null],
   e: ['mountain', 'iron'],
   o: ['mountain', 'coal'],

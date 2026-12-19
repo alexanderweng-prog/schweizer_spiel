@@ -2,6 +2,7 @@
 import { taxOf } from './money.js';
 import { missingFor, pay } from './game.js';
 import { exodus, updateWellbeing } from './wellbeing.js';
+import { activeServices, updateServices } from './services.js';
 
 const SATISFIED = 0.9; // ab diesem Anteil gilt ein Bedürfnis als erfüllt
 const SMOOTHING_SECONDS = 30; // so träge reagiert die Zufriedenheit
@@ -34,10 +35,14 @@ function supplyNeeds(game, houses, territoryId, dt) {
 }
 
 // Jedes erfüllte Bedürfnis erlaubt einen Teil der Bewohner über der Grundbelegung.
+// Einrichtungen (Arztpraxis, Schule …) zählen wie Waren, sobald sie freigeschaltet sind.
 export function targetResidents(game, house) {
   const tier = tierOf(game, house);
-  const share = tier.needs.length ? (tier.maxResidents - tier.baseResidents) / tier.needs.length : 0;
-  const fulfilled = tier.needs.filter((n) => (house.satisfaction[n.good] ?? 0) >= SATISFIED).length;
+  const services = activeServices(game, tier);
+  const count = tier.needs.length + services.length;
+  const share = count ? (tier.maxResidents - tier.baseResidents) / count : 0;
+  const fulfilled =
+    tier.needs.filter((n) => (house.satisfaction[n.good] ?? 0) >= SATISFIED).length + services.filter((sv) => house.services?.[sv.id]).length;
   return tier.baseResidents + Math.floor(fulfilled * share);
 }
 
@@ -56,6 +61,7 @@ function growOrShrink(game, house, dt) {
 
 export function updateHouses(game, dt) {
   updateWellbeing(game);
+  updateServices(game);
   for (const territory of game.world.territories) {
     const houses = game.buildings.filter((b) => b.tier && !b.site && b.territoryId === territory.id);
     supplyNeeds(game, houses, territory.id, dt);
@@ -79,6 +85,8 @@ export function upgradeStatus(game, house) {
   if (!tier.upgrade) return { ok: false, reason: 'Höchste Stufe erreicht' };
   const research = tier.upgrade.research && game.data.researchById[tier.upgrade.research];
   if (research && !game.researched.includes(research.id)) return { ok: false, reason: `Braucht Forschung «${research.name}»` };
+  const missingService = activeServices(game, tier).find((sv) => !house.services?.[sv.id]);
+  if (missingService) return { ok: false, reason: `Braucht ${missingService.name} in Reichweite` };
   const allMet = tier.needs.every((n) => (house.satisfaction[n.good] ?? 0) >= SATISFIED);
   if (!allMet || house.residents < tier.maxResidents) {
     return { ok: false, reason: 'Bedürfnisse noch nicht erfüllt oder Haus nicht voll' };

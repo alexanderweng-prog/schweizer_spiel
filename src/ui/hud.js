@@ -2,6 +2,7 @@
 import { exodus, nuisanceOf, taxFactorOf, wellbeingOf, wellbeingOn } from '../core/wellbeing.js';
 import { cartsOf, immediateCost, levelName, levelStatus, onMap, storageCapacity, storageOf, territoryBlock } from '../core/game.js';
 import { previousTier, upgradeStatus } from '../core/population.js';
+import { activeServices } from '../core/services.js';
 import { trendOf } from '../core/trend.js';
 import { isUnlocked, lockedText, unlockEra } from '../core/progress.js';
 import { researchInfo } from './researchPanel.js';
@@ -341,6 +342,10 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     if (type.dock) lines.push(`<p>${b.connected ? 'Schiffe können hier anlegen' : 'Schiffe legen erst mit Wegverbindung an'}</p>`);
     if (type.defends) lines.push(`<p>Schützt in der Nähe vor: ${type.defends}</p>`);
     lines.push(wellbeingEffect(game, b, type));
+    if (type.service) {
+      const users = data.tiers.filter((t) => t.services?.some((sv) => sv.buildings.includes(type.id))).map((t) => t.name);
+      lines.push(`<p>Versorgt Wohnhäuser (${users.join(', ')}) im Umkreis ${type.service.radius}${type.production ? ', solange sie arbeitet' : ''}</p>`);
+    }
     for (const ev of eventsFor(game, b)) {
       const def = data.eventById[ev.type];
       const left = Math.ceil(ev.endsAt - game.time);
@@ -420,6 +425,10 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       for (const n of tier.needs) {
         const s = b.satisfaction[n.good] ?? 0;
         lines.push(`<li>${data.goodById[n.good].name}: <span class="${s >= 0.9 ? 'good' : 'bad'}">${percent(s)}</span></li>`);
+      }
+      for (const sv of activeServices(game, tier)) {
+        const met = b.services?.[sv.id];
+        lines.push(`<li>${sv.name} in Reichweite: <span class="${met ? 'good' : 'bad'}">${met ? 'ja' : 'nein'}</span></li>`);
       }
       lines.push('</ul>');
       lines.push(wellbeingText(game, b));

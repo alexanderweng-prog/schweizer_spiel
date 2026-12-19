@@ -55,7 +55,25 @@
         "tools": 2,
         "bricks": 2
       }
-    }
+    },
+    "services": [
+      {
+        "id": "health",
+        "name": "Arztpraxis",
+        "buildings": [
+          "doctor",
+          "hospital"
+        ]
+      },
+      {
+        "id": "education",
+        "name": "Schule",
+        "buildings": [
+          "school",
+          "university"
+        ]
+      }
+    ]
   },
   {
     "id": "tier3",
@@ -70,10 +88,6 @@
       {
         "good": "fish",
         "perResidentPerMinute": 0.05
-      },
-      {
-        "good": "schnapps",
-        "perResidentPerMinute": 0.03
       },
       {
         "good": "bread",
@@ -103,7 +117,25 @@
         "windows": 2,
         "bricks": 2
       }
-    }
+    },
+    "services": [
+      {
+        "id": "health",
+        "name": "Arztpraxis",
+        "buildings": [
+          "doctor",
+          "hospital"
+        ]
+      },
+      {
+        "id": "education",
+        "name": "Schule",
+        "buildings": [
+          "school",
+          "university"
+        ]
+      }
+    ]
   },
   {
     "id": "tier4",
@@ -118,10 +150,6 @@
       {
         "good": "fish",
         "perResidentPerMinute": 0.05
-      },
-      {
-        "good": "schnapps",
-        "perResidentPerMinute": 0.03
       },
       {
         "good": "bread",
@@ -167,7 +195,23 @@
         "reinforced_concrete": 2,
         "windows": 2
       }
-    }
+    },
+    "services": [
+      {
+        "id": "health",
+        "name": "Krankenhaus",
+        "buildings": [
+          "hospital"
+        ]
+      },
+      {
+        "id": "education",
+        "name": "Universität",
+        "buildings": [
+          "university"
+        ]
+      }
+    ]
   },
   {
     "id": "tier5",
@@ -182,10 +226,6 @@
       {
         "good": "fish",
         "perResidentPerMinute": 0.05
-      },
-      {
-        "good": "schnapps",
-        "perResidentPerMinute": 0.03
       },
       {
         "good": "bread",
@@ -242,6 +282,22 @@
       {
         "good": "jewelry",
         "perResidentPerMinute": 0.008
+      }
+    ],
+    "services": [
+      {
+        "id": "health",
+        "name": "Krankenhaus",
+        "buildings": [
+          "hospital"
+        ]
+      },
+      {
+        "id": "education",
+        "name": "Universität",
+        "buildings": [
+          "university"
+        ]
       }
     ]
   },

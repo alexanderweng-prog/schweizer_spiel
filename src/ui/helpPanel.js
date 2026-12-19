@@ -24,6 +24,8 @@ function requirements(data, b) {
   if (b.nearResource) parts.push(`${data.resourceById[b.nearResource.id].name} in Reichweite ${b.nearResource.radius}`);
   if (defenseRadius(data, b.id)) parts.push(`schützt im Umkreis ${defenseRadius(data, b.id)}`);
   if (b.wellbeing) parts.push(`Wohlbefinden +${b.wellbeing.value} im Umkreis ${b.wellbeing.radius}`);
+  if (b.service) parts.push(`versorgt Wohnhäuser im Umkreis ${b.service.radius}`);
+  if (b.onResource) parts.push(`auch auf ${b.onResource.map((id) => data.resourceById[id].name).join(', ')}`);
   if (b.nuisance) parts.push(`stört Wohnhäuser im Umkreis ${data.rules.wellbeing.nuisance[b.nuisance].radius}`);
   if (b.touchesTerrain) parts.push(`an ${data.terrainById[b.touchesTerrain].name}`);
   if (b.unlock?.research) parts.push(`Forschung «${data.researchById[b.unlock.research].name}»`);
@@ -258,6 +260,10 @@ const SECTIONS = {
       <h4>3. Wohnhäuser und Bedürfnisse</h4>
       <p>Wohnhäuser bringen Bewohner. Sie zahlen Steuern und arbeiten in den Betrieben. Jedes erfüllte Bedürfnis
       (siehe «Bevölkerung») lässt mehr Bewohner einziehen. Fehlen Waren, ziehen Bewohner aus.</p>
+      <p><b>Einrichtungen:</b> Höhere Stufen brauchen zusätzlich Einrichtungen in Reichweite, etwa ${list(data.buildings.filter((b) => b.service).map((b) => b.name))}.
+      Eine Einrichtung zählt wie eine Ware und ist für den Aufstieg nötig. Sie wirkt nur, solange sie arbeitet (sie verbraucht Waren und braucht Arbeitskräfte).
+      Das Bedürfnis gilt erst, sobald die Einrichtung erforscht ist. Krankenhaus und Universität ersetzen Arztpraxis und Schule.
+      Beim Bauen und Anwählen zeigt ein blauer Kreis die Reichweite. Arbeiter und höhere Stufen trinken Rum statt Schnaps.</p>
       <h4>3a. Wohlbefinden</h4>
       ${wellbeingHelp(data)}
       <h4>4. Betriebe und Arbeitskräfte</h4>
@@ -361,7 +367,7 @@ const SECTIONS = {
         const fixed = data.buildings.filter((b) => b.residents?.tier === t.id).map((b) => `${b.name} (${b.residents.count})`);
         return `<h4><span class="swatch" style="background:${t.color}"></span> ${t.name}</h4>
           <p>Bewohner je Haus: ${t.baseResidents} bis ${t.maxResidents} · Steuer: ${String(t.tax).replace(".", ",")} Münzen je Bewohner und Minute<br>
-          Bedürfnisse: ${list(needs)}<br>${upgrade}<br>
+          Bedürfnisse: ${list(needs)}${t.services?.length ? `<br>Einrichtungen in Reichweite: ${t.services.map((sv) => sv.name).join(', ')}` : ''}<br>${upgrade}<br>
           <small>Arbeiten in: ${list(work)}</small>${fixed.length ? `<br><small>Feste Leute (brauchen keine Waren): ${fixed.join(', ')}</small>` : ''}</p>`;
       })
       .join(''),
@@ -471,7 +477,7 @@ const SECTIONS = {
       ['rgba(230, 57, 70, 0.8)', 'Bauvorschau: nicht möglich'],
       ['rgba(255, 209, 102, 0.6)', 'Kopierbereich'],
       ['#ffffff', 'Weisser Rahmen: gewählt; weisser Kreis: Reichweite für Rohstoffe'],
-      ['#a0d2ff', 'Blau gestrichelter Kreis: Schutzbereich von Feuerwache oder Jäger, Reichweite von Kirche und Gaststätte (Wohlbefinden)'],
+      ['#a0d2ff', 'Blau gestrichelter Kreis: Schutzbereich von Feuerwache oder Jäger, Reichweite von Kirche und Gaststätte (Wohlbefinden) und von Einrichtungen wie Arztpraxis und Schule'],
       ['#f07864', 'Rot gestrichelter Kreis: Betrieb stört Wohnhäuser in diesem Umkreis (weniger Wohlbefinden)'],
       ['rgba(196, 160, 110, 1)', 'Baustelle (Bretter mit Kreuz); Balken unten: braun = Material geliefert, grün = Bauzeit'],
       ['#9a6a3a', 'Karren auf dem Weg; heller Fleck = beladen'],

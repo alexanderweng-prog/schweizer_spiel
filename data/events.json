@@ -39,6 +39,9 @@
     "filter": {
       "nearResource": [
         "farmland"
+      ],
+      "buildings": [
+        "potato_farm"
       ]
     },
     "productionFactor": 0.3

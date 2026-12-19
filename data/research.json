@@ -34,6 +34,26 @@
     ]
   },
   {
+    "id": "medicine",
+    "name": "Heilkunde",
+    "era": "medieval",
+    "residents": 100,
+    "points": 5,
+    "requires": [
+      "bricks"
+    ]
+  },
+  {
+    "id": "schooling",
+    "name": "Schulwesen",
+    "era": "medieval",
+    "residents": 100,
+    "points": 5,
+    "requires": [
+      "woodworking"
+    ]
+  },
+  {
     "id": "early_modern",
     "name": "Aufbruch in die Frühe Neuzeit",
     "era": "medieval",

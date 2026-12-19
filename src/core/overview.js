@@ -1,5 +1,6 @@
 // Übersicht: Probleme eines Gebäudes und Gebäude je Insel mit Effizienz.
 // Reine Logik, die Darstellung steht in src/ui/hud.js und src/ui/overviewPanel.js.
+import { activeServices } from './services.js';
 import { storageCapacity } from './game.js';
 import { productionRate } from './economy.js';
 import { ferryGroup, workforceOf } from './workforce.js';
@@ -82,6 +83,8 @@ export function problemsOf(game, b, workforce = workforceOf(game, b.territoryId)
     const tier = data.tierById[b.tier];
     const unmet = tier.needs.filter((n) => (b.satisfaction[n.good] ?? 0) < NEED_MET).map((n) => n.good);
     if (unmet.length) add('warn', 'needs', `Bedürfnisse nicht erfüllt: ${list(data, unmet)}`);
+    const missing = activeServices(game, tier).filter((sv) => !b.services?.[sv.id]).map((sv) => sv.name);
+    if (missing.length) add('warn', 'services', `Fehlt in Reichweite: ${missing.join(', ')}`);
   }
   return result;
 }

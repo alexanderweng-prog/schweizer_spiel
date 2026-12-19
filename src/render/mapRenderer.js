@@ -2,6 +2,7 @@
 import { buildingAt } from '../core/game.js';
 import { defenseRadius } from '../core/events.js';
 import { wellbeingRadius } from '../core/wellbeing.js';
+import { serviceRadius } from '../core/services.js';
 import { isExplored } from '../core/fog.js';
 import { drawBadge, drawShape, hasShape } from './buildingShapes.js';
 import { drawBuilding, drawCart, drawResource, drawRoad, drawShip, drawSite, drawTerrainDetail, drawWave, hash, tones } from './sprites.js';
@@ -234,6 +235,8 @@ export function createMapRenderer(canvas, data) {
       if (guard) protection(b, guard);
       const reach = wellbeingRadius(game, b.type);
       if (reach) protection(b, reach, !data.buildingById[b.type].wellbeing);
+      const serves = serviceRadius(game, b.type);
+      if (serves) protection(b, serves);
     }
     const previewColor = (ok) => (ok ? 'rgba(80, 220, 120, 0.55)' : 'rgba(230, 57, 70, 0.55)');
     if (ui.area) {
@@ -256,6 +259,12 @@ export function createMapRenderer(canvas, data) {
         const harmful = !data.buildingById[p.type].wellbeing;
         if (!harmful) for (const b of game.buildings) if (b.type === p.type) protection(b, reach);
         protection(p, reach, harmful);
+      }
+      // Einrichtungen (Arztpraxis, Schule …): Reichweite der neuen und der bestehenden gleicher Art.
+      const serves = serviceRadius(game, p.type);
+      if (serves) {
+        for (const b of game.buildings) if (b.type === p.type) protection(b, serves);
+        protection(p, serves);
       }
     } else if (ui.hover) {
       outline(ui.hover.x, ui.hover.y, '#ffffff', 2);

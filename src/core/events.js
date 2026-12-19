@@ -28,7 +28,8 @@ export function setDifficulty(game, difficulty) {
 
 function matches(type, filter) {
   if (filter.production && !type.production) return false;
-  if (filter.nearResource && !filter.nearResource.includes(type.nearResource?.id)) return false;
+  // Felder: Ackerboden in der Nähe oder ausdrücklich genannt (`buildings`, z. B. Kartoffelfeld ohne Bodenbedingung).
+  if (filter.nearResource && !filter.nearResource.includes(type.nearResource?.id) && !filter.buildings?.includes(type.id)) return false;
   if (filter.excludeFlags?.some((flag) => type[flag])) return false;
   return true;
 }

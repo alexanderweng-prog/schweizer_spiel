@@ -186,7 +186,8 @@ export function canPlace(game, typeId, x, y, rotated = false, { free = false } =
   if (territory.owner) return { ok: false, reason: `${territory.name}: gehört nicht dir` };
   if (!onMap(game, type, territory.map)) return { ok: false, reason: `${type.name} geht auf dieser Karte nicht` };
   if (!free && !game.discovered.includes(territory.id)) return { ok: false, reason: 'Diese Insel ist noch nicht entdeckt' };
-  const wrong = tiles.find((tile) => !type.terrain.includes(tile.terrain));
+  // `onResource`: zusätzlich erlaubt auf Kacheln mit diesem Vorkommen (z. B. Kartoffelfeld auf Weide am Hang).
+  const wrong = tiles.find((tile) => !type.terrain.includes(tile.terrain) && !type.onResource?.includes(tile.resource));
   if (wrong) return { ok: false, reason: `${type.name} nicht auf ${game.data.terrainById[wrong.terrain].name} möglich` };
   if (type.touchesTerrain && !tiles.some((tile) => tile.terrain === type.touchesTerrain)) {
     return { ok: false, reason: `${type.name} muss an ${game.data.terrainById[type.touchesTerrain].name} liegen` };

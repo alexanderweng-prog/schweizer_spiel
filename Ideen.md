@@ -346,6 +346,10 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - ~~Im Routenfenster ist die Warenauswahl eine lange Liste mit allen Waren, auch solchen, die es noch nicht gibt.~~ (behoben: nur Waren im Vorrat oder an Bord, von freigeschalteten Gebäuden, von erreichbaren Märkten oder schon in einer Route)
 - ~~Im Routenfenster sprang die Warenauswahl zurück oder verschob sich beim Anklicken (Neuzeichnen, Liste hing vom Bestand ab); man traf die falsche Ware.~~ (behoben: Liste wächst nur noch, Eingaben bleiben beim Neuzeichnen, kein Neuzeichnen unter der Maus)
 - ~~Mindestbestand im Hafen: Nach zwei Waren liess sich keine weitere festlegen; die Auswahl sprang auf die erste Ware zurück und überschrieb sie.~~ (behoben: Pfeil- und Buchstabentasten in Auswahllisten lösten Spieltasten aus und wählten nichts; zudem bleiben Eingaben im Gebäudefenster beim Neuzeichnen erhalten)
+- Einrichtungen: Handwerker brauchen erst ab «Seifensieden» ein Krankenhaus und erst ab «Messingguss» eine Universität; vorher haben sie kein Einrichtungs-Bedürfnis, obwohl Bürger und Arbeiter Arzt und Schule brauchen. Die Universität verbraucht Brillen, die es erst spät gibt.
+- Sobald «Heilkunde» oder «Schulwesen» erforscht ist, sinkt die Höchstzahl der Bewohner bestehender Bürger- und Arbeiterhäuser ohne Einrichtung in Reichweite (gewollt wie bei Anno, aber spürbar in alten Spielständen).
+- Arztpraxis, Schule, Krankenhaus, Universität und Papiermühle haben noch keine eigene Form.
+- Kartoffelfelder auf Weide nehmen Schaffarm und Alp den Platz weg.
 - Solange die Maus über dem Routenfenster liegt, aktualisieren sich Zustand und Schiffsziele dort nicht (erst nach einem Klick oder wenn die Maus das Fenster verlässt).
 - Schiffe sind doppelt so schnell (Boot 6, Handelsschiff 8 Kacheln/s). Quer über die Karte dauert es mit dem Boot noch etwa 1 Minute bei 1×. Ob das passt, zeigt erst das Probespielen.
 
