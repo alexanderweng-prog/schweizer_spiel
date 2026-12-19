@@ -118,10 +118,27 @@ function sack(ctx, cx, cy, r, color) {
   circle(ctx, cx, cy - r * 0.55, r * 0.25, shade(color, -0.3));
 }
 
+// Herrenhaus der Grundbesitzer: weisse Fassade, Dach in der Stufenfarbe, Säulenreihe, Kiesweg, Palme.
+function herrenhaus(ctx, color, x, y, w, h, s) {
+  ctx.fillStyle = '#d8cfb8';
+  ctx.fillRect(x + w * 0.44, y + h * 0.7, w * 0.12, h * 0.26);
+  ctx.fillStyle = '#f2eee4';
+  ctx.fillRect(x + w * 0.08, y + h * 0.12, w * 0.84, h * 0.56);
+  gableRoof(ctx, color, x + w * 0.06, y + h * 0.06, w * 0.88, h * 0.36);
+  ctx.fillStyle = '#ffffff';
+  for (let i = 0; i < 5; i++) ctx.fillRect(x + w * (0.14 + i * 0.16), y + h * 0.46, w * 0.05, h * 0.22);
+  ctx.strokeStyle = shade('#f2eee4', -0.35);
+  ctx.lineWidth = Math.max(1, s * 0.03);
+  ctx.strokeRect(x + w * 0.08, y + h * 0.12, w * 0.84, h * 0.56);
+  circle(ctx, x + w * 0.84, y + h * 0.84, s * 0.2, '#3f8f3a');
+  circle(ctx, x + w * 0.84, y + h * 0.84, s * 0.06, '#7a5230');
+}
+
 export const CARIBBEAN_SHAPES = {
   // Hütte, je Stufe ausgebaut (level = Rang der Stufe in ihrer Kette):
   // 0 kleine Strohhütte mit Feuerstelle; 1 grössere Hütte mit Veranda, Fensterläden in der Stufenfarbe,
-  // Gemüsebeet und Zaun; ab 2 Holzhaus mit rotem Blechdach.
+  // Gemüsebeet und Zaun; 2 (Kaufleute) Holzhaus mit rotem Blechdach, Seitenflügel und Blumen;
+  // ab 3 (Grundbesitzer) weisses Herrenhaus mit Säulen, Kiesweg und Palme.
   hut(ctx, color, x, y, w, h, s, phase = 0, level = 0) {
     yard(ctx, SAND, x, y, w, h, s);
     if (level <= 0) {
@@ -139,7 +156,16 @@ export const CARIBBEAN_SHAPES = {
     ctx.strokeRect(x + s * 0.06, y + s * 0.06, w - s * 0.12, h - s * 0.12);
     ctx.setLineDash([]);
     const roofH = h * 0.5;
-    if (level >= 2) gableRoof(ctx, '#a8432f', x + w * 0.1, y + h * 0.1, w * 0.8, roofH);
+    if (level >= 3) {
+      herrenhaus(ctx, color, x, y, w, h, s);
+      return;
+    }
+    if (level >= 2) {
+      // Kaufleute: Seitenflügel mit eigenem Blechdach und Blumentöpfe an der Veranda
+      gableRoof(ctx, '#8f3826', x + w * 0.6, y + h * 0.1, w * 0.3, h * 0.34);
+      for (const fx of [0.62, 0.72, 0.82]) circle(ctx, x + w * fx, y + h * 0.84, s * 0.07, '#d9468f');
+    }
+    if (level >= 2) gableRoof(ctx, '#a8432f', x + w * 0.1, y + h * 0.1, w * (level >= 2 ? 0.56 : 0.8), roofH);
     else thatchRoof(ctx, x + w * 0.1, y + h * 0.1, w * 0.8, roofH, s);
     // Fensterläden in der Stufenfarbe
     ctx.fillStyle = color;

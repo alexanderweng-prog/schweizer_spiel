@@ -165,7 +165,7 @@ Wunsch: Rum, Baumwolle, Zigarren, Tomaten, Bananen, viele Piraten, später Konku
 
 **Schritt 1 umgesetzt (18.12.2026):** Seekarte, Reise (120 s), Forschung «Fahrt in die Karibik», 5 Inseln + Freihafen (Händler), Piratenfaktor 2, Grundgebäude. Inselnamen, Grösse, Preise und Werte sind Platzhalter.
 
-**Entschieden (18.12.2026, Nutzer):** Stufen K1 «Tagelöhner», K2 «Pflanzer» (Namen bestätigt). Rum ist ein Bedürfnis der Heimatstufe Arbeiter. Weitere Karibik-Stufen über K2 hinaus einplanen (Namen und Bedürfnisse noch offen).
+**Entschieden (18.12.2026, Nutzer):** Stufen K1 «Tagelöhner», K2 «Pflanzer» (Namen bestätigt). Rum ist ein Bedürfnis der Heimatstufe Arbeiter. Weitere Karibik-Stufen über K2 hinaus einplanen (19.12.2026 entschieden: K3 «Kaufleute», K4 «Grundbesitzer», siehe CLAUDE.md).
 
 **Rohstoffe, die nur in der Karibik vorkommen (entschieden 18.12.2026: alle aufnehmen; Mengen, Zuordnung zu Stufen und Werte offen):**
 - Felder auf fruchtbarem Boden (wie Acker, aber eigenes Vorkommen): Zuckerrohr, Tabak, Baumwolle, Kakao, Kaffee.
@@ -180,7 +180,7 @@ Zigarren sind ein Bedürfnis der Heimatstufe Handwerker (entschieden 18.12.2026)
 
 **Entschieden:** Schmuck für Ingenieure; Möbel (Heimat) und Kaffee (Heimat) für Handwerker und Ingenieure; Schwarzpulver für die Kanonengiesserei; Kakao später für Schokolade.
 
-**Offen:** Namen und Bedürfnisse der Karibik-Stufen über K2 hinaus; Grösse der Karte und Zahl der Inseln; Reisezeit; ob Gold aus dem Konzept auch dorthin gehört. Historisches nicht aus dem Gedächtnis.
+**Offen:** Grösse der Karte und Zahl der Inseln; Reisezeit; ob Gold aus dem Konzept auch dorthin gehört. Historisches nicht aus dem Gedächtnis.
 
 ### Etappe 7: Schweiz als zweite Karte (Auftrag des Nutzers, Planung)
 
@@ -272,6 +272,9 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - ~~Karibik-Betriebe zeichnen sich mit Standardformen (Feld bzw. Schornstein); eigene Formen für Plantagen, Rumbrennerei, Zigarrenmanufaktur fehlen.~~ (behoben: Hütte, sieben Plantagen, Zigarrenmanufaktur, Perlentaucher, Schwefelgrube als Grube; Rumbrennerei nutzt die Brennerei)
 - Pflanzer haben keine eigene Einrichtung fürs Wohlbefinden (Kirche, Gaststätte gibt es nur in der Heimat).
 - Kriegsschiffe auf Patrouille verfolgen einen erkannten Piraten ohne Grenze; sie kehren erst zur Patrouille zurück, wenn er versenkt ist oder abzieht. Eine Höchstentfernung von der Patrouillenstrecke fehlt.
+- Karibik-Ausbau (19.12.2026): Holzfäller, Fischer, Sägewerk und Werft brauchen dort weiterhin Bauern, die es in der Karibik nur als feste Leute des Hafens gibt; Karibik-Fassungen mit Tagelöhnern wären folgerichtig (Rückfrage).
+- Karibik-Ausbau: Kaufleute brauchen Arbeitskleidung, die Baumwollweberei kommt aber erst mit «Textilherstellung» (Industrialisierung) und kostet eine Dampfmaschine aus der Heimat. Grundbesitzer brauchen Schmuck, also Goldbarren aus der Heimat (Münzwesen). Ohne Handelsroute bleiben diese Häuser unvollständig.
+- Karibik-Ausbau: Die Polizeiwache der Karibik ist nur Bedürfnis; Diebstahl gibt es dort nicht. Schule, Universität und Polizeiwache stehen in der Hilfe zweimal (Heimat und Karibik), weil es eigene Gebäude sind.
 - Baumwollweberei der Karibik: zweiter Gebäudetyp mit Pflanzern (vom Nutzer bestätigt); braucht eine Dampfmaschine aus der Heimat, was ohne Handelsroute umständlich ist.
 - Piraten greifen keine Inseln an (bewusst, Wunsch Nutzer «erst einmal»); Küstenverteidigung fehlt deshalb noch.
 - Meldungen überschreiben sich gegenseitig (nur die letzte ist sichtbar); bei Piraten werden Meldungen desselben Augenblicks zusammengefasst, sonst nicht.

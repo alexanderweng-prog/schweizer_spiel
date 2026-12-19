@@ -72,11 +72,18 @@ test('Händlerpreise nennen bekannte Waren und Verkauf ist teurer als Ankauf', (
   }
 });
 
-test('Jedes Gebäude gehört zu einer bekannten Kategorie, keine Kategorie hat mehr als 10', () => {
+// Die Bauleiste zeigt nur Gebäude der angezeigten Karte; die Ziffern 1–0 reichen für 10 je Kategorie und Karte.
+test('Jedes Gebäude gehört zu einer bekannten Kategorie, keine Kategorie hat mehr als 10 je Karte', () => {
   const data = loadData();
   const ids = data.categories.map((c) => c.id);
   for (const b of data.buildings) assert.ok(ids.includes(b.category), `${b.id}: ${b.category}`);
-  for (const id of ids) assert.ok(data.buildings.filter((b) => b.category === id).length <= 10, id);
+  const maps = new Set(['home', ...data.buildings.flatMap((b) => b.maps || [])]);
+  for (const map of maps) {
+    for (const id of ids) {
+      const count = data.buildings.filter((b) => b.category === id && (b.maps || ['home']).includes(map)).length;
+      assert.ok(count <= 10, `${id} auf ${map}: ${count}`);
+    }
+  }
 });
 
 test('Jede Gebäudeform aus den Daten ist gezeichnet', async () => {

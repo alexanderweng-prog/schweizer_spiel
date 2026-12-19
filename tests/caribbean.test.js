@@ -239,11 +239,11 @@ test('Heimat: Arbeiter brauchen Rum, Handwerker Rum und Zigarren', () => {
   assert.ok(goods('tier4').includes('rum') && goods('tier4').includes('cigars'));
 });
 
-test('Ein Pflanzer-Haus schaltet keine Gebäude der Heimatstufen frei (Fähranleger braucht Handwerker)', () => {
+test('Ein Pflanzer-Haus schaltet nur Karibik-Gebäude frei, keine der Heimatstufen (Fähranleger braucht Handwerker)', () => {
   const game = createGame('karibik', data);
   const house = game.buildings.find((b) => b.tier) || { tier: null };
   game.buildings.push({ ...house, id: 999, type: 'hut', tier: 'ctier2', residents: 10 });
-  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), []);
+  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), ['school_caribbean', 'coffee_roaster_caribbean']);
   assert.ok(!game.unlocked.includes('ferry_pier'));
 });
 
@@ -304,4 +304,34 @@ test('Weiterverarbeitung in der Heimat: Kaffee, Möbel, Schmuck, Schwarzpulver',
   assert.ok(needs('tier5').includes('jewelry') && !needs('tier4').includes('jewelry'), 'Schmuck nur für Ingenieure');
   const trader = data.region.territories.find((t) => t.trader?.sells.rum).trader;
   for (const good of ['roasted_coffee', 'furniture', 'jewelry', 'gunpowder']) assert.ok(trader.sells[good] > trader.buys[good], `Händler überbrückt ${good}`);
+});
+
+test('Karibik-Stufen: Tagelöhner → Pflanzer → Kaufleute → Grundbesitzer, alle Waren dort herstellbar', () => {
+  const chain = data.tiers.filter((t) => t.map === 'caribbean').map((t) => t.id);
+  assert.deepEqual(chain, ['ctier1', 'ctier2', 'ctier3', 'ctier4']);
+  assert.equal(data.tierById.ctier2.upgrade.to, 'ctier3');
+  assert.equal(data.tierById.ctier3.upgrade.to, 'ctier4');
+  const there = data.buildings.filter((b) => (b.maps || []).includes('caribbean'));
+  for (const id of chain) {
+    for (const need of data.tierById[id].needs) {
+      assert.ok(there.some((b) => b.production?.outputs?.[need.good]), `${id}: ${need.good}`);
+    }
+    // Einrichtungen der Karibik-Stufen stehen nur in der Karibik
+    for (const s of data.tierById[id].services || []) {
+      for (const b of [...s.buildings, ...(s.before?.buildings || [])]) assert.ok(there.some((t) => t.id === b), b);
+    }
+  }
+  // Betriebe dort arbeiten mit Leuten der Karibik-Stufen
+  for (const b of there) if (b.workers && b.id !== 'shipyard') assert.ok(chain.includes(b.workers.tier) || b.workers.tier === 'tier1', b.id);
+  assert.ok((data.buildingById.fire_station.maps || []).includes('caribbean'));
+});
+
+test('Kaufleute schalten Polizeiwache, Universität, Möbelschreinerei und Goldschmiede der Karibik frei', () => {
+  const game = createGame('karibik', data);
+  const house = game.buildings.find((b) => b.tier) || {};
+  game.buildings.push({ ...house, id: 999, type: 'hut', tier: 'ctier3', residents: 20 });
+  const ids = checkTierUnlocks(game).map((t) => t.id);
+  for (const id of ['police_caribbean', 'university_caribbean', 'furniture_workshop_caribbean', 'goldsmith_caribbean', 'school_caribbean']) {
+    assert.ok(ids.includes(id), id);
+  }
 });

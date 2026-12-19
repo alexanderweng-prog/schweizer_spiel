@@ -378,7 +378,7 @@
     "id": "ctier2",
     "name": "Pflanzer",
     "map": "caribbean",
-    "note": "Karibik. Verbrauchsmengen und Steuern sind Platzhalter",
+    "note": "Karibik. Verbrauchsmengen, Steuern und Aufstiegskosten sind Platzhalter",
     "color": "#c7603f",
     "baseResidents": 10,
     "maxResidents": 20,
@@ -400,6 +400,159 @@
       {
         "good": "rum",
         "perResidentPerMinute": 0.025
+      }
+    ],
+    "upgrade": {
+      "to": "ctier3",
+      "cost": {
+        "boards": 4,
+        "tools": 2
+      }
+    },
+    "services": [
+      {
+        "id": "education",
+        "name": "Schule",
+        "buildings": [
+          "school_caribbean",
+          "university_caribbean"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ctier3",
+    "name": "Kaufleute",
+    "map": "caribbean",
+    "note": "Karibik. Verbrauchsmengen, Steuern und Aufstiegskosten sind Platzhalter",
+    "color": "#2f7d8c",
+    "baseResidents": 20,
+    "maxResidents": 30,
+    "growInterval": 5,
+    "tax": 3.6,
+    "needs": [
+      {
+        "good": "fish",
+        "perResidentPerMinute": 0.05
+      },
+      {
+        "good": "bananas",
+        "perResidentPerMinute": 0.04
+      },
+      {
+        "good": "tomatoes",
+        "perResidentPerMinute": 0.033
+      },
+      {
+        "good": "rum",
+        "perResidentPerMinute": 0.025
+      },
+      {
+        "good": "roasted_coffee",
+        "perResidentPerMinute": 0.02
+      },
+      {
+        "good": "cigars",
+        "perResidentPerMinute": 0.012
+      },
+      {
+        "good": "work_clothes",
+        "perResidentPerMinute": 0.015
+      }
+    ],
+    "upgrade": {
+      "to": "ctier4",
+      "cost": {
+        "boards": 6,
+        "mahogany": 4
+      }
+    },
+    "services": [
+      {
+        "id": "education",
+        "name": "Schule",
+        "buildings": [
+          "school_caribbean",
+          "university_caribbean"
+        ]
+      },
+      {
+        "id": "safety",
+        "name": "Polizeiwache",
+        "buildings": [
+          "police_caribbean"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ctier4",
+    "name": "Grundbesitzer",
+    "map": "caribbean",
+    "note": "Karibik. Verbrauchsmengen und Steuern sind Platzhalter",
+    "color": "#7a3f6e",
+    "baseResidents": 30,
+    "maxResidents": 40,
+    "growInterval": 5,
+    "tax": 4.5,
+    "needs": [
+      {
+        "good": "fish",
+        "perResidentPerMinute": 0.05
+      },
+      {
+        "good": "bananas",
+        "perResidentPerMinute": 0.04
+      },
+      {
+        "good": "tomatoes",
+        "perResidentPerMinute": 0.033
+      },
+      {
+        "good": "rum",
+        "perResidentPerMinute": 0.025
+      },
+      {
+        "good": "roasted_coffee",
+        "perResidentPerMinute": 0.02
+      },
+      {
+        "good": "cigars",
+        "perResidentPerMinute": 0.012
+      },
+      {
+        "good": "work_clothes",
+        "perResidentPerMinute": 0.015
+      },
+      {
+        "good": "furniture",
+        "perResidentPerMinute": 0.01
+      },
+      {
+        "good": "jewelry",
+        "perResidentPerMinute": 0.008
+      }
+    ],
+    "services": [
+      {
+        "id": "education",
+        "name": "Universität",
+        "buildings": [
+          "university_caribbean"
+        ],
+        "before": {
+          "name": "Schule",
+          "buildings": [
+            "school_caribbean"
+          ]
+        }
+      },
+      {
+        "id": "safety",
+        "name": "Polizeiwache",
+        "buildings": [
+          "police_caribbean"
+        ]
       }
     ]
   }

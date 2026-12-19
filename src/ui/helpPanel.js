@@ -133,7 +133,11 @@ function caribbeanText(data) {
       Handelsrouten fahren selbst über den Kartenrand, auch zwischen Heimat und ${sea.name}. <b>Taste M</b> wechselt die Karte.</p>
       <p><b>Bewohner:</b> In der ${sea.name} wohnt man in der <b>${data.buildingById.hut?.name}</b>. Die Stufen dort sind eine eigene Kette:
       ${tiers.map((t) => `<b>${t.name}</b> (${t.needs.map((n) => goodName(data, n.good)).join(', ')})`).join(' → ')}.
-      Sie arbeiten in den Betrieben der ${sea.name} (Kategorien «Karibik» und «Plantagen»).</p>
+      Sie arbeiten in den Betrieben der ${sea.name} (Kategorien «Karibik» und «Plantagen», dazu eigene Fassungen von
+      Papiermühle, Kaffeerösterei, Möbelschreinerei und Goldschmiede unter «Werkstoffe»; Goldbarren bringt man aus der Heimat).</p>
+      <p><b>Einrichtungen:</b> ${tiers.filter((t) => t.services?.length).map((t) => `${t.name}: ${t.services.map((s) => s.name + (s.before ? ` (vorher ${s.before.name})` : '')).join(', ')}`).join('; ')}.
+      Schule, Universität und Polizeiwache der ${sea.name} sind eigene Gebäude (Kategorie «Öffentlich»). Sie werden frei, sobald ein Haus
+      die Stufe erreicht, die sie braucht; die Universität schon mit den Kaufleuten. Die Feuerwache lässt sich auch dort bauen.</p>
       <p><b>Waren für die Heimat:</b> ${homeNeeds.join(", ") || "–"}. Nur in der ${sea.name} gibt es: ${special.join(', ')}.
       Was noch kein Bedürfnis ist, verkauft man beim Händler.</p>
       <p><b>Weiterverarbeitung in der Heimat:</b> ${processing.join('; ') || '–'}.
