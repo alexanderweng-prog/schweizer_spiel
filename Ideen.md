@@ -349,7 +349,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - ~~Einrichtungen: Handwerker haben vor Krankenhaus und Universität kein Einrichtungs-Bedürfnis.~~ (behoben: bis dahin Arztpraxis und Schule)
 - Die Universität verbraucht Brillen, die es erst spät gibt.
 - Sobald «Heilkunde» oder «Schulwesen» erforscht ist, sinkt die Höchstzahl der Bewohner bestehender Bürger- und Arbeiterhäuser ohne Einrichtung in Reichweite (gewollt wie bei Anno, aber spürbar in alten Spielständen).
-- Arztpraxis, Schule, Krankenhaus, Universität und Papiermühle haben noch keine eigene Form.
+- ~~Arztpraxis, Schule, Krankenhaus, Universität und Papiermühle haben noch keine eigene Form.~~ (behoben)
 - Kartoffelfelder auf Weide nehmen Schaffarm und Alp den Platz weg.
 - Solange die Maus über dem Routenfenster liegt, aktualisieren sich Zustand und Schiffsziele dort nicht (erst nach einem Klick oder wenn die Maus das Fenster verlässt).
 - Schiffe sind doppelt so schnell (Boot 6, Handelsschiff 8 Kacheln/s). Quer über die Karte dauert es mit dem Boot noch etwa 1 Minute bei 1×. Ob das passt, zeigt erst das Probespielen.

@@ -1,0 +1,102 @@
+// Formen für Einrichtungen (Arztpraxis, Schule, Krankenhaus, Universität) und die Papiermühle.
+// Gleiche Aufrufweise wie in buildingShapes.js: (ctx, color, x, y, w, h, s, phase).
+import { circle, gableRoof, line, shade, yard } from './sprites.js';
+
+const GROUND = '#a89f80';
+const CROSS = '#c62828';
+
+// Rotes Kreuz auf weissem Grund
+function redCross(ctx, cx, cy, r) {
+  circle(ctx, cx, cy, r, '#ffffff');
+  ctx.fillStyle = CROSS;
+  ctx.fillRect(cx - r * 0.2, cy - r * 0.65, r * 0.4, r * 1.3);
+  ctx.fillRect(cx - r * 0.65, cy - r * 0.2, r * 1.3, r * 0.4);
+}
+
+// Flachdach von oben mit Rand
+function flatRoof(ctx, color, x, y, w, h, s) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = shade(color, -0.35);
+  ctx.lineWidth = Math.max(1, s * 0.05);
+  ctx.strokeRect(x, y, w, h);
+}
+
+// Aufgeschlagenes Buch
+function book(ctx, cx, cy, r, s) {
+  ctx.fillStyle = '#f5efe0';
+  ctx.fillRect(cx - r, cy - r * 0.55, r * 2, r * 1.1);
+  ctx.strokeStyle = '#5a3a1a';
+  ctx.lineWidth = Math.max(1, s * 0.04);
+  ctx.strokeRect(cx - r, cy - r * 0.55, r * 2, r * 1.1);
+  line(ctx, '#5a3a1a', Math.max(1, s * 0.04), [[cx, cy - r * 0.55], [cx, cy + r * 0.55]]);
+}
+
+export const PUBLIC_SHAPES = {
+  // Arztpraxis: Haus mit Schild (rotes Kreuz) und Bank vor der Tür
+  doctor(ctx, color, x, y, w, h, s) {
+    yard(ctx, GROUND, x, y, w, h, s);
+    gableRoof(ctx, '#9c6b4e', x + s * 0.1, y + s * 0.1, w - s * 0.2, h * 0.55);
+    redCross(ctx, x + w * 0.3, y + h * 0.8, s * 0.24);
+    ctx.fillStyle = '#7a5230';
+    ctx.fillRect(x + w * 0.55, y + h * 0.74, w * 0.32, h * 0.1);
+  },
+
+  // Schule: langes Haus mit Glockentürmchen, Pausenplatz mit Schiefertafel
+  school(ctx, color, x, y, w, h, s) {
+    yard(ctx, GROUND, x, y, w, h, s);
+    gableRoof(ctx, color, x + s * 0.1, y + s * 0.1, w - s * 0.2, h * 0.5);
+    const tx = x + w / 2;
+    const ty = y + s * 0.1 + h * 0.25;
+    ctx.fillStyle = '#5a3a1a';
+    ctx.fillRect(tx - s * 0.18, ty - s * 0.18, s * 0.36, s * 0.36);
+    circle(ctx, tx, ty, s * 0.1, '#e0b52b');
+    ctx.fillStyle = '#2f3b33';
+    ctx.fillRect(x + w * 0.15, y + h * 0.7, w * 0.36, h * 0.16);
+    line(ctx, '#e8e8e8', Math.max(1, s * 0.03), [[x + w * 0.2, y + h * 0.76], [x + w * 0.4, y + h * 0.76]]);
+    circle(ctx, x + w * 0.72, y + h * 0.78, s * 0.14, '#c94f4f');
+  },
+
+  // Krankenhaus: grosser heller Bau mit Innenhof und rotem Kreuz auf dem Dach
+  hospital(ctx, color, x, y, w, h, s) {
+    yard(ctx, GROUND, x, y, w, h, s);
+    flatRoof(ctx, color, x + w * 0.08, y + h * 0.08, w * 0.84, h * 0.62, s);
+    ctx.fillStyle = '#7fa66a';
+    ctx.fillRect(x + w * 0.32, y + h * 0.28, w * 0.36, h * 0.24);
+    redCross(ctx, x + w * 0.5, y + h * 0.4, s * 0.3);
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = 'rgba(120,160,190,0.9)';
+      ctx.fillRect(x + w * (0.12 + i * 0.13), y + h * 0.12, w * 0.06, h * 0.06);
+    }
+    // Zufahrt
+    ctx.fillStyle = '#cfc6ad';
+    ctx.fillRect(x + w * 0.42, y + h * 0.7, w * 0.16, h * 0.26);
+  },
+
+  // Universität: Säulenhalle mit Kuppel, Buch im Hof
+  university(ctx, color, x, y, w, h, s) {
+    yard(ctx, GROUND, x, y, w, h, s);
+    flatRoof(ctx, '#c9b48f', x + w * 0.08, y + h * 0.08, w * 0.84, h * 0.5, s);
+    circle(ctx, x + w * 0.5, y + h * 0.33, Math.min(w, h) * 0.2, '#6f8f8a');
+    circle(ctx, x + w * 0.45, y + h * 0.28, Math.min(w, h) * 0.07, '#9fbcb6');
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = '#f2ead8';
+      ctx.fillRect(x + w * (0.13 + i * 0.13), y + h * 0.6, w * 0.06, h * 0.12);
+    }
+    book(ctx, x + w * 0.5, y + h * 0.84, s * 0.3, s);
+  },
+
+  // Papiermühle: Haus, Stapel Holz und Trockengestell mit weissen Bögen
+  paperMill(ctx, color, x, y, w, h, s, phase) {
+    yard(ctx, GROUND, x, y, w, h, s);
+    gableRoof(ctx, '#8a6a4a', x + s * 0.1, y + s * 0.1, w * 0.58, h * 0.55);
+    const rx = x + w * 0.72;
+    line(ctx, '#5a3a1a', Math.max(1, s * 0.04), [[rx, y + h * 0.1], [rx, y + h * 0.6]]);
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = '#f7f4ea';
+      const sway = phase > 0 ? Math.sin((phase + i / 3) * Math.PI * 2) * s * 0.04 : 0;
+      ctx.fillRect(rx + s * 0.04 + sway, y + h * (0.12 + i * 0.16), w * 0.2, h * 0.11);
+    }
+    for (let i = 0; i < 3; i++) circle(ctx, x + w * (0.2 + i * 0.14), y + h * 0.82, s * 0.13, '#c49a6c');
+  },
+};
