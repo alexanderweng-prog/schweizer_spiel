@@ -202,7 +202,8 @@
           "tomatoes": 8,
           "rum": 30,
           "sugarcane": 5,
-          "gunpowder": 25
+          "gunpowder": 25,
+          "saltpeter": 8
         },
         "buys": {
           "wood": 2,
@@ -234,7 +235,8 @@
           "roasted_coffee": 20,
           "furniture": 30,
           "jewelry": 56,
-          "gunpowder": 12
+          "gunpowder": 12,
+          "saltpeter": 4
         }
       }
     }

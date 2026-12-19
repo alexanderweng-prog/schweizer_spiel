@@ -1,4 +1,4 @@
-// Formen für Einrichtungen (Arztpraxis, Schule, Krankenhaus, Universität) und die Papiermühle.
+// Formen für Einrichtungen (Arztpraxis, Schule, Krankenhaus, Universität), die Papiermühle und die Salpetersiederei.
 // Gleiche Aufrufweise wie in buildingShapes.js: (ctx, color, x, y, w, h, s, phase).
 import { circle, gableRoof, line, shade, yard } from './sprites.js';
 
@@ -98,5 +98,26 @@ export const PUBLIC_SHAPES = {
       ctx.fillRect(rx + s * 0.04 + sway, y + h * (0.12 + i * 0.16), w * 0.2, h * 0.11);
     }
     for (let i = 0; i < 3; i++) circle(ctx, x + w * (0.2 + i * 0.14), y + h * 0.82, s * 0.13, '#c49a6c');
+  },
+
+  // Salpetersiederei: Schuppen, zwei Erdhaufen, Siedekessel mit weissen Kristallen; Dampf nur, wenn sie läuft
+  saltpeterWorks(ctx, color, x, y, w, h, s, phase) {
+    yard(ctx, GROUND, x, y, w, h, s);
+    gableRoof(ctx, '#8d6e4c', x + s * 0.1, y + s * 0.1, w * 0.55, h * 0.45);
+    for (const [fx, fy] of [[0.22, 0.75], [0.42, 0.84]]) {
+      circle(ctx, x + w * fx, y + h * fy, s * 0.26, '#6b4f33');
+      circle(ctx, x + w * fx - s * 0.06, y + h * fy - s * 0.06, s * 0.14, '#7f6142');
+    }
+    const kx = x + w * 0.76;
+    const ky = y + h * 0.66;
+    circle(ctx, kx, ky, s * 0.3, '#3a3a3a');
+    circle(ctx, kx, ky, s * 0.22, color);
+    for (const [dx, dy] of [[-0.08, -0.05], [0.07, 0.02], [-0.02, 0.09], [0.04, -0.1]]) circle(ctx, kx + dx * s, ky + dy * s, s * 0.04, '#ffffff');
+    if (phase > 0) {
+      for (let i = 0; i < 3; i++) {
+        const t = (phase + i / 3) % 1;
+        circle(ctx, kx + t * s * 0.3, ky - s * (0.3 + t * 0.8), s * (0.1 + t * 0.12), `rgba(235,235,235,${0.5 * (1 - t)})`);
+      }
+    }
   },
 };
