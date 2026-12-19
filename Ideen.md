@@ -428,6 +428,10 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Rauch und Wellen bewegen sich nur, wenn das Spiel läuft; Wellen sind fest, nicht animiert.
 - Wege sind schmale Bänder; Kreuzungen und Anschlüsse an Gebäude sind einfache Rechtecke.
 
+### Produktionsketten
+- Produktionsketten (Prüfung 19.12.2026), unlogisch: Kanonengiesserei braucht Schwarzpulver (Pulver ist Munition, nicht Gussmaterial); Schwarzpulver ohne Salpeter (Hauptbestandteil); Universität verbraucht Brillen; Münzprägerei nimmt Golderz statt Goldbarren, obwohl es die Goldschmelze gibt; Schreibstube verbraucht Holz statt Papier.
+- Produktionsketten, vereinfacht (bewusst hinnehmbar): Bier aus Weizen statt Gerste; Giesserei macht direkt Stahl; Ziegelei, Glashütte und Seifensiederei ohne Brennstoff bzw. Zusatzstoffe; Papier aus Holz; Arztpraxis verbraucht Schnaps.
+
 ### Spielbalance
 - Probespiel des Nutzers (bis Stufe Handwerker, Forschung Messingguss/Glühlicht): Steuern −10 %, Schnaps −10 %, Forschung −20 % angepasst. Die Münzprägerei (250 Münzen je Gang) ist unverändert und kann das Geld weiter leicht machen. Ab wann es nach der Anpassung passt, zeigt erst das nächste Probespiel.
 - Forschung verlangsamt (Schreibstube 1 Punkt alle 150 s). Jede Schreibstube zählt weiter voll; mit vielen Schreibstuben bleibt die Forschung schnell. Nicht durchgespielt.
@@ -445,5 +449,3 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
   - Anlegestellen und Besiedeln mit dem Hafen.
   - Aufdecken des Nebels während der Fahrt.
   - Gesamtkosten in der Kopiervorschau.
-- Produktionsketten (Prüfung 19.12.2026), unlogisch: Kanonengiesserei braucht Schwarzpulver (Pulver ist Munition, nicht Gussmaterial); Schwarzpulver ohne Salpeter (Hauptbestandteil); Universität verbraucht Brillen; Münzprägerei nimmt Golderz statt Goldbarren, obwohl es die Goldschmelze gibt; Schreibstube verbraucht Holz statt Papier.
-- Produktionsketten, vereinfacht (bewusst hinnehmbar): Bier aus Weizen statt Gerste; Giesserei macht direkt Stahl; Ziegelei, Glashütte und Seifensiederei ohne Brennstoff bzw. Zusatzstoffe; Papier aus Holz; Arztpraxis verbraucht Schnaps.
