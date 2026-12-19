@@ -1,4 +1,5 @@
 // Transportmittel (vorerst Schiffe): fahren, Nebel lichten, Inseln entdecken.
+import { fleetSpeed } from './squadron.js';
 import { findPath, nearestPassable } from './pathfinding.js';
 import { distanceToRect } from './footprint.js';
 import { speedFactor } from './events.js';
@@ -135,7 +136,7 @@ function burnFuel(game, t, dt) {
 
 export function updateTransports(game, dt) {
   for (const t of onSeaMap(game)) {
-    const speed = speedOf(game, t);
+    const speed = fleetSpeed(game, t, speedOf);
     burnFuel(game, t, dt);
     move(t, speed * speedFactor(game, t) * dt);
   }

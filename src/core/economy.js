@@ -1,4 +1,5 @@
 // Ein Simulationsschritt: Unterhalt, Produktion, Versorgung der Bewohner.
+import { updateSquadrons } from './squadron.js';
 import { recordTrend } from './trend.js';
 import { openGate, storageCapacity } from './game.js';
 import { updateHouses } from './population.js';
@@ -104,6 +105,7 @@ export function simulate(game, dt) {
   updateHouses(game, dt);
   const built = updateShipyards(game, dt);
   updateRoutes(game);
+  updateSquadrons(game);
   const fleet = updateFleet(game);
   const arrived = [];
   const discovered = [...updateTransports(game, dt), ...updateVoyages(game, dt, arrived)];

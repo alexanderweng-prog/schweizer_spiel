@@ -32,6 +32,7 @@ export function createState(world, data, difficulty = data.mode.difficulty) {
     discovered: [],
     transports: [],
     routes: [],
+    fleets: [], // Flotten: { id, name } (src/core/squadron.js)
     reserves: {},
     carts: [],
     pirates: [], // Piratenschiffe (src/core/pirates.js)

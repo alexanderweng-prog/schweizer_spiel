@@ -32,6 +32,7 @@ export function serialize(game) {
     fogCols: game.fog.cols,
     transports: structuredClone(game.transports),
     routes: structuredClone(game.routes),
+    fleets: structuredClone(game.fleets),
     reserves: structuredClone(game.reserves),
     carts: structuredClone(game.carts),
     pirates: structuredClone(game.pirates),
@@ -82,6 +83,7 @@ export function deserialize(save, data, world = null) {
   fogFromString(game, save.fog, save.fogCols);
   game.transports = structuredClone(save.transports);
   game.routes = structuredClone(save.routes);
+  game.fleets = structuredClone(save.fleets || []);
   game.reserves = structuredClone(save.reserves);
   game.carts = structuredClone(save.carts || []);
   game.pirates = structuredClone(save.pirates);

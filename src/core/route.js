@@ -63,7 +63,7 @@ export function renameRoute(route, name) {
 export function assignTransport(game, transport, routeId) {
   if (routeId !== null && !routeById(game, routeId)) return { ok: false, reason: 'Unbekannte Route' };
   transport.routeId = routeId;
-  if (routeId !== null) Object.assign(transport, { escortId: null, patrol: null, chaseId: null }); // Route ersetzt andere Befehle
+  if (routeId !== null) Object.assign(transport, { escortId: null, patrol: null, chaseId: null, fleetId: null, fleetMove: null }); // Route ersetzt andere Befehle und die Flotte
   transport.routeIndex = 0;
   return { ok: true };
 }

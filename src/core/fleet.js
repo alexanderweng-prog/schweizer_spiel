@@ -9,6 +9,7 @@ import { isAway, isMoving, onSeaMap, passableFor, sendTransport } from './transp
 import { dockedAt, loadGood } from './trade.js';
 import { dockPoints } from './game.js';
 import { dockSpot } from './route.js';
+import { followLeader } from './squadron.js';
 
 const typeOf = (game, t) => game.data.transportById[t.type];
 const rules = (game) => game.data.rules.supply;
@@ -30,6 +31,7 @@ export function clearOrders(t) {
   t.patrol = null;
   t.chaseId = null;
   t.supplying = false;
+  t.fleetMove = null;
 }
 
 export function setEscort(game, t, target) {
@@ -40,6 +42,7 @@ export function setEscort(game, t, target) {
   t.routeId = null;
   t.escortId = target.id;
   t.orderAt = 0;
+  followLeader(game, t); // übrige Schiffe der Flotte folgen dem Begleitschiff
   return { ok: true };
 }
 
@@ -53,6 +56,7 @@ export function addPatrolPoint(game, t, point) {
     clearOrders(t);
     t.routeId = null;
     t.patrol = { points: [{ x: Math.floor(t.x), y: Math.floor(t.y) }], index: 0 };
+    followLeader(game, t); // übrige Schiffe der Flotte folgen auf der Patrouille
   }
   t.patrol.points.push(spot);
   t.orderAt = 0;
