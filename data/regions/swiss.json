@@ -6,8 +6,8 @@
   "background": "mountain",
   "resources": ["forest", "farmland", "pasture", "stone"],
   "world": {
-    "width": 160,
-    "height": 120
+    "width": 320,
+    "height": 240
   },
   "terrainGeneration": {
     "noiseScale": 0.06,
@@ -29,10 +29,10 @@
     {
       "id": "deutschschweiz",
       "name": "Deutschschweiz",
-      "x": 30,
-      "y": 20,
-      "width": 90,
-      "height": 70,
+      "x": 70,
+      "y": 50,
+      "width": 180,
+      "height": 140,
       "entry": "south",
       "entryDepth": 0.12,
       "requires": {

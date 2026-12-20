@@ -78,6 +78,72 @@ function findEntry(territory, side = 'north', depth = 0.25) {
 
 const MAP_GAP = 40;
 
+// Zufallsinseln einer Karte (`randomIslands` in den Regionsdaten): Grösse, Namen und Vorkommen aus dem Seed.
+// Jede Insel hat die Grundvorkommen (`always`) und dazu einige aus `extra`.
+function randomIslands(seed, region) {
+  const def = region.randomIslands;
+  if (!def) return [];
+  const rng = createRng(deriveSeed(seed, 'islands', region.id));
+  const between = (min, max) => min + Math.floor(rng.next() * (max - min + 1));
+  const names = rng.shuffle(def.names);
+  return Array.from({ length: def.count }, (_, i) => {
+    const size = between(def.minSize, def.maxSize);
+    const extra = rng.shuffle(def.extra).slice(0, between(def.extraCount[0], def.extraCount[1]));
+    return {
+      id: `${region.id}_isle_${i + 1}`,
+      name: names[i % names.length] + (i >= names.length ? ` ${Math.floor(i / names.length) + 1}` : ''),
+      width: size,
+      height: Math.max(def.minSize, size + between(-6, 6)),
+      resources: [...def.always, ...extra],
+      random: true,
+    };
+  });
+}
+
+// Lage der Gebiete einer Karte aus dem Seed (`layout` in den Regionsdaten), damit jedes Spiel anders aussieht.
+// Das Startgebiet liegt in der Mitte (`startZone`: Anteil der Kartenbreite um die Mitte), die anderen irgendwo
+// mit mindestens `gap` Kacheln Meer dazwischen und `margin` zum Rand. Passt eine Zufallsinsel nicht mehr hin,
+// fällt sie weg; ohne `layout` gelten die festen x/y aus den Daten.
+export function layoutTerritories(seed, region, entries) {
+  const layout = region.layout;
+  if (!layout) return entries;
+  const rng = createRng(deriveSeed(seed, 'layout', region.id));
+  const { width, height } = region.world;
+  const placed = [];
+  const free = (x, y, e) =>
+    placed.every((p) => x + e.width + layout.gap <= p.x || p.x + p.width + layout.gap <= x || y + e.height + layout.gap <= p.y || p.y + p.height + layout.gap <= y);
+  const result = [];
+  const ordered = [...entries.filter((e) => e.home), ...entries.filter((e) => !e.home && !e.random), ...entries.filter((e) => e.random)];
+  for (const entry of ordered) {
+    if (entry.offMap) {
+      result.push(entry);
+      continue;
+    }
+    const zone = entry.home ? layout.startZone : 1;
+    const span = (size, total) => {
+      const low = entry.home ? (total - total * zone) / 2 : layout.margin;
+      const high = entry.home ? (total + total * zone) / 2 - size : total - layout.margin - size;
+      return low + Math.floor(rng.next() * Math.max(1, high - low));
+    };
+    let spot = null;
+    for (let attempt = 0; attempt < 400 && !spot; attempt++) {
+      const x = span(entry.width, width);
+      const y = span(entry.height, height);
+      if (free(x, y, entry)) spot = { x, y };
+    }
+    if (!spot) {
+      if (entry.random) continue;
+      throw new Error(`Gebiet ${entry.id}: kein Platz auf der Karte ${region.id}`);
+    }
+    placed.push({ ...spot, width: entry.width, height: entry.height });
+    result.push({ ...entry, ...spot });
+  }
+  return result;
+}
+
+// Alle Gebiete einer Region mit Lage: feste aus den Daten, dazu die Zufallsinseln.
+const regionEntries = (seed, region) => layoutTerritories(seed, region, [...region.territories, ...randomIslands(seed, region)]);
+
 // Ort ausserhalb der Karte (z. B. das Rheintor): kein Gelände, erreichbar nur über den Kartenrand (src/core/voyage.js).
 function offMapPlace(entry) {
   return {
@@ -88,7 +154,7 @@ function offMapPlace(entry) {
 }
 
 export function createWorld(seed, region, data) {
-  const territories = region.territories.map((entry) =>
+  const territories = regionEntries(seed, region).map((entry) =>
     entry.offMap ? offMapPlace(entry) : generateTerritory(deriveSeed(seed, 'territory', entry.id), entry, region, data),
   );
   const maps = [{ id: region.id, name: region.name, x: 0, y: 0, ...region.world, background: 'sea' }];
@@ -102,7 +168,7 @@ export function createWorld(seed, region, data) {
         entry: extra.entry || 'west', pirateFactor: extra.pirateFactor ?? 1,
       }),
     });
-    for (const entry of extra.territories) {
+    for (const entry of regionEntries(seed, extra)) {
       const placed = { ...entry, x: entry.x + offsetX };
       territories.push(generateTerritory(deriveSeed(seed, 'territory', entry.id), placed, extra, data));
     }

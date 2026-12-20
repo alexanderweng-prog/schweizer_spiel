@@ -124,7 +124,7 @@ function caribbeanText(data) {
     .filter((id) => ![...(data.region.resources || []), ...data.region.territories.flatMap((t) => t.resources || [])].includes(id))
     .map((id) => data.resourceById[id].name);
   return `
-      <p><b>Anreise:</b> Die ${sea.name} ist eine eigene Seekarte mit ${sea.territories.length - (trader ? 1 : 0)} Inseln${trader ? ` und dem ${trader.name}` : ''}.
+      <p><b>Anreise:</b> Die ${sea.name} ist eine eigene Seekarte mit ${sea.territories.length - (trader ? 1 : 0)} besonderen Inseln, bis zu ${sea.randomIslands?.count || 0} weiteren${trader ? ` und dem ${trader.name}` : ''}.
       Mit der Forschung «${research?.name}» fährt ein Schiff an den Rand der Seekarte und reist über die <b>Weltkarte</b> (K) dorthin
       (${sea.travelTime} s). Beim ersten Mal kommt es an der ${{ west: 'West', east: 'Ost', north: 'Nord', south: 'Süd' }[sea.entry || 'west']}seite an,
       später dort, wo es die ${sea.name} zuletzt verlassen hat. Zurück in die Heimat geht es ebenso über den Rand.</p>
@@ -306,7 +306,9 @@ const SECTIONS = {
       <p>Schiff anklicken, dann Rechtsklick aufs Meer: Das Schiff fährt dorthin und lichtet den Nebel. Inseln in Sichtweite
       werden entdeckt. Waren lädst du im Schiffsfenster, wenn das Schiff am ${harbor.name} oder an einer Anlegestelle liegt.
       Für eine neue Insel Baumaterial laden, hinfahren und im Schiffsfenster «${harbor.name} hier bauen» wählen.
-      Jede Insel hat ihren eigenen Vorrat. Manche Vorkommen gibt es nur auf bestimmten Inseln
+      Jede Insel hat ihren eigenen Vorrat. Die Inseln liegen in jedem Spiel woanders (aus dem Seed); die Startinsel liegt in der Mitte.
+      Neben den besonderen Inseln gibt es viele kleinere mit Wald, Acker, Fisch, Stein und zufälligen weiteren Vorkommen.
+      Manche Vorkommen gibt es nur auf bestimmten Inseln
       (Gold auf der Waldinsel; Kupfer, Zink und Zement für die Ingenieure auf der Felseninsel). Der Händler (lila Feld) kauft und verkauft Waren.
       Weitere Schiffe baut die Werft: vom kleinen Handelsschiff bis zum Dampfschiff; grössere Schiffe werden mit der Forschung frei (Tabelle im Reiter Gebäude). Jedes Schiff hat einen Namen, den du im Schiffsfenster ändern kannst.</p>
       <h4>9. Handelsrouten</h4>

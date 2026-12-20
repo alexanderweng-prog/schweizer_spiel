@@ -182,18 +182,6 @@ test('Piraten, Treibgut und Rumpf werden gespeichert', () => {
   assert.equal(hullOf(loaded, loaded.transports.find((t) => t.id === merchant.id)), 33);
 });
 
-test('Ein Spielstand der Version 13 wird ohne Piraten übernommen', () => {
-  const { game } = seaGame();
-  const save = JSON.parse(JSON.stringify(serialize(game)));
-  delete save.pirates;
-  delete save.flotsam;
-  delete save.nextPirateAt;
-  save.version = 13;
-  const loaded = deserialize(save, data, game.world);
-  assert.deepEqual(loaded.pirates, []);
-  simulate(loaded, 0.5);
-});
-
 test('Kriegsschiff verschiesst Schwarzpulver; ohne Munition schweigen die Kanonen', () => {
   const { game, merchant } = seaGame();
   game.transports.splice(game.transports.indexOf(merchant), 1);

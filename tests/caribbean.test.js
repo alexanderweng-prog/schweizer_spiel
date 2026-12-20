@@ -133,7 +133,7 @@ test('Händler der Karibik: nach der Entdeckung als Halt wählbar, Route fährt 
   assert.ok(setRouteActive(route, true).ok);
   simulate(game, 0.5);
   assert.ok(isMoving(ship), 'fährt an den Rand');
-  run(game, 400);
+  run(game, 1000); // Karten sind gross: erst an den Rand, dann die Reise
   const there = ship.voyage?.to === 'caribbean' || mapIdOf(game, ship) === 'caribbean';
   assert.ok(there, 'ist in die Karibik gereist');
   assert.ok(route.active, route.problem);
@@ -159,7 +159,7 @@ test('In der Karibik kommen Piraten häufiger, je Seekarte für sich', () => {
   assert.equal(game.pirates.length, 1, 'in der Heimat ist kein eigenes Schiff auf See (das Boot ist in der Karibik)');
 });
 
-test('Spielstand: Schiff in der Karibik und Nebel bleiben erhalten; Version 14 wird übernommen', () => {
+test('Spielstand: Schiff in der Karibik und Nebel bleiben erhalten', () => {
   const { game, ship } = inCaribbean();
   const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
   const again = loaded.transports.find((t) => t.id === ship.id);
@@ -167,26 +167,7 @@ test('Spielstand: Schiff in der Karibik und Nebel bleiben erhalten; Version 14 w
   assert.ok(isExplored(loaded, ship.x, ship.y));
   assert.deepEqual(again.exits, ship.exits);
 
-  // Version 14: Nebelraster nur über der Seekarte der Heimat, nextPirateAt eine Zahl
-  const home = createGame('alt', data);
-  const boat = home.transports[0];
-  const old = serialize(home);
-  const size = data.rules.fogCell;
-  const oldCols = Math.ceil(data.region.world.width / size);
-  const oldRows = Math.ceil(data.region.world.height / size);
-  old.fog = Array.from({ length: oldCols * oldRows }, (_, i) => {
-    const c = i % oldCols;
-    const r = Math.floor(i / oldCols);
-    return c === Math.floor(boat.x / size) && r === Math.floor(boat.y / size) ? '1' : '0';
-  }).join('');
-  delete old.fogCols;
-  old.nextPirateAt = 777;
-  old.version = 14;
-  const migrated = deserialize(JSON.parse(JSON.stringify(old)), data, home.world);
-  assert.ok(isExplored(migrated, boat.x, boat.y), 'erkundetes Feld an derselben Stelle');
-  assert.ok(!isExplored(migrated, boat.x + size * 3, boat.y + size * 3));
-  assert.deepEqual(migrated.nextPirateAt, { home: 777 });
-  assert.ok(isVisible(migrated, mapById(home.world, 'swiss').x + 2, 2), 'Landkarte ohne Nebel');
+  assert.ok(isVisible(loaded, mapById(game.world, 'swiss').x + 2, 2), 'Landkarte ohne Nebel');
 });
 
 test('Gebäude der Karibik: Hafen, Lager, Weg, Holzfäller, Fischer, Sägewerk, Anlegestelle, Werft', () => {

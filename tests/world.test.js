@@ -22,10 +22,12 @@ test('verschiedene Seeds ergeben verschiedene Welten', () => {
   assert.notDeepEqual(a.terrain, b.terrain);
 });
 
-test('die Welt enthält alle Gebiete aus den Regionsdaten', () => {
+test('die Welt enthält alle Gebiete aus den Regionsdaten und die Zufallsinseln', () => {
   const world = createWorld('x', region, data);
-  const extra = data.extraRegions.flatMap((r) => r.territories);
-  assert.equal(world.territories.length, region.territories.length + extra.length);
+  const regions = [region, ...data.extraRegions];
+  const fixed = regions.flatMap((r) => r.territories).length;
+  const random = regions.reduce((n, r) => n + (r.randomIslands?.count || 0), 0);
+  assert.ok(world.territories.length > fixed && world.territories.length <= fixed + random, String(world.territories.length));
   assert.equal(world.width, region.world.width);
 });
 
@@ -70,7 +72,7 @@ test('tileAt: Gebiet, offenes Meer und ausserhalb der Karte', () => {
 test('alle Gebiete aus den Daten werden erzeugt, mit Besitzer und Händler', () => {
   const world = createWorld('inseln', region, data);
   const ids = [...region.territories, ...data.extraRegions.flatMap((r) => r.territories)].map((e) => e.id);
-  assert.deepEqual(world.territories.map((t) => t.id), ids);
+  for (const id of ids) assert.ok(world.territories.some((t) => t.id === id), id);
   assert.equal(world.territories.filter((t) => t.home).length, 1);
   const trader = world.territories.find((t) => t.id === 'trader');
   assert.ok(trader.trader.sells);
@@ -91,21 +93,35 @@ test('jedes Gebiet hat eine eigene Karte (eigener Seed)', () => {
   assert.notEqual(a.seed, b.seed);
 });
 
-test('Gebiete liegen in der Welt und überlappen nicht (mindestens 6 Kacheln Meer dazwischen)', () => {
-  const GAP = 6;
-  const list = region.territories.filter((t) => !t.offMap);
-  for (const t of list) {
-    assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.width <= region.world.width && t.y + t.height <= region.world.height, t.id);
-  }
-  for (let i = 0; i < list.length; i++) {
-    for (let j = i + 1; j < list.length; j++) {
-      const [a, b] = [list[i], list[j]];
-      const apart = a.x + a.width + GAP <= b.x || b.x + b.width + GAP <= a.x || a.y + a.height + GAP <= b.y || b.y + b.height + GAP <= a.y;
-      assert.ok(apart, `${a.id} / ${b.id}`);
+for (let s = 0; s < 5; s++) {
+  test(`Seed ${s}: Gebiete liegen auf ihrer Karte und überlappen nicht (Abstand \`layout.gap\`), Start in der Mitte`, () => {
+    const world = createWorld(`lage-${s}`, region, data);
+    for (const map of world.maps) {
+      const def = [region, ...data.extraRegions].find((r) => r.id === map.id);
+      const gap = def.layout?.gap ?? 6;
+      const list = world.territories.filter((t) => t.map === map.id && !t.offMap);
+      for (const t of list) {
+        assert.ok(t.x >= map.x && t.y >= map.y && t.x + t.width <= map.x + map.width && t.y + t.height <= map.y + map.height, t.id);
+      }
+      for (let i = 0; i < list.length; i++) {
+        for (let j = i + 1; j < list.length; j++) {
+          const [a, b] = [list[i], list[j]];
+          const apart = a.x + a.width + gap <= b.x || b.x + b.width + gap <= a.x || a.y + a.height + gap <= b.y || b.y + b.height + gap <= a.y;
+          assert.ok(apart, `${a.id} / ${b.id}`);
+        }
+      }
     }
-  }
-});
+    const start = world.territories.find((t) => t.home);
+    const middle = (pos, size, total) => Math.abs(pos + size / 2 - total / 2) <= (total * region.layout.startZone) / 2;
+    assert.ok(middle(start.x, start.width, region.world.width) && middle(start.y, start.height, region.world.height));
+  });
+}
 
+test('Lage der Inseln hängt vom Seed ab, derselbe Seed ergibt dieselbe Lage', () => {
+  const spots = (seed) => createWorld(seed, region, data).territories.map((t) => `${t.id}@${t.x},${t.y}`).join(' ');
+  assert.equal(spots('gleich'), spots('gleich'));
+  assert.notEqual(spots('eins'), spots('zwei'));
+});
 test('Spezialinseln haben ihren Schwerpunkt', () => {
   const world = createWorld('schwerpunkt', region, data);
   const count = (id) => countResources(world.territories.find((t) => t.id === id));

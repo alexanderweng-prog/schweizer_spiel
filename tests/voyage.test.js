@@ -104,10 +104,11 @@ test('Reise wird gespeichert', () => {
   assert.ok(Math.abs(loaded.transports[0].voyage.left - (TRAVEL - 10)) < 1e-6);
 });
 
-test('Spielstand Version 12 wird übernommen', () => {
+test('Spielstände der alten, kleineren Karten (Version 15 und älter) werden abgelehnt', () => {
   const game = createGame('rand', data);
   const old = JSON.parse(JSON.stringify(serialize(game)));
-  old.version = 12;
-  const loaded = deserialize(old, data);
-  assert.equal(loaded.transports.length, game.transports.length);
+  old.version = 15;
+  assert.throws(() => deserialize(old, data), /alten, kleineren Karten/);
+  const fresh = deserialize(JSON.parse(JSON.stringify(serialize(game))), data);
+  assert.equal(fresh.transports.length, game.transports.length);
 });

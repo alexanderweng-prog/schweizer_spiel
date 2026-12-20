@@ -47,21 +47,16 @@ test('Spielmodus passt zu Region und Gebäuden', () => {
   for (const id of Object.keys(data.mode.start.goods)) assert.ok(goods.has(id));
 });
 
-test('Gebiete liegen innerhalb der Weltkarte und überlappen sich nicht', () => {
-  const { world } = data.region;
-  const territories = data.region.territories.filter((t) => !t.offMap); // Orte ausserhalb der Karte haben keine Fläche
-  for (const t of territories) {
-    assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.width <= world.width && t.y + t.height <= world.height, t.id);
-  }
-  for (const a of territories) {
-    for (const b of territories) {
-      if (a === b) continue;
-      const apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
-      assert.ok(apart, `${a.id} überlappt ${b.id}`);
+test('Zufallsinseln nennen nur Vorkommen ihrer Karte; Karten mit Lage aus dem Seed haben keine festen x/y', () => {
+  for (const region of [data.region, ...data.extraRegions]) {
+    const def = region.randomIslands;
+    if (def) {
+      for (const id of [...def.always, ...def.extra]) assert.ok(region.resources.includes(id), `${region.id}: ${id}`);
+      assert.ok(def.minSize <= def.maxSize && def.extraCount[0] <= def.extraCount[1]);
     }
+    if (region.layout) for (const t of region.territories) assert.ok(t.x === undefined && t.y === undefined, t.id);
   }
 });
-
 test('Händlerpreise nennen bekannte Waren und Verkauf ist teurer als Ankauf', () => {
   for (const t of data.region.territories.filter((e) => e.trader)) {
     const { sells, buys } = t.trader;

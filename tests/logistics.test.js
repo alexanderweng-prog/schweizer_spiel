@@ -153,10 +153,6 @@ test('Spielstand mit Baustellen und Karren', () => {
   assert.deepEqual(loaded.carts, game.carts);
   assert.deepEqual(loaded.buildings.find((b) => b.type === 'house').site, game.buildings.find((b) => b.type === 'house').site);
   finishSites(loaded);
-  const old = serialize(game);
-  old.version = 11;
-  delete old.carts;
-  assert.ok(deserialize(old, data, game.world), 'Version 11 lädt');
 });
 
 test('Lager lassen sich zweimal ausbauen und bekommen mehr Karren', () => {

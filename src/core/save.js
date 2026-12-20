@@ -4,7 +4,7 @@ import { attachBuilding, createState } from './game.js';
 import { refresh } from './network.js';
 import { fogFromString, fogToString } from './fog.js';
 
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 16;
 
 // Diese Felder eines Gebäudes gehören in den Spielstand; alles andere wird beim Laden neu berechnet.
 const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'order', 'site', 'input', 'output', 'level'];
@@ -45,21 +45,9 @@ export function serialize(game) {
 
 // world kann für Tests mitgegeben werden; sonst wird sie aus dem Seed erzeugt.
 export function deserialize(save, data, world = null) {
-  if (save?.version === 9) save = migrateRoutes(save, data);
-  if (save?.version === 10) save = { ...save, version: 11, reserves: {} };
-  // 11 → 12: Logistik. Alle Gebäude gelten als fertig, Karren entstehen beim Lager neu.
-  if (save?.version === 11) save = { ...save, version: 12, carts: [] };
-  // 12 → 13: Das Rheintor liegt nicht mehr auf der Seekarte, Schiffe reisen über den Rand dorthin (transport.voyage/away).
-  if (save?.version === 12) save = { ...save, version: 13 };
-  // 13 → 14: Piraten, Treibgut und Rumpf (fehlender Rumpf = unbeschädigt).
-  if (save?.version === 13) save = { ...save, version: 14, pirates: [], flotsam: [], nextPirateAt: null };
-  // 14 → 15: weitere Seekarte (Karibik). Das Nebelraster deckt jetzt alle Karten ab (mehr Spalten),
-  // Piraten werden je Seekarte geplant (nextPirateAt je Karte).
-  if (save?.version === 14) {
-    const cols = Math.ceil(data.region.world.width / data.rules.fogCell);
-    const nextPirateAt = save.nextPirateAt == null ? {} : { [data.region.id]: save.nextPirateAt };
-    save = { ...save, version: 15, fogCols: cols, nextPirateAt };
-  }
+  // Version 16: doppelt so grosse Karten, Inseln liegen je Spiel anders. Ältere Spielstände passen nicht mehr
+  // zur Karte (Gebäude, Schiffe und Nebel stünden an falschen Stellen) und werden nicht übernommen.
+  if (save?.version < SAVE_VERSION) throw new Error('Der Spielstand stammt von den alten, kleineren Karten. Bitte ein neues Spiel beginnen');
   if (save?.version !== SAVE_VERSION) {
     throw new Error('Der Spielstand passt nicht zu dieser Spielversion');
   }
@@ -96,23 +84,4 @@ export function deserialize(save, data, world = null) {
   }
   refresh(game);
   return game;
-}
-
-// Version 9 → 10: Routen hingen am Schiff (transport.route), jetzt sind sie eigene Einträge; Schiffe bekommen Namen.
-function migrateRoutes(save, data) {
-  const next = structuredClone(save);
-  next.version = 10;
-  next.routes = [];
-  const names = data.shipNames || ['Schiff'];
-  next.transports.forEach((t, i) => {
-    t.name ??= names[i % names.length] + (i >= names.length ? ` ${Math.floor(i / names.length) + 1}` : '');
-    if (t.route) {
-      const { stops, index, active, problem } = t.route;
-      const route = { id: next.nextId++, name: `Route ${next.routes.length + 1}`, stops, active, problem: problem || null };
-      next.routes.push(route);
-      Object.assign(t, { routeId: route.id, routeIndex: index || 0 });
-    }
-    delete t.route;
-  });
-  return next;
 }

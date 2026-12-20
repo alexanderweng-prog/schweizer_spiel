@@ -257,6 +257,11 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - Ein Pirat verfolgt ein entdecktes Schiff ohne Grenze über die ganze Seekarte, solange es nicht anlegt; ein schnelles Schiff kann ihn nur über einen Hafen, eine Anlegestelle oder Werft abschütteln. Beobachten, ob das zu hart ist.
 - Piraten erscheinen, sobald die Kanonengiesserei freigeschaltet ist (Forschung «Bergbau»), unabhängig davon, ob schon ein Kriegsschiff da ist; Abstand und Erstverzögerung sind Platzhalter.
 - ~~Rechtsklick aufs Meer nahe einer Insel liess das Schiff zum Hafen statt zum angeklickten Punkt fahren (Meerkacheln im Inselrechteck zählten als Insel; gemeldet vom Nutzer).~~ (behoben)
+- Grosse Karten (20.12.2026): Spielstände vor Version 16 lassen sich nicht mehr laden (Karte und Inseln haben sich verschoben); wer weiterspielen will, muss neu beginnen.
+- Grosse Karten: Eine Schiffsfahrt quer über die Heimatkarte braucht bis etwa 100 ms Wegsuche (A*); bei vielen Schiffen auf Routen kann das Spiel kurz stocken. Abhilfe wäre eine gröbere Wegsuche auf dem Meer.
+- Grosse Karten: Wege dauern doppelt so lang; Reisezeiten, Piratenabstände (`spawnDistance`, `hunt`) und Schiffstempo sind nicht angepasst. Nach dem Probespiel prüfen.
+- Zufallsinseln: Vorkommen aus `extra` sind nicht garantiert (keine Mindestmenge); eine Insel kann ein genanntes Vorkommen kaum oder gar nicht haben.
+- Zufallslage: Die Themeninseln (z. B. Erzinsel) können weit weg oder nah liegen; die Startfairness gilt nur auf der Startinsel selbst.
 - Karibik: In der Kopfzeile (Vorrat) bleibt nach dem Kartenwechsel die zuletzt angezeigte Heimatinsel stehen, bis eine Insel der Karibik besiedelt ist; besiedeln geht nur über das Schiffsfenster («Hafen hier bauen»). (Die Bauleiste zeigt seit 18.12.2026 nur noch Gebäude der angezeigten Karte.)
 - ~~Karibik: Es gibt dort noch keine Wohnhäuser und eigenen Waren (Schritt 2).~~ (behoben)
 - Karibik: Selbstversorgung und «Zur Werft fahren» suchen nur auf der eigenen Seekarte; ohne Werft in der Karibik keine Reparatur dort.

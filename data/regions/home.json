@@ -3,7 +3,9 @@
   "name": "Heimatregion",
   "climate": "gemässigt",
   "resources": ["fish", "iron", "coal", "stone", "clay", "forest", "farmland"],
-  "world": { "width": 360, "height": 360 },
+  "world": { "width": 720, "height": 720 },
+  "layout": { "margin": 24, "gap": 18, "startZone": 0.3 },
+  "randomIslands": {"count": 16, "minSize": 30, "maxSize": 56, "always": ["fish", "stone", "forest", "farmland"], "extra": ["clay", "iron", "coal"], "extraCount": [0, 2], "names": ["Möweninsel", "Kieselinsel", "Sturminsel", "Tanneninsel", "Robbeninsel", "Nebelinsel", "Dünensand", "Krähenfels", "Birkeninsel", "Seehundbank", "Heideinsel", "Muschelstrand", "Windinsel", "Graufels", "Ottereiland", "Schilfinsel", "Lerchenau", "Kormoraninsel"]},
   "terrainGeneration": {
     "noiseScale": 0.06,
     "octaves": 4,
@@ -25,8 +27,6 @@
       "name": "Startinsel",
       "home": true,
       "fairStart": true,
-      "x": 140,
-      "y": 140,
       "width": 80,
       "height": 80,
       "resourceOverrides": {
@@ -38,8 +38,6 @@
     {
       "id": "clay",
       "name": "Lehminsel",
-      "x": 40,
-      "y": 40,
       "width": 50,
       "height": 50,
       "resourceOverrides": {
@@ -56,8 +54,6 @@
     {
       "id": "forest",
       "name": "Waldinsel",
-      "x": 262,
-      "y": 28,
       "width": 56,
       "height": 56,
       "resources": ["fish", "iron", "coal", "gold", "stone", "clay", "forest", "farmland"],
@@ -66,8 +62,6 @@
     {
       "id": "north",
       "name": "Nordinsel",
-      "x": 140,
-      "y": 14,
       "width": 56,
       "height": 52,
       "resourceOverrides": {
@@ -78,8 +72,6 @@
     {
       "id": "ore",
       "name": "Erzinsel",
-      "x": 18,
-      "y": 186,
       "width": 60,
       "height": 60,
       "terrainGeneration": { "hillLevel": 0.6, "mountainLevel": 0.72 },
@@ -92,8 +84,6 @@
     {
       "id": "fields",
       "name": "Ackerinsel",
-      "x": 128,
-      "y": 268,
       "width": 64,
       "height": 64,
       "terrainGeneration": { "hillLevel": 0.8, "mountainLevel": 0.92 },
@@ -106,8 +96,6 @@
     {
       "id": "fishers",
       "name": "Fischerinsel",
-      "x": 266,
-      "y": 156,
       "width": 38,
       "height": 38,
       "resourceOverrides": {
@@ -118,8 +106,6 @@
     {
       "id": "rock",
       "name": "Felseninsel",
-      "x": 230,
-      "y": 228,
       "width": 46,
       "height": 46,
       "terrainGeneration": { "hillLevel": 0.6, "mountainLevel": 0.72 },
@@ -152,8 +138,6 @@
     {
       "id": "trader",
       "name": "Händlerinsel",
-      "x": 284,
-      "y": 292,
       "width": 44,
       "height": 44,
       "owner": "trader",

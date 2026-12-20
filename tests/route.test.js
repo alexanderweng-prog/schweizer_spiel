@@ -169,24 +169,6 @@ test('Zwei Schiffe auf einer Route; Route löschen gibt die Schiffe frei', () =>
   assert.equal(ship.routeId, null);
 });
 
-test('Alter Spielstand (Version 9): Route am Schiff wird zur eigenen Route', () => {
-  const { game, boat } = settledArchipelago();
-  const route = woodRoute(game, boat);
-  const save = JSON.parse(JSON.stringify(serialize(game)));
-  save.version = 9;
-  delete save.routes;
-  const old = save.transports[0];
-  old.route = { stops: route.stops, index: 1, active: true };
-  delete old.routeId;
-  delete old.routeIndex;
-  delete old.name;
-  const loaded = deserialize(save, data, game.world);
-  assert.equal(loaded.routes.length, 1);
-  assert.equal(loaded.transports[0].routeId, loaded.routes[0].id);
-  assert.equal(loaded.transports[0].routeIndex, 1);
-  assert.equal(loaded.transports[0].name, data.shipNames[0]);
-});
-
 test('Halte lassen sich verschieben', () => {
   const { game, boat } = settledArchipelago();
   const route = woodRoute(game, boat);
