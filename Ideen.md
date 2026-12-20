@@ -180,7 +180,7 @@ Zigarren sind ein Bedürfnis der Heimatstufe Handwerker (entschieden 18.12.2026)
 
 **Entschieden:** Schmuck für Ingenieure; Möbel (Heimat) und Kaffee (Heimat) für Handwerker und Ingenieure; Schwarzpulver für die Kanonengiesserei; Kakao später für Schokolade.
 
-**Offen:** Grösse der Karte und Zahl der Inseln; Reisezeit; ob Gold aus dem Konzept auch dorthin gehört. Historisches nicht aus dem Gedächtnis.
+**Offen:** Grösse der Karte und Zahl der Inseln; Reisezeit; ~~ob Gold aus dem Konzept auch dorthin gehört~~ (entschieden 20.12.2026: ja, Vulkaninsel). Historisches nicht aus dem Gedächtnis.
 
 ### Etappe 7: Schweiz als zweite Karte (Auftrag des Nutzers, Planung)
 
@@ -276,7 +276,8 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - ~~Karibik-Ausbau: Kaufleute brauchen Arbeitskleidung, die Baumwollweberei kommt aber erst mit «Textilherstellung» (Industrialisierung) und kostet eine Dampfmaschine aus der Heimat. Grundbesitzer brauchen Schmuck, also Goldbarren aus der Heimat (Münzwesen). Ohne Handelsroute bleiben diese Häuser unvollständig.~~ (behoben 20.12.2026)
 - ~~Karibik-Ausbau: Die Polizeiwache der Karibik ist nur Bedürfnis; Diebstahl gibt es dort nicht.~~ (behoben 20.12.2026)
 - Karibik-Ausbau: Schule, Universität, Polizeiwache, Papiermühle, Kaffeerösterei, Möbelschreinerei, Goldschmiede und Baumwollweberei stehen in der Hilfe (Gebäude, Produktionsketten) zweimal, weil es eigene Gebäude sind.
-- Karibik: Goldbarren im Freihafen (100) sind eine Überbrückung. Ob Gold aus dem Konzept als Vorkommen in die Karibik gehört, ist offen (Rückfrage).
+- ~~Karibik: Goldbarren im Freihafen (100) sind eine Überbrückung. Ob Gold aus dem Konzept als Vorkommen in die Karibik gehört, ist offen (Rückfrage).~~ (behoben 20.12.2026: Goldmine und Goldschmelze der Karibik, Gold auf der Vulkaninsel)
+- Karibik: Gold gibt es nur auf der Vulkaninsel und mit geringer Mindestmenge (4 Kacheln); ob das für Schmuck reicht, im Probespiel prüfen. Die Goldschmelze der Karibik brennt mit Holz statt Kohle (Platzhalter).
 - Baumwollweberei der Karibik: ohne Dampfmaschine und ohne Forschung «Textilherstellung» ist Arbeitskleidung dort früher zu haben als in der Heimat (Wolle-Weberei braucht beides).
 - Baumwollweberei der Karibik: zweiter Gebäudetyp mit Pflanzern (vom Nutzer bestätigt); ~~braucht eine Dampfmaschine aus der Heimat, was ohne Handelsroute umständlich ist.~~ (behoben 20.12.2026: Bretter und Werkzeug)
 - Piraten greifen keine Inseln an (bewusst, Wunsch Nutzer «erst einmal»); Küstenverteidigung fehlt deshalb noch.

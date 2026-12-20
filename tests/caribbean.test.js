@@ -360,3 +360,13 @@ test('Karibik: Baumwollweberei ohne Dampfmaschine ab Pflanzern, Goldbarren im Fr
   const port = caribbean.territories.find((t) => t.trader);
   assert.ok(port.trader.sells.gold_bars > 0);
 });
+
+test('Karibik: Gold der Vulkaninsel → Goldmine → Goldschmelze (mit Holz) → Goldschmiede', () => {
+  assert.ok(caribbean.territories.find((t) => t.id === 'volcano').resources.includes('gold'));
+  const mine = data.buildingById.gold_mine_caribbean;
+  const smelter = data.buildingById.gold_smelter_caribbean;
+  assert.equal(mine.nearResource.id, 'gold');
+  assert.deepEqual(Object.keys(smelter.production.inputs).sort(), ['gold_ore', 'wood']);
+  assert.ok(smelter.production.outputs.gold_bars && data.buildingById.goldsmith_caribbean.production.inputs.gold_bars);
+  for (const b of [mine, smelter]) assert.deepEqual(b.maps, ['caribbean']);
+});
