@@ -242,13 +242,17 @@ function pirateText(data) {
 
 // Fähranleger: Freischaltung, Kosten und Wirkung aus den Daten.
 function ferryText(data) {
-  const pier = data.buildings.find((b) => b.ferry);
+  const pier = data.buildings.find((b) => b.ferry && !b.maps);
   if (!pier) return '';
+  const others = data.buildings.filter((b) => b.ferry && b.maps);
   return `<p>Sobald ein Wohnhaus die Stufe ${data.tierById[pier.unlock.tier].name} erreicht, kannst du den <b>${pier.name}</b> bauen
       (an der Küste, mit Wegverbindung; ${formatCost(data, pier.cost)}, Unterhalt ${pier.upkeep}/min). Alle Inseln mit einem
       ${pier.name} bilden einen <b>Fährverbund</b>: Ihre Arbeitskräfte aller Stufen werden zusammengezählt. So arbeiten z. B. Bauern
       der Startinsel in den Betrieben einer anderen Insel. Dafür braucht jede beteiligte Insel ihren eigenen ${pier.name}.
-      Steuern, Waren und Bedürfnisse bleiben je Insel. Die Warenübersicht (G) und das Fenster «Gebäude» (B) zeigen den Verbund an.</p>`;
+      Steuern, Waren und Bedürfnisse bleiben je Insel. Die Warenübersicht (G) und das Fenster «Gebäude» (B) zeigen den Verbund an.
+      Ein Verbund gilt nur innerhalb einer Karte.${others
+        .map((o) => ` Auf der Karte ${o.maps.map((m) => data.extraRegions?.find((r) => r.id === m)?.name || m).join(', ')} gibt es einen eigenen ${o.name}, frei ab der Stufe ${data.tierById[o.unlock.tier].name} (${formatCost(data, o.cost)}); er verbindet nur die Inseln dort.`)
+        .join('')}</p>`;
 }
 
 const SECTIONS = {

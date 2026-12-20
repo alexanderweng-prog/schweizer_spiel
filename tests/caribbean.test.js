@@ -224,7 +224,7 @@ test('Ein Pflanzer-Haus schaltet nur Karibik-Gebäude frei, keine der Heimatstuf
   const game = createGame('karibik', data);
   const house = game.buildings.find((b) => b.tier) || { tier: null };
   game.buildings.push({ ...house, id: 999, type: 'hut', tier: 'ctier2', residents: 10 });
-  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), ['cotton_weaving_caribbean', 'school_caribbean', 'coffee_roaster_caribbean']);
+  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), ['ferry_pier_caribbean', 'cotton_weaving_caribbean', 'school_caribbean', 'coffee_roaster_caribbean']);
   assert.ok(!game.unlocked.includes('ferry_pier'));
 });
 
@@ -350,4 +350,21 @@ test('Karibik: Gold der Vulkaninsel → Goldmine → Goldschmelze (mit Holz) →
   assert.deepEqual(Object.keys(smelter.production.inputs).sort(), ['gold_ore', 'wood']);
   assert.ok(smelter.production.outputs.gold_bars && data.buildingById.goldsmith_caribbean.production.inputs.gold_bars);
   for (const b of [mine, smelter]) assert.deepEqual(b.maps, ['caribbean']);
+});
+
+test('Fähranleger der Karibik: verbindet nur Karibik-Inseln, frei ab Pflanzern', async () => {
+  const { ferryGroup, workforceOf } = await import('../src/core/workforce.js');
+  const pier = data.buildingById.ferry_pier_caribbean;
+  assert.ok(pier.ferry && pier.unlock.tier === 'ctier2' && pier.maps.includes('caribbean'));
+  const game = createGame('faehre', data);
+  const isles = game.world.territories.filter((t) => t.map === 'caribbean' && !t.trader).slice(0, 2);
+  const homeIsle = game.world.territories.find((t) => t.home);
+  const add = (type, territoryId, extra = {}) => game.buildings.push({ id: game.buildings.length + 900, type, territoryId, x: 0, y: 0, w: 1, h: 1, connected: true, ...extra });
+  add('ferry_pier_caribbean', isles[0].id);
+  add('ferry_pier_caribbean', isles[1].id);
+  add('ferry_pier', homeIsle.id);
+  assert.deepEqual(ferryGroup(game, isles[0].id).sort(), isles.map((t) => t.id).sort());
+  assert.deepEqual(ferryGroup(game, homeIsle.id), [homeIsle.id], 'Heimat bleibt für sich');
+  add('hut', isles[1].id, { tier: 'ctier1', residents: 5 });
+  assert.equal(workforceOf(game, isles[0].id).ctier1.available, 5, 'Tagelöhner der anderen Insel arbeiten mit');
 });
