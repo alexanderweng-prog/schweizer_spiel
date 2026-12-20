@@ -34,7 +34,7 @@ test('Industrialisierung: Zeitalter per Forschung, danach Dampfkraft vor Textil 
   assert.equal(startResearch(game, 'industrial').era.id, 'industrial');
   assert.equal(researchStatus(game, data.researchById.textiles).reason, 'braucht Dampfkraft');
   assert.deepEqual(startResearch(game, 'steam_power').unlocked.map((t) => t.id), ['machine_factory']);
-  assert.deepEqual(startResearch(game, 'textiles').unlocked.map((t) => t.id), ['sheep_farm', 'weaving_mill', 'cotton_weaving', 'cotton_weaving_caribbean']);
+  assert.deepEqual(startResearch(game, 'textiles').unlocked.map((t) => t.id), ['sheep_farm', 'weaving_mill', 'cotton_weaving']);
 });
 
 test('Sandgrube muss an der Küste liegen', () => {

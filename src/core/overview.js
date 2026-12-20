@@ -3,7 +3,7 @@
 import { activeServices } from './services.js';
 import { storageCapacity } from './game.js';
 import { productionRate } from './economy.js';
-import { ferryGroup, workforceOf } from './workforce.js';
+import { ferryGroup, localTier, workforceOf } from './workforce.js';
 import { inputTarget, logisticsOn } from './logistics.js';
 import { eventsFor } from './events.js';
 
@@ -67,7 +67,7 @@ export function problemsOf(game, b, workforce = workforceOf(game, b.territoryId)
       if (b.status === 'storageFull') add('warn', full.length ? 'oversupply' : 'storageFull', full.length ? tooMany : 'Lager der Insel voll');
       if (type.workers) {
         const w = workforce[type.workers.tier] || { available: 0, needed: 0 };
-        const tier = data.tierById[type.workers.tier].name;
+        const tier = data.tierById[localTier(game, type.workers.tier, b.territoryId)].name;
         if (!w.available) add('bad', 'noWorkers', `Keine Arbeitskräfte (${tier})`);
         else if (w.available < w.needed) {
           add('warn', 'fewWorkers', `Zu wenig Arbeitskräfte: ${w.available} von ${w.needed} ${tier} auf der Insel`);

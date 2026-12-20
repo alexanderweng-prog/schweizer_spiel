@@ -27,6 +27,15 @@ export const ferryPartners = (game, territoryId) =>
     .filter((id) => id !== territoryId)
     .map((id) => game.world.territories.find((t) => t.id === id));
 
+// Auf einer Karte mit eigener Stufenkette steht deren Stufe für die Heimatstufe, die sie ersetzt
+// (`replaces` in data/tiers.json): In der Karibik arbeiten Tagelöhner statt Bauern, auch im Holzfäller,
+// und die festen Leute des Hafens sind dort Tagelöhner.
+export const tierOnMap = (data, tierId, mapId) =>
+  (mapId && data.tiers.find((t) => t.map === mapId && t.replaces === tierId)?.id) || tierId;
+
+export const localTier = (game, tierId, territoryId) =>
+  tierOnMap(game.data, tierId, game.world.territories.find((t) => t.id === territoryId)?.map);
+
 // { [stufe]: { available, needed } } für ein Gebiet (bzw. seinen Fährverbund). Nur verbundene Häuser stellen Leute.
 export function workforceOf(game, territoryId) {
   const group = new Set(ferryGroup(game, territoryId));
@@ -36,10 +45,12 @@ export function workforceOf(game, territoryId) {
     if (!group.has(b.territoryId) || b.site) continue;
     const fixed = game.data.buildingById[b.type].residents; // z. B. Bewohner im Hafen
     if (b.tier && b.connected) entry(b.tier).available += b.residents;
-    else if (fixed && b.connected) entry(fixed.tier).available += b.residents;
+    else if (fixed && b.connected) entry(localTier(game, fixed.tier, b.territoryId)).available += b.residents;
     const workers = needsWorkers(game, b);
-    if (workers) entry(workers.tier).needed += workers.count;
+    if (workers) entry(localTier(game, workers.tier, b.territoryId)).needed += workers.count;
   }
+  // Ersetzte Heimatstufe zeigt auf dieselbe Zahl, damit `workforce[type.workers.tier]` überall stimmt.
+  for (const t of game.data.tiers) if (t.replaces && result[t.id]) result[t.replaces] ??= result[t.id];
   return result;
 }
 

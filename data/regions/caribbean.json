@@ -203,7 +203,8 @@
           "rum": 30,
           "sugarcane": 5,
           "gunpowder": 25,
-          "saltpeter": 8
+          "saltpeter": 8,
+          "gold_bars": 100
         },
         "buys": {
           "wood": 2,

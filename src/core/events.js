@@ -68,20 +68,25 @@ export function speedFactor(game, transport) {
 
 // Mögliche Ziele eines Ereignistyps (Gebäude bzw. Gebiete mit passenden Gebäuden).
 function candidates(game, def) {
-  if (def.requiresUnlocked && !game.unlocked.includes(def.requiresUnlocked)) return [];
-  // Nur dort, wo man die Abwehr auch bauen kann (z. B. keine Polizei in der Karibik, also dort kein Diebstahl).
-  const defender = def.requiresUnlocked && game.data.buildingById[def.requiresUnlocked];
+  // `requiresUnlocked` (eine Kennung oder eine Liste): Das Ereignis trifft nur Karten, auf denen eine dieser
+  // Abwehren schon freigeschaltet ist und gebaut werden kann (Polizeiwache der Heimat bzw. der Karibik).
+  const required = [].concat(def.requiresUnlocked || []).filter((id) => game.unlocked.includes(id));
+  if (def.requiresUnlocked && !required.length) return [];
   const mapOf = (b) => game.world.territories.find((t) => t.id === b.territoryId)?.map;
+  const allowed = (b) => !def.requiresUnlocked || required.some((id) => onMap(game, game.data.buildingById[id], mapOf(b)));
   const fitting = game.buildings.filter(
     (b) =>
       !b.site &&
       matches(typeOf(game, b), def.filter) &&
-      (!defender || onMap(game, defender, mapOf(b))) &&
+      allowed(b) &&
       !game.events.some((ev) => ev.type === def.id && affects(game, ev, b)),
   );
   if (def.target === 'building') return fitting.map((b) => ({ buildingId: b.id }));
   return [...new Set(fitting.map((b) => b.territoryId))].map((territoryId) => ({ territoryId }));
 }
+
+// Abwehrgebäude eines Ereignisses: `defense.building` ist eine Kennung oder eine Liste.
+const defenders = (def) => [].concat(def.defense?.building || []);
 
 // Steht ein verbundenes Abwehrgebäude in Reichweite des Ziels?
 function defended(game, def, target) {
@@ -89,7 +94,7 @@ function defended(game, def, target) {
   const b = buildingById(game, target.buildingId);
   return game.buildings.some(
     (d) =>
-      d.type === def.defense.building &&
+      defenders(def).includes(d.type) &&
       d.connected &&
       !d.site &&
       distanceToRect(d.x + d.w / 2, d.y + d.h / 2, b.x, b.y, b.w, b.h) <= def.defense.radius,
@@ -99,7 +104,7 @@ function defended(game, def, target) {
 // Reichweite, in der ein Gebäudetyp ein Ereignis abwehrt (Feuerwache, Jäger), sonst null.
 // Gemessen von der Mitte des Abwehrgebäudes bis zum Rand des Ziels.
 export function defenseRadius(data, typeId) {
-  return data.events.find((def) => def.defense?.building === typeId)?.defense.radius ?? null;
+  return data.events.find((def) => defenders(def).includes(typeId))?.defense.radius ?? null;
 }
 
 // Freie Kacheln zwischen zwei Grundflächen (0 = sie berühren sich).

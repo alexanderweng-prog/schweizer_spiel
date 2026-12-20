@@ -76,7 +76,10 @@
     "target": "building",
     "weight": 2,
     "duration": 20,
-    "requiresUnlocked": "police_station",
+    "requiresUnlocked": [
+      "police_station",
+      "police_caribbean"
+    ],
     "filter": {
       "flags": [
         "warehouse"
@@ -87,7 +90,10 @@
       "max": 30
     },
     "defense": {
-      "building": "police_station",
+      "building": [
+        "police_station",
+        "police_caribbean"
+      ],
       "radius": 14,
       "duration": 0
     }

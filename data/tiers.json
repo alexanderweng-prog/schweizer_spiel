@@ -350,6 +350,7 @@
     "id": "ctier1",
     "name": "Tagelöhner",
     "map": "caribbean",
+    "replaces": "tier1",
     "note": "Karibik. Verbrauchsmengen, Steuern und Aufstiegskosten sind Platzhalter",
     "color": "#e9b872",
     "baseResidents": 2,

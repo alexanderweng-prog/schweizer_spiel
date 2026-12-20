@@ -4,6 +4,7 @@
 // Betriebe, die gerade nichts herstellen, zahlen nur den Anteil `idleUpkeepShare` (data/rules.json).
 import { productionRate } from './economy.js';
 import { taxFactorOf } from './wellbeing.js';
+import { localTier } from './workforce.js';
 
 const IDLE = ['notConnected', 'noInputs', 'storageFull', 'outputFull', 'noWorkers', 'disrupted'];
 
@@ -41,7 +42,7 @@ export function moneyFlow(game) {
     const type = game.data.buildingById[b.type];
     const tax = taxOf(game, b);
     if (tax) {
-      const tier = b.tier || type.residents.tier;
+      const tier = b.tier || localTier(game, type.residents.tier, b.territoryId);
       income[tier] = (income[tier] || 0) + tax;
     }
     const cost = upkeepOf(game, b);

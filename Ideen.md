@@ -272,10 +272,13 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - ~~Karibik-Betriebe zeichnen sich mit Standardformen (Feld bzw. Schornstein); eigene Formen für Plantagen, Rumbrennerei, Zigarrenmanufaktur fehlen.~~ (behoben: Hütte, sieben Plantagen, Zigarrenmanufaktur, Perlentaucher, Schwefelgrube als Grube; Rumbrennerei nutzt die Brennerei)
 - Pflanzer haben keine eigene Einrichtung fürs Wohlbefinden (Kirche, Gaststätte gibt es nur in der Heimat).
 - Kriegsschiffe auf Patrouille verfolgen einen erkannten Piraten ohne Grenze; sie kehren erst zur Patrouille zurück, wenn er versenkt ist oder abzieht. Eine Höchstentfernung von der Patrouillenstrecke fehlt.
-- Karibik-Ausbau (19.12.2026): Holzfäller, Fischer, Sägewerk und Werft brauchen dort weiterhin Bauern, die es in der Karibik nur als feste Leute des Hafens gibt; Karibik-Fassungen mit Tagelöhnern wären folgerichtig (Rückfrage).
-- Karibik-Ausbau: Kaufleute brauchen Arbeitskleidung, die Baumwollweberei kommt aber erst mit «Textilherstellung» (Industrialisierung) und kostet eine Dampfmaschine aus der Heimat. Grundbesitzer brauchen Schmuck, also Goldbarren aus der Heimat (Münzwesen). Ohne Handelsroute bleiben diese Häuser unvollständig.
-- Karibik-Ausbau: Die Polizeiwache der Karibik ist nur Bedürfnis; Diebstahl gibt es dort nicht. Schule, Universität und Polizeiwache stehen in der Hilfe zweimal (Heimat und Karibik), weil es eigene Gebäude sind.
-- Baumwollweberei der Karibik: zweiter Gebäudetyp mit Pflanzern (vom Nutzer bestätigt); braucht eine Dampfmaschine aus der Heimat, was ohne Handelsroute umständlich ist.
+- ~~Karibik-Ausbau (19.12.2026): Holzfäller, Fischer, Sägewerk und Werft brauchen dort weiterhin Bauern, die es in der Karibik nur als feste Leute des Hafens gibt; Karibik-Fassungen mit Tagelöhnern wären folgerichtig (Rückfrage).~~ (behoben 20.12.2026)
+- ~~Karibik-Ausbau: Kaufleute brauchen Arbeitskleidung, die Baumwollweberei kommt aber erst mit «Textilherstellung» (Industrialisierung) und kostet eine Dampfmaschine aus der Heimat. Grundbesitzer brauchen Schmuck, also Goldbarren aus der Heimat (Münzwesen). Ohne Handelsroute bleiben diese Häuser unvollständig.~~ (behoben 20.12.2026)
+- ~~Karibik-Ausbau: Die Polizeiwache der Karibik ist nur Bedürfnis; Diebstahl gibt es dort nicht.~~ (behoben 20.12.2026)
+- Karibik-Ausbau: Schule, Universität, Polizeiwache, Papiermühle, Kaffeerösterei, Möbelschreinerei, Goldschmiede und Baumwollweberei stehen in der Hilfe (Gebäude, Produktionsketten) zweimal, weil es eigene Gebäude sind.
+- Karibik: Goldbarren im Freihafen (100) sind eine Überbrückung. Ob Gold aus dem Konzept als Vorkommen in die Karibik gehört, ist offen (Rückfrage).
+- Baumwollweberei der Karibik: ohne Dampfmaschine und ohne Forschung «Textilherstellung» ist Arbeitskleidung dort früher zu haben als in der Heimat (Wolle-Weberei braucht beides).
+- Baumwollweberei der Karibik: zweiter Gebäudetyp mit Pflanzern (vom Nutzer bestätigt); ~~braucht eine Dampfmaschine aus der Heimat, was ohne Handelsroute umständlich ist.~~ (behoben 20.12.2026: Bretter und Werkzeug)
 - Piraten greifen keine Inseln an (bewusst, Wunsch Nutzer «erst einmal»); Küstenverteidigung fehlt deshalb noch.
 - Meldungen überschreiben sich gegenseitig (nur die letzte ist sichtbar); bei Piraten werden Meldungen desselben Augenblicks zusammengefasst, sonst nicht.
 - Konkurrent mit Inseln (Schritt 2 nach den Piraten, Wunsch Nutzer) ist noch nicht gebaut; Fragen siehe «Konkurrenten».
@@ -436,7 +439,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - ~~Produktionsketten (Prüfung 19.12.2026), unlogisch: Kanonengiesserei braucht Schwarzpulver (Pulver ist Munition, nicht Gussmaterial); Schwarzpulver ohne Salpeter (Hauptbestandteil); Universität verbraucht Brillen; Münzprägerei nimmt Golderz statt Goldbarren, obwohl es die Goldschmelze gibt; Schreibstube verbraucht Holz statt Papier.~~ (behoben: Kanonen nur aus Stahl und Kohle, Pulver ist Munition des Kriegsschiffs; Salpetersiederei; Universität braucht 2 Papier; Münzprägerei nimmt Goldbarren, Goldschmelze mit «Münzwesen»; Schreibstube braucht Papier, Papiermühle von Anfang an)
 - Nach der Kettenänderung: In bestehenden Spielständen steht die Schreibstube, bis eine Papiermühle läuft; Kriegsschiffe schiessen erst, wenn sie Schwarzpulver geladen haben. Der Spielbeginn braucht ein Gebäude mehr (Papiermühle) für die Forschung.
 - ~~Salpetersiederei hat keine eigene Form (Grube); kein Händler kauft oder verkauft Salpeter.~~ (behoben)
-- Polizeiwache: Mit dem ersten Arbeiterhaus brauchen alle Arbeiterhäuser sofort eine Polizeiwache; ohne sie sinkt die Bewohnerzahl, bis man eine gebaut hat. In Schweiz und Karibik gibt es weder Polizei noch Diebstahl.
+- Polizeiwache: Mit dem ersten Arbeiterhaus brauchen alle Arbeiterhäuser sofort eine Polizeiwache; ohne sie sinkt die Bewohnerzahl, bis man eine gebaut hat. In der Schweiz gibt es weder Polizei noch Diebstahl (Karibik seit 20.12.2026 mit eigener Polizeiwache).
 - Produktionsketten, vereinfacht (bewusst hinnehmbar): Bier aus Weizen statt Gerste; Giesserei macht direkt Stahl; Ziegelei, Glashütte und Seifensiederei ohne Brennstoff bzw. Zusatzstoffe; Papier aus Holz; Arztpraxis verbraucht Schnaps.
 
 ### Spielbalance

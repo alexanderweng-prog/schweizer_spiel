@@ -243,7 +243,7 @@ test('Ein Pflanzer-Haus schaltet nur Karibik-Gebäude frei, keine der Heimatstuf
   const game = createGame('karibik', data);
   const house = game.buildings.find((b) => b.tier) || { tier: null };
   game.buildings.push({ ...house, id: 999, type: 'hut', tier: 'ctier2', residents: 10 });
-  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), ['school_caribbean', 'coffee_roaster_caribbean']);
+  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), ['cotton_weaving_caribbean', 'school_caribbean', 'coffee_roaster_caribbean']);
   assert.ok(!game.unlocked.includes('ferry_pier'));
 });
 
@@ -334,4 +334,29 @@ test('Kaufleute schalten Polizeiwache, Universität, Möbelschreinerei und Golds
   for (const id of ['police_caribbean', 'university_caribbean', 'furniture_workshop_caribbean', 'goldsmith_caribbean', 'school_caribbean']) {
     assert.ok(ids.includes(id), id);
   }
+});
+
+test('Karibik: Holzfäller und Hafenleute zählen als Tagelöhner, in der Heimat bleiben es Bauern', async () => {
+  const { workforceOf, workforceFactor, localTier } = await import('../src/core/workforce.js');
+  const wdata = loadData({ workers: true });
+  const game = createGame('karibik', wdata);
+  const home = game.buildings.find((b) => b.type === 'harbor');
+  const isle = game.world.territories.find((t) => t.map === 'caribbean' && !t.trader);
+  assert.equal(localTier(game, 'tier1', isle.id), 'ctier1');
+  assert.equal(localTier(game, 'tier1', home.territoryId), 'tier1');
+  const fake = (type, extra) => ({ id: game.buildings.length + 900, type, territoryId: isle.id, x: 0, y: 0, w: 2, h: 2, connected: true, ...extra });
+  game.buildings.push(fake('harbor', { residents: 10 }), fake('woodcutter'), fake('banana_plantation'));
+  const w = workforceOf(game, isle.id);
+  assert.equal(w.ctier1.available, 10);
+  assert.equal(w.ctier1.needed, wdata.buildingById.woodcutter.workers.count + wdata.buildingById.banana_plantation.workers.count);
+  assert.equal(w.tier1, w.ctier1);
+  assert.ok(workforceFactor(w, wdata.buildingById.woodcutter) > 0);
+});
+
+test('Karibik: Baumwollweberei ohne Dampfmaschine ab Pflanzern, Goldbarren im Freihafen', () => {
+  const weaving = data.buildingById.cotton_weaving_caribbean;
+  assert.equal(weaving.unlock.tier, 'ctier2');
+  assert.ok(!weaving.cost.steam_engine);
+  const port = caribbean.territories.find((t) => t.trader);
+  assert.ok(port.trader.sells.gold_bars > 0);
 });

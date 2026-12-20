@@ -12,7 +12,7 @@ import { shipInfo, groupInfo } from './shipPanel.js';
 import { transportLock } from '../core/shipyard.js';
 import { restoreFields, routeInfo, saveFields } from './routePanel.js';
 import { routeGoods } from '../core/route.js';
-import { ferryPartners, workforceOf } from '../core/workforce.js';
+import { ferryPartners, localTier, tierOnMap, workforceOf } from '../core/workforce.js';
 import { goodsBalance, productionRate, recentCycles } from '../core/economy.js';
 import { problemsOf } from '../core/overview.js';
 import { overviewInfo } from './overviewPanel.js';
@@ -97,7 +97,8 @@ function made(production, count) {
 }
 
 // «6 Bauern» für den Personalbedarf eines Gebäudes.
-const workersText = (data, type) => `${type.workers.count} ${data.tierById[type.workers.tier].name}`;
+// Auf Karten mit eigener Stufenkette die dortige Stufe (Tagelöhner statt Bauern in der Karibik).
+const workersText = (data, type, mapId) => `${type.workers.count} ${data.tierById[tierOnMap(data, type.workers.tier, mapId)].name}`;
 
 // Waren, die im Spiel gerade eine Rolle spielen (Produktion, Bedürfnisse, Kosten).
 function relevantGoods(data) {
@@ -337,7 +338,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     if (b.site) return siteInfo(game, b, type, lines);
     if (!type.road && !type.warehouse && b.connected) lines.push('<p class="good">Mit Hafen/Lager verbunden</p>');
     if (type.warehouse) lines.push(`<p>Lagerplatz: +${storageOf(game, b)} je Ware</p>`);
-    if (type.residents) lines.push(`<p>${data.tierById[type.residents.tier].name} · Bewohner ${b.residents} (fest, ohne Bedürfnisse)</p>`);
+    if (type.residents) lines.push(`<p>${data.tierById[localTier(game, type.residents.tier, b.territoryId)].name} · Bewohner ${b.residents} (fest, ohne Bedürfnisse)</p>`);
     if (type.warehouse || type.dock) lines.push(reserveEditor(game, b.territoryId));
     if (type.dock) lines.push(`<p>${b.connected ? 'Schiffe können hier anlegen' : 'Schiffe legen erst mit Wegverbindung an'}</p>`);
     if (type.defends) lines.push(`<p>Schützt in der Nähe vor: ${type.defends}</p>`);
@@ -361,7 +362,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         const w = workforceOf(game, b.territoryId)[type.workers.tier] || { available: 0, needed: 0 };
         const share = w.needed ? Math.min(1, w.available / w.needed) : w.available ? 1 : 0;
         lines.push(
-          `<p>Braucht ${workersText(data, type)} · ${ferryPartners(game, b.territoryId).length ? 'Fährverbund' : 'Insel'}: ${w.available} vorhanden, ${w.needed} benötigt → ` +
+          `<p>Braucht ${workersText(data, type, game.world.territories.find((t) => t.id === b.territoryId)?.map)} · ${ferryPartners(game, b.territoryId).length ? 'Fährverbund' : 'Insel'}: ${w.available} vorhanden, ${w.needed} benötigt → ` +
             `<span class="${share >= 1 ? 'good' : 'bad'}">${percent(share)} Tempo</span></p>`,
         );
       }
@@ -602,7 +603,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       if (tool && small) {
         small.textContent = locked
           ? lockedText(game, tool)
-          : blocked || [(tool.size || [1, 1]).join('×'), tool.workers && workersText(data, tool), formatCost(data, tool.cost)].filter(Boolean).join(' · ');
+          : blocked || [(tool.size || [1, 1]).join('×'), tool.workers && workersText(data, tool, ui.mapId), formatCost(data, tool.cost)].filter(Boolean).join(' · ');
       }
       button.classList.toggle('active', ui.tool === button.dataset.tool);
       // Grau: das sofort Fällige fehlt (Münzen). Gestrichelt: Material fehlt, die Baustelle wartet dann auf Lieferung.

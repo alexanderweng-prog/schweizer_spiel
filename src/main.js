@@ -902,13 +902,13 @@ function eventText({ kind, event, building }) {
     ? data.buildingById[building.type].name
     : game.world.territories.find((t) => t.id === event.territoryId).name;
   if (kind === 'prevented') return `${def.name} bei ${where} abgewehrt`;
-  if (kind === 'responding') return `${data.buildingById[def.defense.building].name} greift ein: ${def.name} bei ${where} wird abgewehrt`;
+  if (kind === 'responding') return `${data.buildingById[[].concat(def.defense.building)[0]].name} greift ein: ${def.name} bei ${where} wird abgewehrt`;
   if (kind === 'destroyed') return `${where} ist abgebrannt`;
   if (kind === 'spread') return `${def.name} greift auf ${where} über! Ohne Feuerwache in ${def.duration} s zerstört`;
   if (kind === 'ended' && def.steal) return null;
   if (kind === 'ended') return event.defended ? `${def.name} bei ${where} gelöscht` : `${def.name} (${where}) ist vorbei`;
   if (def.destroys && !event.defended) return `${def.name}: ${where} brennt! Ohne Feuerwache in ${def.duration} s zerstört`;
-  if (def.steal) return event.stolen ? `${def.name} bei ${where}: ${event.stolen.amount} ${data.goodById[event.stolen.good].name} gestohlen. Eine ${data.buildingById[def.defense.building].name} in der Nähe verhindert das.` : `${def.name} bei ${where}: nichts zu holen`;
+  if (def.steal) return event.stolen ? `${def.name} bei ${where}: ${event.stolen.amount} ${data.goodById[event.stolen.good].name} gestohlen. Eine ${data.buildingById[[].concat(def.defense.building)[0]].name} in der Nähe verhindert das.` : `${def.name} bei ${where}: nichts zu holen`;
   return `${def.name}: ${where} (${def.duration} s)`;
 }
 

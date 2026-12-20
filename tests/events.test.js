@@ -29,7 +29,7 @@ test('Ereignisdaten verweisen auf bekannte Gebäude und Rohstoffe', () => {
   for (const ev of data.events) {
     assert.ok(ev.weight > 0 && ev.duration > 0, ev.id);
     for (const r of ev.filter.nearResource || []) assert.ok(data.resourceById[r], `${ev.id}: ${r}`);
-    if (ev.defense) assert.ok(data.buildingById[ev.defense.building], ev.id);
+    if (ev.defense) for (const id of [].concat(ev.defense.building)) assert.ok(data.buildingById[id], ev.id);
   }
 });
 
@@ -180,4 +180,10 @@ test('Diebstahl gibt es erst mit der Polizeiwache; er nimmt einen Teil der grös
   assert.equal(game.stock.test.wood, wood);
   assert.ok(data.tierById.tier3.services.some((s) => s.buildings.includes('police_station')), 'Arbeiter brauchen die Polizei');
   assert.ok(!data.tierById.tier2.services.some((s) => s.buildings.includes('police_station')), 'Bürger nicht');
+});
+
+test('Diebstahl: Polizeiwache der Karibik zählt als Abwehr', () => {
+  const theft = loadData().events.find((e) => e.id === 'theft');
+  assert.ok([].concat(theft.defense.building).includes('police_caribbean'));
+  assert.ok([].concat(theft.requiresUnlocked).includes('police_caribbean'));
 });

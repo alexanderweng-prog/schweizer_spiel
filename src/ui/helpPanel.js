@@ -134,10 +134,11 @@ function caribbeanText(data) {
       <p><b>Bewohner:</b> In der ${sea.name} wohnt man in der <b>${data.buildingById.hut?.name}</b>. Die Stufen dort sind eine eigene Kette:
       ${tiers.map((t) => `<b>${t.name}</b> (${t.needs.map((n) => goodName(data, n.good)).join(', ')})`).join(' → ')}.
       Sie arbeiten in den Betrieben der ${sea.name} (Kategorien «Karibik» und «Plantagen», dazu eigene Fassungen von
-      Papiermühle, Kaffeerösterei, Möbelschreinerei und Goldschmiede unter «Werkstoffe»; Goldbarren bringt man aus der Heimat).</p>
+      Papiermühle, Kaffeerösterei, Möbelschreinerei und Goldschmiede unter «Werkstoffe»; Goldbarren bringt man aus der Heimat oder kauft sie im Freihafen).
+      Bauern gibt es dort nicht: Holzfäller, Fischer, Sägewerk und Werft arbeiten mit Tagelöhnern, und die festen Leute des Hafens sind Tagelöhner.</p>
       <p><b>Einrichtungen:</b> ${tiers.filter((t) => t.services?.length).map((t) => `${t.name}: ${t.services.map((s) => s.name + (s.before ? ` (vorher ${s.before.name})` : '')).join(', ')}`).join('; ')}.
       Schule, Universität und Polizeiwache der ${sea.name} sind eigene Gebäude (Kategorie «Öffentlich»). Sie werden frei, sobald ein Haus
-      die Stufe erreicht, die sie braucht; die Universität schon mit den Kaufleuten. Die Feuerwache lässt sich auch dort bauen.</p>
+      die Stufe erreicht, die sie braucht; die Universität schon mit den Kaufleuten. Die Polizeiwache wehrt wie in der Heimat Diebstahl ab; die Feuerwache lässt sich auch dort bauen.</p>
       <p><b>Waren für die Heimat:</b> ${homeNeeds.join(", ") || "–"}. Nur in der ${sea.name} gibt es: ${special.join(', ')}.
       Was noch kein Bedürfnis ist, verkauft man beim Händler.</p>
       <p><b>Weiterverarbeitung in der Heimat:</b> ${processing.join('; ') || '–'}.
@@ -377,8 +378,12 @@ const SECTIONS = {
           ? `Aufstieg zu ${data.tierById[t.upgrade.to].name}: ${formatCost(data, t.upgrade.cost)}` +
             (t.upgrade.research ? `, Forschung «${data.researchById[t.upgrade.research].name}»` : '')
           : 'Höchste Stufe';
-        const work = data.buildings.filter((b) => b.workers?.tier === t.id).map((b) => b.name);
-        const fixed = data.buildings.filter((b) => b.residents?.tier === t.id).map((b) => `${b.name} (${b.residents.count})`);
+        const work = data.buildings
+          .filter((b) => b.workers?.tier === t.id || (t.replaces && b.workers?.tier === t.replaces && b.maps?.includes(t.map)))
+          .map((b) => b.name);
+        const fixed = data.buildings
+          .filter((b) => b.residents?.tier === t.id || (t.replaces && b.residents?.tier === t.replaces && b.maps?.includes(t.map)))
+          .map((b) => `${b.name} (${b.residents.count})`);
         return `<h4><span class="swatch" style="background:${t.color}"></span> ${t.name}</h4>
           <p>Bewohner je Haus: ${t.baseResidents} bis ${t.maxResidents} · Steuer: ${String(t.tax).replace(".", ",")} Münzen je Bewohner und Minute<br>
           Bedürfnisse: ${list(needs)}${t.services?.length ? `<br>Einrichtungen in Reichweite: ${t.services.map((sv) => sv.name).join(', ')}` : ''}<br>${upgrade}<br>
