@@ -2,7 +2,7 @@
 // (canPlace, placeBuilding, upgradeHouse, startResearch), entscheidet aber selbst, was er braucht:
 // Arbeitskräfte (Wohnhäuser), Waren seiner Bewohner samt Vorstufen, Einrichtungen, Baumaterial, Forschung, Lager,
 // Wachstum. Je Denkschritt höchstens ein Bau, ein Aufstieg und eine Forschung. Werte in data/rivals.json.
-import { canPlace, hasHarbor, missingFor, onMap, pay, placeBuilding, removeBuilding, setPaused, storageCapacity, territoryBlock } from './game.js';
+import { canPlace, hasHarbor, levelStatus, levelUp, missingFor, onMap, pay, placeBuilding, removeBuilding, setPaused, storageCapacity, territoryBlock } from './game.js';
 import { edgeTilesOf, sizeOf, tilesOf } from './footprint.js';
 import { efficiencyAt, tileKey } from './network.js';
 import { localTier, workforceOf } from './workforce.js';
@@ -157,7 +157,7 @@ function wishes(rival, t) {
   const count = onIsland(rival, t).filter((b) => typeOf(rival, b).warehouse).length;
   const full = onIsland(rival, t).filter((b) => b.status === 'outputFull');
   const building = onIsland(rival, t).some((b) => b.site && typeOf(rival, b).warehouse);
-  if (warehouse && !building && count < 10) {
+  if (warehouse && !building && count < (rulesOf(rival).maxWarehouses ?? 16)) {
     if (full.length >= 3) push(warehouse, full[0]);
     else if (Object.values(stock).some((n) => n >= cap - 5)) push(warehouse);
   }
@@ -486,12 +486,16 @@ function tryUpgrade(rival) {
 function tryDowngrade(rival) {
   for (const t of islandsOf(rival)) {
     const house = houseType(rival, t);
-    if (!house || !(rival.ai.noSpot?.[`${t.id}/${house.id}`] > rival.time - 120)) continue;
+    if (!house) continue;
+    // Ohne Hausplatz schon bei kleinem Mangel; sonst erst bei grossem (neue Häuser füllen sich nicht, solange die
+    // Bauern auch die Waren der Bürger herstellen müssen und zu wenige sind).
+    const crowded = rival.ai.noSpot?.[`${t.id}/${house.id}`] > rival.time - 120;
+    const { downgradeShort = 15, downgradeShortRoomy = 40 } = rulesOf(rival);
     const wf = workers(rival, t);
     for (const tier of rival.data.tiers) {
       const low = wf[tier.id];
       const next = tier.upgrade && wf[tier.upgrade.to];
-      if (!low || !next || low.needed - low.available < 15) continue;
+      if (!low || !next || low.needed - low.available < (crowded ? downgradeShort : downgradeShortRoomy)) continue;
       const h = onIsland(rival, t).find((b) => b.tier === tier.upgrade.to && !b.site);
       if (!h || next.available - h.residents < next.needed + 10) continue;
       if (downgradeHouse(rival, h).ok) return true;
@@ -784,8 +788,30 @@ export function rescue(rival) {
   rival.ai.broke = [...broke];
 }
 
+// Lager ausbauen (mehr Karren), wenn Betriebe mit vollem Ausgangslager warten: das Lager, das ihnen am nächsten
+// liegt, solange Münzen über der Reserve und das Material da sind. Je Denkschritt höchstens eins.
+export function upgradeStorage(rival) {
+  for (const t of islandsOf(rival)) {
+    const mine = onIsland(rival, t);
+    const full = mine.filter((b) => b.status === 'outputFull');
+    if (full.length < (rulesOf(rival).upgradeStorageFrom ?? 3)) continue;
+    const mid = (b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+    const dist = (a, b) => Math.hypot(mid(a).x - mid(b).x, mid(a).y - mid(b).y);
+    const stores = mine.filter((b) => typeOf(rival, b).levels && !b.site);
+    const near = (w) => full.reduce((sum, b) => sum + 1 / (1 + dist(w, b)), 0);
+    stores.sort((a, b) => near(b) - near(a));
+    for (const w of stores) {
+      const st = levelStatus(rival, w);
+      if (!st.ok || rival.coins - (st.next.cost.coins || 0) < rulesOf(rival).coinReserve) continue;
+      if (levelUp(rival, w).ok) return true;
+    }
+  }
+  return false;
+}
+
 export function think(rival) {
   rescue(rival);
+  upgradeStorage(rival);
   tryResearch(rival);
   if (!tryDowngrade(rival)) tryUpgrade(rival);
   holdWorkers(rival);

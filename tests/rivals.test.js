@@ -398,3 +398,26 @@ test('Notbremse: Kasse im Minus, Saldo negativ – der teuerste Betrieb mit Vorr
   assert.ok(!paused[0].paused, 'zurück, sobald Geld da ist');
   assert.equal(rival.ai.broke.length, 0);
 });
+
+test('Konkurrenten bauen ein Lager aus, wenn Betriebe mit vollem Ausgangslager warten', async () => {
+  const { upgradeStorage } = await import('../src/core/rivalAi.js');
+  const game = createGame('rivals', data);
+  run(game, 600);
+  const rival = game.rivals[0];
+  const t = islandsOf(rival)[0];
+  rival.coins = 5000;
+  let store = null;
+  for (let y = t.y; y < t.y + t.height && !store; y++) {
+    for (let x = t.x; x < t.x + t.width && !store; x++) {
+      if (canPlace(rival, 'warehouse', x, y).ok) store = placeBuilding(rival, 'warehouse', x, y).building;
+    }
+  }
+  assert.ok(store, 'Lager gesetzt');
+  delete store.site;
+  const works = rival.buildings.filter((b) => b.territoryId === t.id && data.buildingById[b.type].production).slice(0, 3);
+  for (const b of works) b.status = 'outputFull';
+  rival.coins = 5000;
+  Object.assign(rival.stock[t.id], { boards: 50, bricks: 50, tools: 50 });
+  assert.ok(upgradeStorage(rival));
+  assert.equal(store.level, 1);
+});
