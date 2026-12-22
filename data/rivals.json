@@ -122,7 +122,7 @@
     "urgentAfter": 60
   },
   "maxDefense": 3,
-  "preventFrom": 12,
+  "preventFrom": 6,
   "richAbove": 3000,
   "richBuilds": 3,
   "warships": {

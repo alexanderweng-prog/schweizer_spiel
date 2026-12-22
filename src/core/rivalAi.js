@@ -373,7 +373,8 @@ function affordable(rival, t, type, flow) {
   const cost = type.cost;
   const goods = Object.fromEntries(Object.entries(cost).filter(([id]) => id !== 'coins'));
   if (Object.keys(missingFor(rival, rival.stock[t.id], goods)).length) return false;
-  if (rival.coins - (cost.coins || 0) < rulesOf(rival).coinReserve) return false;
+  // Die Reserve gilt nur für Bauten, die Münzen kosten (Häuser bringen Geld und müssen auch bei leerer Kasse gehen).
+  if (cost.coins && rival.coins - cost.coins < rulesOf(rival).coinReserve) return false;
   // Unterhalt: Die Kasse muss den neuen Fehlbetrag mindestens zehn Minuten tragen.
   const deficit = Math.max(0, -(flow.net - (type.upkeep || 0)));
   if (type.upkeep && rival.coins - (cost.coins || 0) < deficit * 10) return false;
@@ -685,7 +686,7 @@ export function tradeTrip(rival) {
 // Überschuss: Betriebe, deren Ware sich stapelt, legt er still (spart Rohstoffe und Unterhalt), bei Bedarf wieder an.
 function balanceOutput(rival) {
   const { pauseAbove, resumeBelow } = rulesOf(rival);
-  const held = new Set(rival.ai.held || []);
+  const held = new Set([...(rival.ai.held || []), ...(rival.ai.broke || [])]);
   for (const b of rival.buildings) {
     const p = typeOf(rival, b).production;
     if (!p || b.site || !Object.keys(p.outputs).length || held.has(b.id)) continue;
@@ -708,6 +709,8 @@ function holdWorkers(rival) {
     // Forschung zählt dazu (sonst steht der Fortschritt bei Leutemangel still).
     const essential = new Set(mine.filter((b) => b.tier).flatMap((h) => rival.data.tierById[h.tier].needs.map((n) => n.good)));
     for (const b of mine) if (typeOf(rival, b).production?.research) Object.keys(typeOf(rival, b).production.inputs || {}).forEach((g) => essential.add(g));
+    // Baumaterial mit kleinem Vorrat auch (sonst stehen Arztpraxis, Schule und Aufstieg ohne Ziegel still).
+    for (const g of materials(rival, t)) if ((rival.stock[t.id][g] || 0) < 30) essential.add(g);
     for (let changed = true; changed; ) {
       changed = false;
       for (const b of mine) {
@@ -715,6 +718,12 @@ function holdWorkers(rival) {
         if (!p || !Object.keys(p.outputs).some((g) => essential.has(g))) continue;
         for (const g of Object.keys(p.inputs || {})) if (!essential.has(g)) changed = essential.add(g) && true;
       }
+    }
+    // Gehaltene Betriebe für Wichtiges sofort zurückholen (dafür werden andere stillgelegt).
+    for (const b of mine) {
+      if (!held.has(b.id) || !Object.keys(typeOf(rival, b).production?.outputs || {}).some((g) => essential.has(g))) continue;
+      setPaused(rival, b, false);
+      held.delete(b.id);
     }
     const wf = workforceOf(rival, t.id);
     for (const [tier, w] of Object.entries(wf)) {
@@ -745,7 +754,38 @@ function holdWorkers(rival) {
   rival.ai.held = [...held].filter((id) => ids.has(id));
 }
 
+// Notbremse bei leerer Kasse (z. B. nach einem Brand stehen viele Betriebe für wenige Häuser): Ist die Kasse im Minus
+// und der Saldo negativ, legt er je Denkschritt den teuersten laufenden Betrieb still, von dessen Ware noch Vorrat da
+// ist. Gemerkt in `ai.broke`; einer kommt zurück, sobald die Kasse wieder über `brokeResume` liegt oder die Ware ausgeht.
+export function rescue(rival) {
+  const broke = new Set(rival.ai.broke || []);
+  const ids = new Set(rival.buildings.map((b) => b.id));
+  for (const id of broke) if (!ids.has(id)) broke.delete(id);
+  const { net } = moneyFlow(rival);
+  const outOf = (b) => Object.keys(typeOf(rival, b).production?.outputs || {});
+  const stockOf = (b, g) => rival.stock[b.territoryId]?.[g] || 0;
+  if (rival.coins < 0 && net < 0) {
+    const held = new Set(rival.ai.held || []);
+    const candidates = rival.buildings.filter((b) => !b.site && !b.paused && !held.has(b.id) && typeOf(rival, b).upkeep
+      && !typeOf(rival, b).production?.research && outOf(b).length && outOf(b).every((g) => stockOf(b, g) >= 10));
+    candidates.sort((a, b) => typeOf(rival, b).upkeep - typeOf(rival, a).upkeep);
+    if (candidates[0]) {
+      setPaused(rival, candidates[0], true);
+      broke.add(candidates[0].id);
+    }
+  } else {
+    const resume = rulesOf(rival).brokeResume ?? 300;
+    const b = rival.buildings.find((x) => broke.has(x.id) && (rival.coins > resume || outOf(x).some((g) => stockOf(x, g) < 5)));
+    if (b) {
+      setPaused(rival, b, false);
+      broke.delete(b.id);
+    }
+  }
+  rival.ai.broke = [...broke];
+}
+
 export function think(rival) {
+  rescue(rival);
   tryResearch(rival);
   if (!tryDowngrade(rival)) tryUpgrade(rival);
   holdWorkers(rival);
@@ -760,14 +800,22 @@ export function think(rival) {
     if (!hasHarbor(rival, t.id)) continue;
     // Sparen: Fehlt einem wichtigeren Wunsch Material, verbraucht er es nicht für weniger wichtige.
     const saving = new Set();
+    // Münzen sparen: Fehlt einem wichtigeren Wunsch nur Geld, das in `saveMinutes` Minuten da ist, bleibt so viel liegen
+    // (sonst geben billigere Bauten es immer vorher aus, z. B. nach Bränden für die Feuerwache).
+    let keep = 0;
+    const flow = moneyFlow(rival);
     for (const wish of wishes(rival, t)) {
       const goods = Object.keys(wish.type.cost).filter((g) => g !== 'coins');
       if (goods.some((g) => saving.has(g))) continue;
+      if (wish.type.cost.coins && rival.coins - wish.type.cost.coins < keep) continue;
       if (build(rival, t, wish, moneyFlow(rival))) {
         if (--builds <= 0) return [];
         break; // nächste Insel (die Wünsche dieser Insel haben sich geändert)
       }
       for (const g of goods) if ((rival.stock[t.id][g] || 0) < wish.type.cost[g]) saving.add(g);
+      const need = (wish.type.cost.coins || 0) + rulesOf(rival).coinReserve;
+      const goodsOk = goods.every((g) => (rival.stock[t.id][g] || 0) >= wish.type.cost[g]);
+      if (goodsOk && rival.coins < need && flow.net > 0 && need - rival.coins <= flow.net * (rulesOf(rival).saveMinutes ?? 5)) keep = Math.max(keep, need);
     }
   }
   if (builds < (rich ? rulesOf(rival).richBuilds || 1 : 1)) return [];

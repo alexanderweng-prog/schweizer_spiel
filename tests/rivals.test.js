@@ -6,7 +6,7 @@ import { simulate } from '../src/core/economy.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { allBuildings, buildingOwner, islandsOf, ownerOf, rivalMarket } from '../src/core/rivals.js';
 import { cancelTreaty, isHostile, signTreaty, treatyOf, treatyStatus, updateTreaty } from '../src/core/treaty.js';
-import { researchGoals, tradeTrip, trySettle } from '../src/core/rivalAi.js';
+import { rescue, researchGoals, tradeTrip, trySettle } from '../src/core/rivalAi.js';
 import { exposedShips } from '../src/core/pirates.js';
 import { orderShips, wantsWarship } from '../src/core/rivalShips.js';
 import { addStop, assignTransport, canDockAt, createRoute, setOrder, setRouteActive } from '../src/core/route.js';
@@ -376,4 +376,25 @@ test('Forschungsziele der Konkurrenten: Zeitalterwechsel, Aufstieg und Einrichtu
   assert.ok(goals.has('shipbuilding'), 'Vorstufe des Zeitalters');
   assert.ok(goals.has('medicine') && goals.has('schooling'), 'Arztpraxis und Schule der Bürger');
   assert.ok(!goals.has('brewing'), 'Nebensachen sind kein Ziel');
+});
+
+test('Notbremse: Kasse im Minus, Saldo negativ – der teuerste Betrieb mit Vorrat steht still, kommt später zurück', () => {
+  const game = createGame('rivals', data);
+  run(game, 600);
+  const rival = game.rivals[0];
+  const works = rival.buildings.filter((b) => !b.site && !b.paused && data.buildingById[b.type].upkeep && data.buildingById[b.type].production);
+  assert.ok(works.length, 'hat Betriebe');
+  for (const b of works) for (const g of Object.keys(data.buildingById[b.type].production.outputs)) rival.stock[b.territoryId][g] = 50;
+  rival.coins = -500;
+  // Ohne Steuern ist der Saldo sicher negativ.
+  for (const b of rival.buildings) if (b.tier) b.residents = 0;
+  rescue(rival);
+  const paused = rival.buildings.filter((b) => b.paused && rival.ai.broke.includes(b.id));
+  assert.equal(paused.length, 1);
+  const top = Math.max(...works.map((b) => data.buildingById[b.type].upkeep));
+  assert.equal(data.buildingById[paused[0].type].upkeep, top);
+  rival.coins = 1000;
+  rescue(rival);
+  assert.ok(!paused[0].paused, 'zurück, sobald Geld da ist');
+  assert.equal(rival.ai.broke.length, 0);
 });
