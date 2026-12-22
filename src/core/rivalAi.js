@@ -457,7 +457,17 @@ function build(rival, t, wish, flow) {
 function tryUpgrade(rival) {
   for (const t of islandsOf(rival)) {
     const bal = balance(rival, t);
-    for (const h of onIsland(rival, t).filter((b) => b.tier && !b.site)) {
+    // Zuerst Häuser, bei denen die Einrichtungen der nächsten Stufe schon in Reichweite stehen: So bleiben die
+    // höheren Stufen beisammen, und wenige Arztpraxen und Schulen reichen.
+    const mine = onIsland(rival, t);
+    const covered = (h) => {
+      const to = rival.data.tierById[h.tier].upgrade?.to;
+      if (!to) return 0;
+      return activeServices(rival, rival.data.tierById[to]).filter((sv) => mine.some((b) => sv.buildings.includes(b.type) && !b.site
+        && Math.hypot(b.x + b.w / 2 - (h.x + h.w / 2), b.y + b.h / 2 - (h.y + h.h / 2)) <= rival.data.buildingById[b.type].service.radius)).length;
+    };
+    const candidates = mine.filter((b) => b.tier && !b.site).map((h) => ({ h, c: covered(h) })).sort((a, b) => b.c - a.c).map((x) => x.h);
+    for (const h of candidates) {
       if (!upgradeStatus(rival, h).ok) continue;
       const wf = workers(rival, t)[h.tier];
       if (wf && wf.available - h.residents < wf.needed) continue;
@@ -489,10 +499,40 @@ function tryDowngrade(rival) {
   return false;
 }
 
+// Ziele der Forschung: der nächste Zeitalterwechsel und die Forschung für den nächsten Hausaufstieg,
+// jeweils mit allen Vorstufen. Sie gehen vor; für anderes wird nur geforscht, wenn kein Ziel möglich ist.
+export function researchGoals(rival) {
+  const goals = new Set();
+  const add = (id) => {
+    const r = rival.data.researchById[id];
+    if (!r || goals.has(id) || rival.researched.includes(id)) return;
+    goals.add(id);
+    r.requires.forEach(add);
+  };
+  for (const id of new Set(rival.buildings.filter((b) => b.tier).map((b) => b.tier))) {
+    const tier = rival.data.tierById[id];
+    if (tier.upgrade?.research) add(tier.upgrade.research);
+    // Einrichtungen der Stufe (für Bewohner und Aufstieg): die erste freischaltbare Fassung.
+    for (const service of tier.services || []) {
+      const types = service.buildings.map((b) => rival.data.buildingById[b]).filter(Boolean);
+      if (types.some((type) => isUnlocked(rival, type))) continue;
+      const first = types.find((type) => type.unlock?.research);
+      if (first) add(first.unlock.research);
+    }
+  }
+  const era = rival.data.research.find((r) => r.era === rival.era && r.advanceEra);
+  if (era) add(era.id);
+  return goals;
+}
+
 function tryResearch(rival) {
   const skip = rulesOf(rival).skipResearch || [];
-  const r = rival.data.research.find((x) => !skip.includes(x.id) && researchStatus(rival, x).state === 'ready');
-  return !!r && startResearch(rival, r.id).ok;
+  const open = rival.data.research.filter((x) => !skip.includes(x.id) && !rival.researched.includes(x.id));
+  const goals = researchGoals(rival);
+  // Ein Ziel, das nur auf Punkte wartet: sparen statt Nebensachen erforschen.
+  const goal = open.find((x) => goals.has(x.id) && ['ready', 'available'].includes(researchStatus(rival, x).state));
+  const r = goal || open.find((x) => researchStatus(rival, x).state === 'ready');
+  return !!r && researchStatus(rival, r).state === 'ready' && startResearch(rival, r.id).ok;
 }
 
 // Höchstzahl Inseln: Zahl oder je Zeitalter des Konkurrenten ({ medieval: 4, … }, späteres Zeitalter erbt).
@@ -665,7 +705,9 @@ function holdWorkers(rival) {
   for (const t of islandsOf(rival)) {
     const mine = onIsland(rival, t);
     // Wichtig: Waren der Bewohner und ihre Vorstufen auf dieser Insel.
+    // Forschung zählt dazu (sonst steht der Fortschritt bei Leutemangel still).
     const essential = new Set(mine.filter((b) => b.tier).flatMap((h) => rival.data.tierById[h.tier].needs.map((n) => n.good)));
+    for (const b of mine) if (typeOf(rival, b).production?.research) Object.keys(typeOf(rival, b).production.inputs || {}).forEach((g) => essential.add(g));
     for (let changed = true; changed; ) {
       changed = false;
       for (const b of mine) {
@@ -679,7 +721,7 @@ function holdWorkers(rival) {
       const tierOf = (b) => typeOf(rival, b).workers && localTier(rival, typeOf(rival, b).workers.tier, t.id) === tier;
       let short = w.needed - w.available;
       if (short > 4) {
-        const spare = mine.filter((b) => tierOf(b) && !b.site && !b.paused && !Object.keys(typeOf(rival, b).production?.outputs || {}).some((g) => essential.has(g)));
+        const spare = mine.filter((b) => tierOf(b) && !b.site && !b.paused && !typeOf(rival, b).production?.research && !Object.keys(typeOf(rival, b).production?.outputs || {}).some((g) => essential.has(g)));
         // Zuerst die mit den meisten Leuten.
         spare.sort((a, b) => typeOf(rival, b).workers.count - typeOf(rival, a).workers.count);
         for (const b of spare) {

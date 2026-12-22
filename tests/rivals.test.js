@@ -6,7 +6,7 @@ import { simulate } from '../src/core/economy.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { allBuildings, buildingOwner, islandsOf, ownerOf, rivalMarket } from '../src/core/rivals.js';
 import { cancelTreaty, isHostile, signTreaty, treatyOf, treatyStatus, updateTreaty } from '../src/core/treaty.js';
-import { tradeTrip, trySettle } from '../src/core/rivalAi.js';
+import { researchGoals, tradeTrip, trySettle } from '../src/core/rivalAi.js';
 import { exposedShips } from '../src/core/pirates.js';
 import { orderShips, wantsWarship } from '../src/core/rivalShips.js';
 import { addStop, assignTransport, canDockAt, createRoute, setOrder, setRouteActive } from '../src/core/route.js';
@@ -363,4 +363,17 @@ test('Verträge: Handelsvertrag ab Ansehen 60, Bündnis danach, Feindschaft schl
   rival.treaty = 'trade';
   const copy = deserialize(JSON.parse(JSON.stringify(serialize(game))), data);
   assert.equal(treatyOf(copy.rivals[0]), 'trade');
+});
+
+test('Forschungsziele der Konkurrenten: Zeitalterwechsel, Aufstieg und Einrichtungen mit Vorstufen', () => {
+  const game = createGame('rivals', data);
+  const rival = game.rivals.find((r) => !r.map || r.map === 'home') || game.rivals[0];
+  const tier2 = data.tiers.find((t) => t.id === 'tier2');
+  const house = rival.buildings.find((b) => b.tier) || { tier: 'tier2' };
+  rival.buildings.push({ ...house, id: -1, tier: tier2.id });
+  const goals = researchGoals(rival);
+  assert.ok(goals.has('early_modern'), 'nächstes Zeitalter');
+  assert.ok(goals.has('shipbuilding'), 'Vorstufe des Zeitalters');
+  assert.ok(goals.has('medicine') && goals.has('schooling'), 'Arztpraxis und Schule der Bürger');
+  assert.ok(!goals.has('brewing'), 'Nebensachen sind kein Ziel');
 });
