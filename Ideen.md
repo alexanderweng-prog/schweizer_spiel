@@ -297,7 +297,8 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 ### Konkurrenten (Schritt 1, 22.12.2026)
 - ~~Schiffe der Konkurrenten sind unsichtbar: Warenausgleich und Besiedlung reisen mit Fahrzeit, aber ohne Schiff auf der Karte; Piraten greifen sie nicht an.~~ (behoben 22.12.2026)
 - Konkurrenten kaufen neue Schiffe ohne Werft; ihre Kriegsschiffe fehlen (sie wehren sich nicht gegen Piraten). Ein freies Schiff fährt erst leer zur Ausgangsinsel, auch wenn ein neues billiger wäre.
-- Konkurrenten handeln nicht mit dem Händler. Ohne Karibik fehlt den Heimat-Konkurrenten Rum für Arbeiter; ohne Lehm auf der Startinsel steigen sie nicht über Bauern hinaus, bis sie eine Insel mit Lehm besiedeln (Zufall, ob es eine gibt).
+- ~~Konkurrenten handeln nicht mit dem Händler. Ohne Karibik fehlt den Heimat-Konkurrenten Rum für Arbeiter; ohne Lehm auf der Startinsel steigen sie nicht über Bauern hinaus, bis sie eine Insel mit Lehm besiedeln (Zufall, ob es eine gibt).~~ (behoben 22.12.2026: Handel mit dem Händler per Schiff)
+- Der Händler hat für Konkurrenten wie für den Spieler unbegrenzten Vorrat und feste Preise; der Handel der Konkurrenten verändert nichts für den Spieler.
 - Ereignisse (Brand, Sturm, Diebstahl) treffen nur den Spieler.
 - Die KI ist einfach: eine Wunschliste, ein Bau je Denkschritt. Sie legt manchmal mehr Einrichtungen und Papiermühlen an als nötig und hortet Münzen (auf «Friedlich» zehntausende), weil sie nichts kauft.
 - In Probeläufen (60 min, Seed a) waren die Konkurrenten auf «Mittel» bei 250–470 Bewohnern, auf «Schwer» bei 180–370. Ob sie dem Spieler zu schnell oder zu langsam sind, zeigt erst das Probespiel.

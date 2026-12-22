@@ -11,7 +11,7 @@ import { activeServices } from './services.js';
 import { isUnlocked, researchStatus, startResearch } from './progress.js';
 import { moneyFlow } from './money.js';
 import { countResources } from './fairness.js';
-import { isFree, islandsOf, rulesOf, travelTime } from './rivals.js';
+import { isFree, islandsOf, paceOf, rulesOf, travelTime } from './rivals.js';
 import { canSail, startVoyage } from './rivalShips.js';
 
 const typeOf = (rival, b) => rival.data.buildingById[b.type];
@@ -405,6 +405,49 @@ function shipGoods(rival) {
   }
 }
 
+// Handel mit dem Händler der eigenen Karte (alle `trader.interval` s): Er verkauft, was sich stapelt, und kauft,
+// was knapp ist und er nicht (genug) selbst herstellt: Bedürfnisse (z. B. Rum), Baumaterial (z. B. Ziegel ohne Lehm).
+export function tradeTrip(rival) {
+  const r = rulesOf(rival).trader;
+  if (!r || rival.time < (rival.ai.nextTrade || 0)) return;
+  const trader = rival.world.territories.find((t) => t.trader && !t.offMap && t.map === rival.map && t.owner === 'trader');
+  if (!trader || rival.ai.voyages.some((v) => v.trade)) return;
+  rival.ai.nextTrade = rival.time + r.interval / paceOf(rival);
+  const capacity = Math.min(r.load, rival.data.transportById[(rulesOf(rival).ships || {}).type || 'small_merchant'].capacity);
+  for (const t of islandsOf(rival)) {
+    const stock = rival.stock[t.id];
+    const bal = balance(rival, t);
+    const sell = {};
+    let room = capacity;
+    for (const [good, n] of Object.entries(stock)) {
+      if (room <= 0) break;
+      if (trader.trader.buys[good] === undefined || n <= r.sellAbove || (bal.used[good] || 0) > (bal.made[good] || 0)) continue;
+      const k = Math.min(room, Math.floor(n - r.sellTo));
+      if (k > 0) [sell[good], room] = [k, room - k];
+    }
+    const buy = {};
+    let budget = Math.max(0, (rival.coins - rulesOf(rival).coinReserve) * r.spendShare);
+    room = capacity;
+    const wanted = [...new Set([...Object.keys(bal.used), ...materials(rival, t)])];
+    // Zuerst, was er gar nicht herstellt.
+    wanted.sort((a, b) => (bal.made[a] ? 1 : 0) - (bal.made[b] ? 1 : 0));
+    for (const good of wanted) {
+      const price = trader.trader.sells[good];
+      if (price === undefined || (stock[good] || 0) >= r.buyBelow || room <= 0) continue;
+      const k = Math.min(room, r.buyTo - Math.floor(stock[good] || 0), Math.floor(budget / price));
+      if (k <= 0) continue;
+      buy[good] = k;
+      room -= k;
+      budget -= k * price;
+    }
+    if (!Object.keys(sell).length && !Object.keys(buy).length) continue;
+    if (!canSail(rival, t)) return;
+    pay(rival, stock, sell);
+    startVoyage(rival, { from: t.id, to: trader.id, goods: sell, trade: { buy } });
+    return;
+  }
+}
+
 // Überschuss: Betriebe, deren Ware sich stapelt, legt er still (spart Rohstoffe und Unterhalt), bei Bedarf wieder an.
 function balanceOutput(rival) {
   const { pauseAbove, resumeBelow } = rulesOf(rival);
@@ -424,6 +467,7 @@ export function think(rival) {
   tryUpgrade(rival);
   balanceOutput(rival);
   shipGoods(rival);
+  tradeTrip(rival);
   const flow = moneyFlow(rival);
   for (const t of islandsOf(rival)) {
     if (!hasHarbor(rival, t.id)) continue;

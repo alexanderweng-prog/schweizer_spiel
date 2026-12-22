@@ -128,6 +128,11 @@ export function initRivals(game) {
 export function arrive(rival, v, { refundCoins = 0 } = {}) {
   const byId = (id) => rival.world.territories.find((t) => t.id === id);
   rival.coins += refundCoins;
+  if (v.trade) {
+    // Unsichtbare Fahrt zum Händler: dort tauschen, Gekauftes kommt gleich an.
+    addGoods(rival, byId(v.from), tradeAtTrader(rival, v));
+    return [];
+  }
   if (v.settle) {
     const t = byId(v.settle);
     if (isFree(rival.base, t, rival) && foundIsland(rival, t, v.goods)) return [{ kind: 'settled', rival, territory: t }];
@@ -145,6 +150,27 @@ function arrivals(rival) {
   if (!done.length) return [];
   rival.ai.voyages = rival.ai.voyages.filter((v) => !done.includes(v));
   return done.flatMap((v) => arrive(rival, v));
+}
+
+// Beim Händler: Ladung verkaufen, dann die Einkaufsliste kaufen, soweit die Kasse reicht (über `coinReserve`).
+// Gibt die gekaufte Ware zurück. Preise wie für den Spieler.
+export function tradeAtTrader(rival, v) {
+  const trader = rival.world.territories.find((t) => t.id === v.to)?.trader;
+  if (!trader) return { ...v.goods };
+  for (const [good, n] of Object.entries(v.goods || {})) {
+    const price = trader.buys[good];
+    if (price !== undefined) rival.coins += price * n;
+  }
+  const bought = {};
+  for (const [good, want] of Object.entries(v.trade.buy || {})) {
+    const price = trader.sells[good];
+    if (price === undefined) continue;
+    const n = Math.min(want, Math.floor((rival.coins - rulesOf(rival).coinReserve) / price));
+    if (n <= 0) continue;
+    rival.coins -= price * n;
+    bought[good] = n;
+  }
+  return bought;
 }
 
 function addGoods(rival, territory, goods) {

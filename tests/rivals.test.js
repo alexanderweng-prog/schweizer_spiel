@@ -4,7 +4,7 @@ import { canPlace, createGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { allBuildings, buildingOwner, islandsOf, ownerOf } from '../src/core/rivals.js';
-import { trySettle } from '../src/core/rivalAi.js';
+import { tradeTrip, trySettle } from '../src/core/rivalAi.js';
 import { exposedShips } from '../src/core/pirates.js';
 import { addTransport } from '../src/core/transport.js';
 import { dockedAt, loadGood, unloadGood } from '../src/core/trade.js';
@@ -202,4 +202,26 @@ test('Spielstand: Schiffe der Konkurrenten und ihre Fahrten bleiben erhalten', (
   assert.ok(ship.path.length > 0);
   run(loaded, 300);
   assert.equal(loaded.world.territories.find((t) => t.id === target.id).owner, rival.id);
+});
+
+test('Konkurrenten handeln mit dem Händler: Überschuss verkaufen, Knappes kaufen, mit eigenem Schiff', () => {
+  const game = createGame('rivals', data);
+  const rival = game.rivals[0];
+  const [home] = islandsOf(rival);
+  Object.assign(game.stock[home.id], { wood: 0, fish: 150 });
+  rival.coins = 2000;
+  tradeTrip(rival);
+  const v = rival.ai.voyages.find((x) => x.trade);
+  assert.ok(v, 'Fahrt zum Händler geplant');
+  assert.ok(v.goods.fish > 0, 'Fisch zum Verkauf an Bord');
+  assert.ok(v.trade.buy.wood > 0, 'Holz auf der Einkaufsliste');
+  const fishLeft = game.stock[home.id].fish;
+  assert.ok(fishLeft < 150);
+  let back = false;
+  for (let t = 0; t < 900 && !back; t++) {
+    simulate(game, 1);
+    back = !rival.ai.voyages.includes(v);
+  }
+  assert.ok(back, 'zurück');
+  assert.ok(game.stock[home.id].wood > 0, 'gekauftes Holz ist angekommen');
 });

@@ -1,14 +1,15 @@
 // Sichtbare Schiffe der Konkurrenten (Wunsch Nutzer): Warenausgleich zwischen ihren Inseln und Besiedlungsfahrten
 // fahren mit echten Schiffen über die Seekarte. Werte in `ships` (data/rivals.json).
 // Schiff: { id, type, name, x, y, path, cargo, hull?, job } — `job` = Kennung der Fahrt in `ai.voyages`.
-// Fahrt: { id, shipId, phase: 'pickup' | 'go', from, to | settle, goods, coins }. Beim Abholen fährt ein freies
+// Fahrt: { id, shipId, phase: 'pickup' | 'go', from, to | settle, goods, coins, trade? }. Mit `trade: { buy }` geht
+// sie zum Händler: Ladung verkaufen, `buy` kaufen, zurück zur Ausgangsinsel. Beim Abholen fährt ein freies
 // Schiff zuerst leer zur Ausgangsinsel; die Ware (schon vom Vorrat abgezogen) kommt erst dort an Bord.
 // Ohne Seeweg reist eine Fahrt wie früher unsichtbar mit Fahrzeit (`at`).
 import { findPath, nearestPassable } from './pathfinding.js';
 import { move, passableFor, shipName, speedOf } from './transport.js';
 import { speedFactor } from './events.js';
 import { worldExtent } from './world.js';
-import { arrive, islandsOf, rulesOf, rivalsOf, travelTime } from './rivals.js';
+import { arrive, islandsOf, rulesOf, rivalsOf, tradeAtTrader, travelTime } from './rivals.js';
 
 const shipRules = (rival) => rulesOf(rival).ships || { type: 'small_merchant', start: 1, max: 3 };
 const territoryById = (rival, id) => rival.world.territories.find((t) => t.id === id) || null;
@@ -22,12 +23,21 @@ export function dockSpot(rival, territory) {
   return nearestPassable(passableFor(rival, 'ship'), Math.floor(x), Math.floor(y), 12);
 }
 
+// Seeweg vom Schiff zur Kachel. Schiffe fahren fast immer zwischen denselben Anlegestellen: Wege (auch
+// fehlgeschlagene) werden je Start und Ziel gemerkt (nicht gespeichert), sonst bremst die Wegsuche auf den grossen Karten.
+const PATH_MEMO = new WeakMap();
 const pathTo = (rival, ship, spot) => {
   if (!spot) return null;
-  const { width, height } = worldExtent(rival.world);
   const from = { x: Math.floor(ship.x), y: Math.floor(ship.y) };
   if (from.x === spot.x && from.y === spot.y) return [];
-  return findPath(width, height, passableFor(rival, 'ship'), from, spot);
+  if (!PATH_MEMO.has(rival.world)) PATH_MEMO.set(rival.world, new Map());
+  const memo = PATH_MEMO.get(rival.world);
+  const key = `${from.x},${from.y}>${spot.x},${spot.y}`;
+  if (!memo.has(key)) {
+    const { width, height } = worldExtent(rival.world);
+    memo.set(key, findPath(width, height, passableFor(rival, 'ship'), from, spot));
+  }
+  return memo.get(key)?.slice() ?? null;
 };
 
 const near = (ship, spot) => spot && Math.hypot(ship.x - (spot.x + 0.5), ship.y - (spot.y + 0.5)) <= 3;
@@ -157,6 +167,13 @@ export function updateRivalShips(game, rival, dt) {
       continue;
     }
     if (v.phase === 'pickup') {
+      board(rival, ship, v);
+      continue;
+    }
+    if (v.trade) {
+      // Beim Händler: verkaufen, kaufen und mit dem Gekauften zurück zur Ausgangsinsel.
+      const bought = tradeAtTrader(rival, v);
+      Object.assign(v, { trade: null, to: v.from, goods: bought });
       board(rival, ship, v);
       continue;
     }
