@@ -2,11 +2,11 @@
 // (canPlace, placeBuilding, upgradeHouse, startResearch), entscheidet aber selbst, was er braucht:
 // Arbeitskräfte (Wohnhäuser), Waren seiner Bewohner samt Vorstufen, Einrichtungen, Baumaterial, Forschung, Lager,
 // Wachstum. Je Denkschritt höchstens ein Bau, ein Aufstieg und eine Forschung. Werte in data/rivals.json.
-import { canPlace, hasHarbor, missingFor, onMap, pay, placeBuilding, setPaused, storageCapacity, territoryBlock } from './game.js';
+import { canPlace, hasHarbor, missingFor, onMap, pay, placeBuilding, removeBuilding, setPaused, storageCapacity, territoryBlock } from './game.js';
 import { edgeTilesOf, sizeOf, tilesOf } from './footprint.js';
 import { efficiencyAt, tileKey } from './network.js';
-import { workforceOf, localTier } from './workforce.js';
-import { upgradeHouse, upgradeStatus } from './population.js';
+import { localTier, workforceOf } from './workforce.js';
+import { downgradeHouse, upgradeHouse, upgradeStatus } from './population.js';
 import { activeServices } from './services.js';
 import { isUnlocked, researchStatus, startResearch } from './progress.js';
 import { moneyFlow } from './money.js';
@@ -50,14 +50,40 @@ export function balance(rival, t) {
   return { made, used };
 }
 
+// Bedarf anderer eigener Inseln, die eine Ware nicht selbst herstellen können (z. B. Bananen ohne Ackerboden):
+// Diese Insel stellt sie mit her, der Warenausgleich bringt sie hinüber. Ergebnis: Ware → Fehlbetrag pro Minute.
+function foreignDemand(rival, t) {
+  const result = {};
+  for (const o of islandsOf(rival)) {
+    if (o === t || o.map !== t.map) continue;
+    const bal = balance(rival, o);
+    for (const [good, used] of Object.entries(bal.used)) {
+      const deficit = used - (bal.made[good] || 0);
+      if (deficit <= 0) continue;
+      // Kann sie es selbst? Nicht, wenn kein Betrieb dafür geht oder zuletzt kein Platz dafür war.
+      const local = rival.data.buildings.some((type) => type.production?.outputs?.[good] && !type.tier && usable(rival, o, type) && !(rival.ai.noSpot?.[`${o.id}/${type.id}`] > rival.time - 300));
+      if (!local) result[good] = (result[good] || 0) + deficit;
+    }
+    // Baumaterial, das dort fehlt und nicht herzustellen ist (z. B. Holz ohne Wald): ein Grundbedarf.
+    for (const good of materials(rival, o)) {
+      if ((rival.stock[o.id][good] || 0) >= 25 || bal.made[good] > 0) continue;
+      const local = rival.data.buildings.some((type) => type.production?.outputs?.[good] && !type.tier && usable(rival, o, type) && !(rival.ai.noSpot?.[`${o.id}/${type.id}`] > rival.time - 300));
+      if (!local) result[good] = (result[good] || 0) + 2;
+    }
+  }
+  return result;
+}
+
 // Arbeitskräfte je Stufe, auch für Baustellen schon mitgerechnet.
 function workers(rival, t) {
   const wf = workforceOf(rival, t.id);
   const result = {};
   for (const [tier, w] of Object.entries(wf)) result[tier] = { available: w.available, needed: w.needed };
+  // Baustellen und wegen Leutemangel stillgelegte Betriebe brauchen ihre Leute auch (sonst baut er sie nochmals).
+  const held = new Set(rival.ai.held || []);
   for (const b of onIsland(rival, t)) {
     const w = typeOf(rival, b).workers;
-    if (!w || !b.site) continue;
+    if (!w || !(b.site || held.has(b.id))) continue;
     const tier = localTier(rival, w.tier, t.id);
     (result[tier] ??= { available: 0, needed: 0 }).needed += w.count;
   }
@@ -117,6 +143,9 @@ function wishes(rival, t) {
   const houses = onIsland(rival, t).filter((b) => b.tier);
   const house = houseType(rival, t);
   const bal = balance(rival, t);
+  // Was andere eigene Inseln nicht selbst herstellen können, zählt hier als Verbrauch mit.
+  const foreign = foreignDemand(rival, t);
+  for (const [good, n] of Object.entries(foreign)) bal.used[good] = (bal.used[good] || 0) + n;
   const stock = rival.stock[t.id];
   // 0. Baumaterial, das ausgeht (Vorrat klein und mehr Verbrauch als Herstellung): zuerst, sonst steht alles.
   const mats = materials(rival, t);
@@ -132,6 +161,13 @@ function wishes(rival, t) {
     if (full.length >= 3) push(warehouse, full[0]);
     else if (Object.values(stock).some((n) => n >= cap - 5)) push(warehouse);
   }
+  // 0c. Werft, sobald Schiffbau erforscht ist und Schiffe fehlen (alle unterwegs): Ohne Schiffe kein Handel, kein
+  // Warenausgleich, keine Besiedlung. Auf der ersten Insel mit Platz an der Küste (eine je Konkurrent).
+  const yardType = rival.data.buildings.find((type) => type.shipyard && usable(rival, t, type));
+  if (yardType && !rival.buildings.some((b) => b.type === yardType.id) && wantsMerchant(rival)) {
+    const first = islandsOf(rival).find((o) => o.map === t.map && !(rival.ai.noSpot?.[`${o.id}/${yardType.id}`] > rival.time - 60));
+    if (first === t) push(yardType);
+  }
   // 1. Arbeitskräfte der untersten Stufe fehlen: Wohnhaus.
   const wf = workers(rival, t);
   if (house) {
@@ -140,10 +176,10 @@ function wishes(rival, t) {
   }
   // 2. Waren der Bewohner.
   const tiers = [...new Set(houses.map((h) => h.tier))];
-  for (const tierId of tiers) {
-    for (const need of rival.data.tierById[tierId].needs) {
-      if ((bal.made[need.good] || 0) < (bal.used[need.good] || 0)) push(chainFor(rival, t, need.good, bal));
-    }
+  const needed = new Set(tiers.flatMap((tierId) => rival.data.tierById[tierId].needs.map((n) => n.good)));
+  for (const good of Object.keys(foreign)) needed.add(good);
+  for (const good of needed) {
+    if ((bal.made[good] || 0) < (bal.used[good] || 0)) push(chainFor(rival, t, good, bal));
   }
   // 3. Einrichtungen (Arztpraxis, Schule …) für Häuser ohne Versorgung.
   const served = new Set();
@@ -153,6 +189,13 @@ function wishes(rival, t) {
       served.add(sv.id);
       const type = sv.buildings.map((id) => rival.data.buildingById[id]).find((b) => usable(rival, t, b));
       if (!type || onIsland(rival, t).some((b) => b.type === type.id && b.site)) continue;
+      // Steht schon eine in Reichweite (arbeitet aber nicht, z. B. ohne Schnaps), fehlt nicht das Gebäude, sondern die Ware.
+      const near = onIsland(rival, t).some((b) => b.type === type.id && Math.hypot(b.x + b.w / 2 - (h.x + h.w / 2), b.y + b.h / 2 - (h.y + h.h / 2)) <= type.service.radius);
+      if (near) {
+        const pre = type.production && inputsFor(rival, t, type, bal);
+        if (pre && pre !== type) push(pre, h);
+        continue;
+      }
       // Zuerst eine fehlende Vorstufe (z. B. Brennerei für die Arztpraxis), die Einrichtung selbst aber auch,
       // sobald ihre Waren überhaupt hergestellt werden (sonst ersetzt die Vorstufe sie immer wieder).
       if (type.production) push(inputsFor(rival, t, type, bal), h);
@@ -196,9 +239,6 @@ function wishes(rival, t) {
     const study = rival.data.buildings.find((type) => type.production?.research && usable(rival, t, type));
     if (study) push(inputsFor(rival, t, study, bal));
   }
-  // 4b. Werft auf der ersten Insel, sobald Schiffbau erforscht ist und Schiffe fehlen (alle unterwegs).
-  const yardType = rival.data.buildings.find((type) => type.shipyard && usable(rival, t, type));
-  if (yardType && t === islandsOf(rival)[0] && !rival.buildings.some((b) => b.type === yardType.id) && wantsMerchant(rival)) push(yardType);
   // 5. Baumaterial, das knapp ist und nicht hergestellt wird.
   for (const good of mats) {
     if ((stock[good] || 0) < 25 && net(good) < 1) push(chainFor(rival, t, good, bal));
@@ -303,7 +343,8 @@ export function findSpot(rival, t, type, near) {
         const tile = rival.tileAt(x, y);
         if (tile?.territory !== t || rival.occupancy.has(tileKey(x, y))) continue;
         const d = Math.hypot(x + w / 2 - focus.x, y + h / 2 - focus.y);
-        if (!type.nearResource && d > (type.tier || type.service || near ? 24 : 40)) continue;
+        // Häuser und Einrichtungen bevorzugt nahe der Mitte (Abstand zählt in der Wertung), aber auf der ganzen Insel möglich.
+        if (!type.nearResource && !(type.tier || type.service || near) && d > 40) continue;
         const conn = connection(rival, t, field, x, y, w, h);
         if (!conn) continue;
         let score = conn.cost * 2 + d * (type.nearResource ? 0.1 : 0.5);
@@ -352,11 +393,50 @@ export function blockOf(rival, t, type, flow = moneyFlow(rival)) {
   return null;
 }
 
+// Platz schaffen: Findet eine Einrichtung (Arztpraxis, Schule …) auf voller Insel keinen Platz, reisst er ein oder
+// zwei Wohnhäuser der untersten Stufe in ihrer Reichweite ab und baut sie dort hin (so viele Häuser gewinnen den Zugang).
+function makeRoom(rival, t, type, near) {
+  if (!type.service || !near?.tier) return null;
+  // Nur Häuser der untersten Stufe (ohne Vorstufe).
+  const houses = onIsland(rival, t).filter((b) => b.tier && !b.site && !rival.data.tiers.some((x) => x.upgrade?.to === b.tier));
+  const reach = (b) => Math.hypot(b.x + b.w / 2 - (near.x + near.w / 2), b.y + b.h / 2 - (near.y + near.h / 2)) <= type.service.radius - 3;
+  const sizes = type.size[0] === type.size[1] ? [false] : [false, true];
+  for (const a of houses.filter(reach)) {
+    // Das Haus allein oder mit dem Nachbarhaus darunter bzw. rechts daneben.
+    const groups = [[a]];
+    for (const b of houses) {
+      if (b.x === a.x && b.y === a.y + a.h && b.w === a.w) groups.push([a, b]);
+      if (b.y === a.y && b.x === a.x + a.w && b.h === a.h) groups.push([a, b]);
+    }
+    for (const group of groups) {
+      const x0 = Math.min(...group.map((b) => b.x));
+      const y0 = Math.min(...group.map((b) => b.y));
+      const x1 = Math.max(...group.map((b) => b.x + b.w));
+      const y1 = Math.max(...group.map((b) => b.y + b.h));
+      for (const rotated of sizes) {
+        const { w, h } = sizeOf(type, rotated);
+        if (w > x1 - x0 || h > y1 - y0) continue;
+        // Abreissen, prüfen, sonst wieder hinstellen.
+        for (const b of group) removeBuilding(rival, b);
+        if (canPlace(rival, type.id, x0, y0, rotated).ok) return { x: x0, y: y0, rotated, conn: { path: [] } };
+        for (const b of group) restore(rival, b);
+      }
+    }
+  }
+  return null;
+}
+
+// Ein eben entferntes Gebäude unverändert zurückstellen (nur für `makeRoom`).
+function restore(rival, b) {
+  rival.buildings.push(b);
+  for (const p of tilesOf(b.x, b.y, b.w, b.h)) rival.occupancy.set(tileKey(p.x, p.y), b);
+}
+
 function build(rival, t, wish, flow) {
   const { type, near } = wish;
   if (blockOf(rival, t, type, flow)) return false;
   const key = `${t.id}/${type.id}`;
-  const spot = findSpot(rival, t, type, near);
+  const spot = findSpot(rival, t, type, near) || makeRoom(rival, t, type, near);
   if (!spot) {
     (rival.ai.noSpot ??= {})[key] = rival.time;
     rival.ai.crowded = true; // kein Platz mehr: neue Insel suchen
@@ -390,6 +470,25 @@ function tryUpgrade(rival) {
   return false;
 }
 
+// Rückbau gegen Leutemangel: Fehlen Arbeitskräfte einer Stufe deutlich, während die nächste Stufe viele übrig hat
+// und kein Platz für neue Wohnhäuser ist, baut er ein Haus der höheren Stufe zurück (wie der Spieler es könnte).
+function tryDowngrade(rival) {
+  for (const t of islandsOf(rival)) {
+    const house = houseType(rival, t);
+    if (!house || !(rival.ai.noSpot?.[`${t.id}/${house.id}`] > rival.time - 120)) continue;
+    const wf = workers(rival, t);
+    for (const tier of rival.data.tiers) {
+      const low = wf[tier.id];
+      const next = tier.upgrade && wf[tier.upgrade.to];
+      if (!low || !next || low.needed - low.available < 15) continue;
+      const h = onIsland(rival, t).find((b) => b.tier === tier.upgrade.to && !b.site);
+      if (!h || next.available - h.residents < next.needed + 10) continue;
+      if (downgradeHouse(rival, h).ok) return true;
+    }
+  }
+  return false;
+}
+
 function tryResearch(rival) {
   const skip = rulesOf(rival).skipResearch || [];
   const r = rival.data.research.find((x) => !skip.includes(x.id) && researchStatus(rival, x).state === 'ready');
@@ -398,6 +497,9 @@ function tryResearch(rival) {
 
 // Höchstzahl Inseln: Zahl oder je Zeitalter des Konkurrenten ({ medieval: 4, … }, späteres Zeitalter erbt).
 export function maxIslands(rival) {
+  // Eigene Höchstzahl am Konkurrenten (z. B. Karibik: dort forscht er nicht, das Zeitalter bleibt).
+  const own = rulesOf(rival).list.find((r) => r.id === rival.id)?.maxIslands;
+  if (own) return own;
   const m = rulesOf(rival).settle.maxIslands;
   if (typeof m === 'number') return m;
   let n = 0;
@@ -543,9 +645,10 @@ export function tradeTrip(rival) {
 // Überschuss: Betriebe, deren Ware sich stapelt, legt er still (spart Rohstoffe und Unterhalt), bei Bedarf wieder an.
 function balanceOutput(rival) {
   const { pauseAbove, resumeBelow } = rulesOf(rival);
+  const held = new Set(rival.ai.held || []);
   for (const b of rival.buildings) {
     const p = typeOf(rival, b).production;
-    if (!p || b.site || !Object.keys(p.outputs).length) continue;
+    if (!p || b.site || !Object.keys(p.outputs).length || held.has(b.id)) continue;
     const stock = rival.stock[b.territoryId];
     const most = Math.min(...Object.keys(p.outputs).map((g) => stock[g] || 0));
     if (!b.paused && most > pauseAbove) setPaused(rival, b, true);
@@ -554,9 +657,56 @@ function balanceOutput(rival) {
 }
 
 // Ein Denkschritt. Gibt Meldungen zurück (z. B. Aufbruch zu einer neuen Insel ist keine; erst die Ankunft).
+// Leutemangel: Fehlen einer Stufe Arbeitskräfte, legt er Betriebe still, die nichts für die Bewohner herstellen
+// (Ziegel, Forschung, Werkzeug …), damit Fisch, Schnaps usw. mit voller Kraft laufen. Reichen die Leute wieder,
+// stellt er sie nacheinander wieder an. Gemerkt in `ai.held`.
+function holdWorkers(rival) {
+  const held = new Set(rival.ai.held || []);
+  for (const t of islandsOf(rival)) {
+    const mine = onIsland(rival, t);
+    // Wichtig: Waren der Bewohner und ihre Vorstufen auf dieser Insel.
+    const essential = new Set(mine.filter((b) => b.tier).flatMap((h) => rival.data.tierById[h.tier].needs.map((n) => n.good)));
+    for (let changed = true; changed; ) {
+      changed = false;
+      for (const b of mine) {
+        const p = typeOf(rival, b).production;
+        if (!p || !Object.keys(p.outputs).some((g) => essential.has(g))) continue;
+        for (const g of Object.keys(p.inputs || {})) if (!essential.has(g)) changed = essential.add(g) && true;
+      }
+    }
+    const wf = workforceOf(rival, t.id);
+    for (const [tier, w] of Object.entries(wf)) {
+      const tierOf = (b) => typeOf(rival, b).workers && localTier(rival, typeOf(rival, b).workers.tier, t.id) === tier;
+      let short = w.needed - w.available;
+      if (short > 4) {
+        const spare = mine.filter((b) => tierOf(b) && !b.site && !b.paused && !Object.keys(typeOf(rival, b).production?.outputs || {}).some((g) => essential.has(g)));
+        // Zuerst die mit den meisten Leuten.
+        spare.sort((a, b) => typeOf(rival, b).workers.count - typeOf(rival, a).workers.count);
+        for (const b of spare) {
+          if (short <= 0) break;
+          setPaused(rival, b, true);
+          held.add(b.id);
+          short -= typeOf(rival, b).workers.count;
+        }
+      } else {
+        // Einen zurückholen, wenn danach noch genug Leute da sind.
+        const b = mine.find((x) => held.has(x.id) && tierOf(x));
+        if (b && w.available - w.needed >= typeOf(rival, b).workers.count + 2) {
+          setPaused(rival, b, false);
+          held.delete(b.id);
+        }
+      }
+    }
+  }
+  // Abgerissene oder verlorene Gebäude vergessen.
+  const ids = new Set(rival.buildings.map((b) => b.id));
+  rival.ai.held = [...held].filter((id) => ids.has(id));
+}
+
 export function think(rival) {
   tryResearch(rival);
-  tryUpgrade(rival);
+  if (!tryDowngrade(rival)) tryUpgrade(rival);
+  holdWorkers(rival);
   balanceOutput(rival);
   shipGoods(rival);
   tradeTrip(rival);

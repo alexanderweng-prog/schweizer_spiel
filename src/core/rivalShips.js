@@ -157,7 +157,9 @@ export function wantsWarship(rival, piratesActive) {
 // Braucht er ein weiteres Handelsschiff (alle unterwegs, unter der Höchstzahl)?
 export function wantsMerchant(rival) {
   const count = merchants(rival).length + ordered(rival, (t) => !t.weapon);
-  return count < shipRules(rival).max && !canSail(rival);
+  // Höchstzahl: `max`, mit vielen Inseln eins je Insel (sonst reichen die Schiffe nicht für den Warenausgleich).
+  const max = Math.max(shipRules(rival).max, islandsOf(rival).length);
+  return count < max && !canSail(rival);
 }
 
 // Typ des nächsten Handelsschiffs: der erste erforschte aus der Liste (grösste zuerst), sonst null.

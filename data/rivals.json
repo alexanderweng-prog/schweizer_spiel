@@ -33,7 +33,8 @@
         "shipbuilding",
         "early_modern",
         "caribbean_voyage"
-      ]
+      ],
+      "maxIslands": 10
     }
   ],
   "skipResearch": [
