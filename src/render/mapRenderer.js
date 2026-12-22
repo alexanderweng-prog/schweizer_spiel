@@ -12,7 +12,7 @@ const FOG_COLOR = '#2c4257';
 // Ab dieser Kachelgrösse (Pixel) werden Formen statt einfacher Flächen gezeichnet.
 const DETAIL_ZOOM = 6;
 const INDUSTRY = ['craft', 'industry', 'factories'];
-const MARKER = { notConnected: '#e63946', idle: '#f4a261', ready: '#ffd166', paused: '#b0b0b0', fire: '#ff5400', animals: '#6d4c41' };
+export const MARKER = { notConnected: '#e63946', idle: '#f4a261', ready: '#ffd166', paused: '#b0b0b0', fire: '#ff5400', animals: '#6d4c41' };
 
 export function createMapRenderer(canvas, data) {
   const ctx = canvas.getContext('2d');

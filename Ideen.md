@@ -24,7 +24,7 @@ Zusätzlich, unabhängig vom Stil: Animationen (Rauch über Betrieben, Wellen, K
 
 Offene Frage: Wer zeichnet die Grafiken? Davon hängt die Wahl zwischen Pixel, Vektor und Isometrie ab.
 
-**3D (Wunsch des Nutzers, 18.12.2026):** Umstellung auf Low-Poly-3D mit Three.js und freien CC0-Modellen. Plan, offene Fragen und Stand der Modellbeschaffung in `Plan-3D.md`. Wartet auf Freigabe; die Modelle lädt der Nutzer selbst hoch.
+**3D (Wunsch des Nutzers, 18.12.2026):** Umstellung auf Low-Poly-3D mit Three.js und freien CC0-Modellen. Plan, offene Fragen und Stand der Modellbeschaffung in `Plan-3D.md`. Etappe A ist umgesetzt (22.12.2026) mit Ersatzformen; die Modelle kommen von Thrixel (`Thrixel-Modelle.md`).
 
 ## Schwierigkeit im Spielverlauf (Idee des Nutzers, nicht entschieden)
 
@@ -440,6 +440,14 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Die Küste ist kantig (Kachel für Kachel), es gibt keine weichen Uferlinien oder Brandung.
 - Rauch und Wellen bewegen sich nur, wenn das Spiel läuft; Wellen sind fest, nicht animiert.
 - Wege sind schmale Bänder; Kreuzungen und Anschlüsse an Gebäude sind einfache Rechtecke.
+
+### 3D-Ansicht
+- Gebäude sind im Code gebaute Ersatzformen; mehrere Betriebe derselben Kategorie sehen gleich aus und unterscheiden sich nur durch Dachfarbe und Zutaten. Behebung: Thrixel-Modelle (`Thrixel-Modelle.md`).
+- Bei Thrixel-Modellen drehen sich keine Teile (Mühlenflügel) und es kommt kein Rauch aus dem Kamin; beides gibt es nur bei den Ersatzformen.
+- Es laufen noch keine Figuren (Etappe B). Karren und Schiffe sind einfache Formen.
+- Hohe Häuser verdecken, was dahinter steht; Abhilfe ist nur das Drehen.
+- Leistung auf echten Grafikkarten ist noch nicht gemessen (in der Testumgebung ohne Grafikkarte: 2 ms Rechenzeit je Bild, 36 Zeichenaufrufe, 405 000 Dreiecke bei 458 Gebäuden).
+- Auf Touch-Geräten lässt sich die Karte nicht drehen.
 
 ### Produktionsketten
 - ~~Produktionsketten (Prüfung 19.12.2026), unlogisch: Kanonengiesserei braucht Schwarzpulver (Pulver ist Munition, nicht Gussmaterial); Schwarzpulver ohne Salpeter (Hauptbestandteil); Universität verbraucht Brillen; Münzprägerei nimmt Golderz statt Goldbarren, obwohl es die Goldschmelze gibt; Schreibstube verbraucht Holz statt Papier.~~ (behoben: Kanonen nur aus Stahl und Kohle, Pulver ist Munition des Kriegsschiffs; Salpetersiederei; Universität braucht 2 Papier; Münzprägerei nimmt Goldbarren, Goldschmelze mit «Münzwesen»; Schreibstube braucht Papier, Papiermühle von Anfang an)

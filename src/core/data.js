@@ -15,6 +15,7 @@ export const DATA_FILES = {
   difficulties: 'difficulties.json',
   categories: 'categories.json',
   shipNames: 'shipNames.json',
+  models: 'models.json', // nur für die 3D-Ansicht
   mode: 'modes/free.json',
   region: 'regions/home.json',
   // Weitere Karten neben der Seekarte (Liste von Dateien)

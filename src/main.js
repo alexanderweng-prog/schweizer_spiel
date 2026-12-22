@@ -4,7 +4,7 @@ import { buildingAt, canPlace, createGame, demolish, levelUp, placeBuilding, set
 import { simulate } from './core/economy.js';
 import { downgradeHouse, previousTier, upgradeHouse, upgradeStatus } from './core/population.js';
 import { deserialize, serialize } from './core/save.js';
-import { clampToWorld } from './core/camera.js';
+import * as flatProjection from './core/camera.js';
 import { sizeOf } from './core/footprint.js';
 import { blueprintCost, checkBlueprint, copyArea, placeBlueprint, rotateBlueprint } from './core/blueprint.js';
 import { createMapRenderer } from './render/mapRenderer.js';
@@ -49,7 +49,10 @@ const data = indexData(Object.fromEntries(entries));
 const canvas = document.getElementById('map');
 const seedInput = document.getElementById('seed');
 const info = document.getElementById('info');
-const renderer = createMapRenderer(canvas, data);
+const VIEW_KEY = 'aufbauspiel.ansicht';
+const flatRenderer = createMapRenderer(canvas, data);
+let renderer = flatRenderer;
+let sceneRenderer = null; // 3D-Ansicht, erst beim ersten Gebrauch geladen
 
 let game = null;
 let camera = { x: 0, y: 0, zoom: 16 };
@@ -64,6 +67,46 @@ const ui = {
 let dirty = true;
 
 const randomSeed = () => Math.random().toString(36).slice(2, 8);
+
+// Ansicht wechseln (2D oder 3D). Ohne WebGL oder bei einem Ladefehler bleibt die 2D-Ansicht.
+async function setView(mode) {
+  const canvas3d = document.getElementById('map3d');
+  if (mode === '3d' && !sceneRenderer) {
+    try {
+      const { createSceneRenderer } = await import('./render3d/scene.js');
+      sceneRenderer = createSceneRenderer(canvas3d, canvas, data);
+    } catch (error) {
+      console.warn('3D-Ansicht nicht verfügbar:', error);
+      showMessage('3D-Ansicht nicht verfügbar, das Spiel läuft in 2D');
+      mode = '2d';
+    }
+  }
+  renderer = mode === '3d' ? sceneRenderer : flatRenderer;
+  canvas3d.hidden = mode !== '3d';
+  document.getElementById('view-toggle').textContent = mode === '3d' ? '2D-Ansicht' : '3D-Ansicht';
+  renderer.resize();
+  dirty = true;
+  return mode;
+}
+
+function readView() {
+  const asked = new URLSearchParams(location.search);
+  if (asked.has('2d')) return '2d';
+  try {
+    return localStorage.getItem(VIEW_KEY) || '3d';
+  } catch {
+    return '3d';
+  }
+}
+
+async function toggleView() {
+  const mode = await setView(renderer === flatRenderer ? '3d' : '2d');
+  try {
+    localStorage.setItem(VIEW_KEY, mode);
+  } catch {
+    // Ohne Browserspeicher gilt die Wahl nur für diese Sitzung.
+  }
+}
 
 function setGame(next) {
   game = next;
@@ -185,7 +228,7 @@ function centerOnStart() {
     game.transports.find((t) => !isAway(t) && onThisMap(t.x, t.y));
   if (ship) {
     // Noch kein Hafen auf dieser Karte (z. B. gerade in der Karibik angekommen): Mitte auf das Schiff.
-    camera = clampToWorld({ ...camera, x: ship.x, y: ship.y }, viewArea());
+    camera = flatProjection.clampToWorld({ ...camera, x: ship.x, y: ship.y }, viewArea());
     updateViewTerritory(true);
     dirty = true;
     return;
@@ -613,7 +656,7 @@ function focusShip(t) {
     cameras[ui.mapId] = camera;
     ui.mapId = sea.id;
   }
-  camera = clampToWorld({ ...camera, x: t.x, y: t.y }, viewArea());
+  camera = flatProjection.clampToWorld({ ...camera, x: t.x, y: t.y }, viewArea());
   updateViewTerritory(true);
 }
 
@@ -675,7 +718,7 @@ function focusBuilding(b) {
     cameras[ui.mapId] = camera;
     ui.mapId = map.id;
   }
-  camera = clampToWorld({ ...camera, x: b.x + b.w / 2, y: b.y + b.h / 2 }, viewArea());
+  camera = flatProjection.clampToWorld({ ...camera, x: b.x + b.w / 2, y: b.y + b.h / 2 }, viewArea());
   Object.assign(ui, { selected: b, selectedTransport: null, tool: null, blueprint: null });
   updateViewTerritory(true);
   updatePreview();
@@ -768,9 +811,10 @@ const hud = createHud(data, {
 });
 
 attachControls(canvas, {
+  projection: () => renderer.projection || flatProjection,
   getCamera: () => camera,
   setCamera: (next) => {
-    camera = clampToWorld(next, viewArea());
+    camera = flatProjection.clampToWorld(next, viewArea());
     dirty = true;
   },
   canPaint: () => ui.tool === 'road' || ui.tool === 'demolish',
@@ -804,6 +848,7 @@ attachControls(canvas, {
     }
     else if (key === 'h') centerOnStart();
     else if (key === 'm') switchMap();
+    else if (key === 'v') toggleView();
     else if (key === 'i') help.toggle();
     else if (key === 'n') confirmNewGame(randomSeed());
     else if (key === 'f') saveGame();
@@ -815,6 +860,7 @@ seedInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') confirmNewGame(seedInput.value.trim() || randomSeed());
 });
 document.getElementById('random').addEventListener('click', () => confirmNewGame(randomSeed()));
+document.getElementById('view-toggle').addEventListener('click', toggleView);
 document.getElementById('save').addEventListener('click', () => saveGame());
 document.getElementById('export').addEventListener('click', exportSave);
 document.getElementById('import-file').addEventListener('change', (e) => {
@@ -835,6 +881,7 @@ window.addEventListener('resize', () => {
 let lastFrame = performance.now();
 let pending = 0;
 let lastHud = 0;
+let drawn = null; // zuletzt gezeichneter Zustand der Oberfläche
 function frame(now) {
   const elapsed = Math.min(0.25, (now - lastFrame) / 1000);
   lastFrame = now;
@@ -868,9 +915,10 @@ function frame(now) {
   }
   if (dirty) {
     if (ui.tool) updatePreview();
-    renderer.draw(game, camera, { ...ui, map: viewedMap(), markers: markers() });
-    dirty = false;
+    drawn = { ...ui, map: viewedMap(), markers: markers() };
   }
+  if (dirty || (renderer.animated && !ui.paused)) renderer.draw(game, camera, drawn);
+  dirty = false;
   if (now - lastHud > 200) {
     updateViewTerritory();
     checkMapEdge();
@@ -920,6 +968,6 @@ difficultySelect.addEventListener('change', () => {
   showMessage(`Schwierigkeit: ${data.difficultyById[game.difficulty].name}`);
 });
 const help = createHelpPanel(data, document.getElementById('legend-panel'));
-renderer.resize();
+await setView(readView());
 await startup();
 requestAnimationFrame(frame);

@@ -1,6 +1,8 @@
 # Plan: Darstellung in 3D (Low-Poly, Three.js)
 
-Stand: Vorschlag, **wartet auf Freigabe und Antworten des Nutzers**. Noch kein Code geschrieben.
+Stand 22.12.2026: **Etappe A umgesetzt** (Gelände, Gebäude als Ersatzformen, Kamera, Licht, dazu einfache Schiffe und Karren); wartet auf die Rückmeldung des Nutzers.
+
+Entscheide des Nutzers: Modelle von **Thrixel** statt Quaternius/Kenney (Auftrag in `Thrixel-Modelle.md`), 2D bleibt vorerst umschaltbar. Von Claude nach den Vorschlägen unten umgesetzt, vom Nutzer noch nicht bestätigt: Ersatzformen (Frage 2), Geländehöhe nur in der Darstellung (Frage 3), Drehen mit mittlerer Maustaste sowie `,` und `.`, in 45°- statt 90°-Schritten (Frage 5). Offen bleibt Frage 4 (Träger, Etappe B). Der Rest ist der ursprüngliche Vorschlag; massgebend ist CLAUDE.md.
 
 ## Auftrag des Nutzers (Kurzfassung)
 

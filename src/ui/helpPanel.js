@@ -306,6 +306,8 @@ const SECTIONS = {
       Papier liefert die Papiermühle (aus Holz); sie ist von Anfang an baubar.
       Mit den Punkten schaltest du im Fenster «Forschung» (T) neue Gebäude frei. Eine Forschung wird erst ab einer Einwohnerzahl
       verfügbar. Teure Forschungen führen ins nächste Zeitalter. Übersicht im Reiter «Forschung».</p>
+      <p><b>Ansicht:</b> Mausrad zoomt, Ziehen verschiebt. <b>V</b> wechselt zwischen 2D und 3D. In 3D dreht die mittlere Maustaste
+      (ziehen) oder <b>,</b> und <b>.</b> die Karte.</p>
       <h4>8. Schiffe und neue Inseln</h4>
       <p>Schiff anklicken, dann Rechtsklick aufs Meer: Das Schiff fährt dorthin und lichtet den Nebel. Inseln in Sichtweite
       werden entdeckt. Waren lädst du im Schiffsfenster, wenn das Schiff am ${harbor.name} oder an einer Anlegestelle liegt.

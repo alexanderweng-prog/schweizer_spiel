@@ -63,6 +63,9 @@ Zu Beginn jeder Sitzung zuerst `Spielkonzept.md` vollständig lesen. Gesammelte,
 - Kartoffelfeld (Wunsch Nutzer): auf jedem Flachland (ohne Ackerboden) und auf Weide am Hang (`onResource` in data/buildings.json: Kacheln mit diesem Vorkommen sind zusätzlich erlaubt). Missernte trifft es über `filter.buildings` in data/events.json.
 - Ereignisse (Etappe 6, data/events.json): Sturm (Gebiet: Produktion und Schiffe langsamer), Wilde Tiere (Betrieb steht; Jäger in Reichweite verhindert), Missernte (Felder liefern weniger), Brand (Gebäude wird zerstört; Feuerwache in Reichweite löscht; ungelöscht springt er alle `spread.interval` s auf ein Nachbargebäude mit höchstens `spread.distance` Kacheln Lücke über, auch über einen Weg). Reichweite der Abwehr (`defenseRadius`, Mitte des Gebäudes bis Rand des Ziels) wird beim Bauen und beim Anwählen als gestrichelter Kreis gezeigt, beim Bauen auch die der bestehenden Gebäude gleicher Art. Lager brennen nicht. Häufigkeit nach Schwierigkeit (data/difficulties.json, Friedlich = keine). Zufall aus dem Seed, Zustand wird gespeichert. In den Tests ist die Schwierigkeit Friedlich (tests/helpers.js). Werte sind Platzhalter.
 
+- 3D-Ansicht, Etappe A (Entscheid Nutzer 22.12.2026: 3D starten, Modelle später von Thrixel, 2D bleibt umschaltbar): `src/render3d/`, Three.js 0.188 fest in `vendor/three/` (Importmap in index.html, kein Build-Schritt). Umschalten mit V oder Knopf, `?2d` erzwingt 2D; Wahl in localStorage; ohne WebGL läuft 2D. `scene.js` hat dieselbe Schnittstelle wie `mapRenderer.js`, dazu `projection` (Mausumrechnung für src/input/controls.js) und `animated` (zeichnet laufend). `ground.js` (Geländehöhen, nur Darstellung) und `cameraRig.js` (Kamera) sind ohne Three.js und getestet. Das 2D-Canvas `#map` liegt durchsichtig über `#map3d`, nimmt die Maus an und zeigt Auswahl, Vorschau und Marker (`overlay.js`). Drehen: mittlere Maustaste ziehen oder `,` und `.` (45°).
+- Aussehen in 3D: data/models.json (`terrain` Höhe und Farbe, `resources` Bewuchs, `categories`/`buildings` Rezept der im Code gebauten Ersatzform aus `buildings.js`, `files` eigene .glb-Modelle; genauester Schlüssel gewinnt: `house/tier1/medieval`, `house/tier1`, `house`). Neues Gebäude ohne Eintrag nimmt das Rezept seiner Kategorie. Modelle werden auf die Grundfläche eingepasst (`yaw`, `scale`, `offset` zum Nachstellen), Vorderseite +z zeigt zum Weg. Auftrag für die Modelle: `Thrixel-Modelle.md`.
+
 ## Begriffe (Deutsch → Code)
 
 | Konzept | Code |
@@ -83,4 +86,4 @@ Zu Beginn jeder Sitzung zuerst `Spielkonzept.md` vollständig lesen. Gesammelte,
 
 - Tests: `npm test` (Node, eingebauter Test-Runner, keine Abhängigkeiten).
 - Spiel starten: `npm start` (bzw. `python3 -m http.server 8000`), dann http://localhost:8000 öffnen.
-- `src/core/` enthält nur Logik ohne DOM. `src/render/` und `src/input/` sind Darstellung und Eingabe.
+- `src/core/` enthält nur Logik ohne DOM. `src/render/` (2D), `src/render3d/` (3D) und `src/input/` sind Darstellung und Eingabe.
