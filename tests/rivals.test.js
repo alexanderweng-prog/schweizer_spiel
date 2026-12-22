@@ -9,6 +9,7 @@ import { exposedShips } from '../src/core/pirates.js';
 import { addTransport } from '../src/core/transport.js';
 import { dockedAt, loadGood, unloadGood } from '../src/core/trade.js';
 import { loadData } from './helpers.js';
+import { triggerEvent } from '../src/core/events.js';
 
 const data = loadData({ workers: true, logistics: true, economy: true, wellbeing: true, rivals: true });
 const run = (game, seconds) => {
@@ -224,4 +225,22 @@ test('Konkurrenten handeln mit dem Händler: Überschuss verkaufen, Knappes kauf
   }
   assert.ok(back, 'zurück');
   assert.ok(game.stock[home.id].wood > 0, 'gekauftes Holz ist angekommen');
+});
+
+test('Ereignisse treffen auch Konkurrenten; nach einem Brand baut er eine Feuerwache in die Nähe', () => {
+  const game = createGame('rivals', data);
+  run(game, 600);
+  const rival = game.rivals.find((r) => r.buildings.some((b) => b.tier));
+  const house = rival.buildings.find((b) => b.tier);
+  const report = triggerEvent(rival, 'fire', { buildingId: house.id });
+  assert.equal(report.kind, 'started');
+  assert.equal(game.events.length, 0, 'nicht beim Spieler');
+  rival.coins += 2000;
+  run(game, 20);
+  assert.ok(rival.events.length >= 2, 'der Brand springt über');
+  assert.ok(rival.ai.threats.some((x) => x.type === 'fire'), 'Brand gemerkt');
+  run(game, 300);
+  const station = rival.buildings.find((b) => b.type === 'fire_station');
+  assert.ok(station, 'Feuerwache gebaut');
+  assert.ok(Math.hypot(station.x - house.x, station.y - house.y) <= data.eventById.fire.defense.radius + 2, 'in der Nähe des Brandes');
 });

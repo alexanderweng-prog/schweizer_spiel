@@ -227,6 +227,7 @@ function rivalText(data) {
       Mit der Zeit kehrt es zur Mitte (50) zurück. Gutes Ansehen macht die Preise für dich günstiger; unter ${r.trade.minReputation} handeln sie nicht mit dir.<br>
       <b>Schiffe:</b> Waren zwischen ihren Inseln und Siedler fahren mit eigenen Schiffen (Segel in ihrer Farbe; Maus darüber zeigt die Ladung).
       Ein Konkurrent hat höchstens ${r.ships.max} Schiffe; weitere kauft er wie du zum Preis des ${data.transportById[r.ships.type].name}s.
+      Brände, Stürme, Diebe und wilde Tiere treffen sie wie dich; danach bauen sie die passende Abwehr.
       Sie handeln auch mit dem Händler ihrer Karte: Überschuss verkaufen, Knappes kaufen (z. B. Ziegel, wenn ihnen Lehm fehlt).
       Piraten greifen auch sie an. Versenkt, treibt ihre Ladung im Meer, und deine Schiffe können sie aufnehmen.<br>
       Noch nicht: Krieg und Verträge.</p>`;

@@ -10,10 +10,11 @@ import { checkResearch, checkTierUnlocks } from './progress.js';
 import { refresh } from './network.js';
 import { createRng, deriveSeed } from './rng.js';
 import { attachBuilding } from './game.js';
+import { setDifficulty, updateEvents } from './events.js';
 import { balance, materials, think } from './rivalAi.js';
 import { launchStartShips, updateRivalShips } from './rivalShips.js';
 
-const OWN_FIELDS = ['coins', 'unlocked', 'researched', 'era', 'researchPoints', 'available', 'discovered', 'carts', 'transports', 'reserves', 'reputation', 'ai'];
+const OWN_FIELDS = ['coins', 'unlocked', 'researched', 'era', 'researchPoints', 'available', 'discovered', 'carts', 'transports', 'reserves', 'reputation', 'ai', 'events', 'rngState', 'nextEventAt'];
 const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'site', 'input', 'output', 'level'];
 
 export const rulesOf = (game) => game.data.rivals;
@@ -62,8 +63,13 @@ export function makeRival(game, def) {
     pathCache: undefined,
     netVersion: 0,
     reputation: 50,
+    // Eigene Ereignisse (Brand, Sturm, Diebstahl …) mit eigenem Zufall, gleiche Häufigkeit wie beim Spieler.
+    events: [],
+    rngState: deriveSeed(game.seed, 'rivalEvents', def.id),
+    nextEventAt: null,
     ai: { nextThink: 0, nextSettle: rulesOf(game).settle.after, voyages: [], wants: {} },
   });
+  setDifficulty(rival, game.difficulty);
   return rival;
 }
 
@@ -180,6 +186,18 @@ function addGoods(rival, territory, goods) {
   for (const [good, n] of Object.entries(goods || {})) stock[good] = Math.min(Math.max(cap, stock[good] || 0), (stock[good] || 0) + n);
 }
 
+// Ereignisse merken, damit die KI eine Abwehr (Feuerwache, Jäger, Polizeiwache) in die Nähe baut.
+function noteThreats(rival, reports) {
+  for (const r of reports) {
+    if (!['started', 'spread', 'destroyed'].includes(r.kind) || !r.building) continue;
+    const b = r.building;
+    const threats = (rival.ai.threats ??= []);
+    if (threats.some((x) => x.type === r.event.type && Math.hypot(x.x - b.x, x.y - b.y) < 8)) continue;
+    threats.push({ type: r.event.type, territoryId: b.territoryId, x: b.x, y: b.y, w: b.w, h: b.h });
+    if (threats.length > 12) threats.shift();
+  }
+}
+
 // Ein Simulationsschritt aller Konkurrenten. Gibt Meldungen für die Oberfläche zurück.
 export function updateRivals(game, dt) {
   const news = [];
@@ -194,6 +212,7 @@ export function updateRivals(game, dt) {
     const span = rival.ai.pending;
     rival.ai.pending = 0;
     runSettlements(rival, span);
+    noteThreats(rival, updateEvents(rival));
     news.push(...updateReputation(game, rival, span));
     checkResearch(rival);
     checkTierUnlocks(rival);

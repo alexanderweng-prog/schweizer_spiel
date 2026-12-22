@@ -514,6 +514,13 @@ function markers() {
     else if (['noInputs', 'storageFull', 'noWorkers'].includes(b.status)) result.set(b, 'idle');
     else if (b.tier && upgradeStatus(game, b).ok) result.set(b, 'ready');
   }
+  // Brand und wilde Tiere bei den Konkurrenten
+  for (const rival of game.rivals || []) {
+    for (const ev of rival.events) {
+      const b = ['fire', 'animals'].includes(ev.type) && rival.buildings.find((x) => x.id === ev.buildingId);
+      if (b) result.set(b, ev.type);
+    }
+  }
   return result;
 }
 

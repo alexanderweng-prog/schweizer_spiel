@@ -150,6 +150,18 @@ function wishes(rival, t) {
       if (type && !onIsland(rival, t).some((b) => b.type === type.id && b.site)) push(type.production ? inputsFor(rival, t, type, bal) : type, h);
     }
   }
+  // 3b. Abwehr dort, wo ein Ereignis (Brand, wilde Tiere, Diebstahl) zugeschlagen hat und keine Abwehr in Reichweite ist.
+  for (const threat of [...(rival.ai.threats || [])]) {
+    if (threat.territoryId !== t.id) continue;
+    const def = rival.data.eventById[threat.type];
+    const ids = [].concat(def?.defense?.building || []);
+    const covered = onIsland(rival, t).some((b) => ids.includes(b.type) && Math.hypot(b.x + b.w / 2 - (threat.x + threat.w / 2), b.y + b.h / 2 - (threat.y + threat.h / 2)) <= def.defense.radius - 2);
+    if (covered) {
+      rival.ai.threats.splice(rival.ai.threats.indexOf(threat), 1);
+      continue;
+    }
+    push(ids.map((id) => rival.data.buildingById[id]).find((type) => usable(rival, t, type)), threat);
+  }
   // 4. Forschung: ein Forschungsbetrieb, sobald es etwas zu erforschen gibt.
   const researchable = rival.data.research.some((r) => !rulesOf(rival).skipResearch?.includes(r.id) && researchStatus(rival, r).state === 'available');
   // Je 300 Einwohner ein weiterer Forschungsbetrieb, höchstens 3.
