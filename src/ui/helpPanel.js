@@ -208,6 +208,26 @@ export function difficultyText(d) {
 }
 
 // Piraten, Gefechte und Treibgut: Werte aus den Daten.
+// Konkurrenten: Werte aus data/rivals.json.
+function rivalText(data) {
+  const r = data.rivals;
+  if (!r?.list.length) return '<p>Keine Konkurrenten.</p>';
+  const s = r.settle;
+  const era = data.eraById[s.themedFromEra]?.name;
+  const names = r.list.map((x) => `${x.name} (${x.map === 'home' ? 'Heimat' : 'Karibik'})`).join(', ');
+  return `<p>Mit dir wirtschaften ${r.list.length} Konkurrenten: ${names}. Jeder beginnt auf einer eigenen Zufallsinsel, weit weg von dir.
+      Sie rechnen nach denselben Regeln wie du: Häuser, Bedürfnisse, Arbeitskräfte, Karren, Forschung, Aufstieg, Unterhalt und Steuern.
+      Auf ihren Inseln (Fahne in ihrer Farbe am Hafen, kleines Farbfeld an jedem Gebäude) kannst du nicht bauen.<br>
+      <b>Inseln:</b> Nach etwa ${Math.round(s.after / 60)} min besiedeln sie weitere Inseln (höchstens ${s.maxIslands}), wenn ihnen Platz oder ein Rohstoff fehlt.
+      Zuerst nur Zufallsinseln; die besonderen Inseln (z. B. Erzinsel) erst, wenn du die ${era} erreicht hast. Wer zuerst dort ist, bekommt die Insel.
+      Die Meldung kommt, sobald sie angekommen sind.<br>
+      <b>Handel:</b> Liegt ein Schiff an ihrem Hafen (Insel entdeckt), kannst du im Schiffsfenster kaufen und verkaufen. Sie verkaufen, was sie übrig haben
+      (je mehr, desto billiger), und kaufen, was sie brauchen und kaum haben (je knapper, desto teurer). Münzen und Waren gehen wirklich an sie.<br>
+      <b>Ansehen</b> (0 bis 100, Fenster «Konkurrenten», Taste O): Handel hebt es; besiedelst du eine Insel auf ihrer Karte, sinkt es um ${r.trade.settlePenalty}.
+      Mit der Zeit kehrt es zur Mitte (50) zurück. Gutes Ansehen macht die Preise für dich günstiger; unter ${r.trade.minReputation} handeln sie nicht mit dir.<br>
+      Noch nicht: sichtbare Schiffe der Konkurrenten (Waren und Siedler reisen unsichtbar), Krieg und Verträge.</p>`;
+}
+
 function pirateText(data) {
   const p = data.rules.pirates;
   const c = data.rules.combat;
@@ -351,6 +371,8 @@ const SECTIONS = {
       (${Math.round((data.eventById.theft?.steal.share || 0) * 100)} %, höchstens ${data.eventById.theft?.steal.max}). Eine Polizeiwache in der Nähe des Lagers verhindert das.</p>
       <h4>11a. Piraten und Kriegsschiffe</h4>
       ${pirateText(data)}
+      <h4>11b. Konkurrenten</h4>
+      ${rivalText(data)}
       <h4>12. Speichern</h4>
       <p>Das Spiel speichert automatisch alle 30 s und beim Schliessen im Browser. «Export» lädt den Spielstand als Datei herunter,
       «Import» lädt ihn wieder. Derselbe Seed ergibt immer dieselbe Karte.</p>
@@ -491,6 +513,7 @@ const SECTIONS = {
     const map = [
       ['#2c4257', 'Nebel (unerforscht)'],
       ['#7b2cbf', 'Händler'],
+      ['#c0392b', 'Fahne am Hafen und kleines Farbfeld an Gebäuden: Insel eines Konkurrenten (Farbe je Konkurrent)'],
       ['#616161', 'Landkarte (Schweiz): abgedunkeltes Gebirge ausserhalb der Täler, dort kein Bau; kein Nebel, keine Schiffe'],
       ['#f1e3c6', 'Schiff: Bug zeigt die Fahrtrichtung, weisse Spur beim Fahren (gewählt: gestrichelter Fahrweg)'],
       ['#a32020', 'Kriegsschiff: rotes Segel'],
@@ -568,6 +591,7 @@ const SECTIONS = {
       <tr><td>H</td><td>zum Hafen (in der Schweiz: zum Handelsposten)</td></tr>
       <tr><td>K</td><td>Weltkarte: Regionen, Schiffe dort, Reise über den Kartenrand</td></tr>
       <tr><td>L</td><td>Statistik mit Diagrammen</td></tr>
+      <tr><td>O</td><td>Konkurrenten: Inseln, Bewohner, Ansehen</td></tr>
       <tr><td>M</td><td>Karte wechseln (Seekarte / Schweiz / Karibik), sobald eine weitere Karte erreicht ist</td></tr>
       <tr><td>I</td><td>diese Hilfe</td></tr>
       <tr><td>F</td><td>speichern (automatisch alle 30 s und beim Schliessen)</td></tr>

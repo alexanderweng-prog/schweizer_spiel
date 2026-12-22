@@ -1,3 +1,4 @@
+import { rivalsInfo } from './rivalsPanel.js';
 // Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
 import { exodus, nuisanceOf, taxFactorOf, wellbeingOf, wellbeingOn } from '../core/wellbeing.js';
 import { cartsOf, immediateCost, levelName, levelStatus, onMap, storageCapacity, storageOf, territoryBlock } from '../core/game.js';
@@ -126,7 +127,7 @@ function trendText(rate, full = false) {
     : `<small class="trend bad">▼ ${shown}/min</small>`;
 }
 
-export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch, onToggleGoods, onToggleRoutes, onRouteAction, onOverview, onWorld, onStats }) {
+export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, onToggleResearch, onToggleGoods, onToggleRoutes, onRouteAction, onOverview, onWorld, onStats, onRivals }) {
   const goods = relevantGoods(data);
   const el = (id) => document.getElementById(id);
 
@@ -200,6 +201,12 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   el('overview-toggle').addEventListener('click', () => onOverview('toggle'));
   el('world-toggle').addEventListener('click', () => onWorld('toggle'));
   el('stats-toggle').addEventListener('click', () => onStats('toggle'));
+  el('rivals-toggle').addEventListener('click', () => onRivals());
+  el('rivals').addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('[data-rivals-close]')) return;
+    e.preventDefault();
+    onRivals();
+  });
   el('statistics').addEventListener('pointerdown', (e) => {
     const b = e.target.closest('[data-stats-tab], [data-stats-territory], [data-stats-add], [data-stats-remove], [data-stats-close]');
     if (!b) return;
@@ -303,6 +310,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   let routesChanged = false; // eigener Klick im Routenfenster: sofort neu zeichnen
   const knownRouteGoods = new Set();
   let lastOverviewHtml = '';
+  let lastRivalsHtml = '';
   let lastWorldHtml = '';
   let lastStatsHtml = '';
 
@@ -647,6 +655,13 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       el('overview').innerHTML = overviewHtml;
       el('overview').hidden = !overviewHtml;
       lastOverviewHtml = overviewHtml;
+    }
+
+    const rivalsHtml = ui.showRivals ? rivalsInfo(game) : '';
+    if (rivalsHtml !== lastRivalsHtml) {
+      el('rivals').innerHTML = rivalsHtml;
+      el('rivals').hidden = !rivalsHtml;
+      lastRivalsHtml = rivalsHtml;
     }
 
     const worldShip = game.transports.find((t) => t.id === ui.worldShipId) || null;

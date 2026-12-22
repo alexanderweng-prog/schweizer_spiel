@@ -40,8 +40,14 @@ Nicht im Etappenplan. Grundlage vorhanden: Gebiete haben einen Besitzer (`owner`
 2. **Mittel:** Konkurrenten rechnen nach denselben Regeln wie der Spieler (Produktion, Bedürfnisse, Schiffe, Routen). Braucht eine Entscheidungslogik und viel Abstimmung.
 3. **Schwer:** Diplomatie, Verträge, Inseln übernehmen. Gehört zum Krieg (Etappe 9).
 
-Offen: Anzahl, Namen, ob sie dem Spieler freie Inseln wegnehmen dürfen, wo im Etappenplan.
 Entschieden (18.12.2026): erst Piraten mit Kriegsschiffen (umgesetzt), danach als eigener Schritt ein Konkurrent mit Inseln.
+Entschieden (22.12.2026, Nutzer): Stufe 2 «Mittel»; 2 Konkurrenten in der Heimat, 1 in der Karibik; Themeninseln erst spät (ab Früher Neuzeit des Spielers); Handel am Hafen, Ansehen, Meldungen. Schritt 1 umgesetzt (Details in CLAUDE.md).
+
+Nächste Schritte (nicht entschieden):
+- Sichtbare Schiffe der Konkurrenten für Warenausgleich und Besiedlung (heute unsichtbar mit Fahrzeit); Piraten könnten sie angreifen.
+- Konkurrenten handeln mit dem Händler (z. B. Rum für Arbeiter in der Heimat), mit Routen.
+- Ansehen in Verträge und Krieg überführen (Etappe 9).
+- Namen und Farben vom Nutzer bestätigen lassen (jetzt Platzhalter: Handelshaus Brandt, Kontor Albrecht, Casa Morena).
 
 ## Stadtentwicklung: Verkehr, Versorgungsnetze, Wohlbefinden (Wunsch des Nutzers, 18.12.2026, nur Planung)
 
@@ -287,7 +293,18 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - Baumwollweberei der Karibik: zweiter Gebäudetyp mit Pflanzern (vom Nutzer bestätigt); ~~braucht eine Dampfmaschine aus der Heimat, was ohne Handelsroute umständlich ist.~~ (behoben 20.12.2026: Bretter und Werkzeug)
 - Piraten greifen keine Inseln an (bewusst, Wunsch Nutzer «erst einmal»); Küstenverteidigung fehlt deshalb noch.
 - Meldungen überschreiben sich gegenseitig (nur die letzte ist sichtbar); bei Piraten werden Meldungen desselben Augenblicks zusammengefasst, sonst nicht.
-- Konkurrent mit Inseln (Schritt 2 nach den Piraten, Wunsch Nutzer) ist noch nicht gebaut; Fragen siehe «Konkurrenten».
+- ~~Konkurrent mit Inseln (Schritt 2 nach den Piraten, Wunsch Nutzer) ist noch nicht gebaut; Fragen siehe «Konkurrenten».~~ (behoben 22.12.2026, Schritt 1)
+### Konkurrenten (Schritt 1, 22.12.2026)
+- Schiffe der Konkurrenten sind unsichtbar: Warenausgleich und Besiedlung reisen mit Fahrzeit, aber ohne Schiff auf der Karte; Piraten greifen sie nicht an.
+- Konkurrenten handeln nicht mit dem Händler. Ohne Karibik fehlt den Heimat-Konkurrenten Rum für Arbeiter; ohne Lehm auf der Startinsel steigen sie nicht über Bauern hinaus, bis sie eine Insel mit Lehm besiedeln (Zufall, ob es eine gibt).
+- Ereignisse (Brand, Sturm, Diebstahl) treffen nur den Spieler.
+- Die KI ist einfach: eine Wunschliste, ein Bau je Denkschritt. Sie legt manchmal mehr Einrichtungen und Papiermühlen an als nötig und hortet Münzen (auf «Friedlich» zehntausende), weil sie nichts kauft.
+- In Probeläufen (60 min, Seed a) waren die Konkurrenten auf «Mittel» bei 250–470 Bewohnern, auf «Schwer» bei 180–370. Ob sie dem Spieler zu schnell oder zu langsam sind, zeigt erst das Probespiel.
+- Rechenzeit: Mit drei grossen Konkurrenten kostet ein Spielschritt einige Millisekunden mehr (Probelauf: im Mittel 2–4 ms je Sekunde Spielzeit, mit 1000 Bewohnern je Konkurrent bis 12 ms). Bei 4× kann es auf langsamen Rechnern ruckeln.
+- Das Ansehen sinkt nur durch Besiedlung auf ihrer Karte und steigt nur durch Handel; Werte (−5, 1 Punkt je 200 Münzen Umsatz, Rückkehr 1 Punkt je 100 s) sind Platzhalter.
+- Konkurrenten-Häfen sind keine Halte für Handelsrouten; Handel geht nur von Hand im Schiffsfenster.
+- Gebäude eines Konkurrenten anklicken zeigt nur eine Meldung, kein Fenster.
+- Liegt ein Schiff am Hafen eines Konkurrenten, greifen Piraten es dort nicht an (wie am eigenen Hafen).
 
 - ~~Werft baut nur eine Schiffsart, Bauzeit (60 s) zu kurz.~~ (behoben: vier Schiffsarten, Bauzeiten 120–360 s)
 - ~~Das Dampfschiff verbraucht keine Kohle.~~ (behoben: 1 Kohle je 30 s Fahrt aus der Ladung, ohne Kohle nur Segel)

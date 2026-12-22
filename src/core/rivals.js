@@ -10,7 +10,7 @@ import { checkResearch, checkTierUnlocks } from './progress.js';
 import { refresh } from './network.js';
 import { createRng, deriveSeed } from './rng.js';
 import { attachBuilding } from './game.js';
-import { think } from './rivalAi.js';
+import { balance, materials, think } from './rivalAi.js';
 
 const OWN_FIELDS = ['coins', 'unlocked', 'researched', 'era', 'researchPoints', 'available', 'discovered', 'carts', 'reserves', 'reputation', 'ai'];
 const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'site', 'input', 'output', 'level'];
@@ -161,6 +161,7 @@ export function updateRivals(game, dt) {
     const span = rival.ai.pending;
     rival.ai.pending = 0;
     runSettlements(rival, span);
+    news.push(...updateReputation(game, rival, span));
     checkResearch(rival);
     checkTierUnlocks(rival);
     news.push(...arrivals(rival));
@@ -179,7 +180,7 @@ const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== und
 export const serializeRivals = (game) =>
   rivalsOf(game).map((r) => ({
     id: r.id,
-    ...structuredClone(pick(r, OWN_FIELDS)),
+    ...structuredClone({ ...pick(r, OWN_FIELDS), ai: { ...r.ai, market: undefined } }),
     buildings: r.buildings.map((b) => structuredClone(pick(b, BUILDING_FIELDS))),
   }));
 
@@ -201,4 +202,99 @@ export function restoreRivals(game, saved) {
   }
   // Besiedlungsfahrten halten ihr Ziel frei (isFree), Besitz entsteht erst bei Ankunft.
   return game.rivals;
+}
+
+// ---- Handel am Hafen und Ansehen ---------------------------------------------------------------
+
+// Grundpreis einer Ware: Mitte zwischen Kauf- und Verkaufspreis des Händlers derselben Karte (sonst der Heimat).
+function basePrice(game, good, map) {
+  const traders = game.world.territories.filter((t) => t.trader && !t.offMap);
+  const trader = (traders.find((t) => t.map === map) || traders[0])?.trader;
+  const all = traders.map((t) => t.trader);
+  for (const tr of [trader, ...all]) {
+    const sell = tr?.sells[good];
+    const buy = tr?.buys[good];
+    if (sell !== undefined && buy !== undefined) return (sell + buy) / 2;
+    if (buy !== undefined) return buy * 1.6;
+    if (sell !== undefined) return sell * 0.6;
+  }
+  return null;
+}
+
+// Preisfaktor aus dem Ansehen: gutes Ansehen macht Kaufen billiger und Verkaufen teurer (50 = neutral).
+const repFactor = (rival) => (50 - rival.reputation) / 200;
+
+// Markt eines Konkurrenten an seinem Hafen: { name, sells, buys, available, wanted, closed }.
+// Er verkauft, was über seinen Bedarf (`keep`) hinausgeht, billiger, je mehr er hat; er kauft, was er braucht und
+// kaum hat, teurer, je knapper es ist. Unter `minReputation` handelt er nicht.
+export function rivalMarket(game, rival, territory) {
+  const cache = (rival.ai.market ??= {});
+  const key = `${territory.id}/${Math.floor(game.time)}`;
+  if (cache.key === key) return cache.value;
+  const r = rulesOf(game).trade;
+  const market = { name: rival.name, sells: {}, buys: {}, available: {}, wanted: {}, closed: rival.reputation < r.minReputation };
+  if (!market.closed) {
+    const stock = game.stock[territory.id];
+    const bal = balance(rival, territory);
+    const needed = new Set([...Object.keys(bal.used), ...materials(rival, territory)]);
+    for (const good of game.data.goods) {
+      const base = basePrice(game, good.id, territory.map);
+      if (!base) continue;
+      const have = Math.floor(stock[good.id] || 0);
+      const keep = needed.has(good.id) ? r.keep : 0;
+      const spare = Math.min(r.maxSell, have - keep);
+      if (spare >= 1) {
+        const plenty = Math.min(1, spare / 100);
+        market.sells[good.id] = Math.max(1, Math.round(base * (1 + r.priceSpread - r.priceSpread * plenty) * (1 + repFactor(rival))));
+        market.available[good.id] = spare;
+      }
+      if (needed.has(good.id) && have < r.want) {
+        const short = 1 - have / r.want;
+        market.buys[good.id] = Math.max(1, Math.round(base * (1 - r.priceSpread + r.priceSpread * short) * (1 - repFactor(rival))));
+        market.wanted[good.id] = r.want - have;
+      }
+    }
+  }
+  cache.key = key;
+  cache.value = market;
+  return market;
+}
+
+// Handel mit dem Spieler: Ware und Münzen wechseln, das Ansehen steigt mit dem Umsatz.
+export function tradeWithRival(game, rival, territory, good, n, price, playerBuys) {
+  const stock = game.stock[territory.id];
+  stock[good] = (stock[good] || 0) + (playerBuys ? -n : n);
+  rival.coins += playerBuys ? n * price : -n * price;
+  rival.reputation = Math.min(100, rival.reputation + (n * price) / rulesOf(game).trade.perCoins);
+  if (rival.ai.market) rival.ai.market.key = null; // Preise neu rechnen
+}
+
+// Ansehen kehrt langsam zur Mitte zurück; besiedelt der Spieler eine Insel auf der Karte eines Konkurrenten, sinkt es.
+export function updateReputation(game, rival, dt) {
+  const r = rulesOf(game).trade;
+  const drift = r.drift * dt;
+  if (rival.reputation > 50) rival.reputation = Math.max(50, rival.reputation - drift);
+  else if (rival.reputation < 50) rival.reputation = Math.min(50, rival.reputation + drift);
+  const settled = game.buildings.filter((b) => game.data.buildingById[b.type].harbor).map((b) => b.territoryId);
+  const known = (rival.ai.playerIslands ??= settled);
+  const news = [];
+  for (const id of settled) {
+    if (known.includes(id)) continue;
+    known.push(id);
+    const t = game.world.territories.find((x) => x.id === id);
+    if (t?.map !== rival.map) continue;
+    rival.reputation = Math.max(0, rival.reputation - r.settlePenalty);
+    news.push({ kind: 'reputation', rival, territory: t });
+  }
+  return news;
+}
+
+// Wie steht ein Konkurrent zum Spieler? Für die Anzeige.
+export function reputationText(game, rival) {
+  const v = rival.reputation;
+  if (v < rulesOf(game).trade.minReputation) return 'feindlich (kein Handel)';
+  if (v < 40) return 'misstrauisch';
+  if (v <= 60) return 'neutral';
+  if (v <= 80) return 'freundlich';
+  return 'sehr freundlich';
 }

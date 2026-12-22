@@ -120,6 +120,14 @@
     #chart-tip i { display: inline-block; width: 12px; height: 2px; margin-right: 6px; vertical-align: middle; }
     #overview { width: 420px; max-height: calc(100vh - 400px); overflow-y: auto; font-size: 13px; }
     #overview h3 { margin: 0 0 6px; }
+    #rivals { width: 460px; max-height: calc(100vh - 400px); overflow-y: auto; font-size: 13px; }
+    #rivals h3 { margin: 0 0 6px; }
+    #rivals p { margin: 4px 0 6px; }
+    #rivals table.overview { border-collapse: collapse; width: 100%; }
+    #rivals table.overview td, #rivals table.overview th { padding: 3px 4px; text-align: left; vertical-align: top; border-top: 1px solid rgba(255,255,255,0.12); }
+    #rivals td.n { text-align: right; font-variant-numeric: tabular-nums; }
+    #rivals td div { font-size: 12px; opacity: 0.8; }
+    #rivals .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
     #overview h4 { margin: 8px 0 4px; }
     #overview .tabs { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 6px; }
     #overview .tabs button.active { background: #ffd166; color: #222; }
@@ -191,6 +199,7 @@
     <button id="world-toggle" title="Weltkarte: Regionen und Reisen (K)">Weltkarte</button>
     <button id="stats-toggle" title="Statistik mit Diagrammen (L)">Statistik</button>
     <button id="overview-toggle" title="Gebäude je Insel mit Effizienz (B)">Gebäude</button>
+    <button id="rivals-toggle" title="Konkurrenten: Inseln, Bewohner, Ansehen (O)">Konkurrenten</button>
     <div class="seed">
       <button id="save" title="Speichern (F)">Speichern</button>
       <button id="export" title="Spielstand als Datei herunterladen">Export</button>
@@ -216,6 +225,7 @@
       <div id="research" class="panel" hidden></div>
       <div id="routes" class="panel" hidden></div>
       <div id="overview" class="panel" hidden></div>
+      <div id="rivals" class="panel" hidden></div>
       <div id="statistics" class="panel" hidden></div>
     </div>
     <details id="legend-panel" class="panel">

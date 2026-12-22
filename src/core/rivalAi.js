@@ -27,7 +27,7 @@ function houseType(rival, t) {
 }
 
 // Herstellung und Verbrauch je Ware pro Minute, mit Baustellen und voll belegten Häusern (so baut er vorausschauend).
-function balance(rival, t) {
+export function balance(rival, t) {
   const made = {};
   const used = {};
   const add = (into, goods, f) => {
@@ -91,7 +91,7 @@ function inputsFor(rival, t, type, bal, depth = 0) {
 }
 
 // Baumaterial: Waren in den Kosten der baubaren Gebäude und der möglichen Aufstiege dieser Insel.
-function materials(rival, t) {
+export function materials(rival, t) {
   const goods = new Set();
   const addCost = (cost) => Object.keys(cost || {}).forEach((g) => g !== 'coins' && goods.add(g));
   for (const type of rival.data.buildings) if (usable(rival, t, type)) addCost(type.cost);
@@ -164,7 +164,7 @@ function wishes(rival, t) {
   }
   // 7. Wachstum: neues Wohnhaus, wenn die Bewohner gut versorgt sind.
   const content = houses.every((h) => !h.connected || Object.values(h.satisfaction).every((s) => s >= 0.85));
-  if (house && content && rival.coins > rulesOf(rival).coinReserve * 3) push(house);
+  if (house && (content || houses.length < 4)) push(house); // Häuser kosten keinen Unterhalt und bringen Steuern
   return list;
 }
 
@@ -287,7 +287,9 @@ function affordable(rival, t, type, flow) {
   const goods = Object.fromEntries(Object.entries(cost).filter(([id]) => id !== 'coins'));
   if (Object.keys(missingFor(rival, rival.stock[t.id], goods)).length) return false;
   if (rival.coins - (cost.coins || 0) < rulesOf(rival).coinReserve) return false;
-  if (type.upkeep && flow.net - type.upkeep < -5 && rival.coins < 1500) return false;
+  // Unterhalt: Die Kasse muss den neuen Fehlbetrag mindestens zehn Minuten tragen.
+  const deficit = Math.max(0, -(flow.net - (type.upkeep || 0)));
+  if (type.upkeep && rival.coins - (cost.coins || 0) < deficit * 10) return false;
   return true;
 }
 

@@ -5,6 +5,8 @@ import { simulate } from '../src/core/economy.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { allBuildings, buildingOwner, islandsOf, ownerOf } from '../src/core/rivals.js';
 import { trySettle } from '../src/core/rivalAi.js';
+import { addTransport } from '../src/core/transport.js';
+import { dockedAt, loadGood, unloadGood } from '../src/core/trade.js';
 import { loadData } from './helpers.js';
 
 const data = loadData({ workers: true, logistics: true, economy: true, wellbeing: true, rivals: true });
@@ -109,4 +111,53 @@ test('Spielstand: Konkurrenten, ihre Gebäude und Inseln bleiben erhalten', () =
   run(loaded, 60);
   run(played, 60);
   assert.equal(Math.round(loaded.rivals[0].coins), Math.round(played.rivals[0].coins));
+});
+
+test('Handel am Hafen eines Konkurrenten: Preise nach Vorrat, Ware und Münzen wechseln, Ansehen steigt', () => {
+  const game = createGame('rivals', data);
+  const rival = game.rivals[0];
+  const [island] = islandsOf(rival);
+  const harbor = rival.buildings.find((b) => data.buildingById[b.type].harbor);
+  game.discovered.push(island.id);
+  const ship = addTransport(game, 'boat', harbor.x + 0.5, harbor.y + 0.5);
+  game.stock[island.id].fish = 100;
+  const dock = dockedAt(game, ship);
+  assert.equal(dock.rival, rival);
+  assert.ok(dock.market.sells.fish > 0, 'verkauft Fisch, den er übrig hat');
+  const cheap = dock.market.sells.fish;
+  game.stock[island.id].fish = 35;
+  rival.ai.market.key = null;
+  assert.ok(!(dockedAt(game, ship).market.sells.fish < cheap), 'wenig Vorrat: nicht billiger');
+  game.stock[island.id].fish = 100;
+  rival.ai.market.key = null;
+  const coins = { player: game.coins, rival: rival.coins };
+  const result = loadGood(game, ship, 'fish', 5);
+  assert.equal(result.moved, 5);
+  assert.equal(game.stock[island.id].fish, 95);
+  assert.ok(game.coins < coins.player);
+  assert.equal(rival.coins - coins.rival, coins.player - game.coins);
+  assert.ok(rival.reputation > 50);
+  // Er kauft Holz, das er für seine Bauten braucht und kaum hat.
+  game.stock[island.id].wood = 0;
+  ship.cargo.wood = 10;
+  rival.ai.market.key = null;
+  assert.ok(dockedAt(game, ship).market.buys.wood > 0);
+  assert.equal(unloadGood(game, ship, 'wood', 5).moved, 5);
+  assert.equal(game.stock[island.id].wood, 5);
+  // Feindlich: kein Handel.
+  rival.reputation = 0;
+  rival.ai.market.key = null;
+  assert.equal(loadGood(game, ship, 'fish', 5).ok, false);
+});
+
+test('Ansehen sinkt, wenn der Spieler auf der Karte eines Konkurrenten eine Insel besiedelt', () => {
+  const game = createGame('rivals', data);
+  run(game, 2);
+  const rival = game.rivals.find((r) => r.map === 'home');
+  const before = rival.reputation;
+  const free = game.world.territories.find((t) => t.map === 'home' && t.random && !t.owner);
+  const harbor = data.buildings.find((b) => b.harbor);
+  game.buildings.push({ id: game.nextId++, type: harbor.id, x: free.x, y: free.y, w: 2, h: 2, territoryId: free.id });
+  run(game, 2);
+  assert.ok(rival.reputation < before);
 });

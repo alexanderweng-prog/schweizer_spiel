@@ -23,7 +23,10 @@ export function fuelSeconds(game, t) {
 }
 
 const hullShare = (game, t) => (t.hull ?? typeOf(game, t).hull) / typeOf(game, t).hull;
-const ownDock = (game, t) => dockedAt(game, t)?.building ? dockedAt(game, t) : null;
+const ownDock = (game, t) => {
+  const dock = dockedAt(game, t);
+  return dock?.building && !dock.rival ? dock : null; // nicht am Hafen eines Konkurrenten tanken
+};
 
 // Alle Befehle aufheben (z. B. bei einem Fahrbefehl von Hand oder beim Zuteilen zu einer Route).
 export function clearOrders(t) {

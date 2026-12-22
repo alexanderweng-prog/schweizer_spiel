@@ -151,8 +151,11 @@ export function createMapRenderer(canvas, data) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = `bold ${Math.round(zoom * 0.9)}px system-ui, sans-serif`;
-    for (const b of game.buildings) {
+    // Eigene Gebäude und die der Konkurrenten (Hausfarbe nach dem Zeitalter des Besitzers, Fahne am Hafen).
+    const owners = [game, ...(game.rivals || [])];
+    for (const owner of owners) for (const b of owner.buildings) {
       if (b.x + b.w < left || b.x > right || b.y + b.h < top || b.y > bottom) continue;
+      if (owner !== game && !game.discovered.includes(b.territoryId)) continue;
       const type = data.buildingById[b.type];
       if (type.road) {
         if (!detail) rect(b.x, b.y, 0, type.color);
@@ -168,7 +171,7 @@ export function createMapRenderer(canvas, data) {
         continue;
       }
       // Häuser wechseln ihr Aussehen mit dem Zeitalter.
-      const houseColor = b.tier && (data.eraById[game.era].houseColors?.[b.tier] || data.tierById[b.tier].color);
+      const houseColor = b.tier && (data.eraById[owner.era].houseColors?.[b.tier] || data.tierById[b.tier].color);
       if (!detail) {
         rect(b.x, b.y, 0.06, houseColor || type.color, b.w, b.h);
       } else {
@@ -188,6 +191,11 @@ export function createMapRenderer(canvas, data) {
         ctx.fillStyle = '#fff';
         ctx.fillText(type.symbol, sx(b.x + b.w / 2), sy(b.y + b.h / 2));
       }
+      if (owner !== game && type.harbor) {
+        // Fahne in der Farbe des Konkurrenten
+        rect(b.x + b.w - 0.15, b.y - 0.9, 0, '#3a2a1a', 0.12, 1.1);
+        rect(b.x + b.w - 0.03, b.y - 0.9, 0, owner.color, 0.8, 0.5);
+      } else if (owner !== game && zoom >= 6) rect(b.x + 0.06, b.y + 0.06, 0, owner.color, 0.28, 0.28);
       if (marker === 'fire' || marker === 'animals') rect(b.x, b.y, 0, marker === 'fire' ? 'rgba(255,84,0,0.6)' : 'rgba(109,76,65,0.6)', b.w, b.h);
       if (marker) rect(b.x + b.w - 0.42, b.y + 0.08, 0, MARKER[marker], 0.34, 0.34);
     }
@@ -213,7 +221,7 @@ export function createMapRenderer(canvas, data) {
 
     // Karren auf den Wegen
     if (zoom >= 4) {
-      for (const c of game.carts || []) {
+      for (const c of [...(game.carts || []), ...(game.rivals || []).flatMap((r) => r.carts)]) {
         if (c.x < left - 1 || c.x > right + 1 || c.y < top - 1 || c.y > bottom + 1) continue;
         drawCart(ctx, sx(c.x), sy(c.y), zoom, !!c.cargo);
       }

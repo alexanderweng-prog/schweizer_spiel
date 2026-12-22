@@ -16,7 +16,8 @@ function statusText(game, transport, dock) {
   if (transport.supplying === 'fuel') return isMoving(transport) ? 'Fährt zum Tanken an Hafen oder Anlegestelle' : 'Tankt Kohle';
   if (transport.voyage) return `Reist nach ${placeName(game, transport.voyage.to)}, noch ${Math.ceil(transport.voyage.left)} s`;
   if (isMoving(transport)) return 'Unterwegs';
-  if (dock?.trader) return `Liegt beim ${dock.territory.trader.name} (${dock.territory.name})`;
+  if (dock?.rival) return `Liegt am Hafen von ${dock.rival.name} (${dock.territory.name})${dock.market.closed ? ' – handelt nicht mit dir' : ''}`;
+  if (dock?.trader) return `Liegt beim ${dock.market.name} (${dock.territory.name})`;
   if (dock) return `Liegt an: ${game.data.buildingById[dock.building.type].name} (${dock.territory.name})`;
   return 'Wartet auf See';
 }
@@ -46,7 +47,7 @@ function tradeTable(game, transport, dock, goods) {
 }
 
 function marketTable(transport, dock, goods, step) {
-  const { sells, buys } = dock.territory.trader;
+  const { sells, buys } = dock.market;
   const rows = goods.map((g) => {
     const onBoard = transport.cargo[g.id] || 0;
     if (sells[g.id] === undefined && buys[g.id] === undefined && !onBoard) return '';

@@ -27,6 +27,7 @@ import { chaseWithFleet, createFleet, dissolveFleet, joinFleet, leaveFleet, rena
 import { createHelpPanel, difficultyText } from './ui/helpPanel.js';
 import { atMapEdge, destination, isAway, startVoyage } from './core/voyage.js';
 import { chosenGoods } from './ui/statsPanel.js';
+import { buildingOwner, ownerOf } from './core/rivals.js';
 
 const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
 const MESSAGE_SECONDS = 4;
@@ -57,7 +58,7 @@ let cameras = {}; // gemerkte Kamera je Karte (Seekarte, Schweiz)
 const ui = {
   tool: null, rotated: false, blueprint: null, area: null, selected: null, selectedTransport: null, shipGroup: null, hover: null, preview: null,
   speed: 1, paused: false, message: null, territoryId: null, showResearch: false, showGoods: false,
-  showRoutes: false, editRouteId: null, mapId: null, showOverview: false, overviewTerritoryId: null,
+  showRoutes: false, editRouteId: null, mapId: null, showOverview: false, overviewTerritoryId: null, showRivals: false,
   showWorld: false, worldShipId: null,
   stats: { show: false, tab: 'goods', territoryId: null, goods: [] },
 };
@@ -297,6 +298,15 @@ function actOnTile(tile) {
     ui.selectedTransport = transportAt(tile);
     ui.shipGroup = null;
     ui.selected = ui.selectedTransport ? null : buildingAt(game, tile.x, tile.y);
+    // Gebäude eines Konkurrenten: nur ansehen, nicht bedienen.
+    const owner = ui.selected && buildingOwner(game, ui.selected);
+    if (owner) {
+      const b = ui.selected;
+      const type = data.buildingById[b.type];
+      const who = b.tier ? `${data.tierById[b.tier].name}, ${b.residents} Bewohner` : type.harbor ? 'Hafen: Ein Schiff in der Nähe kann hier handeln' : '';
+      showMessage(`${owner.name}: ${type.name}${who ? ` (${who})` : ''}`);
+      ui.selected = null;
+    }
   }
   updatePreview();
 }
@@ -459,7 +469,8 @@ function hoverText() {
   if (res) text += ` · ${res.name}`;
   const b = buildingAt(game, ui.hover.x, ui.hover.y);
   if (b) text += ` · ${data.buildingById[b.type].name}`;
-  if (tile.territory) text = `${tile.territory.name} · ${text}`;
+  const owner = tile.territory && ownerOf(game, tile.territory);
+  if (tile.territory) text = `${tile.territory.name}${owner ? ` (${owner.name})` : ''} · ${text}`;
   const ship = transportAt(ui.hover);
   if (ship) text += ` · ${ship.name} (${data.transportById[ship.type].name})`;
   return text;
@@ -705,6 +716,9 @@ const hud = createHud(data, {
   onOverview: overviewAction,
   onWorld: worldAction,
   onStats: statsAction,
+  onRivals: () => {
+    ui.showRivals = !ui.showRivals;
+  },
   onSelectTool: selectTool,
   onToggleGoods: () => {
     ui.showGoods = !ui.showGoods;
@@ -793,6 +807,7 @@ attachControls(canvas, {
     else if (key === 'b') overviewAction('toggle');
     else if (key === 'k') worldAction('toggle');
     else if (key === 'l') statsAction('toggle');
+    else if (key === 'o') ui.showRivals = !ui.showRivals;
     else if (key === 'q') hud.cycleCategory(-1);
     else if (key === 'e') hud.cycleCategory(1);
     else if (key === 'r' && ui.tool === 'blueprint') {
@@ -840,7 +855,8 @@ function frame(now) {
   lastFrame = now;
   if (!ui.paused) pending += elapsed * ui.speed;
   while (pending >= STEP) {
-    const { available, unlocked, discovered, built, events, arrived, naval } = simulate(game, STEP);
+    const { available, unlocked, discovered, built, events, arrived, naval, rivals } = simulate(game, STEP);
+    for (const news of rivals) showMessage(rivalText(news));
     // Mehrere Meldungen im selben Schritt (z. B. versenkt und Treibgut aufgenommen) zusammen zeigen.
     const navalTexts = naval.map(navalText).filter(Boolean);
     if (navalTexts.length) showMessage(navalTexts.join(' · '));
@@ -879,6 +895,14 @@ function frame(now) {
     lastHud = now;
   }
   requestAnimationFrame(frame);
+}
+
+// Meldung zu Konkurrenten (Besiedlung, Ansehen).
+function rivalText({ kind, rival, territory }) {
+  const where = game.discovered.includes(territory.id) ? territory.name : 'eine noch unbekannte Insel';
+  if (kind === 'settled') return `${rival.name} hat ${where} besiedelt`;
+  if (kind === 'reputation') return `${rival.name} sieht deine neue Insel ${territory.name} nicht gern (Ansehen sinkt)`;
+  return null;
 }
 
 // Meldung zu Piraten und Seegefechten.
