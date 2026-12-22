@@ -1,5 +1,6 @@
 // Fenster «Handelsrouten»: alle Routen, eine davon bearbeiten (Name, Halte, Anweisungen, Schiffe).
 import { canDockAt, routeById, routeGoods, shipsOn } from '../core/route.js';
+import { ownerOf } from '../core/rivals.js';
 
 // Namen tippt der Spieler selbst; vor dem Einsetzen ins HTML entschärfen.
 export const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -37,7 +38,7 @@ function stopsEditor(game, route, goods) {
   return (
     '<h4>Halte</h4>' +
     (stops.join('') || '<p class="hint">Noch keine Halte. Eine Route braucht mindestens zwei.</p>') +
-    `<div><select class="stop-territory">${dockable.map((t) => option(t.id, t.name)).join('')}</select> ` +
+    `<div><select class="stop-territory">${dockable.map((t) => option(t.id, ownerOf(game, t) ? `${t.name} (${ownerOf(game, t).name})` : t.name)).join('')}</select> ` +
     '<button class="small" data-route-action="add-stop">Halt hinzufügen</button></div>'
   );
 }

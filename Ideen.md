@@ -305,7 +305,8 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - In Probeläufen (60 min, Seed a) waren die Konkurrenten auf «Mittel» bei 250–470 Bewohnern, auf «Schwer» bei 180–370. Ob sie dem Spieler zu schnell oder zu langsam sind, zeigt erst das Probespiel.
 - Rechenzeit: Mit drei grossen Konkurrenten kostet ein Spielschritt einige Millisekunden mehr (Probelauf: im Mittel 2–4 ms je Sekunde Spielzeit, mit 1000 Bewohnern je Konkurrent bis 12 ms). Bei 4× kann es auf langsamen Rechnern ruckeln.
 - Das Ansehen sinkt nur durch Besiedlung auf ihrer Karte und steigt nur durch Handel; Werte (−5, 1 Punkt je 200 Münzen Umsatz, Rückkehr 1 Punkt je 100 s) sind Platzhalter.
-- Konkurrenten-Häfen sind keine Halte für Handelsrouten; Handel geht nur von Hand im Schiffsfenster.
+- ~~Konkurrenten-Häfen sind keine Halte für Handelsrouten; Handel geht nur von Hand im Schiffsfenster.~~ (behoben 22.12.2026)
+- Route am Hafen eines Konkurrenten: «laden bis» kauft zu jedem Preis, es gibt keine Preisgrenze je Ware; ist das Ansehen zu tief, fährt die Route leer weiter.
 - Gebäude eines Konkurrenten anklicken zeigt nur eine Meldung, kein Fenster.
 - Liegt ein Schiff am Hafen eines Konkurrenten, greifen Piraten es dort nicht an (wie am eigenen Hafen).
 

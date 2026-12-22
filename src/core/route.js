@@ -8,15 +8,20 @@ import { dockedAt, loadGood, traderPost, unloadGood } from './trade.js';
 import { dockPoints } from './game.js';
 import { atMapEdge, edgeSpot, isAway, locationOf, placeStatus, startVoyage } from './voyage.js';
 import { isSeaMap, mapById } from './world.js';
+import { ownerOf } from './rivals.js';
 
 const territoryById = (game, id) => game.world.territories.find((t) => t.id === id);
+// Hafen eines Konkurrenten auf dem Gebiet (dort kauft und verkauft eine Route).
+const rivalHarbors = (game, territory) =>
+  (ownerOf(game, territory)?.buildings || []).filter((b) => b.territoryId === territory.id && game.data.buildingById[b.type].harbor);
 
-// Kann man an diesem Gebiet anlegen? (eigener Hafen oder Anlegestelle, entdeckter Händler)
+// Kann man an diesem Gebiet anlegen? (eigener Hafen oder Anlegestelle, entdeckter Händler, Hafen eines Konkurrenten)
 export function canDockAt(game, territoryId) {
   const territory = territoryById(game, territoryId);
   if (territory.offMap) return placeStatus(game, territory).ok; // über den Kartenrand erreichbar
   if (territory.map && game.world.maps && !isSeaMap(mapById(game.world, territory.map))) return false; // Täler erreicht man über ihr Tor
   if (territory.trader) return game.discovered.includes(territoryId);
+  if (ownerOf(game, territory)) return game.discovered.includes(territoryId) && rivalHarbors(game, territory).length > 0;
   return dockPoints(game, territoryId).length > 0;
 }
 
@@ -26,7 +31,7 @@ export function dockSpot(game, territoryId, kind = 'ship', from = null) {
   const territory = territoryById(game, territoryId);
   const passable = passableFor(game, kind);
   const range = game.data.rules.dockRange;
-  const areas = territory.trader ? [{ ...traderPost(territory), w: 1, h: 1 }] : dockPoints(game, territoryId);
+  const areas = territory.trader ? [{ ...traderPost(territory), w: 1, h: 1 }] : ownerOf(game, territory) ? rivalHarbors(game, territory) : dockPoints(game, territoryId);
   if (from) areas.sort((a, b) => Math.hypot(a.x - from.x, a.y - from.y) - Math.hypot(b.x - from.x, b.y - from.y));
   for (const a of areas) {
     const spot = nearestPassable(passable, Math.floor(a.x + a.w / 2), Math.floor(a.y + a.h / 2), range + 2);
