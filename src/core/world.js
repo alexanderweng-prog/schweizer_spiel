@@ -22,7 +22,8 @@ export function generateTerritory(seed, entry, region, data) {
   const { fairness } = region;
   const rules = resourceRulesFor(entry, data);
   const terrainParams = { ...region.terrainGeneration, ...entry.terrainGeneration };
-  const startRules = entry.fairStart ? fairness : { startRadius: 0, nearStart: {} };
+  // Eigene Startregeln am Gebiet (`fairness`) gehen vor, z. B. für Startinseln der Konkurrenten in der Karibik.
+  const startRules = entry.fairStart ? { ...fairness, ...entry.fairness } : { startRadius: 0, nearStart: {} };
   for (let attempt = 0; attempt < fairness.maxAttempts; attempt++) {
     const attemptSeed = deriveSeed(seed, 'attempt', attempt);
     const territory = generateTerrain(attemptSeed, entry.width, entry.height, terrainParams);
@@ -42,6 +43,7 @@ export function generateTerritory(seed, entry, region, data) {
       y: entry.y,
       map: entry.map || region.id,
       home: !!entry.home,
+      rivalStart: entry.rivalStart || null, // Startinsel dieses Konkurrenten (data/rivals.json)
       gate: entry.gate || null,
       unlock: entry.unlock || null,
       owner: entry.owner || null,
@@ -114,10 +116,32 @@ export function layoutTerritories(seed, region, entries) {
   const free = (x, y, e) =>
     placed.every((p) => x + e.width + layout.gap <= p.x || p.x + p.width + layout.gap <= x || y + e.height + layout.gap <= p.y || p.y + p.height + layout.gap <= y);
   const result = [];
-  const ordered = [...entries.filter((e) => e.home), ...entries.filter((e) => !e.home && !e.random), ...entries.filter((e) => e.random)];
+  const ordered = [
+    ...entries.filter((e) => e.home),
+    ...entries.filter((e) => e.rivalStart),
+    ...entries.filter((e) => !e.home && !e.rivalStart && !e.random),
+    ...entries.filter((e) => e.random),
+  ];
+  const starts = [];
   for (const entry of ordered) {
     if (entry.offMap) {
       result.push(entry);
+      continue;
+    }
+    // Startinsel eines Konkurrenten: von vielen freien Plätzen der, der am weitesten von den anderen Starts liegt.
+    if (entry.rivalStart) {
+      let best = null;
+      for (let attempt = 0; attempt < 400; attempt++) {
+        const x = layout.margin + Math.floor(rng.next() * Math.max(1, width - 2 * layout.margin - entry.width));
+        const y = layout.margin + Math.floor(rng.next() * Math.max(1, height - 2 * layout.margin - entry.height));
+        if (!free(x, y, entry)) continue;
+        const d = Math.min(...starts.map((s) => Math.hypot(s.x - (x + entry.width / 2), s.y - (y + entry.height / 2))), 1e9);
+        if (!best || d > best.d) best = { x, y, d };
+      }
+      if (!best) throw new Error(`Gebiet ${entry.id}: kein Platz auf der Karte ${region.id}`);
+      placed.push({ x: best.x, y: best.y, width: entry.width, height: entry.height });
+      starts.push({ x: best.x + entry.width / 2, y: best.y + entry.height / 2 });
+      result.push({ ...entry, x: best.x, y: best.y });
       continue;
     }
     const zone = entry.home ? layout.startZone : 1;
@@ -137,6 +161,7 @@ export function layoutTerritories(seed, region, entries) {
       throw new Error(`Gebiet ${entry.id}: kein Platz auf der Karte ${region.id}`);
     }
     placed.push({ ...spot, width: entry.width, height: entry.height });
+    if (entry.home) starts.push({ x: spot.x + entry.width / 2, y: spot.y + entry.height / 2 });
     result.push({ ...entry, ...spot });
   }
   return result;

@@ -92,6 +92,17 @@
   },
   "territories": [
     {
+      "id": "start_rival_morena",
+      "name": "Isla Morena",
+      "rivalStart": "rival_morena",
+      "fairStart": true,
+      "width": 70,
+      "height": 70,
+      "fairness": { "startRadius": 12, "nearStart": { "forest": 20, "farmland": 20, "fish": 4 } },
+      "requires": { "forest": 60, "farmland": 60, "sugarcane": 15 },
+      "resources": ["fish", "stone", "clay", "sugarcane", "forest", "farmland"]
+    },
+    {
       "id": "palm",
       "name": "Palmeninsel",
       "width": 60,

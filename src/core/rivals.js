@@ -106,8 +106,11 @@ export function foundIsland(rival, territory, goods = {}) {
   return true;
 }
 
-// Startinsel: eine Zufallsinsel derselben Karte, möglichst weit weg vom Spieler und den anderen Konkurrenten.
+// Startinsel: die feste Startinsel des Konkurrenten (`rivalStart` in den Regionsdaten), sonst eine Zufallsinsel
+// derselben Karte, möglichst weit weg vom Spieler und den anderen Konkurrenten.
 function startIsland(game, def, taken) {
+  const own = game.world.territories.find((t) => t.rivalStart === def.id && !t.owner && !hasHarbor(game, t.id));
+  if (own) return own;
   const rng = createRng(deriveSeed(game.seed, 'rival', def.id));
   const others = [...game.world.territories.filter((t) => t.home), ...taken];
   const candidates = game.world.territories.filter((t) => t.map === def.map && t.random && isFree(game, t));

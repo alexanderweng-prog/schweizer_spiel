@@ -37,7 +37,7 @@ export function renameTransport(transport, name) {
 // Neues Transportmittel auf der nächsten befahrbaren Kachel bei (x, y).
 export function addTransport(game, typeId, x, y) {
   const type = game.data.transportById[typeId];
-  const spot = nearestPassable(passableFor(game, type.kind), x, y);
+  const spot = nearestPassable(passableFor(game, type.kind), Math.floor(x), Math.floor(y));
   if (!spot) throw new Error(`Kein Platz für ${type.name}`);
   const transport = { id: game.nextId++, type: typeId, name: shipName(game), x: spot.x + 0.5, y: spot.y + 0.5, path: [], cargo: {} };
   game.transports.push(transport);

@@ -36,6 +36,32 @@
       "requires": { "clay": 4, "iron": 4, "coal": 4 }
     },
     {
+      "id": "start_rival_brandt",
+      "name": "Brandtsinsel",
+      "rivalStart": "rival_brandt",
+      "fairStart": true,
+      "width": 80,
+      "height": 80,
+      "resourceOverrides": {
+        "iron": { "noise": { "threshold": 0.66 } },
+        "coal": { "noise": { "threshold": 0.66 } }
+      },
+      "requires": { "clay": 4, "iron": 4, "coal": 4 }
+    },
+    {
+      "id": "start_rival_albrecht",
+      "name": "Albrechtsinsel",
+      "rivalStart": "rival_albrecht",
+      "fairStart": true,
+      "width": 80,
+      "height": 80,
+      "resourceOverrides": {
+        "iron": { "noise": { "threshold": 0.66 } },
+        "coal": { "noise": { "threshold": 0.66 } }
+      },
+      "requires": { "clay": 4, "iron": 4, "coal": 4 }
+    },
+    {
       "id": "clay",
       "name": "Lehminsel",
       "width": 50,

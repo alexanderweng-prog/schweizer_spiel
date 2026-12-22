@@ -1,3 +1,4 @@
+import { countResources } from '../src/core/fairness.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { canPlace, createGame, placeBuilding } from '../src/core/game.js';
@@ -26,12 +27,15 @@ const played = (() => {
   return game;
 })();
 
-test('Konkurrenten beginnen auf einer Zufallsinsel ihrer Karte, die ihnen gehört', () => {
+test('Konkurrenten beginnen auf ihrer festen Startinsel, die ihnen gehört und alles für den Anfang hat', () => {
   const game = createGame('rivals', data);
   assert.equal(game.rivals.length, data.rivals.list.length);
   for (const rival of game.rivals) {
     const [island] = islandsOf(rival);
-    assert.ok(island.random, `${rival.name}: Startinsel ist eine Zufallsinsel`);
+    assert.equal(island.rivalStart, rival.id, `${rival.name}: feste Startinsel`);
+    const res = countResources(island);
+    for (const id of ['forest', 'farmland', 'fish']) assert.ok(res[id] > 0, `${rival.name}: ${id} vorhanden`);
+    assert.ok(island.width * island.height >= 70 * 70, `${rival.name}: genug Platz`);
     assert.equal(island.map, rival.map);
     assert.equal(ownerOf(game, island), rival);
     assert.ok(rival.buildings.some((b) => data.buildingById[b.type].harbor));
