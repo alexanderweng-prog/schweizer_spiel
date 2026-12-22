@@ -1,0 +1,204 @@
+// Konkurrenten (data/rivals.json): rechnen nach denselben Regeln wie der Spieler.
+// Jeder Konkurrent ist eine eigene «Sicht» auf das Spiel (Object.create(game)): Welt, Karte, Belegung, Inselvorrat
+// und Zeit teilt er mit dem Spiel, eigene Felder sind Kasse, Gebäude, Forschung, Zeitalter, Karren usw.
+// So laufen Produktion, Bedürfnisse, Arbeitskräfte, Logistik und Bauen über dieselben Funktionen wie beim Spieler.
+// Seine Inseln haben `owner` = Kennung des Konkurrenten; der Spieler kann dort nicht bauen und nicht besiedeln.
+// Waren zwischen seinen Inseln und die Besiedlung reisen vorerst unsichtbar mit einer Fahrzeit (`ai.voyages`).
+import { addBuilding, findFreeSpot, hasHarbor, onMap, storageCapacity } from './game.js';
+import { runSettlements } from './economy.js';
+import { checkResearch, checkTierUnlocks } from './progress.js';
+import { refresh } from './network.js';
+import { createRng, deriveSeed } from './rng.js';
+import { attachBuilding } from './game.js';
+import { think } from './rivalAi.js';
+
+const OWN_FIELDS = ['coins', 'unlocked', 'researched', 'era', 'researchPoints', 'available', 'discovered', 'carts', 'reserves', 'reputation', 'ai'];
+const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'site', 'input', 'output', 'level'];
+
+export const rulesOf = (game) => game.data.rivals;
+export const rivalsOf = (game) => game.rivals || [];
+export const rivalById = (game, id) => rivalsOf(game).find((r) => r.id === id) || null;
+// Wem gehört ein Gebiet? Konkurrent oder null (Spieler, frei, Händler).
+export const ownerOf = (game, territory) => (territory?.owner && rivalById(game, territory.owner)) || null;
+export const paceOf = (rival) => rulesOf(rival).pace?.[rival.difficulty] ?? 1;
+export const islandsOf = (rival) => rival.discovered.map((id) => rival.world.territories.find((t) => t.id === id)).filter((t) => hasHarbor(rival, t.id));
+
+// Alle Gebäude aller Besitzer (für Darstellung und Auswahl).
+export const allBuildings = (game) => (game.rivals?.length ? [...game.buildings, ...game.rivals.flatMap((r) => r.buildings)] : game.buildings);
+// Wem gehört ein Gebäude? Konkurrent oder null (Spieler).
+export const buildingOwner = (game, b) => rivalsOf(game).find((r) => r.buildings.includes(b)) || null;
+
+// Neue Sicht für einen Konkurrenten.
+export function makeRival(game, def) {
+  const data = game.data;
+  const rival = Object.create(game);
+  // Kennungen bleiben über alle Besitzer eindeutig.
+  Object.defineProperty(rival, 'nextId', { get: () => game.nextId, set: (v) => (game.nextId = v), enumerable: false });
+  const researched = [...(def.startResearched || [])];
+  let era = data.eras[0].id;
+  for (const id of researched) era = data.researchById[id]?.advanceEra || era;
+  Object.assign(rival, {
+    isRival: true,
+    id: def.id,
+    ownerId: def.id,
+    name: def.name,
+    color: def.color,
+    map: def.map,
+    base: game,
+    coins: rulesOf(game).start.coins,
+    buildings: [],
+    unlocked: data.buildings.filter((t) => t.unlock?.research && researched.includes(t.unlock.research)).map((t) => t.id),
+    researched,
+    era,
+    researchPoints: 0,
+    available: [...researched],
+    discovered: [],
+    carts: [],
+    transports: [],
+    routes: [],
+    fleets: [],
+    reserves: {},
+    pathCache: undefined,
+    netVersion: 0,
+    reputation: 50,
+    ai: { nextThink: 0, nextSettle: rulesOf(game).settle.after, voyages: [], wants: {} },
+  });
+  return rival;
+}
+
+const center = (t) => ({ x: t.x + t.width / 2, y: t.y + t.height / 2 });
+export const travelTime = (from, to, speed) => {
+  const a = center(from);
+  const b = center(to);
+  return Math.hypot(a.x - b.x, a.y - b.y) / speed;
+};
+
+// Ist ein Gebiet noch frei? Weder besessen noch vom Spieler besiedelt, und keine Reise eines Konkurrenten unterwegs dorthin.
+export function isFree(game, t, except = null) {
+  if (t.owner || t.trader || t.gate || t.offMap || t.home || !t.width || hasHarbor(game, t.id)) return false;
+  return !rivalsOf(game).some((r) => r !== except && r.ai.voyages.some((v) => v.settle === t.id));
+}
+
+// Gründet eine Insel: Besitz, Hafen an der Küste, mitgebrachte Waren. Gibt true zurück, wenn es geklappt hat.
+export function foundIsland(rival, territory, goods = {}) {
+  territory.owner = rival.id;
+  const harbor = rival.data.buildings.find((b) => b.harbor && onMap(rival, b, territory.map));
+  const spot = harbor && findFreeSpot(rival, harbor.id, territory.x + territory.start.x, territory.y + territory.start.y, 14);
+  if (!spot) {
+    territory.owner = null;
+    return false;
+  }
+  rival.discovered.push(territory.id);
+  addBuilding(rival, harbor.id, spot.x, spot.y, spot.rotated);
+  const stock = rival.stock[territory.id];
+  for (const [good, n] of Object.entries(goods)) stock[good] = (stock[good] || 0) + n;
+  refresh(rival);
+  return true;
+}
+
+// Startinsel: eine Zufallsinsel derselben Karte, möglichst weit weg vom Spieler und den anderen Konkurrenten.
+function startIsland(game, def, taken) {
+  const rng = createRng(deriveSeed(game.seed, 'rival', def.id));
+  const others = [...game.world.territories.filter((t) => t.home), ...taken];
+  const candidates = game.world.territories.filter((t) => t.map === def.map && t.random && isFree(game, t));
+  const score = (t) => (others.length ? Math.min(...others.filter((o) => o.map === t.map).map((o) => travelTime(o, t, 1)), 9999) : 0);
+  const ranked = candidates.map((t) => ({ t, s: score(t) + rng.next() * 20 })).sort((a, b) => b.s - a.s);
+  return ranked[0]?.t || null;
+}
+
+// Konkurrenten zu Spielbeginn (oder beim Laden eines Spielstands ohne Konkurrenten).
+export function initRivals(game) {
+  game.rivals = [];
+  const taken = [];
+  for (const def of rulesOf(game)?.list || []) {
+    const island = startIsland(game, def, taken);
+    if (!island) continue;
+    const rival = makeRival(game, def);
+    if (!foundIsland(rival, island, rulesOf(game).start.goods)) continue;
+    taken.push(island);
+    game.rivals.push(rival);
+  }
+  return game.rivals;
+}
+
+// Ankunft von Besiedlungsfahrten und Warenlieferungen. Gibt Meldungen zurück.
+function arrivals(rival) {
+  const news = [];
+  const done = rival.ai.voyages.filter((v) => v.at <= rival.time);
+  if (!done.length) return news;
+  rival.ai.voyages = rival.ai.voyages.filter((v) => v.at > rival.time);
+  const byId = (id) => rival.world.territories.find((t) => t.id === id);
+  for (const v of done) {
+    if (v.settle) {
+      const t = byId(v.settle);
+      if (isFree(rival.base, t, rival) && foundIsland(rival, t, v.goods)) news.push({ kind: 'settled', rival, territory: t });
+      else {
+        // Insel inzwischen vergeben: Ladung und Münzen zurück an die Heimatinsel.
+        rival.coins += v.coins || 0;
+        addGoods(rival, byId(v.from), v.goods);
+      }
+    } else addGoods(rival, byId(v.to), v.goods);
+  }
+  return news;
+}
+
+function addGoods(rival, territory, goods) {
+  if (!territory) return;
+  const stock = rival.stock[territory.id];
+  const cap = storageCapacity(rival, territory.id);
+  for (const [good, n] of Object.entries(goods || {})) stock[good] = Math.min(Math.max(cap, stock[good] || 0), (stock[good] || 0) + n);
+}
+
+// Ein Simulationsschritt aller Konkurrenten. Gibt Meldungen für die Oberfläche zurück.
+export function updateRivals(game, dt) {
+  const news = [];
+  for (const [index, rival] of rivalsOf(game).entries()) {
+    // Versetzt beginnen, damit nicht alle im selben Schritt rechnen.
+    rival.ai.pending ??= (index / rivalsOf(game).length) * (rulesOf(game).step || 0);
+    // Konkurrenten rechnen in gröberen Schritten (`step` Sekunden), das spart Rechenzeit; die Regeln bleiben gleich.
+    rival.ai.pending = (rival.ai.pending || 0) + dt;
+    if (rival.ai.pending < (rulesOf(game).step || dt)) continue;
+    const span = rival.ai.pending;
+    rival.ai.pending = 0;
+    runSettlements(rival, span);
+    checkResearch(rival);
+    checkTierUnlocks(rival);
+    news.push(...arrivals(rival));
+    if (rival.time >= rival.ai.nextThink) {
+      rival.ai.nextThink = rival.time + rulesOf(game).think / paceOf(rival);
+      news.push(...think(rival));
+    }
+  }
+  return news;
+}
+
+// ---- Spielstand -------------------------------------------------------------------------------
+
+const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
+
+export const serializeRivals = (game) =>
+  rivalsOf(game).map((r) => ({
+    id: r.id,
+    ...structuredClone(pick(r, OWN_FIELDS)),
+    buildings: r.buildings.map((b) => structuredClone(pick(b, BUILDING_FIELDS))),
+  }));
+
+export function restoreRivals(game, saved) {
+  if (!saved) return initRivals(game);
+  game.rivals = [];
+  for (const s of saved) {
+    const def = rulesOf(game).list.find((d) => d.id === s.id);
+    if (!def) continue;
+    const rival = makeRival(game, def);
+    Object.assign(rival, structuredClone(pick(s, OWN_FIELDS)));
+    for (const id of rival.discovered) {
+      const t = game.world.territories.find((x) => x.id === id);
+      if (t) t.owner = rival.id;
+    }
+    for (const b of s.buildings) attachBuilding(rival, structuredClone(b));
+    refresh(rival);
+    game.rivals.push(rival);
+  }
+  // Besiedlungsfahrten halten ihr Ziel frei (isFree), Besitz entsteht erst bei Ankunft.
+  return game.rivals;
+}

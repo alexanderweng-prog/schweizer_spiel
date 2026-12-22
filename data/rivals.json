@@ -1,0 +1,33 @@
+{
+  "think": 5,
+  "step": 1,
+  "start": { "coins": 1000, "goods": { "wood": 30, "fish": 10 } },
+  "list": [
+    { "id": "rival_brandt", "name": "Handelshaus Brandt", "color": "#c0392b", "map": "home" },
+    { "id": "rival_albrecht", "name": "Kontor Albrecht", "color": "#2e6fbf", "map": "home" },
+    {
+      "id": "rival_morena",
+      "name": "Casa Morena",
+      "color": "#d4a017",
+      "map": "caribbean",
+      "startResearched": ["bricks", "woodworking", "grain", "shipbuilding", "early_modern", "caribbean_voyage"]
+    }
+  ],
+  "skipResearch": ["swiss_trade", "caribbean_voyage"],
+  "coinReserve": 150,
+  "pauseAbove": 80,
+  "resumeBelow": 40,
+  "maxRoad": 16,
+  "grid": 5,
+  "settle": {
+    "after": 900,
+    "interval": 600,
+    "maxIslands": 4,
+    "cost": { "coins": 300, "wood": 10 },
+    "carry": { "wood": 20, "fish": 10 },
+    "shipSpeed": 5.6,
+    "themedFromEra": "early_modern"
+  },
+  "shipping": { "keep": 20, "load": 30, "shipSpeed": 5.6 },
+  "pace": { "peaceful": 0.5, "easy": 0.75, "normal": 1, "hard": 1.3 }
+}

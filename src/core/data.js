@@ -15,6 +15,7 @@ export const DATA_FILES = {
   difficulties: 'difficulties.json',
   categories: 'categories.json',
   shipNames: 'shipNames.json',
+  rivals: 'rivals.json',
   mode: 'modes/free.json',
   region: 'regions/home.json',
   // Weitere Karten neben der Seekarte (Liste von Dateien)

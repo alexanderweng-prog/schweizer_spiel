@@ -17,6 +17,7 @@ import { refresh } from './network.js';
 import { updateVoyages } from './voyage.js';
 import { upkeepOf } from './money.js';
 import { recordStats } from './stats.js';
+import { updateRivals } from './rivals.js';
 
 const hasAll = (stock, goods) => Object.entries(goods).every(([id, n]) => (stock[id] || 0) >= n);
 
@@ -85,8 +86,8 @@ export function productionRate(game, building, workforce = workforceOf(game, bui
 }
 
 // Gibt zurück, was in diesem Schritt neu passiert ist (für Meldungen in der Oberfläche).
-export function simulate(game, dt) {
-  game.time += dt;
+// Unterhalt, Produktion, Baustellen, Karren und Wohnhäuser eines Besitzers (Spieler oder Konkurrent, src/core/rivals.js).
+export function runSettlements(game, dt) {
   const workforce = {};
   for (const b of game.buildings) {
     const type = game.data.buildingById[b.type];
@@ -103,6 +104,11 @@ export function simulate(game, dt) {
     updateCarts(game, dt);
   }
   updateHouses(game, dt);
+}
+
+export function simulate(game, dt) {
+  game.time += dt;
+  runSettlements(game, dt);
   const built = updateShipyards(game, dt);
   updateRoutes(game);
   updateSquadrons(game);
@@ -115,9 +121,10 @@ export function simulate(game, dt) {
   }
   const naval = [...fleet, ...updatePirates(game, dt), ...updateCombat(game, dt)];
   const events = updateEvents(game);
+  const rivals = updateRivals(game, dt);
   recordTrend(game);
   recordStats(game);
-  return { available: checkResearch(game), unlocked: checkTierUnlocks(game), discovered, built, events, arrived, naval };
+  return { available: checkResearch(game), unlocked: checkTierUnlocks(game), discovered, built, events, arrived, naval, rivals };
 }
 
 // Herstellung und Verbrauch je Ware auf einem Gebiet, jetzt, pro Minute:

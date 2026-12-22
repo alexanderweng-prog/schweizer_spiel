@@ -179,7 +179,8 @@ const available = (b, good, outgoing) => ((b.output || {})[good] || 0) - ((outgo
 function assignJob(game, cart, home, state) {
   const cap = rules(game).cartCapacity;
   const stock = game.stock[cart.territoryId];
-  const local = game.buildings.filter((b) => b.territoryId === cart.territoryId && b !== home);
+  // Wege haben weder Bedarf noch Waren: nicht mitzählen (spart viele Wegsuchen).
+  const local = game.buildings.filter((b) => b.territoryId === cart.territoryId && b !== home && !typeOf(game, b).road);
   const producers = local.filter((b) => !b.site && b.output && Object.values(b.output).some((n) => n > 0));
   const near = (list) =>
     list
@@ -188,7 +189,8 @@ function assignJob(game, cart, home, state) {
       .sort((a, b) => a.d - b.d);
 
   // 1. Baustellen und Eingangslager beliefern: aus dem Lager oder direkt vom Betrieb, je nachdem was näher ist.
-  const targets = near(local).map((x) => ({ ...x, demands: demandsOf(game, x.b, state.incoming) }));
+  // Nur Gebäude mit Bedarf brauchen eine Wegsuche.
+  const targets = near(local.filter((b) => demandsOf(game, b, state.incoming).length)).map((x) => ({ ...x, demands: demandsOf(game, x.b, state.incoming) }));
   targets.sort((a, b) => (b.demands.some((d) => d.site) ? 1 : 0) - (a.demands.some((d) => d.site) ? 1 : 0) || a.d - b.d);
   for (const { b: target, d: fromHome, demands } of targets) {
     for (const { good, need } of demands) {

@@ -3,13 +3,14 @@ import { createWorld } from './world.js';
 import { attachBuilding, createState } from './game.js';
 import { refresh } from './network.js';
 import { fogFromString, fogToString } from './fog.js';
+import { restoreRivals, serializeRivals } from './rivals.js';
 
 export const SAVE_VERSION = 16;
 
 // Diese Felder eines Gebäudes gehören in den Spielstand; alles andere wird beim Laden neu berechnet.
-const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'order', 'site', 'input', 'output', 'level'];
+export const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'order', 'site', 'input', 'output', 'level'];
 
-const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
+export const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
 
 export function serialize(game) {
   return {
@@ -40,6 +41,7 @@ export function serialize(game) {
     nextPirateAt: game.nextPirateAt,
     stock: structuredClone(game.stock),
     buildings: game.buildings.map((b) => structuredClone(pick(b, BUILDING_FIELDS))),
+    rivals: serializeRivals(game),
   };
 }
 
@@ -83,5 +85,7 @@ export function deserialize(save, data, world = null) {
     attachBuilding(game, structuredClone(saved));
   }
   refresh(game);
+  // Konkurrenten; Spielstände ohne sie bekommen sie beim Laden neu (sie beginnen dann jetzt).
+  restoreRivals(game, save.rivals);
   return game;
 }

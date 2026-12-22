@@ -62,9 +62,15 @@ function growOrShrink(game, house, dt) {
 export function updateHouses(game, dt) {
   updateWellbeing(game);
   updateServices(game);
-  for (const territory of game.world.territories) {
-    const houses = game.buildings.filter((b) => b.tier && !b.site && b.territoryId === territory.id);
-    supplyNeeds(game, houses, territory.id, dt);
+  // Häuser je Gebiet einmal sammeln (statt je Gebiet alle Gebäude zu durchsuchen).
+  const byTerritory = new Map();
+  for (const b of game.buildings) {
+    if (!b.tier || b.site) continue;
+    if (!byTerritory.has(b.territoryId)) byTerritory.set(b.territoryId, []);
+    byTerritory.get(b.territoryId).push(b);
+  }
+  for (const [territoryId, houses] of byTerritory) {
+    supplyNeeds(game, houses, territoryId, dt);
     for (const h of houses) {
       growOrShrink(game, h, dt);
       game.coins += (taxOf(game, h) * dt) / 60;

@@ -45,6 +45,7 @@ export function generateTerritory(seed, entry, region, data) {
       gate: entry.gate || null,
       unlock: entry.unlock || null,
       owner: entry.owner || null,
+      random: !!entry.random,
       trader: entry.trader || null,
       seed,
       attempt,

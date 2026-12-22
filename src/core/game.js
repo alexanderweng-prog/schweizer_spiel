@@ -8,9 +8,12 @@ import { initEvents } from './events.js';
 import { initFog, revealTerritory, updateFog } from './fog.js';
 import { countResources } from './fairness.js';
 import { logisticsOn, refundSite, startSite } from './logistics.js';
+import { initRivals } from './rivals.js';
 
 export function createGame(seed, data, difficulty = data.mode.difficulty) {
-  return startGame(createWorld(seed, data.region, data), data, difficulty);
+  const game = startGame(createWorld(seed, data.region, data), data, difficulty);
+  initRivals(game);
+  return game;
 }
 
 // Leerer Spielzustand ohne Gebäude (Grundlage für Neustart und Laden).
@@ -184,7 +187,8 @@ export function canPlace(game, typeId, x, y, rotated = false, { free = false } =
     return { ok: false, reason: 'Nur auf Land möglich' };
   }
   const territory = tiles[0].territory;
-  if (territory.owner) return { ok: false, reason: `${territory.name}: gehört nicht dir` };
+  // Konkurrenten (src/core/rivals.js) bauen über ihre eigene Sicht mit `ownerId` auf ihren Inseln.
+  if (territory.owner && territory.owner !== game.ownerId) return { ok: false, reason: `${territory.name}: gehört nicht dir` };
   if (!onMap(game, type, territory.map)) return { ok: false, reason: `${type.name} geht auf dieser Karte nicht` };
   if (!free && !game.discovered.includes(territory.id)) return { ok: false, reason: 'Diese Insel ist noch nicht entdeckt' };
   // `onResource`: zusätzlich erlaubt auf Kacheln mit diesem Vorkommen (z. B. Kartoffelfeld auf Weide am Hang).
@@ -288,7 +292,7 @@ export function attachBuilding(game, building) {
   return building;
 }
 
-function addBuilding(game, typeId, x, y, rotated = false) {
+export function addBuilding(game, typeId, x, y, rotated = false) {
   const type = game.data.buildingById[typeId];
   const building = { id: game.nextId++, type: typeId, x, y, connected: false, efficiency: 1 };
   if (rotated) building.rotated = true;
@@ -333,6 +337,7 @@ export function placeBuilding(game, typeId, x, y, rotated = false) {
 export function demolish(game, x, y) {
   const building = buildingAt(game, x, y);
   if (!building) return { ok: false, reason: 'Hier steht nichts' };
+  if (!game.buildings.includes(building)) return { ok: false, reason: 'Das Gebäude gehört nicht dir' };
   const type = game.data.buildingById[building.type];
   if (type.harbor) return { ok: false, reason: 'Der Hafen kann nicht abgerissen werden' };
   removeBuilding(game, building);
