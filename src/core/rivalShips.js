@@ -5,13 +5,17 @@
 // sie zum Händler: Ladung verkaufen, `buy` kaufen, zurück zur Ausgangsinsel. Beim Abholen fährt ein freies
 // Schiff zuerst leer zur Ausgangsinsel; die Ware (schon vom Vorrat abgezogen) kommt erst dort an Bord.
 // Ohne Seeweg reist eine Fahrt wie früher unsichtbar mit Fahrzeit (`at`).
+// Neue Schiffe baut der Konkurrent wie der Spieler in einer Werft (Material, Bauzeit; `orderShips`).
 import { findPath, nearestPassable } from './pathfinding.js';
 import { move, passableFor, shipName, speedOf } from './transport.js';
 import { speedFactor } from './events.js';
 import { mapAt, worldExtent } from './world.js';
+import { missingFor } from './game.js';
+import { orderTransport, transportLock, updateShipyards } from './shipyard.js';
+import { isAllied } from './treaty.js';
 import { arrive, islandsOf, rulesOf, rivalsOf, tradeAtTrader, travelTime } from './rivals.js';
 
-const shipRules = (rival) => rulesOf(rival).ships || { type: 'small_merchant', start: 1, max: 3 };
+const shipRules = (rival) => rulesOf(rival).ships || { types: ['small_merchant'], start: 1, max: 3 };
 const territoryById = (rival, id) => rival.world.territories.find((t) => t.id === id) || null;
 const harborOf = (rival, territory) => rival.buildings.find((b) => b.territoryId === territory.id && rival.data.buildingById[b.type].harbor);
 
@@ -43,7 +47,7 @@ const pathTo = (rival, ship, spot) => {
 const near = (ship, spot) => spot && Math.hypot(ship.x - (spot.x + 0.5), ship.y - (spot.y + 0.5)) <= 3;
 
 // Neues Schiff vor dem Hafen einer Insel.
-function launch(rival, territory, type = shipRules(rival).type) {
+function launch(rival, territory, type = shipRules(rival).types.at(-1)) {
   const spot = dockSpot(rival, territory);
   if (!spot) return null;
   const ship = { id: rival.nextId++, type, name: shipName(rival), x: spot.x + 0.5, y: spot.y + 0.5, path: [], cargo: {}, job: null };
@@ -58,52 +62,24 @@ export function launchStartShips(rival) {
   while (merchants(rival).length < shipRules(rival).start) if (!launch(rival, home)) break;
 }
 
-// Kosten eines neuen Schiffs aus dem Vorrat der Insel und der Kasse; null, wenn es nicht reicht.
-// Neue Schiffe wie beim Spieler erst mit der Forschung des Schiffstyps (Schiffbau).
-const mayBuy = (rival) => {
-  const research = rival.data.transportById[shipRules(rival).type].unlock?.research;
-  return !research || rival.researched.includes(research);
-};
-
-function buyShip(rival, territory) {
-  if (!mayBuy(rival)) return null;
-  const type = rival.data.transportById[shipRules(rival).type];
-  const cost = type.cost || {};
-  const stock = rival.stock[territory.id];
-  const reserve = rulesOf(rival).coinReserve || 0;
-  if (rival.coins - (cost.coins || 0) < reserve) return null;
-  if (Object.entries(cost).some(([g, n]) => g !== 'coins' && (stock[g] || 0) < n)) return null;
-  const ship = launch(rival, territory);
-  if (!ship) return null;
-  rival.coins -= cost.coins || 0;
-  for (const [g, n] of Object.entries(cost)) if (g !== 'coins') stock[g] -= n;
-  return ship;
-}
-
-// Schiff für eine Fahrt ab `from`: ein freies Schiff dort, sonst ein neues (bis `max`), sonst das nächste freie.
+// Handelsschiffe (ohne Kriegsschiffe).
 const merchants = (rival) => rival.transports.filter((s) => !s.guard);
 
+// Schiff für eine Fahrt ab `from`: ein freies Schiff dort, sonst das nächste freie.
 function shipFor(rival, from) {
   const idle = merchants(rival).filter((s) => !s.job);
   const spot = dockSpot(rival, from);
   const here = idle.find((s) => near(s, spot));
   if (here) return here;
-  if (merchants(rival).length < shipRules(rival).max) {
-    const bought = buyShip(rival, from);
-    if (bought) return bought;
-  }
   if (!idle.length || !spot) return null;
   return idle.sort((a, b) => Math.hypot(a.x - spot.x, a.y - spot.y) - Math.hypot(b.x - spot.x, b.y - spot.y))[0];
 }
 
-// Kann eine Fahrt ab `from` jetzt beginnen (freies Schiff oder Geld für ein neues)?
-export function canSail(rival, from) {
-  if (merchants(rival).some((s) => !s.job)) return true;
-  if (merchants(rival).length >= shipRules(rival).max || !mayBuy(rival)) return false;
-  const cost = rival.data.transportById[shipRules(rival).type].cost || {};
-  const stock = rival.stock[from.id];
-  return rival.coins - (cost.coins || 0) >= (rulesOf(rival).coinReserve || 0) && Object.entries(cost).every(([g, n]) => g === 'coins' || (stock[g] || 0) >= n);
-}
+// Kann eine Fahrt jetzt beginnen (freies Handelsschiff)?
+export const canSail = (rival) => merchants(rival).some((s) => !s.job);
+
+// Grösster freier Laderaum eines freien Handelsschiffs.
+export const freeCapacity = (rival) => Math.max(0, ...merchants(rival).filter((s) => !s.job).map((s) => rival.data.transportById[s.type].capacity));
 
 // Fahrt beginnen. `voyage` = { from, to | settle, goods, coins }; die Ware ist schon bezahlt.
 // Gibt false zurück, wenn kein Schiff da ist (dann nichts bezahlen). Ohne Seeweg reist sie unsichtbar.
@@ -156,57 +132,93 @@ export function loseShip(rival, ship) {
 // Schiffe angreifbar für Piraten: unterwegs (mit Fahrweg), nicht wartend am Hafen.
 export const exposedRivalShips = (game) => rivalsOf(game).flatMap((r) => r.transports.filter((s) => s.path.length > 0));
 
-// ---- Kriegsschiffe (Schutz gegen Piraten) ---------------------------------------------------------
-// Sobald Piraten unterwegs sind und die Kasse reicht, kauft ein Konkurrent Kriegsschiffe (`warships` in
-// data/rivals.json). Preis: Münzen des Schiffs plus die Waren zum Verkaufspreis des Händlers seiner Karte
-// (er kauft es fertig, ohne Werft und Kanonengiesserei). Es wartet am Hafen und greift Piraten an, die seinen
-// Schiffen oder Häfen nahe kommen. Pulver und Kohle füllt es am Hafen zum Händlerpreis nach.
+// ---- Werft und Kriegsschiffe -------------------------------------------------------------------------
+// Neue Schiffe entstehen in einer Werft des Konkurrenten, aus dem Vorrat ihrer Insel (wie beim Spieler).
+// Handelsschiffe: wenn alle unterwegs sind, bis `ships.max`; gebaut wird der grösste erforschte Typ aus
+// `ships.types`, dessen Material da ist. Kriegsschiffe (`warships`): sobald Piraten aktiv sind, die Forschung da
+// ist und die Kasse über `richAbove` liegt, je `islandsPerShip` Inseln eins, höchstens `max`. Kanonen, Pulver und
+// Kohle kommen aus dem eigenen Vorrat (selbst hergestellt oder beim Händler gekauft). Das Kriegsschiff wartet am
+// Hafen und greift Piraten an, die seinen Schiffen oder Häfen nahe kommen; am Hafen füllt es Pulver und Kohle nach.
 
 const warRules = (rival) => rulesOf(rival).warships;
-const traderOf = (rival) => rival.world.territories.find((t) => t.trader && !t.offMap && t.map === rival.map && t.owner === 'trader')?.trader;
-const priceAtTrader = (rival, good) => traderOf(rival)?.sells[good] ?? null;
+const typeOf = (rival, b) => rival.data.buildingById[b.type];
+export const shipyardsOf = (rival) => rival.buildings.filter((b) => typeOf(rival, b).shipyard && !b.site);
+const ordered = (rival, pred) => rival.buildings.filter((b) => b.order && pred(rival.data.transportById[b.order.type])).length;
 
-export function warshipPrice(rival) {
-  const type = rival.data.transportById[warRules(rival).type];
-  let price = 0;
-  for (const [good, n] of Object.entries(type.cost || {})) {
-    const p = good === 'coins' ? 1 : priceAtTrader(rival, good);
-    if (p == null) return null;
-    price += p * n;
-  }
-  return price;
-}
-
-// Kriegsschiff kaufen, wenn Piraten aktiv sind, die Forschung da ist und viel Geld übrig ist. Gibt das Schiff zurück.
-export function buyWarship(rival, piratesActive) {
+// Will er (noch) ein Kriegsschiff?
+export function wantsWarship(rival, piratesActive) {
   const r = warRules(rival);
-  if (!r || !piratesActive) return null;
-  const type = rival.data.transportById[r.type];
-  if (type.unlock?.research && !rival.researched.includes(type.unlock.research)) return null;
-  const guards = rival.transports.filter((s) => s.guard).length;
-  const own = islandsOf(rival);
-  if (guards >= Math.min(r.max, Math.ceil(own.length / r.islandsPerShip))) return null;
-  const price = warshipPrice(rival);
-  if (price == null || rival.coins < r.richAbove + price) return null;
-  const home = own[guards % own.length];
-  const ship = launch(rival, home, r.type);
-  if (!ship) return null;
-  rival.coins -= price;
-  ship.guard = { home: home.id, targetId: null, at: 0 };
-  resupply(rival, ship);
-  return ship;
+  if (!r || !piratesActive || rival.coins < r.richAbove) return false;
+  if (transportLock(rival, rival.data.transportById[r.type])) return false;
+  const guards = rival.transports.filter((s) => s.guard).length + ordered(rival, (t) => t.weapon);
+  return guards < Math.min(r.max, Math.ceil(islandsOf(rival).length / r.islandsPerShip));
 }
 
-// Pulver und Kohle bis zum Tank, bezahlt zum Händlerpreis.
+// Braucht er ein weiteres Handelsschiff (alle unterwegs, unter der Höchstzahl)?
+export function wantsMerchant(rival) {
+  const count = merchants(rival).length + ordered(rival, (t) => !t.weapon);
+  return count < shipRules(rival).max && !canSail(rival);
+}
+
+// Typ des nächsten Handelsschiffs: der erste erforschte aus der Liste (grösste zuerst), sonst null.
+const merchantType = (rival) => shipRules(rival).types.map((id) => rival.data.transportById[id]).find((t) => !transportLock(rival, t)) || null;
+
+// Waren, die er für Schiffe braucht (für Einkauf und Herstellung): Baukosten und Nachschub der Kriegsschiffe.
+export function shipGoods(rival, piratesActive) {
+  const goods = new Set();
+  const add = (cost) => Object.keys(cost || {}).forEach((g) => g !== 'coins' && goods.add(g));
+  if (!shipyardsOf(rival).length) return [];
+  if (wantsMerchant(rival)) add(merchantType(rival)?.cost);
+  const war = warRules(rival) && rival.data.transportById[warRules(rival).type];
+  if (war && (wantsWarship(rival, piratesActive) || rival.transports.some((s) => s.guard))) {
+    if (wantsWarship(rival, piratesActive)) add(war.cost);
+    for (const need of [war.weapon?.ammo, war.fuel]) if (need) goods.add(need.good);
+  }
+  return [...goods];
+}
+
+// Aufträge an freie Werften vergeben. Gibt die Zahl der Aufträge zurück.
+export function orderShips(rival, piratesActive) {
+  let n = 0;
+  const reserve = rulesOf(rival).coinReserve || 0;
+  for (const yard of shipyardsOf(rival)) {
+    if (yard.order || yard.paused) continue;
+    const stock = rival.stock[yard.territoryId];
+    const fits = (type) => type && rival.coins - (type.cost.coins || 0) >= reserve && !Object.keys(missingFor(rival, stock, type.cost)).length;
+    const war = warRules(rival) && rival.data.transportById[warRules(rival).type];
+    let type = null;
+    if (wantsWarship(rival, piratesActive)) type = fits(war) ? war : null;
+    else if (wantsMerchant(rival)) {
+      // Den grössten erforschten Typ, dessen Material da ist (sonst warten, bis es reicht).
+      type = shipRules(rival).types.map((id) => rival.data.transportById[id]).find((t) => !transportLock(rival, t) && fits(t)) || null;
+    }
+    if (type && orderTransport(rival, yard, type.id).ok) n++;
+  }
+  return n;
+}
+
+// Fertige Schiffe der Werften: Handelsschiffe sind frei, Kriegsschiffe bewachen den Hafen der Werftinsel.
+export function finishShips(rival, dt) {
+  for (const ship of updateShipyards(rival, dt)) {
+    ship.job = null;
+    const yard = rival.buildings.find((b) => typeOf(rival, b).shipyard && Math.hypot(b.x + b.w / 2 - ship.x, b.y + b.h / 2 - ship.y) < 12);
+    if (rival.data.transportById[ship.type].weapon) {
+      ship.guard = { home: yard?.territoryId || islandsOf(rival)[0].id, targetId: null, at: 0 };
+      resupply(rival, ship);
+    }
+  }
+}
+
+// Pulver und Kohle bis zum Tank, aus dem Vorrat der Heimatinsel des Schiffs.
 function resupply(rival, ship) {
   const type = rival.data.transportById[ship.type];
+  const stock = rival.stock[ship.guard.home];
+  if (!stock) return;
   for (const need of [type.weapon?.ammo, type.fuel]) {
     if (!need) continue;
-    const missing = need.tank - Math.floor(ship.cargo[need.good] || 0);
-    const price = priceAtTrader(rival, need.good) ?? 0;
-    const n = Math.min(missing, Math.floor(Math.max(0, rival.coins - (rulesOf(rival).coinReserve || 0)) / Math.max(1, price)));
+    const n = Math.min(need.tank - Math.floor(ship.cargo[need.good] || 0), Math.floor(stock[need.good] || 0));
     if (n <= 0) continue;
-    rival.coins -= n * price;
+    stock[need.good] -= n;
     ship.cargo[need.good] = (ship.cargo[need.good] || 0) + n;
   }
 }
@@ -217,8 +229,10 @@ function guard(game, rival, ship) {
   if (rival.time < ship.guard.at) return;
   ship.guard.at = rival.time + r.retarget;
   const map = mapAt(rival.world, Math.floor(ship.x), Math.floor(ship.y));
+  // Im Bündnis schützt es auch die Schiffe des Spielers.
   const watched = [
     ...merchants(rival),
+    ...(isAllied(rival) ? game.transports : []),
     ...rival.buildings.filter((b) => rival.data.buildingById[b.type].harbor).map((b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 })),
   ];
   let target = null;

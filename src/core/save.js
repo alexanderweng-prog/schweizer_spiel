@@ -38,6 +38,7 @@ export function serialize(game) {
     carts: structuredClone(game.carts),
     pirates: structuredClone(game.pirates),
     flotsam: structuredClone(game.flotsam),
+    marketStock: structuredClone(game.marketStock || {}),
     nextPirateAt: game.nextPirateAt,
     stock: structuredClone(game.stock),
     buildings: game.buildings.map((b) => structuredClone(pick(b, BUILDING_FIELDS))),
@@ -78,6 +79,7 @@ export function deserialize(save, data, world = null) {
   game.carts = structuredClone(save.carts || []);
   game.pirates = structuredClone(save.pirates);
   game.flotsam = structuredClone(save.flotsam);
+  game.marketStock = structuredClone(save.marketStock || {});
   game.nextPirateAt = { ...save.nextPirateAt };
   for (const [territoryId, goods] of Object.entries(save.stock)) Object.assign(game.stock[territoryId], goods);
   for (const saved of save.buildings) {

@@ -1,6 +1,7 @@
 // Fenster «Konkurrenten» (Taste O): je Konkurrent Farbe, Karte, Inseln, Bewohner, höchste Stufe, Ansehen.
 // Inseln, die der Spieler noch nicht entdeckt hat, erscheinen als «unbekannte Insel».
 import { islandsOf, reputationText, rivalById } from '../core/rivals.js';
+import { isHostile, treatyOf, treatyStatus } from '../core/treaty.js';
 import { STATUS_TEXT } from './hud.js';
 import { mapById } from '../core/world.js';
 
@@ -21,16 +22,41 @@ export function rivalsInfo(game, focus = null) {
     return (
       `<tr><td><i class="swatch" style="background:${rival.color}"></i><b>${rival.name}</b><div>${map} · ${game.data.eraById[rival.era].name}</div></td>` +
       `<td>${names}${show}</td><td class="n">${residents}</td><td>${highestTier(game, rival)}</td>` +
-      `<td>${reputationText(game, rival)}<div>${Math.round(rival.reputation)} / 100</div></td></tr>`
+      `<td>${reputationText(game, rival)}<div>${Math.round(rival.reputation)} / 100</div></td><td>${treatyCell(game, rival)}</td></tr>`
     );
   });
   return (
     '<h3>Konkurrenten <button class="small" data-rivals-close>×</button></h3>' +
     '<p>Sie bauen, handeln und besiedeln nach denselben Regeln wie du. An ihrem Hafen kann ein Schiff kaufen und verkaufen; ' +
     'die Preise richten sich nach ihrem Vorrat und dem Ansehen.</p>' +
-    `<table class="overview"><tr><th>Name</th><th>Inseln</th><th>Bewohner</th><th>Höchste Stufe</th><th>Ansehen</th></tr>${rows.join('')}</table>` +
+    `<table class="overview"><tr><th>Name</th><th>Inseln</th><th>Bewohner</th><th>Höchste Stufe</th><th>Ansehen</th><th>Vertrag</th></tr>${rows.join('')}</table>` +
+    treatyHelp(game) +
     details(game, focus)
   );
+}
+
+// Vertrag: Stand und Knöpfe (grau mit Grund, wenn es noch nicht geht).
+function treatyCell(game, rival) {
+  if (!game.data.rivals.treaties) return '–';
+  const t = treatyOf(rival);
+  const state = t === 'alliance' ? 'Bündnis' : t === 'trade' ? 'Handelsvertrag' : isHostile(game, rival) ? 'Feindschaft' : 'kein Vertrag';
+  const next = t === 'alliance' ? null : t === 'trade' ? 'alliance' : 'trade';
+  let html = `<div>${state}</div>`;
+  if (next) {
+    const s = treatyStatus(game, rival, next);
+    const label = `${next === 'trade' ? 'Handelsvertrag' : 'Bündnis'} (${s.cost} Münzen)`;
+    html += `<button class="small" data-rivals-treaty="${rival.id}:${next}"${s.ok ? '' : ` disabled title="${s.reason}"`}>${label}</button>`;
+    if (!s.ok) html += `<div class="hint">${s.reason}</div>`;
+  }
+  if (t) html += ` <button class="small" data-rivals-cancel="${rival.id}">kündigen</button>`;
+  return html;
+}
+
+function treatyHelp(game) {
+  const r = game.data.rivals.treaties;
+  if (!r) return '';
+  return `<p>Handelsvertrag ab Ansehen ${r.trade.minReputation}: ${Math.round(r.trade.priceBonus * 100)} % bessere Preise, Handel auch bei tiefem Ansehen. ` +
+    `Bündnis ab ${r.alliance.minReputation}: Ihre Kriegsschiffe schützen auch deine Schiffe. Ohne Vertrag und unter ${r.hostileBelow} Ansehen herrscht Feindschaft.</p>`;
 }
 
 const goodsText = (game, goods) =>

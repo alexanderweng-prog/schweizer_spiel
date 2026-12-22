@@ -6,15 +6,17 @@
 // Waren zwischen seinen Inseln und die Besiedlung reisen mit sichtbaren Schiffen (src/core/rivalShips.js, `ai.voyages`).
 import { addBuilding, findFreeSpot, hasHarbor, onMap, storageCapacity } from './game.js';
 import { runSettlements } from './economy.js';
+import { traderMarket, traderTrade } from './market.js';
+import { isHostile, treatyBonus, treatyOf, updateTreaty } from './treaty.js';
 import { checkResearch, checkTierUnlocks } from './progress.js';
 import { refresh } from './network.js';
 import { createRng, deriveSeed } from './rng.js';
 import { attachBuilding } from './game.js';
 import { setDifficulty, updateEvents } from './events.js';
 import { balance, materials, think } from './rivalAi.js';
-import { launchStartShips, updateRivalShips } from './rivalShips.js';
+import { finishShips, launchStartShips, updateRivalShips } from './rivalShips.js';
 
-const OWN_FIELDS = ['coins', 'unlocked', 'researched', 'era', 'researchPoints', 'available', 'discovered', 'carts', 'transports', 'reserves', 'reputation', 'ai', 'events', 'rngState', 'nextEventAt'];
+const OWN_FIELDS = ['coins', 'unlocked', 'researched', 'era', 'researchPoints', 'available', 'discovered', 'carts', 'transports', 'reserves', 'reputation', 'ai', 'events', 'rngState', 'nextEventAt', 'treaty'];
 const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'site', 'input', 'output', 'level'];
 
 export const rulesOf = (game) => game.data.rivals;
@@ -62,6 +64,7 @@ export function makeRival(game, def) {
     reserves: {},
     pathCache: undefined,
     netVersion: 0,
+    roadVersions: {},
     reputation: 50,
     // Eigene Ereignisse (Brand, Sturm, Diebstahl …) mit eigenem Zufall, gleiche Häufigkeit wie beim Spieler.
     events: [],
@@ -161,19 +164,24 @@ function arrivals(rival) {
 // Beim Händler: Ladung verkaufen, dann die Einkaufsliste kaufen, soweit die Kasse reicht (über `coinReserve`).
 // Gibt die gekaufte Ware zurück. Preise wie für den Spieler.
 export function tradeAtTrader(rival, v) {
-  const trader = rival.world.territories.find((t) => t.id === v.to)?.trader;
-  if (!trader) return { ...v.goods };
+  const territory = rival.world.territories.find((t) => t.id === v.to);
+  if (!territory?.trader) return { ...v.goods };
+  // Je Ware zum aktuellen Preis (begrenzter Händler: der Preis ändert sich mit jedem Verkauf, src/core/market.js).
   for (const [good, n] of Object.entries(v.goods || {})) {
-    const price = trader.buys[good];
-    if (price !== undefined) rival.coins += price * n;
+    const price = traderMarket(rival, territory).buys[good];
+    if (price === undefined) continue;
+    rival.coins += price * n;
+    traderTrade(rival, territory, good, n, false);
   }
   const bought = {};
   for (const [good, want] of Object.entries(v.trade.buy || {})) {
-    const price = trader.sells[good];
+    const market = traderMarket(rival, territory);
+    const price = market.sells[good];
     if (price === undefined) continue;
-    const n = Math.min(want, Math.floor((rival.coins - rulesOf(rival).coinReserve) / price));
+    const n = Math.min(want, market.available?.[good] ?? Infinity, Math.floor((rival.coins - rulesOf(rival).coinReserve) / price));
     if (n <= 0) continue;
     rival.coins -= price * n;
+    traderTrade(rival, territory, good, n, true);
     bought[good] = n;
   }
   return bought;
@@ -212,6 +220,7 @@ export function updateRivals(game, dt) {
     const span = rival.ai.pending;
     rival.ai.pending = 0;
     runSettlements(rival, span);
+    finishShips(rival, span);
     const events = updateEvents(rival);
     noteThreats(rival, events);
     // Zerstörte Gebäude (Brand) auf Inseln, die der Spieler kennt, melden.
@@ -220,6 +229,7 @@ export function updateRivals(game, dt) {
       news.push({ kind: 'burned', rival, territory: game.world.territories.find((t) => t.id === r.building.territoryId), building: r.building });
     }
     news.push(...updateReputation(game, rival, span));
+    news.push(...updateTreaty(game, rival));
     checkResearch(rival);
     checkTierUnlocks(rival);
     news.push(...arrivals(rival));
@@ -292,7 +302,10 @@ export function rivalMarket(game, rival, territory) {
   const key = `${territory.id}/${Math.floor(game.time)}`;
   if (cache.key === key) return cache.value;
   const r = rulesOf(game).trade;
-  const market = { name: rival.name, sells: {}, buys: {}, available: {}, wanted: {}, closed: rival.reputation < r.minReputation };
+  // Geschlossen bei Feindschaft und (ohne Vertrag) unter `minReputation`; ein Vertrag gibt bessere Preise.
+  const closed = isHostile(game, rival) || (!treatyOf(rival) && rival.reputation < r.minReputation);
+  const bonus = treatyBonus(game, rival);
+  const market = { name: rival.name, sells: {}, buys: {}, available: {}, wanted: {}, closed };
   if (!market.closed) {
     const stock = game.stock[territory.id];
     const bal = balance(rival, territory);
@@ -305,12 +318,12 @@ export function rivalMarket(game, rival, territory) {
       const spare = Math.min(r.maxSell, have - keep);
       if (spare >= 1) {
         const plenty = Math.min(1, spare / 100);
-        market.sells[good.id] = Math.max(1, Math.round(base * (1 + r.priceSpread - r.priceSpread * plenty) * (1 + repFactor(rival))));
+        market.sells[good.id] = Math.max(1, Math.round(base * (1 + r.priceSpread - r.priceSpread * plenty) * (1 + repFactor(rival)) * (1 - bonus)));
         market.available[good.id] = spare;
       }
       if (needed.has(good.id) && have < r.want) {
         const short = 1 - have / r.want;
-        market.buys[good.id] = Math.max(1, Math.round(base * (1 - r.priceSpread + r.priceSpread * short) * (1 - repFactor(rival))));
+        market.buys[good.id] = Math.max(1, Math.round(base * (1 - r.priceSpread + r.priceSpread * short) * (1 - repFactor(rival)) * (1 + bonus)));
         market.wanted[good.id] = r.want - have;
       }
     }
@@ -352,7 +365,7 @@ export function updateReputation(game, rival, dt) {
 // Wie steht ein Konkurrent zum Spieler? Für die Anzeige.
 export function reputationText(game, rival) {
   const v = rival.reputation;
-  if (v < rulesOf(game).trade.minReputation) return 'feindlich (kein Handel)';
+  if (isHostile(game, rival) || (!treatyOf(rival) && v < rulesOf(game).trade.minReputation)) return 'feindlich (kein Handel)';
   if (v < 40) return 'misstrauisch';
   if (v <= 60) return 'neutral';
   if (v <= 80) return 'freundlich';

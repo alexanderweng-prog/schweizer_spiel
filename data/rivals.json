@@ -48,7 +48,11 @@
   "settle": {
     "after": 900,
     "interval": 600,
-    "maxIslands": 4,
+    "maxIslands": {
+      "medieval": 4,
+      "early_modern": 6,
+      "industrial": 8
+    },
     "cost": {
       "coins": 300,
       "wood": 10
@@ -57,7 +61,23 @@
       "wood": 20,
       "fish": 10
     },
-    "themedFromEra": "early_modern"
+    "themedFromEra": "early_modern",
+    "rare": {
+      "clay": 250,
+      "gold": 300,
+      "copper": 250,
+      "zinc": 250,
+      "cement": 250,
+      "iron": 150,
+      "coal": 150,
+      "sulfur": 250,
+      "pearls": 150,
+      "mahogany": 150,
+      "cocoa": 150,
+      "coffee": 150,
+      "tobacco": 150,
+      "sugarcane": 100
+    }
   },
   "shipping": {
     "keep": 20,
@@ -81,14 +101,18 @@
     "helpBonus": 8
   },
   "ships": {
-    "type": "small_merchant",
+    "types": [
+      "large_merchant",
+      "merchant_ship",
+      "small_merchant"
+    ],
     "start": 1,
-    "max": 3,
+    "max": 4,
     "speed": 5.6
   },
   "trader": {
     "interval": 240,
-    "load": 40,
+    "load": 80,
     "buyBelow": 20,
     "buyTo": 40,
     "sellAbove": 100,
@@ -108,5 +132,25 @@
     "range": 25,
     "retarget": 3
   },
-  "minEfficiency": 0.25
+  "minEfficiency": 0.25,
+  "research": {
+    "perResidents": 80,
+    "max": 6
+  },
+  "treaties": {
+    "trade": {
+      "minReputation": 60,
+      "cost": 1000,
+      "priceBonus": 0.1,
+      "cancelBelow": 10
+    },
+    "alliance": {
+      "minReputation": 80,
+      "cost": 3000,
+      "keepAbove": 50
+    },
+    "hostileBelow": 25,
+    "cancelPenalty": 15,
+    "hostileSettleBonus": 500
+  }
 }

@@ -47,18 +47,20 @@ function tradeTable(game, transport, dock, goods) {
 }
 
 function marketTable(transport, dock, goods, step) {
-  const { sells, buys } = dock.market;
+  const { sells, buys, available } = dock.market;
+  // Begrenzter Händler bzw. Konkurrent: Vorrat je Ware (src/core/market.js).
+  const stockCell = (id) => (available ? `<td>${available[id] ?? '–'}</td>` : '');
   const rows = goods.map((g) => {
     const onBoard = transport.cargo[g.id] || 0;
     if (sells[g.id] === undefined && buys[g.id] === undefined && !onBoard) return '';
     return (
-      `<tr><td>${g.name}</td><td>${sells[g.id] ?? '–'} / ${buys[g.id] ?? '–'}</td><td>${onBoard}</td><td>` +
+      `<tr><td>${g.name}</td><td>${sells[g.id] ?? '–'} / ${buys[g.id] ?? '–'}</td>${stockCell(g.id)}<td>${onBoard}</td><td>` +
       (sells[g.id] !== undefined ? `<button data-action="load" data-good="${g.id}" data-amount="${step}">Kaufen ${step}</button>` : '') +
       (buys[g.id] !== undefined && onBoard ? `<button data-action="unload" data-good="${g.id}" data-amount="${step}">Verkaufen ${step}</button>` : '') +
       '</td></tr>'
     );
   });
-  return `<table class="trade"><tr><th>Ware</th><th>Preis kaufen / verkaufen</th><th>Schiff</th><th></th></tr>${rows.join('')}</table>`;
+  return `<table class="trade"><tr><th>Ware</th><th>Preis kaufen / verkaufen</th>${available ? '<th>Vorrat</th>' : ''}<th>Schiff</th><th></th></tr>${rows.join('')}</table>`;
 }
 
 // Name ändern und Route zuteilen; die Route selbst bearbeitet man im Fenster «Handelsrouten» (U).

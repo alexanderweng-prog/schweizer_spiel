@@ -9,6 +9,7 @@ import { dockPoints } from './game.js';
 import { atMapEdge, edgeSpot, isAway, locationOf, placeStatus, startVoyage } from './voyage.js';
 import { isSeaMap, mapById } from './world.js';
 import { basePrice, ownerOf } from './rivals.js';
+import { traderMarket } from './market.js';
 
 const territoryById = (game, id) => game.world.territories.find((t) => t.id === id);
 // Hafen eines Konkurrenten auf dem Gebiet (dort kauft und verkauft eine Route).
@@ -112,7 +113,8 @@ export function setRouteActive(route, active) {
 // Am Hafen eines Konkurrenten kauft eine Route nur bis zum Preis, den der Händler verlangt (sonst wäre der Händler billiger).
 function tooExpensive(game, dock, good) {
   if (!dock?.rival) return false;
-  const fair = game.world.territories.find((t) => t.trader && !t.offMap && t.map === dock.territory.map)?.trader?.sells[good] ?? basePrice(game, good, dock.territory.map);
+  const trader = game.world.territories.find((t) => t.trader && !t.offMap && t.map === dock.territory.map);
+  const fair = (trader && traderMarket(game, trader).sells[good]) ?? basePrice(game, good, dock.territory.map);
   return fair != null && dock.market.sells[good] > fair;
 }
 

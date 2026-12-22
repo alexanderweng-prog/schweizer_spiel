@@ -28,6 +28,8 @@ import { createHelpPanel, difficultyText } from './ui/helpPanel.js';
 import { atMapEdge, destination, isAway, startVoyage } from './core/voyage.js';
 import { chosenGoods } from './ui/statsPanel.js';
 import { buildingOwner, ownerOf } from './core/rivals.js';
+import { countResources } from './core/fairness.js';
+import { cancelTreaty, signTreaty } from './core/treaty.js';
 
 const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
 const MESSAGE_SECONDS = 4;
@@ -747,8 +749,14 @@ const hud = createHud(data, {
   onOverview: overviewAction,
   onWorld: worldAction,
   onStats: statsAction,
-  onRivals: (action = 'toggle', id = null) => {
+  onRivals: (action = 'toggle', id = null, kind = null) => {
     if (action === 'toggle') ui.showRivals = !ui.showRivals;
+    else if (action === 'treaty' || action === 'cancel') {
+      const rival = game.rivals.find((r) => r.id === id);
+      const result = action === 'treaty' ? signTreaty(game, rival, kind) : cancelTreaty(game, rival);
+      if (!result.ok) return showMessage(result.reason);
+      showMessage(action === 'treaty' ? `${TREATY_NAME[kind]} mit ${rival.name} geschlossen` : `Vertrag mit ${rival.name} gekündigt (Ansehen sinkt)`);
+    }
     else if (action === 'show') {
       // Zum Hafen des Konkurrenten auf einer entdeckten Insel springen (der Reihe nach).
       const rival = game.rivals.find((r) => r.id === id);
@@ -940,10 +948,20 @@ function frame(now) {
 }
 
 // Meldung zu Konkurrenten (Besiedlung, Ansehen).
-function rivalText({ kind, rival, territory, building }) {
+const TREATY_NAME = { trade: 'Handelsvertrag', alliance: 'Bündnis' };
+
+function rivalText({ kind, rival, territory, building, treaty }) {
+  if (kind === 'treatyEnded') return `${TREATY_NAME[treaty]} mit ${rival.name} beendet: Das Ansehen ist zu tief`;
+  if (kind === 'hostile') return `${rival.name} ist dir feindlich gesinnt: kein Handel, und er schnappt dir Inseln weg`;
+  if (kind === 'peace') return `${rival.name} ist dir nicht mehr feindlich gesinnt`;
   if (kind === 'burned') return `Bei ${rival.name} auf ${territory.name} ist ${data.buildingById[building.type].name} abgebrannt`;
   const where = game.discovered.includes(territory.id) ? territory.name : 'eine noch unbekannte Insel';
-  if (kind === 'settled') return `${rival.name} hat ${where} besiedelt`;
+  if (kind === 'settled') {
+    // Wettlauf um Inseln: seltene Vorkommen nennen, wenn der Spieler die Insel kennt.
+    const rare = Object.keys(data.rivals.settle.rare || {}).filter((id) => countResources(territory)[id]);
+    const with_ = game.discovered.includes(territory.id) && rare.length ? ` (mit ${rare.map((id) => data.resourceById[id]?.name || id).join(', ')})` : '';
+    return `${rival.name} hat ${where} besiedelt${with_}`;
+  }
   if (kind === 'reputation') return `${rival.name} sieht deine neue Insel ${territory.name} nicht gern (Ansehen sinkt)`;
   return null;
 }

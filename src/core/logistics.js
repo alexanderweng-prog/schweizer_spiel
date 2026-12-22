@@ -58,11 +58,16 @@ export function refundSite(game, building) {
 
 // ---- Wege: Breitensuche über Wegkacheln -------------------------------------------------------
 
+const NEIGHBORS = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+
 // Abstände und Vorgänger von einem Gebäude aus über das Wegnetz. Zwischengespeichert, bis sich das Netz ändert.
 function searchFrom(game, from) {
   const cache = (game.pathCache ??= { version: -1, maps: new Map() });
   if (cache.version !== game.netVersion) Object.assign(cache, { version: game.netVersion, maps: new Map() });
-  if (cache.maps.has(from.id)) return cache.maps.get(from.id);
+  // Je Gebiet gültig, bis sich dort das Wegnetz ändert (`roadVersions`, src/core/network.js).
+  const version = game.roadVersions?.[from.territoryId] || 0;
+  const hit = cache.maps.get(from.id);
+  if (hit?.version === version) return hit;
   const dist = new Map();
   const prev = new Map();
   const queue = [];
@@ -75,7 +80,8 @@ function searchFrom(game, from) {
   for (let head = 0; head < queue.length; head++) {
     const t = queue[head];
     const d = dist.get(tileKey(t.x, t.y));
-    for (const n of edgeTilesOf(t.x, t.y, 1, 1)) {
+    for (const [dx, dy] of NEIGHBORS) {
+      const n = { x: t.x + dx, y: t.y + dy };
       const key = tileKey(n.x, n.y);
       if (dist.has(key) || !isRoad(game, key)) continue;
       dist.set(key, d + 1);
@@ -83,7 +89,7 @@ function searchFrom(game, from) {
       queue.push(n);
     }
   }
-  const result = { dist, prev };
+  const result = { dist, prev, version };
   cache.maps.set(from.id, result);
   return result;
 }
@@ -115,7 +121,32 @@ export function route(game, from, to) {
   return { length: best.d + 1, points: [...tiles.map((t) => ({ x: t.x + 0.5, y: t.y + 0.5 })), center(to)] };
 }
 
-const distance = (game, from, to) => route(game, from, to)?.length ?? Infinity;
+// Nur die Länge (ohne Wegpunkte): wird sehr oft gebraucht, wenn Karren ihre nächste Aufgabe suchen.
+function distance(game, from, to) {
+  if (from === to) return 0;
+  const { dist } = searchFrom(game, from);
+  let best = Infinity;
+  let touching = false;
+  forEachEdge(to, (x, y) => {
+    const key = tileKey(x, y);
+    if (game.occupancy.get(key) === from) touching = true;
+    const d = dist.get(key);
+    if (d !== undefined && d < best) best = d;
+  });
+  return touching ? 1 : best + 1;
+}
+
+// Randkacheln eines Gebäudes ohne Zwischenliste.
+function forEachEdge(b, fn) {
+  for (let x = b.x; x < b.x + b.w; x++) {
+    fn(x, b.y - 1);
+    fn(x, b.y + b.h);
+  }
+  for (let y = b.y; y < b.y + b.h; y++) {
+    fn(b.x - 1, y);
+    fn(b.x + b.w, y);
+  }
+}
 
 // ---- Karren ------------------------------------------------------------------------------------
 

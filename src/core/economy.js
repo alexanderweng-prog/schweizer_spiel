@@ -7,6 +7,7 @@ import { checkResearch, checkTierUnlocks } from './progress.js';
 import { updateTransports } from './transport.js';
 import { updateRoutes } from './route.js';
 import { updateShipyards } from './shipyard.js';
+import { updateMarkets } from './market.js';
 import { updatePirates } from './pirates.js';
 import { updateCombat } from './combat.js';
 import { updateFleet } from './fleet.js';
@@ -122,6 +123,7 @@ export function simulate(game, dt) {
   const naval = [...fleet, ...updatePirates(game, dt), ...updateCombat(game, dt)];
   const events = updateEvents(game);
   const rivals = updateRivals(game, dt);
+  updateMarkets(game, dt);
   recordTrend(game);
   recordStats(game);
   return { available: checkResearch(game), unlocked: checkTierUnlocks(game), discovered, built, events, arrived, naval, rivals };

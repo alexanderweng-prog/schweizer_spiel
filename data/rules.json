@@ -71,5 +71,13 @@
         }
       }
     }
+  },
+  "market": {
+    "enabled": true,
+    "value": 600,
+    "min": 5,
+    "max": 60,
+    "spread": 0.5,
+    "restock": 0.1
   }
 }

@@ -218,20 +218,26 @@ function rivalText(data) {
   return `<p>Mit dir wirtschaften ${r.list.length} Konkurrenten: ${names}. Jeder beginnt auf einer eigenen Zufallsinsel, weit weg von dir.
       Sie rechnen nach denselben Regeln wie du: Häuser, Bedürfnisse, Arbeitskräfte, Karren, Forschung, Aufstieg, Unterhalt und Steuern.
       Auf ihren Inseln (Fahne in ihrer Farbe am Hafen, kleines Farbfeld an jedem Gebäude) kannst du nicht bauen. Ein Klick auf eines ihrer Gebäude oder Schiffe zeigt es im Fenster «Konkurrenten».<br>
-      <b>Inseln:</b> Nach etwa ${Math.round(s.after / 60)} min besiedeln sie weitere Inseln (höchstens ${s.maxIslands}), wenn ihnen Platz oder ein Rohstoff fehlt.
+      <b>Inseln:</b> Nach etwa ${Math.round(s.after / 60)} min besiedeln sie weitere Inseln (höchstens ${typeof s.maxIslands === "number" ? s.maxIslands : Object.values(s.maxIslands).join(" / ") + " je Zeitalter"}), wenn ihnen Platz oder ein Rohstoff fehlt.
       Zuerst nur Zufallsinseln; die besonderen Inseln (z. B. Erzinsel) erst, wenn du die ${era} erreicht hast. Wer zuerst dort ist, bekommt die Insel.
+      Inseln mit seltenen Vorkommen (Lehm, Gold, Kupfer, Zink, Zement, Erz, Kohle, Schwefel …) ziehen sie besonders an; die Meldung nennt sie, wenn du die Insel kennst.
       Die Meldung kommt, sobald sie angekommen sind.<br>
       <b>Handel:</b> Liegt ein Schiff an ihrem Hafen (Insel entdeckt), kannst du im Schiffsfenster kaufen und verkaufen. Sie verkaufen, was sie übrig haben
       (je mehr, desto billiger), und kaufen, was sie brauchen und kaum haben (je knapper, desto teurer). Münzen und Waren gehen wirklich an sie.
       Ihr Hafen kann auch Halt einer Handelsroute sein: «laden bis» kauft dort (nur, wenn es nicht teurer ist als beim Händler), «entladen» verkauft. «zeigen» im Fenster springt zu ihrem Hafen.<br>
       <b>Ansehen</b> (0 bis 100, Fenster «Konkurrenten», Taste O): Handel hebt es, ebenso ein versenkter Pirat, der eines ihrer Schiffe gejagt hat; besiedelst du eine Insel auf ihrer Karte, sinkt es um ${r.trade.settlePenalty}.
       Mit der Zeit kehrt es zur Mitte (50) zurück. Gutes Ansehen macht die Preise für dich günstiger; unter ${r.trade.minReputation} handeln sie nicht mit dir.<br>
+      <b>Verträge</b> (Fenster «Konkurrenten»): Handelsvertrag ab Ansehen ${r.treaties.trade.minReputation} für ${r.treaties.trade.cost} Münzen: ${Math.round(r.treaties.trade.priceBonus * 100)} % bessere Preise, Handel auch bei tiefem Ansehen (er endet erst unter ${r.treaties.trade.cancelBelow}).
+      Bündnis ab ${r.treaties.alliance.minReputation} für ${r.treaties.alliance.cost} Münzen: Ihre Kriegsschiffe schützen auch deine Schiffe (endet unter ${r.treaties.alliance.keepAbove}, der Handelsvertrag bleibt).
+      Kündigen kostet ${r.treaties.cancelPenalty} Ansehen. Ohne Vertrag und unter ${r.treaties.hostileBelow} Ansehen herrscht <b>Feindschaft</b>: kein Handel, und sie besiedeln bevorzugt Inseln, die du kennst.<br>
       <b>Schiffe:</b> Waren zwischen ihren Inseln und Siedler fahren mit eigenen Schiffen (Segel in ihrer Farbe; Maus darüber zeigt die Ladung).
-      Ein Konkurrent hat höchstens ${r.ships.max} Schiffe; weitere kauft er wie du zum Preis des ${data.transportById[r.ships.type].name}s.
+      Ein Konkurrent hat höchstens ${r.ships.max} Handelsschiffe; neue baut er wie du in einer Werft, mit Material und Bauzeit.
       Brände, Stürme, Diebe und wilde Tiere treffen sie wie dich; danach bauen sie die passende Abwehr.
       Sie handeln auch mit dem Händler ihrer Karte: Überschuss verkaufen, Knappes kaufen (z. B. Ziegel, wenn ihnen Lehm fehlt).
-      Piraten greifen auch sie an; wer reich genug ist, kauft Kriegsschiffe, die Piraten nahe seinen Schiffen und Häfen jagen. Versenkt, treibt ihre Ladung im Meer, und deine Schiffe können sie aufnehmen.<br>
-      Noch nicht: Krieg und Verträge.</p>`;
+      Der Händler hat nur einen begrenzten Vorrat je Ware, den ihr euch teilt (Spalte «Vorrat» im Schiffsfenster): Was sie kaufen, fehlt dir, und wird es knapp, steigt der Preis.
+      Verkauft jemand viel einer Ware, zahlt der Händler dafür eine Weile weniger. Der Vorrat kehrt langsam zum Normalstand zurück.
+      Piraten greifen auch sie an; wer reich genug ist, baut Kriegsschiffe (Kanonen, Pulver und Kohle aus eigenem Vorrat oder vom Händler), die Piraten nahe seinen Schiffen und Häfen jagen. Versenkt, treibt ihre Ladung im Meer, und deine Schiffe können sie aufnehmen.<br>
+      Noch nicht: Krieg.</p>`;
 }
 
 function pirateText(data) {
@@ -339,7 +345,7 @@ const SECTIONS = {
       Jede Insel hat ihren eigenen Vorrat. Die Inseln liegen in jedem Spiel woanders (aus dem Seed); die Startinsel liegt in der Mitte.
       Neben den besonderen Inseln gibt es viele kleinere mit Wald, Acker, Fisch, Stein und zufälligen weiteren Vorkommen.
       Manche Vorkommen gibt es nur auf bestimmten Inseln
-      (Gold auf der Waldinsel; Kupfer, Zink und Zement für die Ingenieure auf der Felseninsel). Der Händler (lila Feld) kauft und verkauft Waren.
+      (Gold auf der Waldinsel; Kupfer, Zink und Zement für die Ingenieure auf der Felseninsel). Der Händler (lila Feld) kauft und verkauft Waren; sein Vorrat je Ware ist begrenzt, und die Preise folgen dem Vorrat.
       Weitere Schiffe baut die Werft: vom kleinen Handelsschiff bis zum Dampfschiff; grössere Schiffe werden mit der Forschung frei (Tabelle im Reiter Gebäude). Jedes Schiff hat einen Namen, den du im Schiffsfenster ändern kannst.</p>
       <h4>9. Handelsrouten</h4>
       <p>Im Fenster «Handelsrouten» (U): «Neue Route», Halte hinzufügen (mindestens zwei), je Halt festlegen, welche Ware

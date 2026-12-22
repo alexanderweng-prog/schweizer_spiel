@@ -120,7 +120,7 @@
     #chart-tip i { display: inline-block; width: 12px; height: 2px; margin-right: 6px; vertical-align: middle; }
     #overview { width: 420px; max-height: calc(100vh - 400px); overflow-y: auto; font-size: 13px; }
     #overview h3 { margin: 0 0 6px; }
-    #rivals { width: 460px; max-height: calc(100vh - 400px); overflow-y: auto; font-size: 13px; }
+    #rivals { width: 600px; max-width: calc(100vw - 40px); max-height: calc(100vh - 400px); overflow-y: auto; font-size: 13px; }
     #rivals h3 { margin: 0 0 6px; }
     #rivals p { margin: 4px 0 6px; }
     #rivals table.overview { border-collapse: collapse; width: 100%; }
@@ -128,6 +128,7 @@
     #rivals td.n { text-align: right; font-variant-numeric: tabular-nums; }
     #rivals td div { font-size: 12px; opacity: 0.8; }
     #rivals .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+    #rivals button[disabled] { opacity: 0.5; cursor: not-allowed; }
     #overview h4 { margin: 8px 0 4px; }
     #overview .tabs { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 6px; }
     #overview .tabs button.active { background: #ffd166; color: #222; }

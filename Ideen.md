@@ -43,11 +43,13 @@ Nicht im Etappenplan. Grundlage vorhanden: Gebiete haben einen Besitzer (`owner`
 Entschieden (18.12.2026): erst Piraten mit Kriegsschiffen (umgesetzt), danach als eigener Schritt ein Konkurrent mit Inseln.
 Entschieden (22.12.2026, Nutzer): Stufe 2 «Mittel»; 2 Konkurrenten in der Heimat, 1 in der Karibik; Themeninseln erst spät (ab Früher Neuzeit des Spielers); Handel am Hafen, Ansehen, Meldungen. Schritt 1 umgesetzt (Details in CLAUDE.md).
 
+Entschieden (22.12.2026, Nutzer): Ausbau in vier Teilen. (1) Konkurrenten erreichen alle Stufen (Heimat bis Ingenieure, Karibik bis Grundbesitzer). (2) Werft statt Schiffskauf: Schiffe mit Material und Bauzeit, Kriegsschiffe mit Kanonen, Kohle und Pulver aus eigenem Vorrat. (3) Wettbewerb: begrenzter Händlervorrat mit Nachschub und Preisen nach Vorrat (trifft auch den Spieler), Preisdruck durch Verkäufe, Wettlauf um Inseln mit seltenen Rohstoffen samt Meldung. (4) Verträge in drei Stufen: ohne Vertrag; Handelsvertrag ab Ansehen 60 (kostet Münzen, bessere Preise, Handel auch bei tiefem Ansehen); Bündnis ab 80 (ihre Kriegsschiffe schützen auch Spielerschiffe); unter 25 Feindschaft (kein Handel, sie besiedeln bevorzugt Inseln, die der Spieler kennt). Namen und Farben bleiben.
+
 Nächste Schritte (nicht entschieden):
 - ~~Sichtbare Schiffe der Konkurrenten~~ (umgesetzt 22.12.2026).
 - Konkurrenten handeln mit dem Händler (z. B. Rum für Arbeiter in der Heimat), mit Routen.
 - Ansehen in Verträge und Krieg überführen (Etappe 9).
-- Namen und Farben vom Nutzer bestätigen lassen (jetzt Platzhalter: Handelshaus Brandt, Kontor Albrecht, Casa Morena).
+- ~~Namen und Farben vom Nutzer bestätigen lassen~~ (22.12.2026: bleiben).
 
 ## Stadtentwicklung: Verkehr, Versorgungsnetze, Wohlbefinden (Wunsch des Nutzers, 18.12.2026, nur Planung)
 
@@ -297,16 +299,19 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 ### Konkurrenten (Schritt 1, 22.12.2026)
 - ~~Schiffe der Konkurrenten sind unsichtbar: Warenausgleich und Besiedlung reisen mit Fahrzeit, aber ohne Schiff auf der Karte; Piraten greifen sie nicht an.~~ (behoben 22.12.2026)
 - ~~Konkurrenten haben keine Kriegsschiffe, sie wehren sich nicht gegen Piraten.~~ (behoben 22.12.2026)
-- Konkurrenten kaufen Handels- und Kriegsschiffe fertig, ohne Werft und Kanonengiesserei (Kriegsschiff zum Händlerpreis der Waren); Pulver und Kohle füllen sie mit Münzen nach. Ihr Kriegsschiff verbraucht keine Kohle.
+- ~~Konkurrenten kaufen Schiffe fertig, ohne Werft.~~ (behoben 22.12.2026: Werft, Material und Bauzeit; Kanonen, Pulver, Kohle aus dem Vorrat.) Ihr Kriegsschiff verbraucht keine Kohle. Pulver können die Heimat-Konkurrenten nur beim Händler kaufen (Schwefel gibt es nur in der Karibik).
+- Konkurrenten ohne Werftplatz an der Küste der ersten Insel bekommen keine weiteren Schiffe (nicht beobachtet, aber möglich).
 - ~~Konkurrenten handeln nicht mit dem Händler. Ohne Karibik fehlt den Heimat-Konkurrenten Rum für Arbeiter; ohne Lehm auf der Startinsel steigen sie nicht über Bauern hinaus, bis sie eine Insel mit Lehm besiedeln (Zufall, ob es eine gibt).~~ (behoben 22.12.2026: Handel mit dem Händler per Schiff)
-- Der Händler hat für Konkurrenten wie für den Spieler unbegrenzten Vorrat und feste Preise; der Handel der Konkurrenten verändert nichts für den Spieler.
+- ~~Der Händler hat unbegrenzten Vorrat und feste Preise.~~ (behoben 22.12.2026: begrenzter Vorrat, Preise nach Vorrat, geteilt mit den Konkurrenten.) Normalstand, Spanne und Nachschub sind Platzhalter; ob der Spieler früh zu wenig Ziegel oder Werkzeug bekommt, zeigt erst das Probespiel.
+- Verträge: Nur der Spieler schliesst sie; Konkurrenten bieten nichts an und haben untereinander keine Beziehungen. Ein Bündnis schützt nur, wenn der Verbündete Kriegsschiffe hat und das Spielerschiff in der Nähe seiner Schiffe oder Häfen ist.
+- Konkurrenten-Stufen: Im Probelauf (Seed a, «Mittel», 120 min) erreichte nur Kontor Albrecht die Industrialisierung; Häuser blieben bei Bauern/Bürgern (Heimat) bzw. Tagelöhnern/Pflanzern (Karibik). Bremsen: kleine Zufallsinseln (kein Platz für Felder und Häuser), Bauern-Arbeitskräfte fehlen, Geld knapp (Heimat) bzw. Rohstoffe für Kaffee/Zigarren fehlen (Karibik, Casa Morena hortet dann Münzen). Ob sie in längeren Spielen Arbeiter und höher erreichen, ist ungeprüft.
 - ~~Ereignisse (Brand, Sturm, Diebstahl) treffen nur den Spieler.~~ (behoben 22.12.2026)
 - ~~Die KI baut eine Abwehr erst, nachdem ein Ereignis zugeschlagen hat; Ereignisse der Konkurrenten melden sich beim Spieler nicht.~~ (behoben 22.12.2026: vorsorgliche Feuerwache ab 12 Häusern, Meldung bei Brand auf bekannten Inseln). Jäger baut sie nicht (wilde Tiere zerstören nichts).
 - ~~Die KI hortet Münzen.~~ (behoben 22.12.2026: mit viel Geld mehrere Bauten je Denkschritt, Kriegsschiffe, Händlerhandel; Probelauf 90 min: 300–3500 Münzen)
 - Die KI ist einfach (Wunschliste). Sie legt manchmal mehr Feuerwachen und Papiermühlen an als nötig.
 - ~~Ist der Wald der Startinsel ausgeschöpft, blieb ein Konkurrent ohne Holz stecken.~~ (behoben 22.12.2026: Holzfäller auch mit Viertelausbeute, fehlender Rohstoff lenkt die Besiedlung, fehlendes Baumaterial kauft er früher beim Händler, Besiedlung auch mit weniger Ladung)
 - In Probeläufen (Seed a, «Mittel», mit allem) hatten die Konkurrenten nach 90 min 640–780 Bewohner und 2–4 Inseln. Ob sie dem Spieler zu schnell oder zu langsam sind, zeigt erst das Probespiel. Ein grosser Brand kann einen Konkurrenten weit zurückwerfen (in einem Lauf vor der Vorsorge-Feuerwache von 250 auf 90 Bewohner).
-- Rechenzeit: Mit drei Konkurrenten kostet eine Sekunde Spielzeit im Mittel etwa 9 ms (Probelauf 90 min, je etwa 700 Bewohner; sie rechnen so viel wie eine Spielerstadt dieser Grösse). Bei 4× kann es auf langsamen Rechnern ruckeln.
+- Rechenzeit: Mit drei Konkurrenten kostet eine Sekunde Spielzeit im Mittel etwa 14 ms (Probelauf 120 min; Casa Morena wächst auf 1500 Bewohner, die Heimat-Konkurrenten auf 600). Teuer sind Karren-Wege, Siedlungsrechnung und Seewege. Bei 4× kann es auf langsamen Rechnern ruckeln. Ein gröberer Rechenschritt (`step` 2) bremst die Konkurrenten stark (ungeklärt, warum); bleibt bei 1.
 - Ansehen: sinkt durch Besiedlung auf ihrer Karte, steigt durch Handel und wenn man einen Piraten versenkt, der eines ihrer Schiffe jagt (+8). Werte sind Platzhalter.
 - ~~Konkurrenten-Häfen sind keine Halte für Handelsrouten; Handel geht nur von Hand im Schiffsfenster.~~ (behoben 22.12.2026)
 - ~~Route am Hafen eines Konkurrenten kauft zu jedem Preis.~~ (behoben 22.12.2026: höchstens zum Händlerpreis.) Ist das Ansehen zu tief, fährt die Route leer weiter.

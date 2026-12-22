@@ -12,8 +12,10 @@ import { isUnlocked, researchStatus, startResearch } from './progress.js';
 import { moneyFlow } from './money.js';
 import { countResources } from './fairness.js';
 import { isFree, islandsOf, paceOf, rulesOf, travelTime } from './rivals.js';
-import { buyWarship, canSail, startVoyage } from './rivalShips.js';
+import { canSail, freeCapacity, orderShips, shipGoods as shipNeeds, shipyardsOf, startVoyage, wantsMerchant } from './rivalShips.js';
 import { piratesActive } from './pirates.js';
+import { traderMarket } from './market.js';
+import { isHostile } from './treaty.js';
 
 const typeOf = (rival, b) => rival.data.buildingById[b.type];
 const chainOf = (rival, tierId) => rival.data.tierById[tierId]?.map || 'home';
@@ -101,6 +103,8 @@ export function materials(rival, t) {
     const up = h.tier && rival.data.tierById[h.tier].upgrade;
     if (up && (!up.research || rival.researched.includes(up.research))) addCost(up.cost);
   }
+  // Insel mit Werft: auch Schiffsbaumaterial, Kanonen, Pulver, Kohle (wenn er Schiffe will).
+  if (shipyardsOf(rival).some((b) => b.territoryId === t.id)) for (const g of shipNeeds(rival, piratesActive(rival.base))) goods.add(g);
   return [...goods];
 }
 
@@ -148,7 +152,12 @@ function wishes(rival, t) {
       if (h.services?.[sv.id] || served.has(sv.id)) continue;
       served.add(sv.id);
       const type = sv.buildings.map((id) => rival.data.buildingById[id]).find((b) => usable(rival, t, b));
-      if (type && !onIsland(rival, t).some((b) => b.type === type.id && b.site)) push(type.production ? inputsFor(rival, t, type, bal) : type, h);
+      if (!type || onIsland(rival, t).some((b) => b.type === type.id && b.site)) continue;
+      // Zuerst eine fehlende Vorstufe (z. B. Brennerei für die Arztpraxis), die Einrichtung selbst aber auch,
+      // sobald ihre Waren überhaupt hergestellt werden (sonst ersetzt die Vorstufe sie immer wieder).
+      if (type.production) push(inputsFor(rival, t, type, bal), h);
+      const inputs = Object.keys(type.production?.inputs || {});
+      if (inputs.every((g) => bal.made[g] > 0 || (stock[g] || 0) > 5)) push(type, h);
     }
   }
   // 3b. Abwehr dort, wo ein Ereignis (Brand, wilde Tiere, Diebstahl) zugeschlagen hat und keine Abwehr in Reichweite ist.
@@ -179,13 +188,17 @@ function wishes(rival, t) {
   }
   // 4. Forschung: ein Forschungsbetrieb, sobald es etwas zu erforschen gibt.
   const researchable = rival.data.research.some((r) => !rulesOf(rival).skipResearch?.includes(r.id) && researchStatus(rival, r).state === 'available');
-  // Je 300 Einwohner ein weiterer Forschungsbetrieb, höchstens 3.
+  // Je `research.perResidents` Einwohner ein weiterer Forschungsbetrieb, höchstens `research.max`.
+  const rr = rulesOf(rival).research || { perResidents: 300, max: 3 };
   const studies = rival.buildings.filter((b) => typeOf(rival, b).production?.research).length;
   const residents = rival.buildings.reduce((sum, b) => sum + (b.residents || 0), 0);
-  if (researchable && studies < Math.min(3, 1 + Math.floor(residents / 300))) {
+  if (researchable && studies < Math.min(rr.max, 1 + Math.floor(residents / rr.perResidents))) {
     const study = rival.data.buildings.find((type) => type.production?.research && usable(rival, t, type));
     if (study) push(inputsFor(rival, t, study, bal));
   }
+  // 4b. Werft auf der ersten Insel, sobald Schiffbau erforscht ist und Schiffe fehlen (alle unterwegs).
+  const yardType = rival.data.buildings.find((type) => type.shipyard && usable(rival, t, type));
+  if (yardType && t === islandsOf(rival)[0] && !rival.buildings.some((b) => b.type === yardType.id) && wantsMerchant(rival)) push(yardType);
   // 5. Baumaterial, das knapp ist und nicht hergestellt wird.
   for (const good of mats) {
     if ((stock[good] || 0) < 25 && net(good) < 1) push(chainFor(rival, t, good, bal));
@@ -202,11 +215,12 @@ function wishes(rival, t) {
 // Gebäude nur dazwischen. So mauern sie ihr Wegnetz nicht ein, und jedes Feld zwischen den Strassen bleibt erreichbar.
 function streets(rival, t) {
   const harbor = onIsland(rival, t).find((b) => typeOf(rival, b).harbor);
-  const g = rulesOf(rival).grid;
+  // `grid`: Abstand der Strassen, eine Zahl oder [quer, längs] (längere Blöcke sparen Platz).
+  const [gx, gy] = [].concat(rulesOf(rival).grid, rulesOf(rival).grid).slice(0, 2);
   const ox = harbor.x - 1;
   const oy = harbor.y - 1;
-  const mod = (n) => ((n % g) + g) % g;
-  return (x, y) => mod(x - ox) === 0 || mod(y - oy) === 0;
+  const mod = (n, g) => ((n % g) + g) % g;
+  return (x, y) => mod(x - ox, gx) === 0 || mod(y - oy, gy) === 0;
 }
 
 // Abstand jeder freien Strassenkachel zum Wegnetz (Anzahl neuer Wegkacheln), mit Vorgänger für den Weg.
@@ -325,17 +339,23 @@ function affordable(rival, t, type, flow) {
   return true;
 }
 
-function build(rival, t, wish, flow) {
-  const { type, near } = wish;
-  if (!affordable(rival, t, type, flow)) return false;
+// Warum ein Wunsch gerade nicht gebaut wird (null = es geht). Für build und zur Prüfung in Probeläufen.
+export function blockOf(rival, t, type, flow = moneyFlow(rival)) {
+  if (!affordable(rival, t, type, flow)) return 'cost';
   // Keine neuen Betriebe, wenn schon jetzt Leute dieser Stufe fehlen (erst Wohnhäuser).
   if (type.workers) {
     const w = workers(rival, t)[localTier(rival, type.workers.tier, t.id)] || { available: 0, needed: 0 };
-    if (w.needed + type.workers.count > w.available + 10) return false;
+    if (w.needed + type.workers.count > w.available + 10) return 'workers';
   }
   // Ohne Platz nicht jede Runde neu suchen, erst nach einer Minute wieder.
+  if ((rival.ai.noSpot?.[`${t.id}/${type.id}`] || -Infinity) > rival.time - 60) return 'noSpot';
+  return null;
+}
+
+function build(rival, t, wish, flow) {
+  const { type, near } = wish;
+  if (blockOf(rival, t, type, flow)) return false;
   const key = `${t.id}/${type.id}`;
-  if ((rival.ai.noSpot?.[key] || -Infinity) > rival.time - 60) return false;
   const spot = findSpot(rival, t, type, near);
   if (!spot) {
     (rival.ai.noSpot ??= {})[key] = rival.time;
@@ -376,13 +396,25 @@ function tryResearch(rival) {
   return !!r && startResearch(rival, r.id).ok;
 }
 
+// Höchstzahl Inseln: Zahl oder je Zeitalter des Konkurrenten ({ medieval: 4, … }, späteres Zeitalter erbt).
+export function maxIslands(rival) {
+  const m = rulesOf(rival).settle.maxIslands;
+  if (typeof m === 'number') return m;
+  let n = 0;
+  for (const era of rival.data.eras) {
+    if (m[era.id] !== undefined) n = m[era.id];
+    if (era.id === rival.era) break;
+  }
+  return n;
+}
+
 // Neue Insel besiedeln: Zufallsinseln immer, Themeninseln erst ab dem Zeitalter `themedFromEra` des Spielers.
 // Bevorzugt Inseln mit einem Vorkommen, das ihm fehlt, sonst die nächste. Die Fahrt dauert nach Entfernung.
 export function trySettle(rival) {
   const s = rulesOf(rival).settle;
   const own = islandsOf(rival);
   const pending = rival.ai.voyages.some((v) => v.settle);
-  if (pending || own.length >= s.maxIslands || rival.time < rival.ai.nextSettle) return null;
+  if (pending || own.length >= maxIslands(rival) || rival.time < rival.ai.nextSettle) return null;
   if (!rival.ai.crowded && !Object.keys(rival.ai.wants).length) return null;
   const home = own[0];
   const stock = rival.stock[home.id];
@@ -398,15 +430,22 @@ export function trySettle(rival) {
   const options = rival.world.territories.filter((t) => t.map === home.map && isFree(rival.base, t, rival) && (t.random || themedOk));
   if (!options.length) return null;
   const wanted = Object.keys(rival.ai.wants);
+  // Wettlauf um Inseln: seltene Vorkommen (`settle.rare`, Wert je Vorkommen) ziehen ihn an, auch ohne akuten Bedarf.
+  const rare = s.rare || {};
+  const hostile = isHostile(rival.base, rival);
   const score = (t) => {
     const res = countResources(t);
-    return travelTime(home, t, 1) - wanted.filter((id) => res[id]).length * 400;
+    let bonus = Object.entries(rare).reduce((sum, [id, v]) => sum + (res[id] ? v : 0), 0);
+    // Feindschaft: Inseln, die der Spieler kennt, schnappt er ihm weg.
+    if (hostile && rival.base.discovered.includes(t.id)) bonus += rulesOf(rival).treaties.hostileSettleBonus || 0;
+    return travelTime(home, t, 1) - wanted.filter((id) => res[id]).length * 400 - bonus;
   };
   const target = options.sort((a, b) => score(a) - score(b))[0];
   if (!canSail(rival, home)) return null;
   pay(rival, stock, { ...goods, coins: s.cost.coins || 0 });
   startVoyage(rival, { settle: target.id, from: home.id, goods: carry, coins: s.cost.coins || 0 });
-  rival.ai.nextSettle = rival.time + s.interval;
+  // Ist die Insel voll, sucht er schneller weiter (halbe Wartezeit).
+  rival.ai.nextSettle = rival.time + (rival.ai.crowded ? s.interval / 2 : s.interval);
   rival.ai.crowded = false;
   rival.ai.wants = {};
   return target;
@@ -452,10 +491,16 @@ export function tradeTrip(rival) {
   const waitUntil = urgent ? (rival.ai.nextTrade || 0) - r.interval / paceOf(rival) + (r.urgentAfter || 60) : rival.ai.nextTrade || 0;
   if (rival.time < waitUntil) return;
   const trader = rival.world.territories.find((t) => t.trader && !t.offMap && t.map === rival.map && t.owner === 'trader');
-  if (!trader || rival.ai.voyages.some((v) => v.trade)) return;
+  if (!trader) return;
+  // Mehrere Handelsfahrten zugleich (je Insel eine), aber immer ein Schiff frei für Warenausgleich und Besiedlung.
+  const trips = rival.ai.voyages.filter((v) => v.trade);
+  const ships = rival.transports.filter((s) => !s.guard).length;
+  if (trips.length >= Math.max(1, ships - 1)) return;
   rival.ai.nextTrade = rival.time + r.interval / paceOf(rival);
-  const capacity = Math.min(r.load, rival.data.transportById[(rulesOf(rival).ships || {}).type || 'small_merchant'].capacity);
+  const capacity = Math.min(r.load, freeCapacity(rival));
+  if (!capacity) return;
   for (const t of islandsOf(rival)) {
+    if (trips.some((v) => v.from === t.id)) continue;
     const stock = rival.stock[t.id];
     const bal = balance(rival, t);
     const sell = {};
@@ -474,10 +519,14 @@ export function tradeTrip(rival) {
     const crit = critical(t);
     const rank = (g) => (crit.includes(g) ? 0 : bal.made[g] ? 2 : 1);
     wanted.sort((a, b) => rank(a) - rank(b));
+    const market = traderMarket(rival, trader);
     for (const good of wanted) {
-      const price = trader.trader.sells[good];
+      const price = market.sells[good];
       if (price === undefined || (stock[good] || 0) >= r.buyBelow || room <= 0) continue;
-      const k = Math.min(room, r.buyTo - Math.floor(stock[good] || 0), Math.floor(budget / price));
+      // Bis `buyTo`, bei Bedürfnissen genug für eine Handelsrunde (Fehlbetrag pro Minute × Abstand der Fahrten).
+      const deficit = Math.max(0, (bal.used[good] || 0) - (bal.made[good] || 0));
+      const target = Math.max(r.buyTo, Math.ceil((deficit * r.interval) / 60));
+      const k = Math.min(room, target - Math.floor(stock[good] || 0), Math.floor(budget / price), market.available?.[good] ?? Infinity);
       if (k <= 0) continue;
       buy[good] = k;
       room -= k;
@@ -511,7 +560,7 @@ export function think(rival) {
   balanceOutput(rival);
   shipGoods(rival);
   tradeTrip(rival);
-  buyWarship(rival, piratesActive(rival.base));
+  orderShips(rival, piratesActive(rival.base));
   // Viel Geld übrig: mehrere Bauten je Denkschritt (sonst häuft sich die Kasse an).
   const rich = rival.coins > (rulesOf(rival).richAbove || Infinity);
   let builds = rich ? rulesOf(rival).richBuilds || 1 : 1;
@@ -536,3 +585,4 @@ export function think(rival) {
 
 // Für Tests und Anzeige: Wünsche der ersten Insel als Namen.
 export const wishNames = (rival, t) => wishes(rival, t).map((w) => w.type.name);
+export const wishList = (rival, t) => wishes(rival, t);

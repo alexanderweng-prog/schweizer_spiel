@@ -3,6 +3,7 @@ import { dockPoints, storageCapacity } from './game.js';
 import { isMoving } from './transport.js';
 import { distanceToRect } from './footprint.js';
 import { rivalMarket, tradeWithRival } from './rivals.js';
+import { traderMarket, traderTrade } from './market.js';
 
 export const cargoTotal = (transport) => Object.values(transport.cargo).reduce((sum, n) => sum + n, 0);
 // Tank für Brennstoff (`fuel`) und Munition (`weapon.ammo`): bis `tank` Einheiten liegen ausserhalb des Laderaums.
@@ -28,7 +29,7 @@ export function dockedAt(game, transport) {
   // An einem Ort ausserhalb der Karte (z. B. Rheintor): Markt und Lager dahinter.
   if (transport.away) {
     const territory = game.world.territories.find((t) => t.id === transport.away);
-    return { territory, trader: !!territory.trader, market: territory.trader, store: storeOf(game, territory) };
+    return { territory, trader: !!territory.trader, market: territory.trader && traderMarket(game, territory), store: storeOf(game, territory) };
   }
   const range = game.data.rules.dockRange;
   const px = transport.x - 0.5;
@@ -41,7 +42,7 @@ export function dockedAt(game, transport) {
   for (const territory of game.world.territories) {
     if (!territory.trader || territory.offMap || !game.discovered.includes(territory.id)) continue;
     const post = traderPost(territory);
-    if (distanceToRect(px, py, post.x, post.y, 1, 1) <= range) return { territory, trader: true, market: territory.trader, store: storeOf(game, territory) };
+    if (distanceToRect(px, py, post.x, post.y, 1, 1) <= range) return { territory, trader: true, market: traderMarket(game, territory), store: storeOf(game, territory) };
   }
   // Hafen eines Konkurrenten (src/core/rivals.js): Markt mit Preisen nach seinem Vorrat.
   for (const rival of game.rivals || []) {
@@ -96,6 +97,7 @@ export function loadGood(game, transport, good, amount, { useStore = false } = {
     n = Math.min(n, Math.floor(game.coins / price), dock.market.available?.[good] ?? Infinity);
     game.coins -= n * price;
     if (dock.rival && n > 0) tradeWithRival(game, dock.rival, dock.territory, good, n, price, true);
+    else if (n > 0) traderTrade(game, dock.territory, good, n, true);
   } else {
     const stock = game.stock[store.id];
     const reserve = reserveOf(game, store.id, good);
@@ -120,6 +122,7 @@ export function unloadGood(game, transport, good, amount, { useStore = false } =
     if (dock.rival) n = Math.min(n, dock.market.wanted[good], Math.floor(Math.max(0, dock.rival.coins) / price));
     game.coins += n * price;
     if (dock.rival && n > 0) tradeWithRival(game, dock.rival, dock.territory, good, n, price, false);
+    else if (n > 0) traderTrade(game, dock.territory, good, n, false);
   } else {
     const stock = game.stock[store.id];
     n = Math.min(n, Math.max(0, storageCapacity(game, store.id) - Math.floor(stock[good])));

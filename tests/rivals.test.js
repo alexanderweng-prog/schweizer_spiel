@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canPlace, createGame } from '../src/core/game.js';
+import { canPlace, createGame, placeBuilding } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { deserialize, serialize } from '../src/core/save.js';
-import { allBuildings, buildingOwner, islandsOf, ownerOf } from '../src/core/rivals.js';
+import { allBuildings, buildingOwner, islandsOf, ownerOf, rivalMarket } from '../src/core/rivals.js';
+import { cancelTreaty, isHostile, signTreaty, treatyOf, treatyStatus, updateTreaty } from '../src/core/treaty.js';
 import { tradeTrip, trySettle } from '../src/core/rivalAi.js';
 import { exposedShips } from '../src/core/pirates.js';
-import { buyWarship, warshipPrice } from '../src/core/rivalShips.js';
+import { orderShips, wantsWarship } from '../src/core/rivalShips.js';
 import { addStop, assignTransport, canDockAt, createRoute, setOrder, setRouteActive } from '../src/core/route.js';
 import { addTransport } from '../src/core/transport.js';
 import { dockedAt, loadGood, unloadGood } from '../src/core/trade.js';
@@ -101,9 +102,8 @@ test('Besiedlung: Fahrt zu einer freien Insel, bei Ankunft gehört sie dem Konku
   const [ship] = rival.transports;
   assert.ok(ship.job != null && ship.path.length > 0, 'ein sichtbares Schiff fährt hin');
   assert.ok(ship.cargo.wood > 0, 'mit der Ladung an Bord');
-  run(game, 300);
-  assert.equal(ship.job, null, 'Schiff ist angekommen');
-  assert.equal(target.owner, rival.id);
+  for (let t = 0; t < 1200 && target.owner !== rival.id; t++) simulate(game, 1);
+  assert.equal(target.owner, rival.id, 'Schiff ist angekommen');
   assert.ok(islandsOf(rival).includes(target));
 });
 
@@ -285,24 +285,78 @@ test('Handelsroute mit Halt am Hafen eines Konkurrenten: dort kaufen, zu Hause e
   assert.ok((game.stock[home.id].fish || 0) > fish, 'zu Hause entladen');
 });
 
-test('Kriegsschiff eines Konkurrenten: kauft es mit viel Geld, wenn Piraten aktiv sind, und greift Piraten an', () => {
+test('Werft eines Konkurrenten: baut Kriegsschiffe aus eigenem Vorrat, wenn Piraten aktiv sind; das Schiff greift Piraten an', () => {
   const game = createGame('rivals', data);
   const rival = game.rivals[0];
-  assert.equal(buyWarship(rival, true), null, 'ohne Forschung kein Kriegsschiff');
-  rival.researched.push(data.transportById.warship.unlock.research);
-  const price = warshipPrice(rival);
-  assert.ok(price > data.transportById.warship.cost.coins);
-  rival.coins = 100;
-  assert.equal(buyWarship(rival, true), null, 'zu wenig Geld');
+  const home = islandsOf(rival)[0];
   rival.coins = 20000;
-  assert.equal(buyWarship(rival, false), null, 'ohne Piraten keins');
-  const warship = buyWarship(rival, true);
-  assert.ok(warship?.guard, 'gekauft');
-  assert.ok(rival.coins <= 20000 - price);
-  assert.ok(warship.cargo.gunpowder > 0, 'mit Pulver');
+  assert.equal(wantsWarship(rival, true), false, 'ohne Forschung kein Kriegsschiff');
+  rival.researched.push(data.transportById.warship.unlock.research, 'shipbuilding');
+  rival.unlocked.push('shipyard');
+  assert.equal(wantsWarship(rival, false), false, 'ohne Piraten keins');
+  assert.ok(wantsWarship(rival, true));
+  // Werft an die Küste setzen (fertig, ohne Baustelle).
+  let yard = null;
+  for (let y = home.y; y < home.y + home.height && !yard; y++) {
+    for (let x = home.x; x < home.x + home.width && !yard; x++) {
+      const r = placeBuilding(rival, 'shipyard', x, y);
+      if (r.ok) yard = rival.buildings.at(-1);
+    }
+  }
+  assert.ok(yard, 'Werft gesetzt');
+  delete yard.site;
+  yard.connected = true;
+  assert.equal(orderShips(rival, true), 0, 'ohne Kanonen kein Auftrag');
+  Object.assign(rival.stock[home.id], { wood: 50, boards: 50, cannons: 4, gunpowder: 10, coal: 20 });
+  assert.equal(orderShips(rival, true), 1, 'Auftrag mit Kanonen aus dem Vorrat');
+  assert.equal(rival.stock[home.id].cannons, 0);
+  run(game, data.transportById.warship.buildTime + 5);
+  const warship = rival.transports.find((s) => s.guard);
+  assert.ok(warship, 'gebaut');
+  assert.ok(warship.cargo.gunpowder > 0, 'Pulver aus dem Vorrat');
   const [merchant] = rival.transports.filter((s) => !s.guard);
   const pirate = { id: game.nextId++, type: 'pirate_ship', name: 'Pirat', x: merchant.x + 8, y: merchant.y, path: [], cargo: {}, hull: 100, reload: 0, spawnedAt: game.time, targetId: null, retargetAt: 99999, seen: true };
   game.pirates.push(pirate);
   run(game, 60);
   assert.ok(!game.pirates.includes(pirate) || pirate.hull < 100, 'Pirat beschossen');
+});
+
+test('Verträge: Handelsvertrag ab Ansehen 60, Bündnis danach, Feindschaft schliesst den Handel', () => {
+  const game = createGame('rivals', data);
+  const rival = game.rivals[0];
+  const r = data.rivals.treaties;
+  const home = islandsOf(rival)[0];
+  game.coins = 10000;
+  rival.reputation = 50;
+  assert.equal(treatyStatus(game, rival, 'trade').ok, false, 'Ansehen zu tief');
+  assert.equal(treatyStatus(game, rival, 'alliance').ok, false, 'Bündnis erst nach Handelsvertrag');
+  Object.assign(game.stock[home.id], { fish: 200 });
+  const before = rivalMarket(game, rival, home).sells.fish;
+  rival.reputation = r.trade.minReputation;
+  assert.ok(signTreaty(game, rival, 'trade').ok);
+  assert.equal(game.coins, 10000 - r.trade.cost);
+  rival.ai.market = null;
+  assert.ok(rivalMarket(game, rival, home).sells.fish < before, 'bessere Preise');
+  // Mit Vertrag keine Feindschaft, Handel auch bei tiefem Ansehen.
+  rival.reputation = r.hostileBelow - 5;
+  rival.ai.market = null;
+  assert.equal(isHostile(game, rival), false);
+  assert.equal(rivalMarket(game, rival, home).closed, false);
+  rival.reputation = r.alliance.minReputation;
+  assert.ok(signTreaty(game, rival, 'alliance').ok);
+  assert.equal(treatyOf(rival), 'alliance');
+  rival.reputation = r.alliance.keepAbove - 1;
+  assert.equal(updateTreaty(game, rival)[0].kind, 'treatyEnded');
+  assert.equal(treatyOf(rival), 'trade', 'Bündnis endet, Handelsvertrag bleibt');
+  assert.ok(cancelTreaty(game, rival).ok);
+  assert.equal(treatyOf(rival), null);
+  rival.reputation = r.hostileBelow - 1;
+  const news = updateTreaty(game, rival);
+  assert.ok(news.some((n) => n.kind === 'hostile'));
+  rival.ai.market = null;
+  assert.ok(rivalMarket(game, rival, home).closed, 'Feindschaft: kein Handel');
+  // Gespeichert.
+  rival.treaty = 'trade';
+  const copy = deserialize(JSON.parse(JSON.stringify(serialize(game))), data);
+  assert.equal(treatyOf(copy.rivals[0]), 'trade');
 });

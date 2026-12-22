@@ -48,9 +48,11 @@ export function efficiencyAt(game, type, rect, self = null) {
   return Math.min(1, countFreeResource(game, rect, type.nearResource, self) / type.nearResource.required);
 }
 
-// Nach jedem Bauen oder Abreissen aufrufen.
-export function refresh(game) {
-  game.netVersion = (game.netVersion || 0) + 1; // Wegsuche der Karren neu rechnen
+// Nach jedem Bauen oder Abreissen aufrufen. `roads`: Gebiet, dessen Wegnetz sich geändert hat (nur dort rechnen die
+// Karren ihre Wege neu); false = Wegnetz unverändert; ohne Angabe überall neu.
+export function refresh(game, roads) {
+  if (roads === undefined) game.netVersion = (game.netVersion || 0) + 1;
+  else if (roads) (game.roadVersions ??= {})[roads] = (game.roadVersions[roads] || 0) + 1;
   const reached = reachableFromWarehouses(game);
   for (const b of game.buildings) {
     const type = typeOf(game, b);

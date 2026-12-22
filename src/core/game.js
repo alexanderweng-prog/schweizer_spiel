@@ -40,6 +40,7 @@ export function createState(world, data, difficulty = data.mode.difficulty) {
     carts: [],
     pirates: [], // Piratenschiffe (src/core/pirates.js)
     flotsam: [], // Treibgut versenkter Schiffe (src/core/combat.js)
+    marketStock: {}, // Vorrat der Händler je Ware (src/core/market.js)
     nextPirateAt: {}, // je Seekarte: Zeitpunkt des nächsten Piraten
     shots: [], // Schüsse der letzten Augenblicke (nur Darstellung, nicht gespeichert)
     stats: { samples: [], next: 0 }, // Verlauf für das Statistikfenster (src/core/stats.js), nicht gespeichert
@@ -330,7 +331,7 @@ export function placeBuilding(game, typeId, x, y, rotated = false) {
     startSite(game, building);
     pay(game, check.goods, { coins: cost.coins || 0 });
   } else pay(game, check.goods, cost);
-  refresh(game);
+  refresh(game, type.road ? building.territoryId : false);
   return { ok: true, building };
 }
 
@@ -363,7 +364,7 @@ export function demolish(game, x, y) {
 export function removeBuilding(game, building) {
   game.buildings = game.buildings.filter((b) => b !== building);
   for (const t of tilesOf(building.x, building.y, building.w, building.h)) game.occupancy.delete(tileKey(t.x, t.y));
-  refresh(game);
+  refresh(game, game.data.buildingById[building.type].road ? building.territoryId : false);
 }
 
 // Betriebe stilllegen: keine Produktion, reduzierter Unterhalt. Laufende Arbeit bleibt erhalten.
