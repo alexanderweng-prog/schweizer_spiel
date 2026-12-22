@@ -3,7 +3,7 @@
 // und Zeit teilt er mit dem Spiel, eigene Felder sind Kasse, Gebäude, Forschung, Zeitalter, Karren usw.
 // So laufen Produktion, Bedürfnisse, Arbeitskräfte, Logistik und Bauen über dieselben Funktionen wie beim Spieler.
 // Seine Inseln haben `owner` = Kennung des Konkurrenten; der Spieler kann dort nicht bauen und nicht besiedeln.
-// Waren zwischen seinen Inseln und die Besiedlung reisen vorerst unsichtbar mit einer Fahrzeit (`ai.voyages`).
+// Waren zwischen seinen Inseln und die Besiedlung reisen mit sichtbaren Schiffen (src/core/rivalShips.js, `ai.voyages`).
 import { addBuilding, findFreeSpot, hasHarbor, onMap, storageCapacity } from './game.js';
 import { runSettlements } from './economy.js';
 import { checkResearch, checkTierUnlocks } from './progress.js';
@@ -11,8 +11,9 @@ import { refresh } from './network.js';
 import { createRng, deriveSeed } from './rng.js';
 import { attachBuilding } from './game.js';
 import { balance, materials, think } from './rivalAi.js';
+import { launchStartShips, updateRivalShips } from './rivalShips.js';
 
-const OWN_FIELDS = ['coins', 'unlocked', 'researched', 'era', 'researchPoints', 'available', 'discovered', 'carts', 'reserves', 'reputation', 'ai'];
+const OWN_FIELDS = ['coins', 'unlocked', 'researched', 'era', 'researchPoints', 'available', 'discovered', 'carts', 'transports', 'reserves', 'reputation', 'ai'];
 const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'site', 'input', 'output', 'level'];
 
 export const rulesOf = (game) => game.data.rivals;
@@ -116,30 +117,34 @@ export function initRivals(game) {
     const rival = makeRival(game, def);
     if (!foundIsland(rival, island, rulesOf(game).start.goods)) continue;
     taken.push(island);
+    launchStartShips(rival);
     game.rivals.push(rival);
   }
   return game.rivals;
 }
 
-// Ankunft von Besiedlungsfahrten und Warenlieferungen. Gibt Meldungen zurück.
-function arrivals(rival) {
-  const news = [];
-  const done = rival.ai.voyages.filter((v) => v.at <= rival.time);
-  if (!done.length) return news;
-  rival.ai.voyages = rival.ai.voyages.filter((v) => v.at > rival.time);
+// Ankunft einer Fahrt: Besiedeln oder Waren abladen. Ist die Insel inzwischen vergeben, gehen Ladung und Münzen
+// zurück an die Ausgangsinsel. Gibt Meldungen zurück.
+export function arrive(rival, v, { refundCoins = 0 } = {}) {
   const byId = (id) => rival.world.territories.find((t) => t.id === id);
-  for (const v of done) {
-    if (v.settle) {
-      const t = byId(v.settle);
-      if (isFree(rival.base, t, rival) && foundIsland(rival, t, v.goods)) news.push({ kind: 'settled', rival, territory: t });
-      else {
-        // Insel inzwischen vergeben: Ladung und Münzen zurück an die Heimatinsel.
-        rival.coins += v.coins || 0;
-        addGoods(rival, byId(v.from), v.goods);
-      }
-    } else addGoods(rival, byId(v.to), v.goods);
+  rival.coins += refundCoins;
+  if (v.settle) {
+    const t = byId(v.settle);
+    if (isFree(rival.base, t, rival) && foundIsland(rival, t, v.goods)) return [{ kind: 'settled', rival, territory: t }];
+    rival.coins += v.coins || 0;
+    addGoods(rival, byId(v.from), v.goods);
+    return [];
   }
-  return news;
+  addGoods(rival, byId(v.to), v.goods);
+  return [];
+}
+
+// Unsichtbare Fahrten (ohne Seeweg oder aus älteren Spielständen) kommen nach ihrer Fahrzeit an.
+function arrivals(rival) {
+  const done = rival.ai.voyages.filter((v) => v.at != null && v.at <= rival.time);
+  if (!done.length) return [];
+  rival.ai.voyages = rival.ai.voyages.filter((v) => !done.includes(v));
+  return done.flatMap((v) => arrive(rival, v));
 }
 
 function addGoods(rival, territory, goods) {
@@ -153,6 +158,8 @@ function addGoods(rival, territory, goods) {
 export function updateRivals(game, dt) {
   const news = [];
   for (const [index, rival] of rivalsOf(game).entries()) {
+    // Schiffe fahren in jedem Schritt (flüssige Darstellung), der Rest in gröberen Schritten.
+    news.push(...updateRivalShips(game, rival, dt));
     // Versetzt beginnen, damit nicht alle im selben Schritt rechnen.
     rival.ai.pending ??= (index / rivalsOf(game).length) * (rulesOf(game).step || 0);
     // Konkurrenten rechnen in gröberen Schritten (`step` Sekunden), das spart Rechenzeit; die Regeln bleiben gleich.
@@ -198,6 +205,8 @@ export function restoreRivals(game, saved) {
     }
     for (const b of s.buildings) attachBuilding(rival, structuredClone(b));
     refresh(rival);
+    rival.transports ??= [];
+    launchStartShips(rival);
     game.rivals.push(rival);
   }
   // Besiedlungsfahrten halten ihr Ziel frei (isFree), Besitz entsteht erst bei Ankunft.

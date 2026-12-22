@@ -339,14 +339,17 @@ export function createMapRenderer(canvas, data) {
       }
       // Eigene Schiffe und Piraten (Piraten nur in erkundeten Gebieten)
       const pirates = game.pirates.filter((p) => isExplored(game, p.x, p.y));
-      for (const t of [...game.transports, ...pirates]) {
+      // Schiffe der Konkurrenten (Segel in ihrer Farbe), ebenfalls nur in erkundeten Gebieten
+      const sailColor = new Map();
+      for (const r of game.rivals || []) for (const s of r.transports) if (isExplored(game, s.x, s.y)) sailColor.set(s, r.color);
+      for (const t of [...game.transports, ...pirates, ...sailColor.keys()]) {
         if (t.away || t.voyage) continue; // ausserhalb der Karte
         const type = data.transportById[t.type];
         // Grösse nach Ladung: Boot 20 → 1,4 Kacheln, grosses Handelsschiff 140 → 2,6 Kacheln
         const length = Math.max(10, zoom * (1.2 + Math.min(1.4, type.capacity / 100)));
         const next = t.path[0];
         if (next) headings.set(t, Math.atan2(next.y + 0.5 - t.y, next.x + 0.5 - t.x));
-        drawShip(ctx, type.color || '#f1e3c6', sx(t.x), sy(t.y), length, headings.get(t) || 0, !!next, t === selected || inGroup(t));
+        drawShip(ctx, sailColor.get(t) || type.color || '#f1e3c6', sx(t.x), sy(t.y), length, headings.get(t) || 0, !!next, t === selected || inGroup(t));
         // Rumpfbalken bei Schaden, rot umrandet bei Piraten
         if (t.hull != null && t.hull < type.hull) {
           const w = Math.max(16, length);

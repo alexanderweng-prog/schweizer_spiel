@@ -57,13 +57,11 @@
       "wood": 20,
       "fish": 10
     },
-    "shipSpeed": 5.6,
     "themedFromEra": "early_modern"
   },
   "shipping": {
     "keep": 20,
-    "load": 30,
-    "shipSpeed": 5.6
+    "load": 30
   },
   "pace": {
     "peaceful": 0.5,
@@ -80,5 +78,11 @@
     "drift": 0.01,
     "settlePenalty": 5,
     "priceSpread": 0.35
+  },
+  "ships": {
+    "type": "small_merchant",
+    "start": 1,
+    "max": 3,
+    "speed": 5.6
   }
 }

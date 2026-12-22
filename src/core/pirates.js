@@ -9,6 +9,7 @@ import { speedFactor } from './events.js';
 import { dockedAt } from './trade.js';
 import { shipyardNear } from './fleet.js';
 import { mapAt, seaMaps, worldExtent } from './world.js';
+import { exposedRivalShips } from './rivalShips.js';
 
 const rules = (game) => game.data.rules.pirates;
 
@@ -23,8 +24,11 @@ const shipsOnMap = (game, map) => onSeaMap(game).filter((t) => mapOf(game, t) ==
 
 // Schiffe des Spielers, die Piraten angreifen können: auf einer Seekarte, nicht an Hafen, Anlegestelle oder Werft.
 // Mit `map` nur die Schiffe dieser Karte.
-export const exposedShips = (game, map = null) =>
-  (map ? shipsOnMap(game, map) : onSeaMap(game)).filter((t) => !dockedAt(game, t) && !shipyardNear(game, t));
+// Dazu die Schiffe der Konkurrenten, die gerade fahren (src/core/rivalShips.js).
+export const exposedShips = (game, map = null) => [
+  ...(map ? shipsOnMap(game, map) : onSeaMap(game)).filter((t) => !dockedAt(game, t) && !shipyardNear(game, t)),
+  ...exposedRivalShips(game).filter((t) => !map || mapOf(game, t) === map),
+];
 
 const nearest = (from, ships, radius) => {
   let best = null;

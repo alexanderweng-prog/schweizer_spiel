@@ -44,7 +44,7 @@ Entschieden (18.12.2026): erst Piraten mit Kriegsschiffen (umgesetzt), danach al
 Entschieden (22.12.2026, Nutzer): Stufe 2 «Mittel»; 2 Konkurrenten in der Heimat, 1 in der Karibik; Themeninseln erst spät (ab Früher Neuzeit des Spielers); Handel am Hafen, Ansehen, Meldungen. Schritt 1 umgesetzt (Details in CLAUDE.md).
 
 Nächste Schritte (nicht entschieden):
-- Sichtbare Schiffe der Konkurrenten für Warenausgleich und Besiedlung (heute unsichtbar mit Fahrzeit); Piraten könnten sie angreifen.
+- ~~Sichtbare Schiffe der Konkurrenten~~ (umgesetzt 22.12.2026).
 - Konkurrenten handeln mit dem Händler (z. B. Rum für Arbeiter in der Heimat), mit Routen.
 - Ansehen in Verträge und Krieg überführen (Etappe 9).
 - Namen und Farben vom Nutzer bestätigen lassen (jetzt Platzhalter: Handelshaus Brandt, Kontor Albrecht, Casa Morena).
@@ -295,7 +295,8 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - Meldungen überschreiben sich gegenseitig (nur die letzte ist sichtbar); bei Piraten werden Meldungen desselben Augenblicks zusammengefasst, sonst nicht.
 - ~~Konkurrent mit Inseln (Schritt 2 nach den Piraten, Wunsch Nutzer) ist noch nicht gebaut; Fragen siehe «Konkurrenten».~~ (behoben 22.12.2026, Schritt 1)
 ### Konkurrenten (Schritt 1, 22.12.2026)
-- Schiffe der Konkurrenten sind unsichtbar: Warenausgleich und Besiedlung reisen mit Fahrzeit, aber ohne Schiff auf der Karte; Piraten greifen sie nicht an.
+- ~~Schiffe der Konkurrenten sind unsichtbar: Warenausgleich und Besiedlung reisen mit Fahrzeit, aber ohne Schiff auf der Karte; Piraten greifen sie nicht an.~~ (behoben 22.12.2026)
+- Konkurrenten kaufen neue Schiffe ohne Werft; ihre Kriegsschiffe fehlen (sie wehren sich nicht gegen Piraten). Ein freies Schiff fährt erst leer zur Ausgangsinsel, auch wenn ein neues billiger wäre.
 - Konkurrenten handeln nicht mit dem Händler. Ohne Karibik fehlt den Heimat-Konkurrenten Rum für Arbeiter; ohne Lehm auf der Startinsel steigen sie nicht über Bauern hinaus, bis sie eine Insel mit Lehm besiedeln (Zufall, ob es eine gibt).
 - Ereignisse (Brand, Sturm, Diebstahl) treffen nur den Spieler.
 - Die KI ist einfach: eine Wunschliste, ein Bau je Denkschritt. Sie legt manchmal mehr Einrichtungen und Papiermühlen an als nötig und hortet Münzen (auf «Friedlich» zehntausende), weil sie nichts kauft.

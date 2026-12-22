@@ -5,6 +5,7 @@ import { simulate } from '../src/core/economy.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { allBuildings, buildingOwner, islandsOf, ownerOf } from '../src/core/rivals.js';
 import { trySettle } from '../src/core/rivalAi.js';
+import { exposedShips } from '../src/core/pirates.js';
 import { addTransport } from '../src/core/transport.js';
 import { dockedAt, loadGood, unloadGood } from '../src/core/trade.js';
 import { loadData } from './helpers.js';
@@ -94,7 +95,11 @@ test('Besiedlung: Fahrt zu einer freien Insel, bei Ankunft gehört sie dem Konku
   assert.ok(target, 'Ziel gefunden');
   assert.ok(target.random, 'vor der Frühen Neuzeit des Spielers nur Zufallsinseln');
   assert.equal(target.owner, null, 'erst bei Ankunft in Besitz');
+  const [ship] = rival.transports;
+  assert.ok(ship.job != null && ship.path.length > 0, 'ein sichtbares Schiff fährt hin');
+  assert.ok(ship.cargo.wood > 0, 'mit der Ladung an Bord');
   run(game, 300);
+  assert.equal(ship.job, null, 'Schiff ist angekommen');
   assert.equal(target.owner, rival.id);
   assert.ok(islandsOf(rival).includes(target));
 });
@@ -160,4 +165,41 @@ test('Ansehen sinkt, wenn der Spieler auf der Karte eines Konkurrenten eine Inse
   game.buildings.push({ id: game.nextId++, type: harbor.id, x: free.x, y: free.y, w: 2, h: 2, territoryId: free.id });
   run(game, 2);
   assert.ok(rival.reputation < before);
+});
+
+test('Schiffe der Konkurrenten: Piraten können sie versenken, die Ladung treibt im Meer', () => {
+  const game = createGame('rivals', data);
+  const rival = game.rivals[0];
+  const [home] = islandsOf(rival);
+  Object.assign(game.stock[home.id], { wood: 100, fish: 50 });
+  rival.ai.crowded = true;
+  rival.ai.nextSettle = 0;
+  const target = trySettle(rival);
+  const [ship] = rival.transports;
+  run(game, 5);
+  assert.ok(exposedShips(game).includes(ship), 'unterwegs angreifbar');
+  ship.hull = 0;
+  run(game, 1);
+  assert.equal(rival.transports.length, 0, 'gesunken');
+  assert.equal(rival.ai.voyages.length, 0, 'Fahrt fällt aus');
+  assert.ok(game.flotsam.some((f) => f.goods.wood > 0), 'Ladung ist Treibgut');
+  run(game, 300);
+  assert.equal(target.owner, null, 'Insel bleibt frei');
+});
+
+test('Spielstand: Schiffe der Konkurrenten und ihre Fahrten bleiben erhalten', () => {
+  const game = createGame('rivals', data);
+  const rival = game.rivals[0];
+  const [home] = islandsOf(rival);
+  Object.assign(game.stock[home.id], { wood: 100, fish: 50 });
+  rival.ai.crowded = true;
+  rival.ai.nextSettle = 0;
+  const target = trySettle(rival);
+  run(game, 10);
+  const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data);
+  const ship = loaded.rivals[0].transports[0];
+  assert.equal(ship.x, rival.transports[0].x);
+  assert.ok(ship.path.length > 0);
+  run(loaded, 300);
+  assert.equal(loaded.world.territories.find((t) => t.id === target.id).owner, rival.id);
 });

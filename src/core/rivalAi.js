@@ -12,6 +12,7 @@ import { isUnlocked, researchStatus, startResearch } from './progress.js';
 import { moneyFlow } from './money.js';
 import { countResources } from './fairness.js';
 import { isFree, islandsOf, rulesOf, travelTime } from './rivals.js';
+import { canSail, startVoyage } from './rivalShips.js';
 
 const typeOf = (rival, b) => rival.data.buildingById[b.type];
 const chainOf = (rival, tierId) => rival.data.tierById[tierId]?.map || 'home';
@@ -366,8 +367,9 @@ export function trySettle(rival) {
     return travelTime(home, t, 1) - wanted.filter((id) => res[id]).length * 400;
   };
   const target = options.sort((a, b) => score(a) - score(b))[0];
+  if (!canSail(rival, home)) return null;
   pay(rival, stock, { ...goods, coins: s.cost.coins || 0 });
-  rival.ai.voyages.push({ settle: target.id, from: home.id, goods: s.carry, coins: s.cost.coins || 0, at: rival.time + travelTime(home, target, s.shipSpeed) });
+  startVoyage(rival, { settle: target.id, from: home.id, goods: { ...s.carry }, coins: s.cost.coins || 0 });
   rival.ai.nextSettle = rival.time + s.interval;
   rival.ai.crowded = false;
   rival.ai.wants = {};
@@ -379,7 +381,7 @@ export function trySettle(rival) {
 function shipGoods(rival) {
   const own = islandsOf(rival);
   if (own.length < 2) return;
-  const { keep, load, shipSpeed } = rulesOf(rival).shipping;
+  const { keep, load } = rulesOf(rival).shipping;
   for (const to of own) {
     const bal = balance(rival, to);
     const wanted = new Set([...Object.keys(bal.used), ...materials(rival, to)]);
@@ -396,9 +398,9 @@ function shipGoods(rival) {
         goods[good] = n;
         room -= n;
       }
-      if (!Object.keys(goods).length) continue;
+      if (!Object.keys(goods).length || !canSail(rival, from)) continue;
       pay(rival, rival.stock[from.id], goods);
-      rival.ai.voyages.push({ from: from.id, to: to.id, goods, at: rival.time + travelTime(from, to, shipSpeed) });
+      startVoyage(rival, { from: from.id, to: to.id, goods });
     }
   }
 }

@@ -225,7 +225,10 @@ function rivalText(data) {
       (je mehr, desto billiger), und kaufen, was sie brauchen und kaum haben (je knapper, desto teurer). Münzen und Waren gehen wirklich an sie.<br>
       <b>Ansehen</b> (0 bis 100, Fenster «Konkurrenten», Taste O): Handel hebt es; besiedelst du eine Insel auf ihrer Karte, sinkt es um ${r.trade.settlePenalty}.
       Mit der Zeit kehrt es zur Mitte (50) zurück. Gutes Ansehen macht die Preise für dich günstiger; unter ${r.trade.minReputation} handeln sie nicht mit dir.<br>
-      Noch nicht: sichtbare Schiffe der Konkurrenten (Waren und Siedler reisen unsichtbar), Krieg und Verträge.</p>`;
+      <b>Schiffe:</b> Waren zwischen ihren Inseln und Siedler fahren mit eigenen Schiffen (Segel in ihrer Farbe; Maus darüber zeigt die Ladung).
+      Ein Konkurrent hat höchstens ${r.ships.max} Schiffe; weitere kauft er wie du zum Preis des ${data.transportById[r.ships.type].name}s.
+      Piraten greifen auch sie an. Versenkt, treibt ihre Ladung im Meer, und deine Schiffe können sie aufnehmen.<br>
+      Noch nicht: Krieg und Verträge.</p>`;
 }
 
 function pirateText(data) {
@@ -517,6 +520,7 @@ const SECTIONS = {
       ['#616161', 'Landkarte (Schweiz): abgedunkeltes Gebirge ausserhalb der Täler, dort kein Bau; kein Nebel, keine Schiffe'],
       ['#f1e3c6', 'Schiff: Bug zeigt die Fahrtrichtung, weisse Spur beim Fahren (gewählt: gestrichelter Fahrweg)'],
       ['#a32020', 'Kriegsschiff: rotes Segel'],
+      ['#2e6fbf', 'Schiff eines Konkurrenten: Segel in seiner Farbe'],
       ['#1a1a1a', 'Piratenschiff: schwarzes Segel mit rotem Kreis'],
       ['#5cc46a', 'Balken über einem Schiff: Rumpf (grün, orange, rot), nur bei Schaden'],
       ['#8b5a2b', 'Braune Kisten im Meer: Treibgut, ein Schiff in der Nähe nimmt es auf'],

@@ -298,6 +298,11 @@ function actOnTile(tile) {
     ui.selectedTransport = transportAt(tile);
     ui.shipGroup = null;
     ui.selected = ui.selectedTransport ? null : buildingAt(game, tile.x, tile.y);
+    const rivalShip = !ui.selectedTransport && rivalShipAt(tile);
+    if (rivalShip) {
+      showMessage(rivalShipText(rivalShip));
+      ui.selected = null;
+    }
     // Gebäude eines Konkurrenten: nur ansehen, nicht bedienen.
     const owner = ui.selected && buildingOwner(game, ui.selected);
     if (owner) {
@@ -337,6 +342,22 @@ function onArea(from, to, done) {
 // Sichtbares Piratenschiff nahe einer Kachel.
 function pirateAt(tile) {
   return game.pirates.find((p) => isExplored(game, p.x, p.y) && Math.hypot(p.x - (tile.x + 0.5), p.y - (tile.y + 0.5)) < 1.5) || null;
+}
+
+// Schiff eines Konkurrenten unter der Maus (nur in erkundeten Gebieten): { rival, ship } oder null.
+function rivalShipAt(tile) {
+  if ((viewedMap().background || 'sea') !== 'sea') return null;
+  for (const rival of game.rivals || []) {
+    for (const ship of rival.transports) {
+      if (isExplored(game, ship.x, ship.y) && Math.hypot(ship.x - (tile.x + 0.5), ship.y - (tile.y + 0.5)) < 1.2) return { rival, ship };
+    }
+  }
+  return null;
+}
+
+function rivalShipText({ rival, ship }) {
+  const cargo = Object.entries(ship.cargo).map(([g, n]) => `${Math.floor(n)} ${data.goodById[g].name}`).join(', ');
+  return `${ship.name} von ${rival.name}${cargo ? `, geladen: ${cargo}` : ship.path.length ? ', leer unterwegs' : ', liegt im Hafen'}`;
 }
 
 function transportAt(tile) {
@@ -473,6 +494,8 @@ function hoverText() {
   if (tile.territory) text = `${tile.territory.name}${owner ? ` (${owner.name})` : ''} · ${text}`;
   const ship = transportAt(ui.hover);
   if (ship) text += ` · ${ship.name} (${data.transportById[ship.type].name})`;
+  const rivalShip = !ship && rivalShipAt(ui.hover);
+  if (rivalShip) text += ` · ${rivalShipText(rivalShip)}`;
   return text;
 }
 
@@ -906,7 +929,8 @@ function rivalText({ kind, rival, territory }) {
 }
 
 // Meldung zu Piraten und Seegefechten.
-function navalText({ kind, transport, pirate, goods, to, partly, route }) {
+function navalText({ kind, transport, pirate, goods, to, partly, route, rival }) {
+  if (kind === 'rivalSunk') return isExplored(game, transport.x, transport.y) ? `Piraten haben ${transport.name} von ${rival.name} versenkt. Die Ladung treibt im Meer.` : null;
   if (kind === 'supplying') return `${transport.name} fährt ${to === 'repair' ? 'zur Reparatur an die Werft' : 'zum Tanken'}`;
   if (kind === 'supplied') return partly ? `${transport.name} fährt weiter, ist aber nicht ganz versorgt (keine Werft oder keine Kohle im Lager)` : `${transport.name} ist versorgt und fährt weiter`;
   if (kind === 'sighted') return `${pirate.name} gesichtet (von ${transport.name})! Kriegsschiffe schützen, im Hafen sind Schiffe sicher.`;

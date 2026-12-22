@@ -6,6 +6,7 @@ import { freeSpace } from './trade.js';
 import { onSeaMap, sendTransport } from './transport.js';
 import { exposedShips } from './pirates.js';
 import { shipyardNear } from './fleet.js';
+import { loseShip } from './rivalShips.js';
 
 const typeOf = (game, t) => game.data.transportById[t.type];
 const rules = (game) => game.data.rules.combat;
@@ -90,7 +91,7 @@ function fire(game, shooter, targets, dt, reports) {
   shooter.reload = weapon.reload;
   target.hull = hullOf(game, target) - weapon.damage;
   game.shots.push({ from: { x: shooter.x, y: shooter.y }, to: { x: target.x, y: target.y }, until: game.time + SHOT_SECONDS });
-  if (game.pirates.includes(shooter) && game.time >= (target.alertAt || 0)) {
+  if (game.pirates.includes(shooter) && game.transports.includes(target) && game.time >= (target.alertAt || 0)) {
     target.alertAt = game.time + rules(game).alertInterval;
     reports.push({ kind: 'attacked', transport: target, pirate: shooter });
   }
@@ -106,6 +107,16 @@ function sinkWrecks(game, reports) {
     for (const other of game.transports) if (other.escortId === t.id) other.escortId = null;
     for (const p of game.pirates) if (p.targetId === t.id) p.targetId = null;
     reports.push({ kind: 'sunk', transport: t, route: route || null });
+  }
+  // Schiffe der Konkurrenten: Ladung wird Treibgut, Fahrt fällt aus.
+  for (const rival of game.rivals || []) {
+    for (const t of [...rival.transports]) {
+      if (hullOf(game, t) > 0) continue;
+      dropFlotsam(game, t);
+      loseShip(rival, t);
+      for (const p of game.pirates) if (p.targetId === t.id) p.targetId = null;
+      reports.push({ kind: 'rivalSunk', transport: t, rival });
+    }
   }
   for (const p of [...game.pirates]) {
     if (p.hull > 0) continue;
