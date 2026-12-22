@@ -212,7 +212,13 @@ export function updateRivals(game, dt) {
     const span = rival.ai.pending;
     rival.ai.pending = 0;
     runSettlements(rival, span);
-    noteThreats(rival, updateEvents(rival));
+    const events = updateEvents(rival);
+    noteThreats(rival, events);
+    // Zerstörte Gebäude (Brand) auf Inseln, die der Spieler kennt, melden.
+    for (const r of events) {
+      if (r.kind !== 'destroyed' || !game.discovered.includes(r.building.territoryId)) continue;
+      news.push({ kind: 'burned', rival, territory: game.world.territories.find((t) => t.id === r.building.territoryId), building: r.building });
+    }
     news.push(...updateReputation(game, rival, span));
     checkResearch(rival);
     checkTierUnlocks(rival);
@@ -261,7 +267,7 @@ export function restoreRivals(game, saved) {
 // ---- Handel am Hafen und Ansehen ---------------------------------------------------------------
 
 // Grundpreis einer Ware: Mitte zwischen Kauf- und Verkaufspreis des Händlers derselben Karte (sonst der Heimat).
-function basePrice(game, good, map) {
+export function basePrice(game, good, map) {
   const traders = game.world.territories.filter((t) => t.trader && !t.offMap);
   const trader = (traders.find((t) => t.map === map) || traders[0])?.trader;
   const all = traders.map((t) => t.trader);

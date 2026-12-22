@@ -358,7 +358,7 @@ function rivalShipAt(tile) {
 
 function rivalShipText({ rival, ship }) {
   const cargo = Object.entries(ship.cargo).map(([g, n]) => `${Math.floor(n)} ${data.goodById[g].name}`).join(', ');
-  return `${ship.name} von ${rival.name}${cargo ? `, geladen: ${cargo}` : ship.path.length ? ', leer unterwegs' : ', liegt im Hafen'}`;
+  return `${ship.guard ? 'Kriegsschiff ' : ''}${ship.name} von ${rival.name}${ship.guard ? (ship.guard.targetId != null ? ', jagt einen Piraten' : ', bewacht den Hafen') : cargo ? `, geladen: ${cargo}` : ship.path.length ? ', leer unterwegs' : ', liegt im Hafen'}`;
 }
 
 function transportAt(tile) {
@@ -747,8 +747,19 @@ const hud = createHud(data, {
   onOverview: overviewAction,
   onWorld: worldAction,
   onStats: statsAction,
-  onRivals: () => {
-    ui.showRivals = !ui.showRivals;
+  onRivals: (action = 'toggle', id = null) => {
+    if (action === 'toggle') ui.showRivals = !ui.showRivals;
+    else if (action === 'show') {
+      // Zum Hafen des Konkurrenten auf einer entdeckten Insel springen (der Reihe nach).
+      const rival = game.rivals.find((r) => r.id === id);
+      const harbors = rival.buildings.filter((b) => data.buildingById[b.type].harbor && game.discovered.includes(b.territoryId));
+      const at = harbors.findIndex((b) => b.id === ui.rivalFocus?.buildingId);
+      const b = harbors[(at + 1) % harbors.length];
+      if (!b) return;
+      focusBuilding(b);
+      ui.selected = null;
+      ui.rivalFocus = { rivalId: rival.id, buildingId: b.id };
+    }
   },
   onSelectTool: selectTool,
   onToggleGoods: () => {
@@ -929,7 +940,8 @@ function frame(now) {
 }
 
 // Meldung zu Konkurrenten (Besiedlung, Ansehen).
-function rivalText({ kind, rival, territory }) {
+function rivalText({ kind, rival, territory, building }) {
+  if (kind === 'burned') return `Bei ${rival.name} auf ${territory.name} ist ${data.buildingById[building.type].name} abgebrannt`;
   const where = game.discovered.includes(territory.id) ? territory.name : 'eine noch unbekannte Insel';
   if (kind === 'settled') return `${rival.name} hat ${where} besiedelt`;
   if (kind === 'reputation') return `${rival.name} sieht deine neue Insel ${territory.name} nicht gern (Ansehen sinkt)`;

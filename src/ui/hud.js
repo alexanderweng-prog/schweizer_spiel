@@ -203,9 +203,11 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   el('stats-toggle').addEventListener('click', () => onStats('toggle'));
   el('rivals-toggle').addEventListener('click', () => onRivals());
   el('rivals').addEventListener('pointerdown', (e) => {
-    if (!e.target.closest('[data-rivals-close]')) return;
+    const button = e.target.closest('[data-rivals-close], [data-rivals-show]');
+    if (!button) return;
     e.preventDefault();
-    onRivals();
+    if (button.dataset.rivalsShow) onRivals('show', button.dataset.rivalsShow);
+    else onRivals('toggle');
   });
   el('statistics').addEventListener('pointerdown', (e) => {
     const b = e.target.closest('[data-stats-tab], [data-stats-territory], [data-stats-add], [data-stats-remove], [data-stats-close]');

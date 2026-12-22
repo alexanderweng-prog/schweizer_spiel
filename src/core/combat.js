@@ -90,6 +90,7 @@ function fire(game, shooter, targets, dt, reports) {
   if (!target || !takeShot(shooter, weapon)) return;
   shooter.reload = weapon.reload;
   target.hull = hullOf(game, target) - weapon.damage;
+  target.lastHitByPlayer = game.transports.includes(shooter);
   game.shots.push({ from: { x: shooter.x, y: shooter.y }, to: { x: target.x, y: target.y }, until: game.time + SHOT_SECONDS });
   if (game.pirates.includes(shooter) && game.transports.includes(target) && game.time >= (target.alertAt || 0)) {
     target.alertAt = game.time + rules(game).alertInterval;
@@ -123,7 +124,7 @@ function sinkWrecks(game, reports) {
     dropFlotsam(game, p);
     game.pirates.splice(game.pirates.indexOf(p), 1);
     // Hat der Pirat ein Schiff eines Konkurrenten gejagt, dankt dieser (Ansehen steigt).
-    const victim = (game.rivals || []).find((r) => r.transports.some((s) => s.id === p.targetId));
+    const victim = p.lastHitByPlayer && (game.rivals || []).find((r) => r.transports.some((s) => s.id === p.targetId));
     if (victim) {
       victim.reputation = Math.min(100, victim.reputation + (game.data.rivals.trade.helpBonus || 0));
       reports.push({ kind: 'rivalHelped', rival: victim });
@@ -169,6 +170,8 @@ export function updateCombat(game, dt) {
   updateChases(game);
   const exposed = exposedShips(game);
   for (const t of onSeaMap(game)) fire(game, t, game.pirates, dt, reports);
+  // Kriegsschiffe der Konkurrenten schiessen ebenfalls auf Piraten.
+  for (const rival of game.rivals || []) for (const t of rival.transports) if (t.guard) fire(game, t, game.pirates, dt, reports);
   for (const p of game.pirates) fire(game, p, exposed, dt, reports);
   sinkWrecks(game, reports);
   repair(game, dt);

@@ -17,9 +17,10 @@ export function rivalsInfo(game, focus = null) {
     const names = [...known, ...(unknown ? [`${unknown} unbekannte`] : [])].join(', ');
     const residents = rival.buildings.reduce((sum, b) => sum + (b.residents || 0), 0);
     const map = mapById(game.world, rival.map)?.name || rival.map;
+    const show = known.length ? ` <button class="small" data-rivals-show="${rival.id}">zeigen</button>` : '';
     return (
       `<tr><td><i class="swatch" style="background:${rival.color}"></i><b>${rival.name}</b><div>${map} · ${game.data.eraById[rival.era].name}</div></td>` +
-      `<td>${names}</td><td class="n">${residents}</td><td>${highestTier(game, rival)}</td>` +
+      `<td>${names}${show}</td><td class="n">${residents}</td><td>${highestTier(game, rival)}</td>` +
       `<td>${reputationText(game, rival)}<div>${Math.round(rival.reputation)} / 100</div></td></tr>`
     );
   });
@@ -46,10 +47,14 @@ function details(game, focus) {
     const island = game.world.territories.find((t) => t.id === b.territoryId)?.name;
     const what = b.tier
       ? `${game.data.tierById[b.tier].name}, ${b.residents} Bewohner`
-      : b.site ? 'Baustelle' : type.harbor ? 'Hafen: Ein Schiff in der Nähe kann hier handeln (auch auf einer Route)' : STATUS_TEXT[b.status] || 'Bereit';
+      : b.site ? 'Baustelle' : type.harbor ? 'Ein Schiff in der Nähe kann hier handeln (auch auf einer Route)' : STATUS_TEXT[b.status] || 'Bereit';
     html += `<p><b>${type.name}</b> auf ${island}: ${what}</p>`;
   }
-  const ships = rival.transports.map((s) => `<li>${s.name}: ${goodsText(game, s.cargo) || (s.path.length ? 'leer unterwegs' : 'liegt im Hafen')}</li>`);
+  const ships = rival.transports.map((s) =>
+    s.guard
+      ? `<li>Kriegsschiff ${s.name}: ${s.guard.targetId != null ? 'jagt einen Piraten' : 'bewacht den Hafen'}</li>`
+      : `<li>${s.name}: ${goodsText(game, s.cargo) || (s.path.length ? 'leer unterwegs' : 'liegt im Hafen')}</li>`,
+  );
   html += `<p>Schiffe:</p><ul>${ships.join('') || '<li>keine</li>'}</ul>`;
   return html;
 }

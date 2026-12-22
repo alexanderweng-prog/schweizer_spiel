@@ -223,14 +223,14 @@ function rivalText(data) {
       Die Meldung kommt, sobald sie angekommen sind.<br>
       <b>Handel:</b> Liegt ein Schiff an ihrem Hafen (Insel entdeckt), kannst du im Schiffsfenster kaufen und verkaufen. Sie verkaufen, was sie übrig haben
       (je mehr, desto billiger), und kaufen, was sie brauchen und kaum haben (je knapper, desto teurer). Münzen und Waren gehen wirklich an sie.
-      Ihr Hafen kann auch Halt einer Handelsroute sein: «laden bis» kauft dort, «entladen» verkauft.<br>
+      Ihr Hafen kann auch Halt einer Handelsroute sein: «laden bis» kauft dort (nur, wenn es nicht teurer ist als beim Händler), «entladen» verkauft. «zeigen» im Fenster springt zu ihrem Hafen.<br>
       <b>Ansehen</b> (0 bis 100, Fenster «Konkurrenten», Taste O): Handel hebt es, ebenso ein versenkter Pirat, der eines ihrer Schiffe gejagt hat; besiedelst du eine Insel auf ihrer Karte, sinkt es um ${r.trade.settlePenalty}.
       Mit der Zeit kehrt es zur Mitte (50) zurück. Gutes Ansehen macht die Preise für dich günstiger; unter ${r.trade.minReputation} handeln sie nicht mit dir.<br>
       <b>Schiffe:</b> Waren zwischen ihren Inseln und Siedler fahren mit eigenen Schiffen (Segel in ihrer Farbe; Maus darüber zeigt die Ladung).
       Ein Konkurrent hat höchstens ${r.ships.max} Schiffe; weitere kauft er wie du zum Preis des ${data.transportById[r.ships.type].name}s.
       Brände, Stürme, Diebe und wilde Tiere treffen sie wie dich; danach bauen sie die passende Abwehr.
       Sie handeln auch mit dem Händler ihrer Karte: Überschuss verkaufen, Knappes kaufen (z. B. Ziegel, wenn ihnen Lehm fehlt).
-      Piraten greifen auch sie an. Versenkt, treibt ihre Ladung im Meer, und deine Schiffe können sie aufnehmen.<br>
+      Piraten greifen auch sie an; wer reich genug ist, kauft Kriegsschiffe, die Piraten nahe seinen Schiffen und Häfen jagen. Versenkt, treibt ihre Ladung im Meer, und deine Schiffe können sie aufnehmen.<br>
       Noch nicht: Krieg und Verträge.</p>`;
 }
 

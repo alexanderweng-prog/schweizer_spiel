@@ -6,6 +6,7 @@ import { deserialize, serialize } from '../src/core/save.js';
 import { allBuildings, buildingOwner, islandsOf, ownerOf } from '../src/core/rivals.js';
 import { tradeTrip, trySettle } from '../src/core/rivalAi.js';
 import { exposedShips } from '../src/core/pirates.js';
+import { buyWarship, warshipPrice } from '../src/core/rivalShips.js';
 import { addStop, assignTransport, canDockAt, createRoute, setOrder, setRouteActive } from '../src/core/route.js';
 import { addTransport } from '../src/core/transport.js';
 import { dockedAt, loadGood, unloadGood } from '../src/core/trade.js';
@@ -194,7 +195,7 @@ test('Wer einen Piraten versenkt, der ein Schiff eines Konkurrenten jagt, gewinn
   const rival = game.rivals[0];
   const [ship] = rival.transports;
   const before = rival.reputation;
-  game.pirates.push({ id: game.nextId++, type: 'pirate_ship', name: 'Pirat', x: ship.x + 3, y: ship.y, path: [], cargo: {}, hull: 0, reload: 0, spawnedAt: 0, targetId: ship.id, retargetAt: 99999, seen: true });
+  game.pirates.push({ id: game.nextId++, type: 'pirate_ship', name: 'Pirat', x: ship.x + 3, y: ship.y, path: [], cargo: {}, hull: 0, lastHitByPlayer: true, reload: 0, spawnedAt: 0, targetId: ship.id, retargetAt: 99999, seen: true });
   const { naval } = simulate(game, 1);
   assert.ok(naval.some((r) => r.kind === 'rivalHelped' && r.rival === rival));
   assert.ok(rival.reputation > before);
@@ -282,4 +283,26 @@ test('Handelsroute mit Halt am Hafen eines Konkurrenten: dort kaufen, zu Hause e
   assert.equal(ship.cargo.fish, 10);
   for (let t = 0; t < 900 && ship.cargo.fish; t++) simulate(game, 1);
   assert.ok((game.stock[home.id].fish || 0) > fish, 'zu Hause entladen');
+});
+
+test('Kriegsschiff eines Konkurrenten: kauft es mit viel Geld, wenn Piraten aktiv sind, und greift Piraten an', () => {
+  const game = createGame('rivals', data);
+  const rival = game.rivals[0];
+  assert.equal(buyWarship(rival, true), null, 'ohne Forschung kein Kriegsschiff');
+  rival.researched.push(data.transportById.warship.unlock.research);
+  const price = warshipPrice(rival);
+  assert.ok(price > data.transportById.warship.cost.coins);
+  rival.coins = 100;
+  assert.equal(buyWarship(rival, true), null, 'zu wenig Geld');
+  rival.coins = 20000;
+  assert.equal(buyWarship(rival, false), null, 'ohne Piraten keins');
+  const warship = buyWarship(rival, true);
+  assert.ok(warship?.guard, 'gekauft');
+  assert.ok(rival.coins <= 20000 - price);
+  assert.ok(warship.cargo.gunpowder > 0, 'mit Pulver');
+  const [merchant] = rival.transports.filter((s) => !s.guard);
+  const pirate = { id: game.nextId++, type: 'pirate_ship', name: 'Pirat', x: merchant.x + 8, y: merchant.y, path: [], cargo: {}, hull: 100, reload: 0, spawnedAt: game.time, targetId: null, retargetAt: 99999, seen: true };
+  game.pirates.push(pirate);
+  run(game, 60);
+  assert.ok(!game.pirates.includes(pirate) || pirate.hull < 100, 'Pirat beschossen');
 });

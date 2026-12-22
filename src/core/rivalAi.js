@@ -12,7 +12,8 @@ import { isUnlocked, researchStatus, startResearch } from './progress.js';
 import { moneyFlow } from './money.js';
 import { countResources } from './fairness.js';
 import { isFree, islandsOf, paceOf, rulesOf, travelTime } from './rivals.js';
-import { canSail, startVoyage } from './rivalShips.js';
+import { buyWarship, canSail, startVoyage } from './rivalShips.js';
+import { piratesActive } from './pirates.js';
 
 const typeOf = (rival, b) => rival.data.buildingById[b.type];
 const chainOf = (rival, tierId) => rival.data.tierById[tierId]?.map || 'home';
@@ -301,11 +302,15 @@ export function findSpot(rival, t, type, near) {
     }
   }
   candidates.sort((a, b) => a.score - b.score);
+  // Betriebe mit Rohstoff: zuerst mindestens halbe Ausbeute, sonst wenigstens `minEfficiency` (besser als gar keiner).
+  let fallback = null;
   for (const c of candidates.slice(0, 300)) {
     const check = canPlace(rival, type.id, c.x, c.y, c.rotated);
-    if (check.ok && (!type.nearResource || check.efficiency >= 0.5)) return c;
+    if (!check.ok) continue;
+    if (!type.nearResource || check.efficiency >= 0.5) return c;
+    if (!fallback && check.efficiency >= (rulesOf(rival).minEfficiency ?? 0.25)) fallback = c;
   }
-  return null;
+  return fallback;
 }
 
 // Kann er sich den Bau leisten? Material aus dem Inselvorrat, Münzen über der Reserve, Unterhalt tragbar.
@@ -335,6 +340,7 @@ function build(rival, t, wish, flow) {
   if (!spot) {
     (rival.ai.noSpot ??= {})[key] = rival.time;
     rival.ai.crowded = true; // kein Platz mehr: neue Insel suchen
+    if (type.nearResource) rival.ai.wants[type.nearResource.id] = true; // Rohstoff erschöpft: Insel damit bevorzugen
     return false;
   }
   const result = placeBuilding(rival, type.id, spot.x, spot.y, spot.rotated);
@@ -380,9 +386,13 @@ export function trySettle(rival) {
   if (!rival.ai.crowded && !Object.keys(rival.ai.wants).length) return null;
   const home = own[0];
   const stock = rival.stock[home.id];
-  const goods = { ...s.carry };
-  for (const [g, n] of Object.entries(s.cost)) if (g !== 'coins') goods[g] = (goods[g] || 0) + n;
-  if (Object.keys(missingFor(rival, stock, goods)).length || rival.coins < (s.cost.coins || 0) + rulesOf(rival).coinReserve) return null;
+  // Kosten müssen da sein; die Ladung (`carry`) nimmt er mit, soweit vorhanden.
+  const cost = Object.fromEntries(Object.entries(s.cost).filter(([g]) => g !== 'coins'));
+  if (Object.keys(missingFor(rival, stock, cost)).length || rival.coins < (s.cost.coins || 0) + rulesOf(rival).coinReserve) return null;
+  const carry = {};
+  for (const [g, n] of Object.entries(s.carry)) carry[g] = Math.max(0, Math.min(n, Math.floor((stock[g] || 0) - (cost[g] || 0))));
+  const goods = { ...cost };
+  for (const [g, n] of Object.entries(carry)) goods[g] = (goods[g] || 0) + n;
   const eraIndex = (id) => rival.data.eras.findIndex((e) => e.id === id);
   const themedOk = eraIndex(rival.base.era) >= eraIndex(s.themedFromEra);
   const options = rival.world.territories.filter((t) => t.map === home.map && isFree(rival.base, t, rival) && (t.random || themedOk));
@@ -395,7 +405,7 @@ export function trySettle(rival) {
   const target = options.sort((a, b) => score(a) - score(b))[0];
   if (!canSail(rival, home)) return null;
   pay(rival, stock, { ...goods, coins: s.cost.coins || 0 });
-  startVoyage(rival, { settle: target.id, from: home.id, goods: { ...s.carry }, coins: s.cost.coins || 0 });
+  startVoyage(rival, { settle: target.id, from: home.id, goods: carry, coins: s.cost.coins || 0 });
   rival.ai.nextSettle = rival.time + s.interval;
   rival.ai.crowded = false;
   rival.ai.wants = {};
@@ -435,7 +445,12 @@ function shipGoods(rival) {
 // was knapp ist und er nicht (genug) selbst herstellt: Bedürfnisse (z. B. Rum), Baumaterial (z. B. Ziegel ohne Lehm).
 export function tradeTrip(rival) {
   const r = rulesOf(rival).trader;
-  if (!r || rival.time < (rival.ai.nextTrade || 0)) return;
+  if (!r) return;
+  // Fehlt Baumaterial ganz, fährt er früher (nach `urgentAfter` s) und kauft es zuerst.
+  const critical = (t) => materials(rival, t).filter((g) => (rival.stock[t.id][g] || 0) < 10);
+  const urgent = islandsOf(rival).some((t) => critical(t).length);
+  const waitUntil = urgent ? (rival.ai.nextTrade || 0) - r.interval / paceOf(rival) + (r.urgentAfter || 60) : rival.ai.nextTrade || 0;
+  if (rival.time < waitUntil) return;
   const trader = rival.world.territories.find((t) => t.trader && !t.offMap && t.map === rival.map && t.owner === 'trader');
   if (!trader || rival.ai.voyages.some((v) => v.trade)) return;
   rival.ai.nextTrade = rival.time + r.interval / paceOf(rival);
@@ -455,8 +470,10 @@ export function tradeTrip(rival) {
     let budget = Math.max(0, (rival.coins - rulesOf(rival).coinReserve) * r.spendShare);
     room = capacity;
     const wanted = [...new Set([...Object.keys(bal.used), ...materials(rival, t)])];
-    // Zuerst, was er gar nicht herstellt.
-    wanted.sort((a, b) => (bal.made[a] ? 1 : 0) - (bal.made[b] ? 1 : 0));
+    // Zuerst fehlendes Baumaterial, dann was er gar nicht herstellt.
+    const crit = critical(t);
+    const rank = (g) => (crit.includes(g) ? 0 : bal.made[g] ? 2 : 1);
+    wanted.sort((a, b) => rank(a) - rank(b));
     for (const good of wanted) {
       const price = trader.trader.sells[good];
       if (price === undefined || (stock[good] || 0) >= r.buyBelow || room <= 0) continue;
@@ -494,7 +511,10 @@ export function think(rival) {
   balanceOutput(rival);
   shipGoods(rival);
   tradeTrip(rival);
-  const flow = moneyFlow(rival);
+  buyWarship(rival, piratesActive(rival.base));
+  // Viel Geld übrig: mehrere Bauten je Denkschritt (sonst häuft sich die Kasse an).
+  const rich = rival.coins > (rulesOf(rival).richAbove || Infinity);
+  let builds = rich ? rulesOf(rival).richBuilds || 1 : 1;
   for (const t of islandsOf(rival)) {
     if (!hasHarbor(rival, t.id)) continue;
     // Sparen: Fehlt einem wichtigeren Wunsch Material, verbraucht er es nicht für weniger wichtige.
@@ -502,10 +522,14 @@ export function think(rival) {
     for (const wish of wishes(rival, t)) {
       const goods = Object.keys(wish.type.cost).filter((g) => g !== 'coins');
       if (goods.some((g) => saving.has(g))) continue;
-      if (build(rival, t, wish, flow)) return [];
+      if (build(rival, t, wish, moneyFlow(rival))) {
+        if (--builds <= 0) return [];
+        break; // nächste Insel (die Wünsche dieser Insel haben sich geändert)
+      }
       for (const g of goods) if ((rival.stock[t.id][g] || 0) < wish.type.cost[g]) saving.add(g);
     }
   }
+  if (builds < (rich ? rulesOf(rival).richBuilds || 1 : 1)) return [];
   trySettle(rival);
   return [];
 }

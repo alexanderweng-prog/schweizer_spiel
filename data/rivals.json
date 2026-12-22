@@ -93,8 +93,20 @@
     "buyTo": 40,
     "sellAbove": 100,
     "sellTo": 60,
-    "spendShare": 0.5
+    "spendShare": 0.5,
+    "urgentAfter": 60
   },
   "maxDefense": 3,
-  "preventFrom": 12
+  "preventFrom": 12,
+  "richAbove": 3000,
+  "richBuilds": 3,
+  "warships": {
+    "type": "warship",
+    "max": 2,
+    "islandsPerShip": 2,
+    "richAbove": 1500,
+    "range": 25,
+    "retarget": 3
+  },
+  "minEfficiency": 0.25
 }

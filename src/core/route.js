@@ -8,7 +8,7 @@ import { dockedAt, loadGood, traderPost, unloadGood } from './trade.js';
 import { dockPoints } from './game.js';
 import { atMapEdge, edgeSpot, isAway, locationOf, placeStatus, startVoyage } from './voyage.js';
 import { isSeaMap, mapById } from './world.js';
-import { ownerOf } from './rivals.js';
+import { basePrice, ownerOf } from './rivals.js';
 
 const territoryById = (game, id) => game.world.territories.find((t) => t.id === id);
 // Hafen eines Konkurrenten auf dem Gebiet (dort kauft und verkauft eine Route).
@@ -109,12 +109,21 @@ export function setRouteActive(route, active) {
 }
 
 // An einem Tor arbeitet die Route mit dem Lager des Tals dahinter, beim Händler mit dem Markt.
+// Am Hafen eines Konkurrenten kauft eine Route nur bis zum Preis, den der Händler verlangt (sonst wäre der Händler billiger).
+function tooExpensive(game, dock, good) {
+  if (!dock?.rival) return false;
+  const fair = game.world.territories.find((t) => t.trader && !t.offMap && t.map === dock.territory.map)?.trader?.sells[good] ?? basePrice(game, good, dock.territory.map);
+  return fair != null && dock.market.sells[good] > fair;
+}
+
 function workAtStop(game, transport, stop) {
   const options = { useStore: true };
   for (const [good, order] of Object.entries(stop.orders)) {
     if (order.unload) unloadGood(game, transport, good, Infinity, options);
   }
+  const dock = dockedAt(game, transport);
   for (const [good, order] of Object.entries(stop.orders)) {
+    if (tooExpensive(game, dock, good)) continue;
     const missing = (order.load || 0) - (transport.cargo[good] || 0);
     if (missing > 0) loadGood(game, transport, good, missing, options);
   }
