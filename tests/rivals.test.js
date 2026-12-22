@@ -189,6 +189,17 @@ test('Schiffe der Konkurrenten: Piraten können sie versenken, die Ladung treibt
   assert.equal(target.owner, null, 'Insel bleibt frei');
 });
 
+test('Wer einen Piraten versenkt, der ein Schiff eines Konkurrenten jagt, gewinnt Ansehen', () => {
+  const game = createGame('rivals', data);
+  const rival = game.rivals[0];
+  const [ship] = rival.transports;
+  const before = rival.reputation;
+  game.pirates.push({ id: game.nextId++, type: 'pirate_ship', name: 'Pirat', x: ship.x + 3, y: ship.y, path: [], cargo: {}, hull: 0, reload: 0, spawnedAt: 0, targetId: ship.id, retargetAt: 99999, seen: true });
+  const { naval } = simulate(game, 1);
+  assert.ok(naval.some((r) => r.kind === 'rivalHelped' && r.rival === rival));
+  assert.ok(rival.reputation > before);
+});
+
 test('Spielstand: Schiffe der Konkurrenten und ihre Fahrten bleiben erhalten', () => {
   const game = createGame('rivals', data);
   const rival = game.rivals[0];

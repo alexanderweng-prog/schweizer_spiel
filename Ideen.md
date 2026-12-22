@@ -296,18 +296,18 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - ~~Konkurrent mit Inseln (Schritt 2 nach den Piraten, Wunsch Nutzer) ist noch nicht gebaut; Fragen siehe «Konkurrenten».~~ (behoben 22.12.2026, Schritt 1)
 ### Konkurrenten (Schritt 1, 22.12.2026)
 - ~~Schiffe der Konkurrenten sind unsichtbar: Warenausgleich und Besiedlung reisen mit Fahrzeit, aber ohne Schiff auf der Karte; Piraten greifen sie nicht an.~~ (behoben 22.12.2026)
-- Konkurrenten kaufen neue Schiffe ohne Werft; ihre Kriegsschiffe fehlen (sie wehren sich nicht gegen Piraten). Ein freies Schiff fährt erst leer zur Ausgangsinsel, auch wenn ein neues billiger wäre.
+- Konkurrenten kaufen neue Schiffe ohne Werft (aber erst mit der Forschung «Schiffbau»); Kriegsschiffe haben sie keine, sie wehren sich nicht gegen Piraten.
 - ~~Konkurrenten handeln nicht mit dem Händler. Ohne Karibik fehlt den Heimat-Konkurrenten Rum für Arbeiter; ohne Lehm auf der Startinsel steigen sie nicht über Bauern hinaus, bis sie eine Insel mit Lehm besiedeln (Zufall, ob es eine gibt).~~ (behoben 22.12.2026: Handel mit dem Händler per Schiff)
 - Der Händler hat für Konkurrenten wie für den Spieler unbegrenzten Vorrat und feste Preise; der Handel der Konkurrenten verändert nichts für den Spieler.
 - ~~Ereignisse (Brand, Sturm, Diebstahl) treffen nur den Spieler.~~ (behoben 22.12.2026)
 - Die KI baut eine Abwehr erst, nachdem ein Ereignis zugeschlagen hat (nicht vorsorglich); Ereignisse der Konkurrenten melden sich beim Spieler nicht.
 - Die KI ist einfach: eine Wunschliste, ein Bau je Denkschritt. Sie legt manchmal mehr Einrichtungen und Papiermühlen an als nötig und hortet Münzen (auf «Friedlich» zehntausende), weil sie nichts kauft.
-- In Probeläufen (60 min, Seed a) waren die Konkurrenten auf «Mittel» bei 250–470 Bewohnern, auf «Schwer» bei 180–370. Ob sie dem Spieler zu schnell oder zu langsam sind, zeigt erst das Probespiel.
-- Rechenzeit: Mit drei grossen Konkurrenten kostet ein Spielschritt einige Millisekunden mehr (Probelauf: im Mittel 2–4 ms je Sekunde Spielzeit, mit 1000 Bewohnern je Konkurrent bis 12 ms). Bei 4× kann es auf langsamen Rechnern ruckeln.
-- Das Ansehen sinkt nur durch Besiedlung auf ihrer Karte und steigt nur durch Handel; Werte (−5, 1 Punkt je 200 Münzen Umsatz, Rückkehr 1 Punkt je 100 s) sind Platzhalter.
+- In Probeläufen (Seed a, «Mittel», mit Ereignissen und Händlerhandel) hatten die Konkurrenten nach 90 min 380–550 Bewohner. Ob sie dem Spieler zu schnell oder zu langsam sind, zeigt erst das Probespiel. Ein grosser Brand kann einen Konkurrenten weit zurückwerfen (in einem Lauf vor der Vorsorge-Feuerwache von 250 auf 90 Bewohner).
+- Rechenzeit: Mit drei Konkurrenten kostet eine Sekunde Spielzeit im Mittel etwa 5 ms (Probelauf 90 min). Bei 4× kann es auf langsamen Rechnern ruckeln.
+- Ansehen: sinkt durch Besiedlung auf ihrer Karte, steigt durch Handel und wenn man einen Piraten versenkt, der eines ihrer Schiffe jagt (+8). Werte sind Platzhalter.
 - ~~Konkurrenten-Häfen sind keine Halte für Handelsrouten; Handel geht nur von Hand im Schiffsfenster.~~ (behoben 22.12.2026)
 - Route am Hafen eines Konkurrenten: «laden bis» kauft zu jedem Preis, es gibt keine Preisgrenze je Ware; ist das Ansehen zu tief, fährt die Route leer weiter.
-- Gebäude eines Konkurrenten anklicken zeigt nur eine Meldung, kein Fenster.
+- ~~Gebäude eines Konkurrenten anklicken zeigt nur eine Meldung, kein Fenster.~~ (behoben 22.12.2026: öffnet das Fenster «Konkurrenten» mit Gebäude und Schiffen)
 - Liegt ein Schiff am Hafen eines Konkurrenten, greifen Piraten es dort nicht an (wie am eigenen Hafen).
 
 - ~~Werft baut nur eine Schiffsart, Bauzeit (60 s) zu kurz.~~ (behoben: vier Schiffsarten, Bauzeiten 120–360 s)

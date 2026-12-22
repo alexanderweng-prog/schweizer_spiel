@@ -155,12 +155,26 @@ function wishes(rival, t) {
     if (threat.territoryId !== t.id) continue;
     const def = rival.data.eventById[threat.type];
     const ids = [].concat(def?.defense?.building || []);
+    // Nur gegen Ereignisse, die etwas zerstören oder stehlen; höchstens `maxDefense` je Art und Insel.
+    const count = onIsland(rival, t).filter((b) => ids.includes(b.type)).length;
+    if (!(def?.destroys || def?.steal) || count >= (rulesOf(rival).maxDefense || 3)) {
+      rival.ai.threats.splice(rival.ai.threats.indexOf(threat), 1);
+      continue;
+    }
     const covered = onIsland(rival, t).some((b) => ids.includes(b.type) && Math.hypot(b.x + b.w / 2 - (threat.x + threat.w / 2), b.y + b.h / 2 - (threat.y + threat.h / 2)) <= def.defense.radius - 2);
     if (covered) {
       rival.ai.threats.splice(rival.ai.threats.indexOf(threat), 1);
       continue;
     }
     push(ids.map((id) => rival.data.buildingById[id]).find((type) => usable(rival, t, type)), threat);
+  }
+  // 3c. Vorsorge: ab `preventFrom` Häusern eine Abwehr gegen zerstörende Ereignisse (Feuerwache) mitten in die Häuser.
+  if (houses.length >= (rulesOf(rival).preventFrom || 12)) {
+    for (const def of rival.data.events.filter((e) => e.destroys && e.defense)) {
+      const ids = [].concat(def.defense.building);
+      if (onIsland(rival, t).some((b) => ids.includes(b.type))) continue;
+      push(ids.map((id) => rival.data.buildingById[id]).find((type) => usable(rival, t, type)), houses[Math.floor(houses.length / 2)]);
+    }
   }
   // 4. Forschung: ein Forschungsbetrieb, sobald es etwas zu erforschen gibt.
   const researchable = rival.data.research.some((r) => !rulesOf(rival).skipResearch?.includes(r.id) && researchStatus(rival, r).state === 'available');

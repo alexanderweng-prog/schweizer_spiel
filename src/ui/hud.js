@@ -23,7 +23,7 @@ import { supplyOf } from '../core/guide.js';
 import { statsInfo } from './statsPanel.js';
 import { chartData, decimal } from './charts.js';
 
-const STATUS_TEXT = {
+export const STATUS_TEXT = {
   idle: 'Bereit',
   working: 'Arbeitet',
   noInputs: 'Wartet auf Eingangsware',
@@ -657,7 +657,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       lastOverviewHtml = overviewHtml;
     }
 
-    const rivalsHtml = ui.showRivals ? rivalsInfo(game) : '';
+    const rivalsHtml = ui.showRivals ? rivalsInfo(game, ui.rivalFocus) : '';
     if (rivalsHtml !== lastRivalsHtml) {
       el('rivals').innerHTML = rivalsHtml;
       el('rivals').hidden = !rivalsHtml;

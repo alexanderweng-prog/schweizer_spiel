@@ -60,7 +60,14 @@ export function launchStartShips(rival) {
 }
 
 // Kosten eines neuen Schiffs aus dem Vorrat der Insel und der Kasse; null, wenn es nicht reicht.
+// Neue Schiffe wie beim Spieler erst mit der Forschung des Schiffstyps (Schiffbau).
+const mayBuy = (rival) => {
+  const research = rival.data.transportById[shipRules(rival).type].unlock?.research;
+  return !research || rival.researched.includes(research);
+};
+
 function buyShip(rival, territory) {
+  if (!mayBuy(rival)) return null;
   const type = rival.data.transportById[shipRules(rival).type];
   const cost = type.cost || {};
   const stock = rival.stock[territory.id];
@@ -91,7 +98,7 @@ function shipFor(rival, from) {
 // Kann eine Fahrt ab `from` jetzt beginnen (freies Schiff oder Geld für ein neues)?
 export function canSail(rival, from) {
   if (rival.transports.some((s) => !s.job)) return true;
-  if (rival.transports.length >= shipRules(rival).max) return false;
+  if (rival.transports.length >= shipRules(rival).max || !mayBuy(rival)) return false;
   const cost = rival.data.transportById[shipRules(rival).type].cost || {};
   const stock = rival.stock[from.id];
   return rival.coins - (cost.coins || 0) >= (rulesOf(rival).coinReserve || 0) && Object.entries(cost).every(([g, n]) => g === 'coins' || (stock[g] || 0) >= n);

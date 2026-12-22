@@ -122,6 +122,12 @@ function sinkWrecks(game, reports) {
     if (p.hull > 0) continue;
     dropFlotsam(game, p);
     game.pirates.splice(game.pirates.indexOf(p), 1);
+    // Hat der Pirat ein Schiff eines Konkurrenten gejagt, dankt dieser (Ansehen steigt).
+    const victim = (game.rivals || []).find((r) => r.transports.some((s) => s.id === p.targetId));
+    if (victim) {
+      victim.reputation = Math.min(100, victim.reputation + (game.data.rivals.trade.helpBonus || 0));
+      reports.push({ kind: 'rivalHelped', rival: victim });
+    }
     for (const t of game.transports) if (t.chaseId === p.id) t.chaseId = null;
     reports.push({ kind: 'pirateSunk', pirate: p });
   }

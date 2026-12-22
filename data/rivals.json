@@ -77,7 +77,8 @@
     "perCoins": 200,
     "drift": 0.01,
     "settlePenalty": 5,
-    "priceSpread": 0.35
+    "priceSpread": 0.35,
+    "helpBonus": 8
   },
   "ships": {
     "type": "small_merchant",
@@ -93,5 +94,7 @@
     "sellAbove": 100,
     "sellTo": 60,
     "spendShare": 0.5
-  }
+  },
+  "maxDefense": 3,
+  "preventFrom": 12
 }

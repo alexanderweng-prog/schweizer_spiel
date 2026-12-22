@@ -217,14 +217,14 @@ function rivalText(data) {
   const names = r.list.map((x) => `${x.name} (${x.map === 'home' ? 'Heimat' : 'Karibik'})`).join(', ');
   return `<p>Mit dir wirtschaften ${r.list.length} Konkurrenten: ${names}. Jeder beginnt auf einer eigenen Zufallsinsel, weit weg von dir.
       Sie rechnen nach denselben Regeln wie du: Häuser, Bedürfnisse, Arbeitskräfte, Karren, Forschung, Aufstieg, Unterhalt und Steuern.
-      Auf ihren Inseln (Fahne in ihrer Farbe am Hafen, kleines Farbfeld an jedem Gebäude) kannst du nicht bauen.<br>
+      Auf ihren Inseln (Fahne in ihrer Farbe am Hafen, kleines Farbfeld an jedem Gebäude) kannst du nicht bauen. Ein Klick auf eines ihrer Gebäude oder Schiffe zeigt es im Fenster «Konkurrenten».<br>
       <b>Inseln:</b> Nach etwa ${Math.round(s.after / 60)} min besiedeln sie weitere Inseln (höchstens ${s.maxIslands}), wenn ihnen Platz oder ein Rohstoff fehlt.
       Zuerst nur Zufallsinseln; die besonderen Inseln (z. B. Erzinsel) erst, wenn du die ${era} erreicht hast. Wer zuerst dort ist, bekommt die Insel.
       Die Meldung kommt, sobald sie angekommen sind.<br>
       <b>Handel:</b> Liegt ein Schiff an ihrem Hafen (Insel entdeckt), kannst du im Schiffsfenster kaufen und verkaufen. Sie verkaufen, was sie übrig haben
       (je mehr, desto billiger), und kaufen, was sie brauchen und kaum haben (je knapper, desto teurer). Münzen und Waren gehen wirklich an sie.
       Ihr Hafen kann auch Halt einer Handelsroute sein: «laden bis» kauft dort, «entladen» verkauft.<br>
-      <b>Ansehen</b> (0 bis 100, Fenster «Konkurrenten», Taste O): Handel hebt es; besiedelst du eine Insel auf ihrer Karte, sinkt es um ${r.trade.settlePenalty}.
+      <b>Ansehen</b> (0 bis 100, Fenster «Konkurrenten», Taste O): Handel hebt es, ebenso ein versenkter Pirat, der eines ihrer Schiffe gejagt hat; besiedelst du eine Insel auf ihrer Karte, sinkt es um ${r.trade.settlePenalty}.
       Mit der Zeit kehrt es zur Mitte (50) zurück. Gutes Ansehen macht die Preise für dich günstiger; unter ${r.trade.minReputation} handeln sie nicht mit dir.<br>
       <b>Schiffe:</b> Waren zwischen ihren Inseln und Siedler fahren mit eigenen Schiffen (Segel in ihrer Farbe; Maus darüber zeigt die Ladung).
       Ein Konkurrent hat höchstens ${r.ships.max} Schiffe; weitere kauft er wie du zum Preis des ${data.transportById[r.ships.type].name}s.

@@ -58,7 +58,7 @@ let cameras = {}; // gemerkte Kamera je Karte (Seekarte, Schweiz)
 const ui = {
   tool: null, rotated: false, blueprint: null, area: null, selected: null, selectedTransport: null, shipGroup: null, hover: null, preview: null,
   speed: 1, paused: false, message: null, territoryId: null, showResearch: false, showGoods: false,
-  showRoutes: false, editRouteId: null, mapId: null, showOverview: false, overviewTerritoryId: null, showRivals: false,
+  showRoutes: false, editRouteId: null, mapId: null, showOverview: false, overviewTerritoryId: null, showRivals: false, rivalFocus: null,
   showWorld: false, worldShipId: null,
   stats: { show: false, tab: 'goods', territoryId: null, goods: [] },
 };
@@ -301,15 +301,16 @@ function actOnTile(tile) {
     const rivalShip = !ui.selectedTransport && rivalShipAt(tile);
     if (rivalShip) {
       showMessage(rivalShipText(rivalShip));
+      ui.rivalFocus = { rivalId: rivalShip.rival.id, buildingId: null };
+      ui.showRivals = true;
       ui.selected = null;
     }
     // Gebäude eines Konkurrenten: nur ansehen, nicht bedienen.
     const owner = ui.selected && buildingOwner(game, ui.selected);
     if (owner) {
-      const b = ui.selected;
-      const type = data.buildingById[b.type];
-      const who = b.tier ? `${data.tierById[b.tier].name}, ${b.residents} Bewohner` : type.harbor ? 'Hafen: Ein Schiff in der Nähe kann hier handeln' : '';
-      showMessage(`${owner.name}: ${type.name}${who ? ` (${who})` : ''}`);
+      // Fenster «Konkurrenten» mit diesem Gebäude öffnen
+      ui.rivalFocus = { rivalId: owner.id, buildingId: ui.selected.id };
+      ui.showRivals = true;
       ui.selected = null;
     }
   }
@@ -937,6 +938,7 @@ function rivalText({ kind, rival, territory }) {
 
 // Meldung zu Piraten und Seegefechten.
 function navalText({ kind, transport, pirate, goods, to, partly, route, rival }) {
+  if (kind === 'rivalHelped') return `${rival.name} dankt dir für die Hilfe gegen die Piraten (Ansehen steigt)`;
   if (kind === 'rivalSunk') return isExplored(game, transport.x, transport.y) ? `Piraten haben ${transport.name} von ${rival.name} versenkt. Die Ladung treibt im Meer.` : null;
   if (kind === 'supplying') return `${transport.name} fährt ${to === 'repair' ? 'zur Reparatur an die Werft' : 'zum Tanken'}`;
   if (kind === 'supplied') return partly ? `${transport.name} fährt weiter, ist aber nicht ganz versorgt (keine Werft oder keine Kohle im Lager)` : `${transport.name} ist versorgt und fährt weiter`;
