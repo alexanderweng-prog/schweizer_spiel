@@ -258,7 +258,7 @@ function streets(rival, t) {
   // `grid`: Abstand der Strassen, eine Zahl oder [quer, längs] (längere Blöcke sparen Platz).
   const [gx, gy] = [].concat(rulesOf(rival).grid, rulesOf(rival).grid).slice(0, 2);
   const mod = (n, g) => ((n % g) + g) % g;
-  // Ausrichtung: Strasse links und oben am Hafen; liegt dort nur Wasser, rechts bzw. unten (sonst kommt kein Weg
+  // Ausrichtung: Strasse links und oben am Hafen; liegt dort beides nur im Wasser, rechts bzw. unten (sonst kommt kein Weg
   // vom Hafen weg, gesehen 23.12.2026 auf einer Startinsel).
   const land = (x, y) => {
     const tile = rival.tileAt(x, y);
@@ -266,8 +266,9 @@ function streets(rival, t) {
   };
   const column = (x) => tilesOf(x, harbor.y, 1, harbor.h).some((p) => land(p.x, p.y));
   const row = (y) => tilesOf(harbor.x, y, harbor.w, 1).some((p) => land(p.x, p.y));
-  const ox = column(harbor.x - 1) || !column(harbor.x + harbor.w) ? harbor.x - 1 : harbor.x + harbor.w;
-  const oy = row(harbor.y - 1) || !row(harbor.y + harbor.h) ? harbor.y - 1 : harbor.y + harbor.h;
+  const stuck = !column(harbor.x - 1) && !row(harbor.y - 1);
+  const ox = stuck && column(harbor.x + harbor.w) ? harbor.x + harbor.w : harbor.x - 1;
+  const oy = stuck && row(harbor.y + harbor.h) ? harbor.y + harbor.h : harbor.y - 1;
   return (x, y) => mod(x - ox, gx) === 0 || mod(y - oy, gy) === 0;
 }
 
