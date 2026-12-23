@@ -55,6 +55,7 @@
   {"id": "coffee", "name": "Kaffeebohnen"},
   {"id": "pearls", "name": "Perlen"},
   {"id": "mahogany", "name": "Edelholz"},
+  {"id": "mahogany_boards", "name": "Edelholzbretter"},
   {"id": "sulfur", "name": "Schwefel"},
   {"id": "roasted_coffee", "name": "Kaffee"},
   {"id": "furniture", "name": "Möbel"},

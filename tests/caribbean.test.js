@@ -224,7 +224,7 @@ test('Ein Pflanzer-Haus schaltet nur Karibik-Gebäude frei, keine der Heimatstuf
   const game = createGame('karibik', data);
   const house = game.buildings.find((b) => b.tier) || { tier: null };
   game.buildings.push({ ...house, id: 999, type: 'hut', tier: 'ctier2', residents: 10 });
-  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), ['ferry_pier_caribbean', 'cotton_weaving_caribbean', 'school_caribbean', 'coffee_roaster_caribbean', 'charcoal_kiln_caribbean', 'saltpeter_works_caribbean', 'powder_mill_caribbean']);
+  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), ['ferry_pier_caribbean', 'cotton_weaving_caribbean', 'school_caribbean', 'coffee_roaster_caribbean', 'mahogany_sawmill_caribbean', 'charcoal_kiln_caribbean', 'saltpeter_works_caribbean', 'powder_mill_caribbean']);
   assert.ok(!game.unlocked.includes('ferry_pier'));
 });
 
@@ -269,7 +269,7 @@ test('Baumwollweberei gibt es in der Heimat und in der Karibik (dort mit Pflanze
 });
 
 test('Weiterverarbeitung in der Heimat: Kaffee, Möbel, Schmuck, Schwarzpulver', () => {
-  const chain = { coffee_roaster: ['coffee', 'roasted_coffee'], furniture_workshop: ['mahogany', 'furniture'], goldsmith: ['pearls', 'jewelry'], powder_mill: ['sulfur', 'gunpowder'] };
+  const chain = { coffee_roaster: ['coffee', 'roasted_coffee'], furniture_workshop: ['mahogany_boards', 'furniture'], goldsmith: ['pearls', 'jewelry'], powder_mill: ['sulfur', 'gunpowder'] };
   for (const [id, [input, output]] of Object.entries(chain)) {
     const type = data.buildingById[id];
     assert.ok(!type.maps, `${id} steht nur in der Heimat`);
@@ -375,9 +375,20 @@ test('Schwarzpulver in der Karibik: Köhlerei (Holz → Kohle), Salpetersiederei
   assert.deepEqual(Object.keys(kiln.production.inputs), ['wood']);
   assert.deepEqual(Object.keys(kiln.production.outputs), ['coal']);
   assert.deepEqual(Object.keys(mill.production.inputs).sort(), ['coal', 'saltpeter', 'sulfur']);
-  for (const id of ['charcoal_kiln_caribbean', 'saltpeter_works_caribbean', 'powder_mill_caribbean']) {
+  for (const id of ['mahogany_sawmill_caribbean', 'charcoal_kiln_caribbean', 'saltpeter_works_caribbean', 'powder_mill_caribbean']) {
     const b = data.buildingById[id];
     assert.deepEqual(b.maps, ['caribbean'], id);
     assert.equal(b.unlock.tier, 'ctier2', id);
+  }
+});
+
+test('Edelholzsägewerk (Karibik): Edelholz → Edelholzbretter; Möbelschreinereien brauchen Bretter statt Edelholz', () => {
+  const mill = data.buildingById.mahogany_sawmill_caribbean;
+  assert.deepEqual(mill.maps, ['caribbean']);
+  assert.deepEqual(Object.keys(mill.production.inputs), ['mahogany']);
+  assert.deepEqual(Object.keys(mill.production.outputs), ['mahogany_boards']);
+  for (const id of ['furniture_workshop', 'furniture_workshop_caribbean']) {
+    const inputs = data.buildingById[id].production.inputs;
+    assert.ok('mahogany_boards' in inputs && !('mahogany' in inputs), id);
   }
 });

@@ -136,7 +136,7 @@ function caribbeanText(data) {
       Sie arbeiten in den Betrieben der ${sea.name} (Kategorien «Karibik» und «Plantagen», dazu eigene Fassungen von
       Papiermühle, Kaffeerösterei, Möbelschreinerei, Goldschmelze und Goldschmiede unter «Werkstoffe»; die Goldmine steht unter «Plantagen» und braucht das Gold der Vulkaninsel.
       Die Goldschmelze der Karibik brennt mit Holz statt Kohle. Goldbarren gibt es auch aus der Heimat oder im Freihafen).
-      Bauern gibt es dort nicht: Holzfäller, Fischer, Sägewerk und Werft arbeiten mit Tagelöhnern, und die festen Leute des Hafens sind Tagelöhner. Ab dem ersten Pflanzerhaus lässt sich Schwarzpulver auch in der Karibik herstellen: Köhlerei (Holz → Kohle), Salpetersiederei und Pulvermühle.</p>
+      Bauern gibt es dort nicht: Holzfäller, Fischer, Sägewerk und Werft arbeiten mit Tagelöhnern, und die festen Leute des Hafens sind Tagelöhner. Ab dem ersten Pflanzerhaus lässt sich Schwarzpulver auch in der Karibik herstellen: Köhlerei (Holz → Kohle), Salpetersiederei und Pulvermühle. Edelholz wird im Edelholzsägewerk der Karibik zu Edelholzbrettern; die brauchen die Möbelschreinereien (auch in der Heimat).</p>
       <p><b>Einrichtungen:</b> ${tiers.filter((t) => t.services?.length).map((t) => `${t.name}: ${t.services.map((s) => s.name + (s.before ? ` (vorher ${s.before.name})` : '')).join(', ')}`).join('; ')}.
       Schule, Universität und Polizeiwache der ${sea.name} sind eigene Gebäude (Kategorie «Öffentlich»). Sie werden frei, sobald ein Haus
       die Stufe erreicht, die sie braucht; die Universität schon mit den Kaufleuten. Die Polizeiwache wehrt wie in der Heimat Diebstahl ab; die Feuerwache lässt sich auch dort bauen.</p>
