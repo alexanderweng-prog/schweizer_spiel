@@ -262,7 +262,11 @@ Ausgangslage: Die Karte ist ein zufälliges Tal in einer grauen Fläche und sieh
 3. Geplantes Stadtraster: Häuser kompakt um Einrichtungen herum bauen statt über die ganze Insel verteilen.
 4. Erst wenn nötig: günstigere Kosten für die KI auf höheren Schwierigkeiten (in vielen Aufbauspielen üblich, aber unschön).
 Reihenfolge-Vorschlag: zuerst 1, dann 2 und 3.
-Messlauf nach Punkt 1 (6 Seeds × 150 min, Heimat-Konkurrenten): kaum Wirkung, ein einziges Arbeiterhaus in 12 Läufen; Einwohner im Rahmen der Streuung (eher weniger). Was jetzt bremst: Bauernhäuser nicht voll versorgt (in fast allen Läufen die Mehrheit), Ziegelmangel, Arztpraxis steht auf der Insel, arbeitet aber nicht (vermutlich ohne Schnaps), teils fehlt «Bergbau». Nächster Ansatz: Versorgung der Bauern (Fisch, Schnaps) in der KI genauer untersuchen.
+Messläufe 23.12.2026 (6 Seeds × 150 min):
+- Nach Punkt 1 kaum Wirkung. Hauptursache war die neue Seuche: Sie sprang ohne Grenze, über 40 Ausbrüche liefen gleichzeitig, Steuern brachen ein, Konkurrenten gingen pleite (bis −19 000 Münzen). Behoben (je Ausbruch ein Sprung, danach 10 min Schutz): Einwohner der Heimat-Konkurrenten 6139 → 9909.
+- Weiter offen: Bauernhäuser oft nicht voll versorgt (Fisch, Schnaps); Ziegelmangel; viele Inseln ohne arbeitende Schule oder Arztpraxis (meist fehlt Geld); Arbeiterhäuser bleiben selten (2 in 12 Läufen).
+- Ein Konkurrent hob zu viele Häuser auf Arbeiter (320 Bauern fehlten, 187 Arbeiter ohne Arbeit). Rückbau über mehrere Stufen getestet und verworfen: half dort (+300 Einwohner), die Karibik-Konkurrenz verlor 11 % (Rückbau und Wiederaufstieg im Wechsel). Besser wäre, gar nicht erst zu weit aufzusteigen.
+- Casa Morena hat viele Pflanzer und Kaufleute ohne Arbeitsplätze (z. B. 300 Pflanzer, Bedarf 0); Bananen fehlen.
 
 ## Probespielen und Abstimmung
 

@@ -3,6 +3,8 @@
 // Aktives Ereignis: { type, territoryId | buildingId, endsAt, defended, spreadAt }
 // Ein Ereignis mit `steal` (Diebstahl) nimmt beim Ausbruch einen Anteil der grössten Ware aus dem Inselvorrat
 // (`share`, höchstens `max`); `requiresUnlocked` = erst möglich, wenn dieses Gebäude (die Abwehr) freigeschaltet ist.
+// `spread.max`: so oft springt ein einzelnes Ereignis höchstens über (Seuche: einmal, sonst wächst sie ohne Ende).
+// `immuneFor`: so viele Sekunden nach dem Ende trifft dasselbe Ereignis dieses Gebäude nicht wieder (`b.immune`).
 // Ein Ereignis mit `spread` (Brand) springt alle `interval` s auf ein Nachbargebäude über
 // (Lücke höchstens `distance` Kacheln), solange es nicht gelöscht wird.
 // `start` (Randale): Ausbruch nur bei Gebäuden mit diesen `flags` und Wohlbefinden unter `wellbeingBelow`; je Punkt
@@ -111,6 +113,7 @@ function candidates(game, def) {
       matches(typeOf(game, b), def.filter) &&
       canStart(game, def, b) &&
       allowed(b) &&
+      !immune(game, def, b) &&
       !game.events.some((ev) => ev.type === def.id && affects(game, ev, b)),
   );
   if (def.target === 'building') return fitting.map((b) => ({ buildingId: b.id, weight: targetWeight(game, def, b) }));
@@ -144,6 +147,8 @@ export function defenseRadius(data, typeId) {
 const gap = (a, b) =>
   Math.max(0, b.x - (a.x + a.w), a.x - (b.x + b.w), b.y - (a.y + a.h), a.y - (b.y + b.h));
 
+const immune = (game, def, b) => (b.immune?.[def.id] ?? -Infinity) > game.time;
+
 // Nachbargebäude, auf die ein Ereignis überspringen kann.
 function spreadTargets(game, def, building) {
   return game.buildings.filter(
@@ -153,6 +158,7 @@ function spreadTargets(game, def, building) {
       b.territoryId === building.territoryId &&
       gap(building, b) <= def.spread.distance &&
       matches(typeOf(game, b), def.filter) &&
+      !immune(game, def, b) &&
       !game.events.some((ev) => ev.type === def.id && ev.buildingId === b.id),
   );
 }
@@ -239,8 +245,9 @@ export function updateEvents(game) {
       ev.endsAt = Math.min(ev.endsAt, game.time + def.defense.duration);
       reports.push({ kind: 'responding', event: ev, building });
     }
-    if (def.spread && !ev.defended && game.time >= (ev.spreadAt ?? Infinity)) {
+    if (def.spread && !ev.defended && game.time >= (ev.spreadAt ?? Infinity) && (ev.spreads ?? 0) < (def.spread.max ?? Infinity)) {
       ev.spreadAt += def.spread.interval;
+      ev.spreads = (ev.spreads ?? 0) + 1;
       const targets = spreadTargets(game, def, building);
       if (targets.length) {
         const target = targets[Math.floor(random(game) * targets.length)];
@@ -250,6 +257,7 @@ export function updateEvents(game) {
     }
     if (game.time < ev.endsAt) continue;
     game.events = game.events.filter((e) => e !== ev);
+    if (def.immuneFor && building) building.immune = { ...building.immune, [def.id]: game.time + def.immuneFor };
     if (def.destroys && !ev.defended) {
       removeBuilding(game, building);
       reports.push({ kind: 'destroyed', event: ev, building });

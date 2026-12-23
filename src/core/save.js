@@ -8,7 +8,7 @@ import { restoreRivals, serializeRivals } from './rivals.js';
 export const SAVE_VERSION = 17;
 
 // Diese Felder eines Gebäudes gehören in den Spielstand; alles andere wird beim Laden neu berechnet.
-export const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'order', 'site', 'input', 'output', 'level'];
+export const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'order', 'site', 'input', 'output', 'level', 'immune'];
 
 export const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
 

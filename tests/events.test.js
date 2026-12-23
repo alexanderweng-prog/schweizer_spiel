@@ -247,3 +247,21 @@ test('Seuche: Bewohner sterben, Kranke arbeiten nicht und zahlen weniger; Badeha
   run(game, 2);
   assert.equal(triggerEvent(game, 'plague', { buildingId: house.id }).event.defended, true, 'Arztpraxis dämmt ein');
 });
+
+test('Seuche springt nur einmal über; ein genesenes Haus ist eine Zeit lang geschützt', () => {
+  const game = startGame(makeWorld(), data);
+  game.coins = 10000;
+  Object.assign(game.stock.test, { wood: 100, bricks: 50 });
+  const houses = [4, 6, 8, 10].map((x) => build(game, 'house', x, 2));
+  game.unlocked.push('doctor');
+  const plague = data.eventById.plague;
+  triggerEvent(game, 'plague', { buildingId: houses[0].id });
+  for (let t = 0; t < plague.duration * 2; t += 5) {
+    run(game, 5);
+    for (const ev of game.events) assert.ok((ev.spreads ?? 0) <= plague.spread.max, 'jeder Ausbruch springt höchstens einmal');
+  }
+  run(game, plague.duration * 3);
+  assert.ok(houses[0].immune.plague > game.time - plague.duration * 4, 'genesenes Haus ist geschützt');
+  const saved = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
+  assert.equal(saved.buildings.find((b) => b.id === houses[0].id).immune.plague, houses[0].immune.plague, 'Schutz wird gespeichert');
+});

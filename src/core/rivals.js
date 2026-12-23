@@ -17,7 +17,7 @@ import { balance, materials, think } from './rivalAi.js';
 import { finishShips, launchStartShips, updateRivalShips } from './rivalShips.js';
 
 const OWN_FIELDS = ['coins', 'unlocked', 'researched', 'era', 'researchPoints', 'available', 'discovered', 'carts', 'transports', 'reserves', 'reputation', 'ai', 'events', 'rngState', 'nextEventAt', 'treaty'];
-const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'site', 'input', 'output', 'level'];
+const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'site', 'input', 'output', 'level', 'immune'];
 
 export const rulesOf = (game) => game.data.rivals;
 export const rivalsOf = (game) => game.rivals || [];

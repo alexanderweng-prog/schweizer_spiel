@@ -200,7 +200,7 @@ function unrestText(data) {
   if (plague) {
     const guards = [].concat(plague.defense.building).map((id) => data.buildingById[id].name).join(' oder ');
     parts.push(`<b>${plague.name}</b> (sobald es Arztpraxis oder Krankenhaus gibt): trifft Wohnhäuser. Beim Ausbruch sterben ${Math.round(plague.kill * 100)} % der Bewohner,
-      die Kranken arbeiten nicht und zahlen ${Math.round(plague.taxFactor * 100)} % Steuern. Sie springt auf Nachbarhäuser über. Eine arbeitende ${guards} in Reichweite dämmt sie ein;
+      die Kranken arbeiten nicht und zahlen ${Math.round(plague.taxFactor * 100)} % Steuern. Jedes kranke Haus steckt höchstens ein Nachbarhaus an; wer genesen ist, ist ${Math.round(plague.immuneFor / 60)} Minuten geschützt. Eine arbeitende ${guards} in Reichweite dämmt sie ein;
       ${(plague.near || []).map((n) => `ein arbeitendes ${data.buildingById[n.building].name} in der Nähe macht sie ${n.factor < 1 ? 'seltener' : `${n.factor}-mal so häufig`}`).join(', ')}.`);
   }
   return parts.join('<br>');
