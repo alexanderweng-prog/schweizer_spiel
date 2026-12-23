@@ -444,6 +444,8 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 ### 3D-Ansicht
 - Gebäude sind im Code gebaute Ersatzformen; mehrere Betriebe derselben Kategorie sehen gleich aus und unterscheiden sich nur durch Dachfarbe und Zutaten. Behebung: Thrixel-Modelle (`Thrixel-Modelle.md`).
 - Bei Thrixel-Modellen drehen sich keine Teile (Mühlenflügel) und es kommt kein Rauch aus dem Kamin; beides gibt es nur bei den Ersatzformen.
+- Bauernhaus von Thrixel (23.12.2026): Alle Bauernhäuser sehen gleich aus (die Ersatzform hatte sechs Varianten), und die Hausfarbe des Zeitalters wirkt nicht auf das Modell.
+- Thrixel-Modelle haben je Farbe ein eigenes Material (Bauernhaus: 50 Teilstücke, also 50 Zeichenaufrufe). Beim Bauernhaus von Hand zu einem Material mit Eckpunktfarben zusammengefasst; das ist bei jedem weiteren Modell nötig.
 - Es laufen noch keine Figuren (Etappe B). Karren und Schiffe sind einfache Formen.
 - Hohe Häuser verdecken, was dahinter steht; Abhilfe ist nur das Drehen.
 - Leistung auf echten Grafikkarten ist noch nicht gemessen (in der Testumgebung ohne Grafikkarte: 2 ms Rechenzeit je Bild, 36 Zeichenaufrufe, 405 000 Dreiecke bei 458 Gebäuden).

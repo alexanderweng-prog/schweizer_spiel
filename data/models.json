@@ -68,5 +68,7 @@
     "hospital": {"recipe": "hall", "columns": true}, "cigar_factory": {"recipe": "workshop", "props": ["crates"]},
     "cotton_weaving_caribbean": {"recipe": "workshop", "props": ["sacks"]}
   },
-  "files": {}
+  "files": {
+    "house/tier1": {"file": "assets/thrixel/house_tier1.glb"}
+  }
 }
