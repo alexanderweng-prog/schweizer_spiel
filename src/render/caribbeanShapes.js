@@ -237,6 +237,27 @@ export const CARIBBEAN_SHAPES = {
     circle(ctx, x + w * 0.75, y + h * 0.78, s * 0.14, '#2b2b2b');
   },
 
+  // Köhlerei: zwei dunkle Meiler mit Rauch, daneben ein Holzstapel
+  charcoalKiln(ctx, color, x, y, w, h, s, phase) {
+    yard(ctx, '#8f8468', x, y, w, h, s);
+    const piles = [[0.33, 0.4, 0.27], [0.68, 0.62, 0.22]];
+    for (const [fx, fy, r] of piles) {
+      circle(ctx, x + w * fx, y + h * fy, w * r, shade(color, 0.15));
+      circle(ctx, x + w * fx, y + h * fy, w * r * 0.7, color);
+    }
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = i % 2 ? PLANK : shade(PLANK, -0.15);
+      ctx.fillRect(x + w * 0.1, y + h * (0.72 + i * 0.07), w * 0.32, h * 0.055);
+    }
+    if (phase > 0) {
+      const [fx, fy] = piles[0];
+      for (let i = 0; i < 3; i++) {
+        const t = (phase + i / 3) % 1;
+        circle(ctx, x + w * fx + t * s * 0.4, y + h * fy - s * t * 0.8, s * (0.1 + t * 0.14), `rgba(110,110,110,${0.55 * (1 - t)})`);
+      }
+    }
+  },
+
   // Möbelschreinerei: Werkstatt, Bretterstapel und ein fertiger Stuhl im Hof
   furnitureWorkshop(ctx, color, x, y, w, h, s) {
     yard(ctx, '#a89f80', x, y, w, h, s);

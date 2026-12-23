@@ -224,7 +224,7 @@ test('Ein Pflanzer-Haus schaltet nur Karibik-Gebäude frei, keine der Heimatstuf
   const game = createGame('karibik', data);
   const house = game.buildings.find((b) => b.tier) || { tier: null };
   game.buildings.push({ ...house, id: 999, type: 'hut', tier: 'ctier2', residents: 10 });
-  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), ['ferry_pier_caribbean', 'cotton_weaving_caribbean', 'school_caribbean', 'coffee_roaster_caribbean']);
+  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), ['ferry_pier_caribbean', 'cotton_weaving_caribbean', 'school_caribbean', 'coffee_roaster_caribbean', 'charcoal_kiln_caribbean', 'saltpeter_works_caribbean', 'powder_mill_caribbean']);
   assert.ok(!game.unlocked.includes('ferry_pier'));
 });
 
@@ -367,4 +367,17 @@ test('Fähranleger der Karibik: verbindet nur Karibik-Inseln, frei ab Pflanzern'
   assert.deepEqual(ferryGroup(game, homeIsle.id), [homeIsle.id], 'Heimat bleibt für sich');
   add('hut', isles[1].id, { tier: 'ctier1', residents: 5 });
   assert.equal(workforceOf(game, isles[0].id).ctier1.available, 5, 'Tagelöhner der anderen Insel arbeiten mit');
+});
+
+test('Schwarzpulver in der Karibik: Köhlerei (Holz → Kohle), Salpetersiederei, Pulvermühle, frei ab Pflanzern', () => {
+  const kiln = data.buildingById.charcoal_kiln_caribbean;
+  const mill = data.buildingById.powder_mill_caribbean;
+  assert.deepEqual(Object.keys(kiln.production.inputs), ['wood']);
+  assert.deepEqual(Object.keys(kiln.production.outputs), ['coal']);
+  assert.deepEqual(Object.keys(mill.production.inputs).sort(), ['coal', 'saltpeter', 'sulfur']);
+  for (const id of ['charcoal_kiln_caribbean', 'saltpeter_works_caribbean', 'powder_mill_caribbean']) {
+    const b = data.buildingById[id];
+    assert.deepEqual(b.maps, ['caribbean'], id);
+    assert.equal(b.unlock.tier, 'ctier2', id);
+  }
 });
