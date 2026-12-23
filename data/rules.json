@@ -6,6 +6,14 @@
   "mapEdge": 2,
   "fogCell": 8,
   "trendWindow": 60,
+  "startEase": {
+    "enabled": true,
+    "tiers": ["tier1"],
+    "goods": ["schnapps"],
+    "share": 0.5,
+    "until": 100,
+    "note": "Leichter Anfang: Bauern brauchen zuerst die Hälfte Schnaps, bis 100 Einwohner steigt es auf den vollen Wert (Platzhalter)"
+  },
   "stats": {
     "interval": 10,
     "samples": 360

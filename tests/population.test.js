@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
-import { downgradeHouse, targetResidents, upgradeHouse, upgradeStatus } from '../src/core/population.js';
+import { downgradeHouse, easeFactor, needRate, targetResidents, upgradeHouse, upgradeStatus } from '../src/core/population.js';
 import { loadData } from './helpers.js';
 import { makeWorld } from './testMap.js';
 
@@ -91,4 +91,22 @@ test('Rückbau: Haus geht eine Stufe zurück, Bewohner passen sich an, kein Mate
   assert.equal(game.stock.test.bricks, bricks);
   assert.ok(downgradeHouse(game, house).ok);
   assert.equal(house.tier, 'tier1');
+});
+
+test('leichter Anfang: Bauern brauchen zuerst weniger Schnaps, bis zur Grenze steigt es auf den vollen Wert', () => {
+  const eased = loadData({ ease: true });
+  const ease = eased.rules.startEase;
+  const game = startGame(makeWorld(), eased);
+  const house = placeBuilding(game, 'house', 4, 2).building;
+  const schnapps = eased.tierById.tier1.needs.find((n) => n.good === 'schnapps');
+  const fish = eased.tierById.tier1.needs.find((n) => n.good === 'fish');
+  house.residents = 0;
+  assert.equal(easeFactor(game), ease.share);
+  assert.equal(needRate(game, 'tier1', schnapps), schnapps.perResidentPerMinute * ease.share);
+  assert.equal(needRate(game, 'tier1', fish), fish.perResidentPerMinute, 'Fisch bleibt voll');
+  assert.equal(needRate(game, 'tier2', eased.tierById.tier2.needs.find((n) => n.good === 'schnapps')), schnapps.perResidentPerMinute);
+  house.residents = ease.until / 2;
+  assert.ok(Math.abs(easeFactor(game) - (ease.share + (1 - ease.share) / 2)) < 1e-9);
+  house.residents = ease.until * 3;
+  assert.equal(needRate(game, 'tier1', schnapps), schnapps.perResidentPerMinute);
 });

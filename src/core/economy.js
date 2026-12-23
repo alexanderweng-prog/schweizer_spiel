@@ -2,7 +2,7 @@
 import { updateSquadrons } from './squadron.js';
 import { recordTrend } from './trend.js';
 import { openGate, storageCapacity } from './game.js';
-import { updateHouses } from './population.js';
+import { easeFactor, needRate, updateHouses } from './population.js';
 import { checkResearch, checkTierUnlocks } from './progress.js';
 import { updateTransports } from './transport.js';
 import { updateRoutes } from './route.js';
@@ -137,6 +137,7 @@ export function goodsBalance(game, territoryId) {
   const usedByBuildings = {};
   const usedByResidents = {};
   const producers = {};
+  const ease = easeFactor(game);
   const add = (into, goods, factor) => {
     for (const [id, n] of Object.entries(goods)) into[id] = (into[id] || 0) + n * factor;
   };
@@ -151,7 +152,7 @@ export function goodsBalance(game, territoryId) {
     }
     if (b.tier && b.connected) {
       for (const need of game.data.tierById[b.tier].needs) {
-        usedByResidents[need.good] = (usedByResidents[need.good] || 0) + b.residents * need.perResidentPerMinute;
+        usedByResidents[need.good] = (usedByResidents[need.good] || 0) + b.residents * needRate(game, b.tier, need, ease);
       }
     }
   }

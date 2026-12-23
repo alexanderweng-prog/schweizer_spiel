@@ -9,14 +9,32 @@ const SMOOTHING_SECONDS = 30; // so träge reagiert die Zufriedenheit
 
 const tierOf = (game, house) => game.data.tierById[house.tier];
 
+// Leichter Anfang (`startEase` in data/rules.json): Für die genannten Stufen und Waren gilt am Anfang nur der Anteil
+// `share` des Verbrauchs; er steigt mit der Einwohnerzahl (alle Inseln) gleichmässig bis `until` auf den vollen Wert.
+export function easeFactor(game) {
+  const ease = game.data.rules.startEase;
+  if (!ease?.enabled) return 1;
+  let residents = 0;
+  for (const b of game.buildings) if (b.tier) residents += b.residents;
+  return ease.share + (1 - ease.share) * Math.min(1, residents / ease.until);
+}
+
+// Verbrauch je Bewohner und Minute für ein Bedürfnis, mit dem leichten Anfang (`factor` aus easeFactor).
+export function needRate(game, tierId, need, factor = easeFactor(game)) {
+  const ease = game.data.rules.startEase;
+  const eased = factor < 1 && ease.tiers.includes(tierId) && ease.goods.includes(need.good);
+  return need.perResidentPerMinute * (eased ? factor : 1);
+}
+
 // Verteilt die vorhandenen Waren anteilig auf alle verbundenen Häuser einer Insel.
 function supplyNeeds(game, houses, territoryId, dt) {
   const stock = game.stock[territoryId];
   const demand = {};
+  const factor = easeFactor(game);
   for (const h of houses) {
     if (!h.connected) continue;
     for (const need of tierOf(game, h).needs) {
-      demand[need.good] = (demand[need.good] || 0) + (h.residents * need.perResidentPerMinute * dt) / 60;
+      demand[need.good] = (demand[need.good] || 0) + (h.residents * needRate(game, h.tier, need, factor) * dt) / 60;
     }
   }
   const ratio = {};

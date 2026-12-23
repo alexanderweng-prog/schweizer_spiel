@@ -6,7 +6,7 @@ const load = (path) => JSON.parse(readFileSync(new URL(`../data/${path}`, import
 
 // Ereignisse sind in den Tests abgeschaltet (Friedlich); tests/events.test.js schaltet sie gezielt ein.
 // Arbeitskräfte und feste Bewohner (Hafen) ebenfalls, ausser mit { workers: true } (tests/workforce.test.js).
-export function loadData({ workers = false, logistics = false, economy = false, wellbeing = false, rivals = false, market = false } = {}) {
+export function loadData({ workers = false, logistics = false, economy = false, wellbeing = false, rivals = false, market = false, ease = false } = {}) {
   const files = Object.fromEntries(
     Object.entries(DATA_FILES).map(([key, path]) => [key, Array.isArray(path) ? path.map(load) : load(path)]),
   );
@@ -23,6 +23,8 @@ export function loadData({ workers = false, logistics = false, economy = false, 
   data.rules = { ...data.rules, wellbeing: { ...data.rules.wellbeing, enabled: wellbeing } };
   // Händler mit begrenztem Vorrat und Preisen nach Vorrat nur mit { market: true } (tests/market.test.js).
   data.rules = { ...data.rules, market: { ...data.rules.market, enabled: market } };
+  // Leichter Anfang (weniger Schnaps) nur mit { ease: true } (tests/population.test.js).
+  data.rules = { ...data.rules, startEase: { ...data.rules.startEase, enabled: ease } };
   return data;
 }
 
