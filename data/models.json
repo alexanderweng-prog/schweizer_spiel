@@ -70,6 +70,7 @@
   },
   "files": {
     "house/tier1": {"file": "assets/thrixel/house_tier1.glb"},
-    "house/tier2": {"file": "assets/thrixel/house_tier2.glb"}
+    "house/tier2": {"file": "assets/thrixel/house_tier2.glb"},
+    "harbor": {"file": "assets/thrixel/harbor.glb"}
   }
 }
