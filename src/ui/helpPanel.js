@@ -339,7 +339,7 @@ const SECTIONS = {
       <p>Wohnhäuser bringen Bewohner. Sie zahlen Steuern und arbeiten in den Betrieben. Jedes erfüllte Bedürfnis
       (siehe «Bevölkerung») lässt mehr Bewohner einziehen. Fehlen Waren, ziehen Bewohner aus.</p>
       <p><b>Einrichtungen:</b> Höhere Stufen brauchen zusätzlich Einrichtungen in Reichweite, etwa ${list(data.buildings.filter((b) => b.service).map((b) => b.name))}.
-      In Reichweite zählt eine Einrichtung wie eine Ware (mehr Bewohner). Für den Aufstieg reicht eine arbeitende Einrichtung irgendwo auf der Insel. Sie wirkt nur, solange sie arbeitet (sie verbraucht Waren und braucht Arbeitskräfte).
+      In Reichweite zählt eine Einrichtung wie eine Ware (mehr Bewohner). Für den Aufstieg reicht eine arbeitende Einrichtung irgendwo auf der Insel; das Haus muss dafür so voll sein, wie seine Versorgung erlaubt. Sie wirkt nur, solange sie arbeitet (sie verbraucht Waren und braucht Arbeitskräfte).
       Das Bedürfnis gilt erst, sobald die Einrichtung erforscht ist. Krankenhaus und Universität ersetzen Arztpraxis und Schule.
       Die <b>Polizeiwache</b> wird frei, sobald ein Haus Arbeiter erreicht; Arbeiter und höhere Stufen brauchen sie dann. Sie braucht keine Waren und keine Arbeitskräfte.
       Beim Bauen und Anwählen zeigt ein blauer Kreis die Reichweite. Arbeiter und höhere Stufen trinken Rum statt Schnaps.</p>

@@ -111,7 +111,9 @@ test('Für den Aufstieg reicht eine arbeitende Einrichtung auf der Insel; die Re
   assert.equal(house.services.health, false, 'ausser Reichweite');
   assert.equal(house.servicesIsland.health, true, 'auf der Insel');
   assert.ok(targetResidents(game, house) < data.tierById.tier2.maxResidents, 'ausser Reichweite weniger Bewohner');
-  assert.doesNotMatch(upgradeStatus(game, house).reason ?? '', /Arztpraxis/);
+  house.residents = targetResidents(game, house);
+  game.stock.test.tools = 10;
+  assert.ok(upgradeStatus(game, house).ok, upgradeStatus(game, house).reason);
   doctor.paused = true;
   run(game, 1);
   assert.match(upgradeStatus(game, house).reason, /Braucht Arztpraxis auf der Insel/);

@@ -113,7 +113,9 @@ export function upgradeStatus(game, house) {
   const missingService = activeServices(game, tier).find((sv) => !(house.servicesIsland ?? house.services)?.[sv.id]);
   if (missingService) return { ok: false, reason: `Braucht ${missingService.name} auf der Insel` };
   const allMet = tier.needs.every((n) => (house.satisfaction[n.good] ?? 0) >= SATISFIED);
-  if (!allMet || house.residents < tier.maxResidents) {
+  // «Voll» heisst: so viele Bewohner, wie die Versorgung erlaubt. Ohne Einrichtung in Reichweite ist das weniger
+  // als die Höchstzahl, sonst würde die Reichweite über die Bewohnerzahl doch wieder zur Pflicht.
+  if (!allMet || house.residents < targetResidents(game, house)) {
     return { ok: false, reason: 'Bedürfnisse noch nicht erfüllt oder Haus nicht voll' };
   }
   const missing = missingFor(game, game.stock[house.territoryId], tier.upgrade.cost);
