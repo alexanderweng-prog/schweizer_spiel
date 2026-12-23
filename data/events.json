@@ -28,7 +28,9 @@
       "building": "hunter",
       "radius": 8,
       "duration": 0
-    }
+    },
+    "color": "rgba(109,76,65,0.6)",
+    "defendedWord": "vertrieben"
   },
   {
     "id": "harvest",
@@ -68,7 +70,9 @@
       "building": "fire_station",
       "radius": 10,
       "duration": 10
-    }
+    },
+    "color": "rgba(255,84,0,0.6)",
+    "defendedWord": "gelöscht"
   },
   {
     "id": "theft",
@@ -97,5 +101,81 @@
       "radius": 14,
       "duration": 0
     }
+  },
+  {
+    "id": "riot",
+    "name": "Randale",
+    "target": "building",
+    "weight": 2,
+    "duration": 60,
+    "requiresUnlocked": [
+      "police_station"
+    ],
+    "start": {
+      "flags": [
+        "tier"
+      ],
+      "wellbeingBelow": -2,
+      "weightPerPoint": 0.5
+    },
+    "spread": {
+      "interval": 20,
+      "distance": 1
+    },
+    "filter": {
+      "excludeFlags": [
+        "road",
+        "warehouse"
+      ]
+    },
+    "productionFactor": 0,
+    "taxFactor": 0,
+    "defense": {
+      "building": "police_station",
+      "radius": 14,
+      "duration": 10
+    },
+    "color": "rgba(120,40,140,0.55)",
+    "defendedWord": "beendet",
+    "note": "Nur Häuser mit Wohlbefinden unter -2 lösen sie aus, je schlechter desto häufiger; Betriebe stehen still, Häuser zahlen keine Steuern; springt über. Werte Platzhalter"
+  },
+  {
+    "id": "plague",
+    "name": "Seuche",
+    "target": "building",
+    "weight": 2,
+    "duration": 90,
+    "requiresUnlocked": [
+      "doctor",
+      "hospital"
+    ],
+    "spread": {
+      "interval": 20,
+      "distance": 1
+    },
+    "filter": {
+      "flags": [
+        "tier"
+      ]
+    },
+    "kill": 0.15,
+    "taxFactor": 0.5,
+    "workersFactor": 0,
+    "lessNear": {
+      "building": "bathhouse",
+      "factor": 0.3
+    },
+    "defense": {
+      "building": [
+        "doctor",
+        "hospital"
+      ],
+      "radius": 12,
+      "duration": 15,
+      "working": true
+    },
+    "color": "rgba(90,140,40,0.55)",
+    "defendedWord": "eingedämmt",
+    "note": "Kranke arbeiten nicht und zahlen halbe Steuern, beim Ausbruch sterben 15 %; springt auf Nachbarhäuser über; ein arbeitendes Badehaus in Reichweite senkt das Risiko. Werte Platzhalter"
   }
 ]

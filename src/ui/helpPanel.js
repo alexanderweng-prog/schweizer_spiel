@@ -188,6 +188,24 @@ function easeHelp(data) {
   return `<p><b>Leichter Anfang:</b> ${who} brauchen zuerst nur ${Math.round(e.share * 100)} % ${what}. Mit jedem Einwohner steigt der Verbrauch, ab ${e.until} Einwohnern gilt der volle Wert.</p>`;
 }
 
+// Randale und Seuche (data/events.json `riot`, `plague`).
+function unrestText(data) {
+  const riot = data.eventById.riot;
+  const plague = data.eventById.plague;
+  const parts = [];
+  if (riot) {
+    parts.push(`<b>${riot.name}</b> (sobald es die Polizeiwache gibt): Sie bricht nur in Wohnhäusern mit Wohlbefinden unter ${riot.start.wellbeingBelow} aus, je schlechter, desto häufiger.
+      Betroffene Betriebe stehen still, Häuser zahlen keine Steuern, und sie greift auf Nachbargebäude über. Eine Polizeiwache in Reichweite beendet sie. Nichts wird zerstört.`);
+  }
+  if (plague) {
+    const guards = [].concat(plague.defense.building).map((id) => data.buildingById[id].name).join(' oder ');
+    parts.push(`<b>${plague.name}</b> (sobald es Arztpraxis oder Krankenhaus gibt): trifft Wohnhäuser. Beim Ausbruch sterben ${Math.round(plague.kill * 100)} % der Bewohner,
+      die Kranken arbeiten nicht und zahlen ${Math.round(plague.taxFactor * 100)} % Steuern. Sie springt auf Nachbarhäuser über. Eine arbeitende ${guards} in Reichweite dämmt sie ein;
+      ein arbeitendes ${data.buildingById[plague.lessNear.building].name} in der Nähe macht sie seltener.`);
+  }
+  return parts.join('<br>');
+}
+
 function wellbeingHelp(data) {
   const w = data.rules.wellbeing;
   const percent = (n) => `${Math.round(n * 100)} %`;
@@ -392,7 +410,8 @@ const SECTIONS = {
       von dort auf das nächste. Beim Bauen und Anwählen von Feuerwache oder Jäger zeigt ein gestrichelter Kreis die Reichweite;
       beim Bauen siehst du auch die Kreise der schon stehenden. Bei «Friedlich» gibt es keine Ereignisse.<br>
       <b>Diebstahl</b> (sobald es die Polizeiwache gibt): Diebe holen aus einem Lager oder Hafen einen Teil der Ware, von der die Insel am meisten hat
-      (${Math.round((data.eventById.theft?.steal.share || 0) * 100)} %, höchstens ${data.eventById.theft?.steal.max}). Eine Polizeiwache in der Nähe des Lagers verhindert das.</p>
+      (${Math.round((data.eventById.theft?.steal.share || 0) * 100)} %, höchstens ${data.eventById.theft?.steal.max}). Eine Polizeiwache in der Nähe des Lagers verhindert das.<br>
+      ${unrestText(data)}</p>
       <h4>11a. Piraten und Kriegsschiffe</h4>
       ${pirateText(data)}
       <h4>11b. Konkurrenten</h4>
@@ -533,6 +552,8 @@ const SECTIONS = {
       ['#b0b0b0', 'Stillgelegt'],
       ['#ff5400', 'Brand (ganzes Gebäude eingefärbt)'],
       ['#6d4c41', 'Wilde Tiere (ganzes Gebäude eingefärbt)'],
+      ['#78288c', 'Randale (ganzes Gebäude eingefärbt)'],
+      ['#5a8c28', 'Seuche (ganzes Gebäude eingefärbt)'],
     ];
     const map = [
       ['#2c4257', 'Nebel (unerforscht)'],

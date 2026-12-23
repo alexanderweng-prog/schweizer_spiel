@@ -3,6 +3,7 @@
 
 // Betriebe, die gerade nichts herstellen, zahlen nur den Anteil `idleUpkeepShare` (data/rules.json).
 import { productionRate } from './economy.js';
+import { houseFactor } from './events.js';
 import { taxFactorOf } from './wellbeing.js';
 import { localTier } from './workforce.js';
 
@@ -30,7 +31,8 @@ export const upkeepOf = (game, b) =>
 export function taxOf(game, b) {
   const tier = b.tier || game.data.buildingById[b.type].residents?.tier;
   if (!tier || !b.connected || b.site) return 0;
-  return (b.residents || 0) * game.data.tierById[tier].tax * (difficulty(game).taxFactor ?? 1) * taxFactorOf(game, b);
+  return (b.residents || 0) * game.data.tierById[tier].tax * (difficulty(game).taxFactor ?? 1) * taxFactorOf(game, b)
+    * (b.tier ? houseFactor(game, b, 'taxFactor') : 1);
 }
 
 // { income: { stufe: n }, expenses: { gebäudetyp: n }, net } pro Minute.

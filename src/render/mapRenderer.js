@@ -196,8 +196,9 @@ export function createMapRenderer(canvas, data) {
         rect(b.x + b.w - 0.15, b.y - 0.9, 0, '#3a2a1a', 0.12, 1.1);
         rect(b.x + b.w - 0.03, b.y - 0.9, 0, owner.color, 0.8, 0.5);
       } else if (owner !== game && zoom >= 6) rect(b.x + 0.06, b.y + 0.06, 0, owner.color, 0.28, 0.28);
-      if (marker === 'fire' || marker === 'animals') rect(b.x, b.y, 0, marker === 'fire' ? 'rgba(255,84,0,0.6)' : 'rgba(109,76,65,0.6)', b.w, b.h);
-      if (marker) rect(b.x + b.w - 0.42, b.y + 0.08, 0, MARKER[marker], 0.34, 0.34);
+      const evColor = data.eventById[marker]?.color;
+      if (evColor) rect(b.x, b.y, 0, evColor, b.w, b.h);
+      if (marker) rect(b.x + b.w - 0.42, b.y + 0.08, 0, MARKER[marker] || evColor, 0.34, 0.34);
     }
 
     // Gebietsweite Ereignisse (Sturm, Missernte) als Schleier über dem Gebiet

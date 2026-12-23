@@ -1,6 +1,7 @@
 // Arbeitskräfte: Die Bewohner einer Stufe arbeiten in den Betrieben ihrer Insel.
 // Betriebe brauchen `workers: { tier, count }`. Fehlen Leute, arbeiten alle Betriebe,
 // die diese Stufe brauchen, im selben Verhältnis langsamer (wie in Anno).
+import { houseFactor } from './events.js';
 
 const needsWorkers = (game, b) => {
   const type = game.data.buildingById[b.type];
@@ -44,7 +45,7 @@ export function workforceOf(game, territoryId) {
   for (const b of game.buildings) {
     if (!group.has(b.territoryId) || b.site) continue;
     const fixed = game.data.buildingById[b.type].residents; // z. B. Bewohner im Hafen
-    if (b.tier && b.connected) entry(b.tier).available += b.residents;
+    if (b.tier && b.connected) entry(b.tier).available += b.residents * houseFactor(game, b, 'workersFactor');
     else if (fixed && b.connected) entry(localTier(game, fixed.tier, b.territoryId)).available += b.residents;
     const workers = needsWorkers(game, b);
     if (workers) entry(localTier(game, workers.tier, b.territoryId)).needed += workers.count;

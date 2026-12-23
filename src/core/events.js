@@ -5,9 +5,15 @@
 // (`share`, höchstens `max`); `requiresUnlocked` = erst möglich, wenn dieses Gebäude (die Abwehr) freigeschaltet ist.
 // Ein Ereignis mit `spread` (Brand) springt alle `interval` s auf ein Nachbargebäude über
 // (Lücke höchstens `distance` Kacheln), solange es nicht gelöscht wird.
+// `start` (Randale): Ausbruch nur bei Gebäuden mit diesen `flags` und Wohlbefinden unter `wellbeingBelow`; je Punkt
+// darunter steigt das Gewicht um `weightPerPoint`, schlechte Häuser werden eher getroffen. Überspringen gilt für `filter`.
+// `taxFactor` und `workersFactor` wirken auf betroffene Wohnhäuser, `kill` nimmt beim Ausbruch einen Anteil der Bewohner.
+// `lessNear` (Seuche): Häuser in Reichweite eines arbeitenden Gebäudes dieser Art werden mit `factor` seltener getroffen.
+// `defense.working`: die Abwehr zählt nur, solange sie arbeitet (Arztpraxis mit Schnaps).
 import { deriveSeed, randomStep } from './rng.js';
 import { distanceToRect } from './footprint.js';
 import { onMap, removeBuilding } from './game.js';
+import { wellbeingOn } from './wellbeing.js';
 
 function random(game) {
   const step = randomStep(game.rngState);
@@ -28,7 +34,7 @@ export function setDifficulty(game, difficulty) {
   game.nextEventAt = interval ? game.time + interval * (0.75 + random(game) * 0.5) : null;
 }
 
-function matches(type, filter) {
+function matches(type, filter = {}) {
   if (filter.production && !type.production) return false;
   // Felder: Ackerboden in der Nähe oder ausdrücklich genannt (`buildings`, z. B. Kartoffelfeld ohne Bodenbedingung).
   if (filter.nearResource && !filter.nearResource.includes(type.nearResource?.id) && !filter.buildings?.includes(type.id)) return false;
@@ -66,6 +72,30 @@ export function speedFactor(game, transport) {
   return factor;
 }
 
+// Arbeitet ein Gebäude gerade (fertig, verbunden, nicht stillgelegt, Betriebe mit Status «working»)?
+const working = (game, b) =>
+  !b.site && b.connected && !b.paused && (!typeOf(game, b).production || b.status === 'working');
+
+// Gewicht eines Ziels (1 = normal).
+export function targetWeight(game, def, b) {
+  let w = 1;
+  if (def.start?.wellbeingBelow !== undefined) w *= 1 + (def.start.wellbeingBelow - (b.wellbeing || 0));
+  if (def.lessNear) {
+    const near = game.buildings.some((x) => x.type === def.lessNear.building && x.territoryId === b.territoryId && working(game, x)
+      && distanceToRect(x.x + x.w / 2, x.y + x.h / 2, b.x, b.y, b.w, b.h) <= (typeOf(game, x).wellbeing?.radius ?? 0));
+    if (near) w *= def.lessNear.factor;
+  }
+  return w;
+}
+
+// Gilt die Ausbruchsbedingung `start` für dieses Gebäude?
+function canStart(game, def, b) {
+  if (!def.start) return true;
+  if (!matches(typeOf(game, b), def.start)) return false;
+  if (def.start.wellbeingBelow !== undefined) return wellbeingOn(game) && b.wellbeing !== undefined && b.wellbeing < def.start.wellbeingBelow;
+  return true;
+}
+
 // Mögliche Ziele eines Ereignistyps (Gebäude bzw. Gebiete mit passenden Gebäuden).
 function candidates(game, def) {
   // `requiresUnlocked` (eine Kennung oder eine Liste): Das Ereignis trifft nur Karten, auf denen eine dieser
@@ -78,10 +108,11 @@ function candidates(game, def) {
     (b) =>
       !b.site &&
       matches(typeOf(game, b), def.filter) &&
+      canStart(game, def, b) &&
       allowed(b) &&
       !game.events.some((ev) => ev.type === def.id && affects(game, ev, b)),
   );
-  if (def.target === 'building') return fitting.map((b) => ({ buildingId: b.id }));
+  if (def.target === 'building') return fitting.map((b) => ({ buildingId: b.id, weight: targetWeight(game, def, b) }));
   return [...new Set(fitting.map((b) => b.territoryId))].map((territoryId) => ({ territoryId }));
 }
 
@@ -97,6 +128,7 @@ function defended(game, def, target) {
       defenders(def).includes(d.type) &&
       d.connected &&
       !d.site &&
+      (!def.defense.working || working(game, d)) &&
       distanceToRect(d.x + d.w / 2, d.y + d.h / 2, b.x, b.y, b.w, b.h) <= def.defense.radius,
   );
 }
@@ -124,13 +156,35 @@ function spreadTargets(game, def, building) {
   );
 }
 
-function weightedPick(game, options) {
-  let r = random(game) * options.reduce((sum, o) => sum + o.def.weight, 0);
+// Gewicht eines Ereignistyps: mit `start.weightPerPoint` steigt es mit dem schlechtesten Ziel (Randale).
+function optionWeight(def, targets) {
+  if (!def.start?.weightPerPoint) return def.weight;
+  const worst = Math.max(...targets.map((t) => t.weight ?? 1)) - 1;
+  return def.weight * (1 + worst * def.start.weightPerPoint);
+}
+
+function weightedPick(game, options, weightOf) {
+  let r = random(game) * options.reduce((sum, o) => sum + weightOf(o), 0);
   for (const o of options) {
-    r -= o.def.weight;
+    r -= weightOf(o);
     if (r < 0) return o;
   }
   return options[options.length - 1];
+}
+
+// Wirkung laufender Ereignisse auf ein Wohnhaus: Faktor auf Steuern bzw. Arbeitskräfte (1 = ungestört).
+export const houseFactor = (game, building, field) =>
+  game.events?.length ? eventsFor(game, building).reduce((f, ev) => f * (eventDef(game, ev)[field] ?? 1), 1) : 1;
+
+// Seuche: beim Ausbruch zieht ein Anteil der Bewohner aus (stirbt), mindestens einer bleibt.
+function kill(game, def, ev) {
+  const b = buildingById(game, ev.buildingId);
+  if (!b?.tier) return;
+  const lost = Math.min(b.residents - 1, Math.ceil(b.residents * def.kill));
+  if (lost > 0) {
+    b.residents -= lost;
+    ev.died = lost;
+  }
 }
 
 // Diebstahl: Anteil der grössten Ware im Vorrat des Gebiets. Hält fest, was fehlt (ev.stolen = { good, amount }).
@@ -152,8 +206,9 @@ export function triggerEvent(game, typeId = null, target = null) {
     .map((def) => ({ def, targets: target ? [target] : candidates(game, def) }))
     .filter((o) => o.targets.length);
   if (!options.length) return null;
-  const { def, targets } = weightedPick(game, options);
-  const chosen = targets[Math.floor(random(game) * targets.length)];
+  const { def, targets } = weightedPick(game, options, (o) => optionWeight(o.def, o.targets));
+  const { weight: _, ...chosen } = weightedPick(game, targets.map((t) => ({ ...t, def: { weight: t.weight ?? 1 } })), (t) => t.def.weight);
+  delete chosen.def;
   const ev = { type: def.id, ...chosen, endsAt: game.time + def.duration, defended: false };
   if (def.spread) ev.spreadAt = game.time + def.spread.interval;
   if (defended(game, def, chosen)) {
@@ -162,6 +217,7 @@ export function triggerEvent(game, typeId = null, target = null) {
     if (def.defense.duration === 0) return { kind: 'prevented', event: ev };
   }
   if (def.steal) steal(game, def, ev);
+  if (def.kill) kill(game, def, ev);
   game.events.push(ev);
   return { kind: 'started', event: ev };
 }

@@ -362,8 +362,12 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     for (const ev of eventsFor(game, b)) {
       const def = data.eventById[ev.type];
       const left = Math.ceil(ev.endsAt - game.time);
-      const what = def.destroys && !ev.defended ? `brennt in ${left} s ab` : ev.defended ? `wird gelöscht (${left} s)` : `noch ${left} s`;
-      lines.push(`<p class="bad">${def.name}: ${what}</p>`);
+      const what = def.destroys && !ev.defended ? `brennt in ${left} s ab` : ev.defended ? `wird ${def.defendedWord || 'abgewehrt'} (${left} s)` : `noch ${left} s`;
+      const effects = [];
+      if (def.taxFactor !== undefined && b.tier) effects.push(def.taxFactor ? `Steuern ${Math.round(def.taxFactor * 100)} %` : 'keine Steuern');
+      if (def.workersFactor === 0 && b.tier) effects.push('Bewohner arbeiten nicht');
+      if (def.productionFactor === 0 && type.production) effects.push('Betrieb steht');
+      lines.push(`<p class="bad">${def.name}: ${what}${effects.length ? ` · ${effects.join(', ')}` : ''}</p>`);
     }
     if (type.production) {
       const p = type.production;

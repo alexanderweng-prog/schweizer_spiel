@@ -122,14 +122,14 @@ Freischaltung: entschieden 23.12.2026 mit der jeweiligen Stufe (wie beim Fähran
 **Polizei und Sicherheit (Wunsch Nutzer, 18.12.2026, Planung)**
 - Polizei (Wache) wirkt positiv auf das Wohlbefinden in ihrer Reichweite (Sicherheitsempfinden).
 - Fehlt Polizei, kommt es zu Ausschreitungen und Randale: ein neues Ereignis, das ähnlich wie der Brand wirkt (Gebäude beschädigt oder stillgelegt). Eine Wache in Reichweite verhindert oder beendet es, so wie die Feuerwache beim Brand.
-- Offen: Was richtet Randale an (Betrieb steht eine Zeit, Gebäude zerstört, Waren gestohlen)? Steigt das Risiko mit schlechtem Wohlbefinden, Einwohnerzahl oder Bordell? Ab welcher Stufe (Plan: Wache bei den Arbeitern)?
+- Entschieden und umgesetzt 23.12.2026: Randale legt Betriebe still und Häuser zahlen keine Steuern, nichts wird zerstört; Ursache schlechtes Wohlbefinden; erst mit der Polizeiwache (Details in CLAUDE.md).
 
 **Gesundheit (Wunsch Nutzer, 18.12.2026, Planung)**
 - Wie bei der Polizei: Krankenhäuser, dazu kleinere Einrichtungen wie Arztpraxis oder Physiotherapie, heben das Wohlbefinden in ihrer Reichweite.
 - Fehlen sie, kommt es zu Krankheiten oder Seuchen: ein Ereignis wie Brand oder Randale. Ein Krankenhaus oder eine Praxis in Reichweite verhindert oder beendet es. Passt zur Hygiene (Wasser, Kanalisation).
 - Bäder (Badehaus, später Hallenbad) zählen ebenfalls zur Gesundheit: Sie heben das Wohlbefinden und sorgen für Hygiene.
 - Hygienische Missstände (keine Bäder, kein Wasser, keine Kanalisation) lösen Krankheiten aus, die sich ausbreiten: Wie der Brand springt die Krankheit von Haus zu Haus über, bis sie eingedämmt wird (Krankenhaus, Praxis in Reichweite; vielleicht auch Bäder als Vorbeugung).
-- Offen: Was richtet eine Krankheit an (Bewohner fallen als Arbeitskräfte aus, Bewohner sterben, Haus zahlt weniger Steuern)? Stufen: Plan hat «Hospital» bei den Arbeitern; Arztpraxis vielleicht früher (Bürger), Physiotherapie später. Name «Hospital» oder «Krankenhaus» vereinheitlichen.
+- Entschieden und umgesetzt 23.12.2026: Seuche – Kranke arbeiten nicht, halbe Steuern, beim Ausbruch sterben 15 %; Arztpraxis und Krankenhaus dämmen ein, ein Badehaus senkt das Risiko (Details in CLAUDE.md). Wasser und Kanalisation fehlen noch.
 
 **Radius mit positiver und negativer Wirkung**
 - Jede Einrichtung wirkt in einem Radius (wie `defenseRadius` bei Feuerwache und Jäger). Dadurch zählt die Stadtplanung.
@@ -357,6 +357,10 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Kosten (500 Münzen, 8 Bretter, 6 Ziegel) und Unterhalt (25/min) sind Platzhalter. Der Fähranleger hat noch keine eigene Form (Holzplanken wie die Anlegestelle, Kürzel «FÄ», andere Farbe).
 
 ### Ereignisse
+- Randale und Seuche: Die Konkurrenten bauen keine Abwehr gezielt dagegen (nur gegen Brand, wilde Tiere, Diebstahl); Polizeiwache und Arztpraxis stellen sie nur als Bedürfnis ihrer Bewohner. Da sie keine Einrichtungen fürs Wohlbefinden bauen, kann Randale sie öfter treffen.
+- Randale gibt es erst mit der Polizeiwache (Arbeiter). Davor bleibt schlechtes Wohlbefinden ohne diese Folge. Mein Entscheid, damit es eine Abwehr gibt; nicht ausdrücklich so gewünscht.
+- Seuche: Die Abwehr hat einen festen Umkreis (12), auch für das Krankenhaus, dessen Versorgungsreichweite 16 ist. In der Karibik gibt es weder Arztpraxis noch Seuche.
+- Eine Seuche kann ein Haus mehrmals hintereinander treffen; die Toten summieren sich (mindestens ein Bewohner bleibt).
 - Brände springen auch über einen Weg (Lücke 1 Kachel). In dichten Wohnvierteln ohne Feuerwache kann so ein ganzes Viertel abbrennen. Werte (alle 15 s, Lücke 1) sind Platzhalter.
 - Brände aus Spielständen vor der Ausbreitung springen nicht über.
 - ~~Eine Feuerwache, die nach dem Ausbruch gebaut wird, löscht den laufenden Brand nicht.~~ (behoben)

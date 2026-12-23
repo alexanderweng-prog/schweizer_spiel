@@ -509,18 +509,17 @@ function markers() {
   for (const b of game.buildings) {
     const type = data.buildingById[b.type];
     if (type.road) continue;
-    if (hit.get(b.id) === 'fire') result.set(b, 'fire');
-    else if (hit.get(b.id) === 'animals') result.set(b, 'animals');
+    if (data.eventById[hit.get(b.id)]?.color) result.set(b, hit.get(b.id));
     else if (b.paused) result.set(b, 'paused');
     else if (!b.connected && (!type.warehouse || b.site)) result.set(b, 'notConnected');
     else if (b.site) continue;
     else if (['noInputs', 'storageFull', 'noWorkers'].includes(b.status)) result.set(b, 'idle');
     else if (b.tier && upgradeStatus(game, b).ok) result.set(b, 'ready');
   }
-  // Brand und wilde Tiere bei den Konkurrenten
+  // Ereignisse mit Farbe (Brand, wilde Tiere, Randale, Seuche) bei den Konkurrenten
   for (const rival of game.rivals || []) {
     for (const ev of rival.events) {
-      const b = ['fire', 'animals'].includes(ev.type) && rival.buildings.find((x) => x.id === ev.buildingId);
+      const b = data.eventById[ev.type]?.color && rival.buildings.find((x) => x.id === ev.buildingId);
       if (b) result.set(b, ev.type);
     }
   }
@@ -989,11 +988,14 @@ function eventText({ kind, event, building }) {
     ? data.buildingById[building.type].name
     : game.world.territories.find((t) => t.id === event.territoryId).name;
   if (kind === 'prevented') return `${def.name} bei ${where} abgewehrt`;
-  if (kind === 'responding') return `${data.buildingById[[].concat(def.defense.building)[0]].name} greift ein: ${def.name} bei ${where} wird abgewehrt`;
+  const guard = def.defense && data.buildingById[[].concat(def.defense.building)[0]].name;
+  if (kind === 'responding') return `${guard} greift ein: ${def.name} bei ${where} wird ${def.defendedWord || 'abgewehrt'}`;
   if (kind === 'destroyed') return `${where} ist abgebrannt`;
-  if (kind === 'spread') return `${def.name} greift auf ${where} über! Ohne Feuerwache in ${def.duration} s zerstört`;
+  if (kind === 'spread') return def.destroys ? `${def.name} greift auf ${where} über! Ohne ${guard} in ${def.duration} s zerstört` : `${def.name} greift auf ${where} über${guard ? ` (hilft: ${guard})` : ''}`;
   if (kind === 'ended' && def.steal) return null;
-  if (kind === 'ended') return event.defended ? `${def.name} bei ${where} gelöscht` : `${def.name} (${where}) ist vorbei`;
+  if (kind === 'ended') return event.defended ? `${def.name} bei ${where} ${def.defendedWord || 'abgewehrt'}` : `${def.name} (${where}) ist vorbei`;
+  if (event.died) return `${def.name} in ${where}: ${event.died} Bewohner gestorben, die Kranken arbeiten ${def.duration} s nicht. Hilft: ${guard}`;
+  if (def.start?.wellbeingBelow !== undefined) return `${def.name} bei ${where}: schlechtes Wohlbefinden. ${def.duration} s keine Arbeit und keine Steuern. Hilft: ${guard}`;
   if (def.destroys && !event.defended) return `${def.name}: ${where} brennt! Ohne Feuerwache in ${def.duration} s zerstört`;
   if (def.steal) return event.stolen ? `${def.name} bei ${where}: ${event.stolen.amount} ${data.goodById[event.stolen.good].name} gestohlen. Eine ${data.buildingById[[].concat(def.defense.building)[0]].name} in der Nähe verhindert das.` : `${def.name} bei ${where}: nichts zu holen`;
   return `${def.name}: ${where} (${def.duration} s)`;
