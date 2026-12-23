@@ -262,6 +262,7 @@ Ausgangslage: Die Karte ist ein zufälliges Tal in einer grauen Fläche und sieh
 3. Geplantes Stadtraster: Häuser kompakt um Einrichtungen herum bauen statt über die ganze Insel verteilen.
 4. Erst wenn nötig: günstigere Kosten für die KI auf höheren Schwierigkeiten (in vielen Aufbauspielen üblich, aber unschön).
 Reihenfolge-Vorschlag: zuerst 1, dann 2 und 3.
+Messlauf nach Punkt 1 (6 Seeds × 150 min, Heimat-Konkurrenten): kaum Wirkung, ein einziges Arbeiterhaus in 12 Läufen; Einwohner im Rahmen der Streuung (eher weniger). Was jetzt bremst: Bauernhäuser nicht voll versorgt (in fast allen Läufen die Mehrheit), Ziegelmangel, Arztpraxis steht auf der Insel, arbeitet aber nicht (vermutlich ohne Schnaps), teils fehlt «Bergbau». Nächster Ansatz: Versorgung der Bauern (Fisch, Schnaps) in der KI genauer untersuchen.
 
 ## Probespielen und Abstimmung
 
