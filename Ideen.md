@@ -254,14 +254,10 @@ Ausgangslage: Die Karte ist ein zufälliges Tal in einer grauen Fläche und sieh
 
 ## To-do (Wunsch Nutzer 23.12.2026, im Hintergrund weiterverfolgen)
 
-**Einrichtungen und Aufstieg (Vorschlag, vom Nutzer gutgeheissen, noch nicht umgesetzt; Einzelheiten vor dem Umbau klären):**
-- Mittelweg: Für den Aufstieg reicht je Einrichtung (Schule, Arztpraxis, Polizeiwache usw.) ein arbeitendes Gebäude irgendwo auf der Insel; die Reichweite zählt nur noch für die Bewohnerzahl bzw. das Wohlbefinden (Steuern, Randale, Seuche).
-- Variante des Nutzers: je Stufe höchstens eine Pflicht-Einrichtung für den Aufstieg (z. B. ab Bürgern die Schule), die übrigen nur mit Wirkung auf Bewohner und Wohlbefinden. Offen, welche Variante.
-- Reichweite von Arztpraxis und Schule erhöhen, etwa auf 16 bis 20 (wie Krankenhaus 16), damit man auf grossen Inseln nicht viele Kopien braucht. Werte offen.
-- Gilt sinngemäss auch für die Karibik (Schule, Universität, Polizeiwache dort).
+**Einrichtungen und Aufstieg:** umgesetzt 23.12.2026 (Variante «eine je Insel»: für den Aufstieg reicht eine arbeitende Einrichtung auf der Insel, Reichweite zählt für die Bewohnerzahl; Arztpraxis und Schule Reichweite 16). Offen: ob die Reichweite zusätzlich das Wohlbefinden heben soll.
 
 **Konkurrenten stärker machen (wichtig für einen späteren Krieg):**
-1. Die Regel oben hilft direkt: Die Konkurrenten scheitern heute an Arztpraxis und Schule in Reichweite (20–30 Bürgerhäuser ohne) und an Ziegeln.
+1. ~~Die Regel oben~~ (umgesetzt) hilft direkt: Die Konkurrenten scheitern heute an Arztpraxis und Schule in Reichweite (20–30 Bürgerhäuser ohne) und an Ziegeln.
 2. Startbonus je Schwierigkeit (mehr Geld, Baumaterial) für die Konkurrenten.
 3. Geplantes Stadtraster: Häuser kompakt um Einrichtungen herum bauen statt über die ganze Insel verteilen.
 4. Erst wenn nötig: günstigere Kosten für die KI auf höheren Schwierigkeiten (in vielen Aufbauspielen üblich, aber unschön).

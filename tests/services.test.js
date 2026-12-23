@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { canPlace, placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { targetResidents, upgradeStatus } from '../src/core/population.js';
-import { activeServices } from '../src/core/services.js';
+import { activeServices, serviceWorks } from '../src/core/services.js';
 import { loadData } from './helpers.js';
 import { makeWorld } from './testMap.js';
 
@@ -46,7 +46,7 @@ test('Einrichtungen zählen erst, wenn sie freigeschaltet sind', () => {
   game.researched.push('mining');
   run(game, 1);
   assert.ok(targetResidents(game, house) < data.tierById.tier2.maxResidents, 'ohne Arztpraxis weniger Bewohner');
-  assert.match(upgradeStatus(game, house).reason, /Braucht Arztpraxis in Reichweite/);
+  assert.match(upgradeStatus(game, house).reason, /Braucht Arztpraxis auf der Insel/);
 });
 
 test('Eine arbeitende Arztpraxis in Reichweite erfüllt das Bedürfnis, eine stillgelegte nicht', () => {
@@ -98,4 +98,21 @@ test('Handwerker brauchen Arztpraxis und Schule, bis Krankenhaus und Universitä
   assert.deepEqual(activeServices(game, tier4).map((s) => s.name), ['Krankenhaus', 'Schule']);
   game.unlocked.push('university');
   assert.deepEqual(activeServices(game, tier4).map((s) => s.name), ['Krankenhaus', 'Universität']);
+});
+
+test('Für den Aufstieg reicht eine arbeitende Einrichtung auf der Insel; die Reichweite zählt für die Bewohner', () => {
+  const { game, house } = town();
+  game.unlocked.push('doctor');
+  game.researched.push('mining');
+  game.data = { ...data, buildingById: { ...data.buildingById, doctor: { ...data.buildingById.doctor, service: { radius: 2 } } } };
+  const doctor = build(game, 'doctor', 14, 2);
+  run(game, 2);
+  assert.ok(serviceWorks(game, doctor), 'Arztpraxis arbeitet');
+  assert.equal(house.services.health, false, 'ausser Reichweite');
+  assert.equal(house.servicesIsland.health, true, 'auf der Insel');
+  assert.ok(targetResidents(game, house) < data.tierById.tier2.maxResidents, 'ausser Reichweite weniger Bewohner');
+  assert.doesNotMatch(upgradeStatus(game, house).reason ?? '', /Arztpraxis/);
+  doctor.paused = true;
+  run(game, 1);
+  assert.match(upgradeStatus(game, house).reason, /Braucht Arztpraxis auf der Insel/);
 });

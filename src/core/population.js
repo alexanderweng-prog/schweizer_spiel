@@ -109,8 +109,9 @@ export function upgradeStatus(game, house) {
   if (!tier.upgrade) return { ok: false, reason: 'Höchste Stufe erreicht' };
   const research = tier.upgrade.research && game.data.researchById[tier.upgrade.research];
   if (research && !game.researched.includes(research.id)) return { ok: false, reason: `Braucht Forschung «${research.name}»` };
-  const missingService = activeServices(game, tier).find((sv) => !house.services?.[sv.id]);
-  if (missingService) return { ok: false, reason: `Braucht ${missingService.name} in Reichweite` };
+  // Für den Aufstieg reicht eine arbeitende Einrichtung auf der Insel; die Reichweite zählt für die Bewohnerzahl.
+  const missingService = activeServices(game, tier).find((sv) => !(house.servicesIsland ?? house.services)?.[sv.id]);
+  if (missingService) return { ok: false, reason: `Braucht ${missingService.name} auf der Insel` };
   const allMet = tier.needs.every((n) => (house.satisfaction[n.good] ?? 0) >= SATISFIED);
   if (!allMet || house.residents < tier.maxResidents) {
     return { ok: false, reason: 'Bedürfnisse noch nicht erfüllt oder Haus nicht voll' };

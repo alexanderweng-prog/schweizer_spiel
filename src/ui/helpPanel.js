@@ -339,9 +339,9 @@ const SECTIONS = {
       <p>Wohnhäuser bringen Bewohner. Sie zahlen Steuern und arbeiten in den Betrieben. Jedes erfüllte Bedürfnis
       (siehe «Bevölkerung») lässt mehr Bewohner einziehen. Fehlen Waren, ziehen Bewohner aus.</p>
       <p><b>Einrichtungen:</b> Höhere Stufen brauchen zusätzlich Einrichtungen in Reichweite, etwa ${list(data.buildings.filter((b) => b.service).map((b) => b.name))}.
-      Eine Einrichtung zählt wie eine Ware und ist für den Aufstieg nötig. Sie wirkt nur, solange sie arbeitet (sie verbraucht Waren und braucht Arbeitskräfte).
+      In Reichweite zählt eine Einrichtung wie eine Ware (mehr Bewohner). Für den Aufstieg reicht eine arbeitende Einrichtung irgendwo auf der Insel. Sie wirkt nur, solange sie arbeitet (sie verbraucht Waren und braucht Arbeitskräfte).
       Das Bedürfnis gilt erst, sobald die Einrichtung erforscht ist. Krankenhaus und Universität ersetzen Arztpraxis und Schule.
-      Die <b>Polizeiwache</b> wird frei, sobald ein Haus Arbeiter erreicht; Arbeiter und höhere Stufen brauchen sie dann in Reichweite. Sie braucht keine Waren und keine Arbeitskräfte.
+      Die <b>Polizeiwache</b> wird frei, sobald ein Haus Arbeiter erreicht; Arbeiter und höhere Stufen brauchen sie dann. Sie braucht keine Waren und keine Arbeitskräfte.
       Beim Bauen und Anwählen zeigt ein blauer Kreis die Reichweite. Arbeiter und höhere Stufen trinken Rum statt Schnaps.</p>
       <h4>3a. Wohlbefinden</h4>
       ${wellbeingHelp(data)}
@@ -458,7 +458,7 @@ const SECTIONS = {
           .map((b) => `${b.name} (${b.residents.count})`);
         return `<h4><span class="swatch" style="background:${t.color}"></span> ${t.name}</h4>
           <p>Bewohner je Haus: ${t.baseResidents} bis ${t.maxResidents} · Steuer: ${String(t.tax).replace(".", ",")} Münzen je Bewohner und Minute<br>
-          Bedürfnisse: ${list(needs)}${t.services?.length ? `<br>Einrichtungen in Reichweite: ${t.services.map((sv) => sv.name).join(', ')}` : ''}<br>${upgrade}<br>
+          Bedürfnisse: ${list(needs)}${t.services?.length ? `<br>Einrichtungen (für den Aufstieg auf der Insel, in Reichweite für mehr Bewohner): ${t.services.map((sv) => sv.name).join(', ')}` : ''}<br>${upgrade}<br>
           <small>Arbeiten in: ${list(work)}</small>${fixed.length ? `<br><small>Feste Leute (brauchen keine Waren): ${fixed.join(', ')}</small>` : ''}</p>`;
       })
       .join(''),

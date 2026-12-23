@@ -448,7 +448,9 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       }
       for (const sv of activeServices(game, tier)) {
         const met = b.services?.[sv.id];
-        lines.push(`<li>${sv.name} in Reichweite: <span class="${met ? 'good' : 'bad'}">${met ? 'ja' : 'nein'}</span></li>`);
+        const island = b.servicesIsland?.[sv.id];
+        const text = met ? 'in Reichweite' : island ? 'nur auf der Insel' : 'fehlt';
+        lines.push(`<li>${sv.name}: <span class="${met ? 'good' : island ? 'warn' : 'bad'}">${text}</span></li>`);
       }
       lines.push('</ul>');
       lines.push(wellbeingText(game, b));

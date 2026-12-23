@@ -2,6 +2,8 @@
 // (`services` in data/tiers.json, z. B. Arztpraxis, Schule). Erfüllt ist ein solches Bedürfnis, wenn eine
 // passende Einrichtung arbeitet und das Haus in ihrer Reichweite liegt (`service.radius` in data/buildings.json).
 // Es zählt erst, sobald eine der Einrichtungen freigeschaltet ist; vorher bremst es niemanden.
+// Für den Aufstieg reicht eine arbeitende Einrichtung irgendwo auf der Insel (Entscheid Nutzer 23.12.2026);
+// die Reichweite zählt für die Bewohnerzahl (h.services). h.servicesIsland hält fest, was auf der Insel arbeitet.
 import { distanceToRect } from './footprint.js';
 import { isIdle } from './money.js';
 
@@ -36,13 +38,20 @@ export function serviceMet(game, house, service, sources = game.buildings) {
   );
 }
 
-// Setzt h.services = { id: true/false } für alle Wohnhäuser (nicht gespeichert, jeden Schritt neu).
+// Setzt h.services (in Reichweite) und h.servicesIsland (auf der Insel) = { id: true/false } für alle Wohnhäuser
+// (nicht gespeichert, jeden Schritt neu).
 export function updateServices(game) {
   const sources = game.buildings.filter((b) => game.data.buildingById[b.type].service);
+  const working = sources.filter((b) => serviceWorks(game, b));
+  const onIsland = (territoryId, service) => working.some((b) => b.territoryId === territoryId && service.buildings.includes(b.type));
   for (const h of game.buildings) {
     if (!h.tier) continue;
     h.services = {};
-    for (const s of activeServices(game, game.data.tierById[h.tier])) h.services[s.id] = serviceMet(game, h, s, sources);
+    h.servicesIsland = {};
+    for (const s of activeServices(game, game.data.tierById[h.tier])) {
+      h.services[s.id] = serviceMet(game, h, s, working);
+      h.servicesIsland[s.id] = onIsland(h.territoryId, s);
+    }
   }
 }
 
