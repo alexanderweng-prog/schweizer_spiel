@@ -257,9 +257,17 @@ function streets(rival, t) {
   const harbor = onIsland(rival, t).find((b) => typeOf(rival, b).harbor);
   // `grid`: Abstand der Strassen, eine Zahl oder [quer, längs] (längere Blöcke sparen Platz).
   const [gx, gy] = [].concat(rulesOf(rival).grid, rulesOf(rival).grid).slice(0, 2);
-  const ox = harbor.x - 1;
-  const oy = harbor.y - 1;
   const mod = (n, g) => ((n % g) + g) % g;
+  // Ausrichtung: Strasse links und oben am Hafen; liegt dort nur Wasser, rechts bzw. unten (sonst kommt kein Weg
+  // vom Hafen weg, gesehen 23.12.2026 auf einer Startinsel).
+  const land = (x, y) => {
+    const tile = rival.tileAt(x, y);
+    return tile?.territory === t && tile.terrain !== 'sea' && tile.terrain !== 'mountain';
+  };
+  const column = (x) => tilesOf(x, harbor.y, 1, harbor.h).some((p) => land(p.x, p.y));
+  const row = (y) => tilesOf(harbor.x, y, harbor.w, 1).some((p) => land(p.x, p.y));
+  const ox = column(harbor.x - 1) || !column(harbor.x + harbor.w) ? harbor.x - 1 : harbor.x + harbor.w;
+  const oy = row(harbor.y - 1) || !row(harbor.y + harbor.h) ? harbor.y - 1 : harbor.y + harbor.h;
   return (x, y) => mod(x - ox, gx) === 0 || mod(y - oy, gy) === 0;
 }
 
