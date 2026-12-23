@@ -69,6 +69,7 @@
     "cotton_weaving_caribbean": {"recipe": "workshop", "props": ["sacks"]}
   },
   "files": {
-    "house/tier1": {"file": "assets/thrixel/house_tier1.glb"}
+    "house/tier1": {"file": "assets/thrixel/house_tier1.glb"},
+    "house/tier2": {"file": "assets/thrixel/house_tier2.glb"}
   }
 }
