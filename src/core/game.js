@@ -92,7 +92,7 @@ export function missingFor(game, goods, cost) {
 }
 
 // Ausbaustufen (`levels` in data/buildings.json, z. B. beim Lager): b.level 0 = Grundstufe.
-// Jede Stufe überschreibt `carts` und `storage`; bezahlt wird aus dem Vorrat des Gebiets, sofort.
+// Jede Stufe überschreibt `carts`, `storage` und `wellbeing` und kann ein Zeitalter verlangen (`era`); bezahlt wird aus dem Vorrat des Gebiets, sofort.
 export const levelOf = (game, b) => (b.level ? game.data.buildingById[b.type].levels[b.level - 1] : null);
 export const nextLevel = (game, b) => game.data.buildingById[b.type].levels?.[b.level || 0] || null;
 export const cartsOf = (game, b) => levelOf(game, b)?.carts ?? game.data.buildingById[b.type].carts ?? 0;
@@ -103,6 +103,10 @@ export function levelStatus(game, b) {
   const next = nextLevel(game, b);
   if (!next) return { ok: false, reason: 'Höchste Ausbaustufe erreicht' };
   if (b.site) return { ok: false, reason: 'Noch im Bau' };
+  const eraAt = (id) => game.data.eras.findIndex((e) => e.id === id);
+  if (next.era && eraAt(game.era) < eraAt(next.era)) {
+    return { ok: false, reason: `Braucht das Zeitalter «${game.data.eras[eraAt(next.era)].name}»`, next };
+  }
   const missing = missingFor(game, game.stock[b.territoryId], next.cost);
   if (Object.keys(missing).length) return { ok: false, reason: `Es fehlen ${describeMissing(game, missing)}`, next };
   return { ok: true, next };

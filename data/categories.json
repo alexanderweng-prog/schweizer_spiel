@@ -32,6 +32,10 @@
     "name": "Öffentlich"
   },
   {
+    "id": "wellbeing",
+    "name": "Wohlbefinden"
+  },
+  {
     "id": "swiss",
     "name": "Schweiz"
   },

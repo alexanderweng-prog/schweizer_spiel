@@ -1,6 +1,6 @@
 import { rivalsInfo } from './rivalsPanel.js';
 // Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
-import { exodus, nuisanceOf, taxFactorOf, wellbeingOf, wellbeingOn } from '../core/wellbeing.js';
+import { effectOf, exodus, nuisanceOf, taxFactorOf, wellbeingOf, wellbeingOn } from '../core/wellbeing.js';
 import { cartsOf, immediateCost, levelName, levelStatus, onMap, storageCapacity, storageOf, territoryBlock } from '../core/game.js';
 import { previousTier, upgradeStatus } from '../core/population.js';
 import { activeServices } from '../core/services.js';
@@ -396,14 +396,17 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     if (type.carts && !b.site) {
       const stage = type.levels ? `Ausbaustufe ${(b.level || 0) + 1} von ${type.levels.length + 1} · ` : '';
       lines.push(`<p>${stage}${cartsOf(game, b)} Karren</p>`);
-      if (type.levels) {
-        const status = levelStatus(game, b);
-        const next = type.levels[b.level || 0];
-        if (next) {
-          lines.push(`<button data-action="levelUp" ${status.ok ? '' : 'disabled'}>Ausbauen zu ${next.name}: ${next.carts} Karren, Lagerplatz +${next.storage} (${formatCost(data, next.cost)})</button>`);
-          if (!status.ok) lines.push(`<p class="hint">${status.reason}</p>`);
-        } else lines.push('<p class="hint">Höchste Ausbaustufe erreicht.</p>');
-      }
+    } else if (type.levels && !b.site) lines.push(`<p>Ausbaustufe ${(b.level || 0) + 1} von ${type.levels.length + 1}</p>`);
+    if (type.levels && !b.site) {
+      const status = levelStatus(game, b);
+      const next = type.levels[b.level || 0];
+      if (next) {
+        const gain = [];
+        if (next.carts) gain.push(`${next.carts} Karren, Lagerplatz +${next.storage}`);
+        if (next.wellbeing) gain.push(`Wohlbefinden +${next.wellbeing.value} im Umkreis ${next.wellbeing.radius}`);
+        lines.push(`<button data-action="levelUp" ${status.ok ? '' : 'disabled'}>Ausbauen zu ${next.name}: ${gain.join(', ')} (${formatCost(data, next.cost)})</button>`);
+        if (!status.ok) lines.push(`<p class="hint">${status.reason}</p>`);
+      } else lines.push('<p class="hint">Höchste Ausbaustufe erreicht.</p>');
     }
     if (type.upkeep) {
       const note = b.paused ? ' (stillgelegt)' : isIdle(game, b) ? ' (steht still, zahlt weniger)' : '';
@@ -478,7 +481,8 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     if (!wellbeingOn(game)) return '';
     if (type.wellbeing) {
       const when = type.production ? ' (nur solange sie arbeitet)' : '';
-      return `<p>Wohlbefinden +${type.wellbeing.value} für Wohnhäuser im Umkreis ${type.wellbeing.radius}${when}</p>`;
+      const effect = effectOf(game, b);
+      return `<p>Wohlbefinden +${effect.value} für Wohnhäuser im Umkreis ${effect.radius}${when}</p>`;
     }
     const nuisance = nuisanceOf(game, b.type);
     if (!nuisance) return '';

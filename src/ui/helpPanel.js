@@ -179,10 +179,21 @@ function swissText(data) {
 }
 
 // Wohlbefinden: Einrichtungen, Störung je Zeitalter, Wirkung auf Steuern und Auszug.
+// Leichter Anfang (`startEase` in data/rules.json).
+function easeHelp(data) {
+  const e = data.rules.startEase;
+  if (!e?.enabled) return '';
+  const who = list(e.tiers.map((id) => data.tierById[id].name));
+  const what = list(e.goods.map((id) => goodName(data, id)));
+  return `<p><b>Leichter Anfang:</b> ${who} brauchen zuerst nur ${Math.round(e.share * 100)} % ${what}. Mit jedem Einwohner steigt der Verbrauch, ab ${e.until} Einwohnern gilt der volle Wert.</p>`;
+}
+
 function wellbeingHelp(data) {
   const w = data.rules.wellbeing;
   const percent = (n) => `${Math.round(n * 100)} %`;
-  const good = data.buildings.filter((b) => b.wellbeing).map((b) => `${b.name} +${b.wellbeing.value} (Umkreis ${b.wellbeing.radius}${b.production ? `, braucht ${list(Object.keys(b.production.inputs).map((id) => goodName(data, id)))}` : ''})`);
+  const freeWith = (b) => (b.unlock?.tier ? `, frei mit dem ersten Haus der Stufe ${data.tierById[b.unlock.tier].name}` : '');
+  const levels = (b) => (b.levels || []).map((l) => `; ausgebaut zum ${l.name} +${l.wellbeing.value} (Umkreis ${l.wellbeing.radius}${l.era ? `, ab ${data.eras.find((e) => e.id === l.era).name}` : ''})`).join('');
+  const good = data.buildings.filter((b) => b.wellbeing).map((b) => `${b.name} +${b.wellbeing.value} (Umkreis ${b.wellbeing.radius}${b.production ? `, braucht ${list(Object.keys(b.production.inputs).map((id) => goodName(data, id)))}` : ''}${freeWith(b)}${levels(b)})`);
   const kinds = Object.entries(w.nuisance).map(([kind, def]) => {
     const who = data.buildings.filter((b) => b.nuisance === kind).map((b) => b.name);
     const eras = data.eras.map((e) => `${e.name} ${def.byEra[e.id] ?? 0}`).join(', ');
@@ -300,6 +311,7 @@ const SECTIONS = {
       <h4>1. Der Anfang</h4>
       <p>Du startest mit einem <b>${harbor.name}</b> an der Küste und einem Boot. Der ${harbor.name} ist Lager und bringt
       ${fixed} als feste Arbeitskräfte; sie zahlen Steuern, brauchen aber keine Waren. Pro Insel gibt es genau einen ${harbor.name}.</p>
+      ${easeHelp(data)}
       <h4>2. Wege, Lager, Anlegestellen</h4>
       <p>Jedes Gebäude braucht eine Wegverbindung zum ${harbor.name} oder zu einem Lager. Wege baust du durch Ziehen${roadExtra(data)}.
       Ein rotes Viereck auf einem Gebäude heisst: keine Verbindung. Lager erhöhen die Lagerkapazität der Insel und verbinden Wege;
@@ -540,7 +552,7 @@ const SECTIONS = {
       ['rgba(230, 57, 70, 0.8)', 'Bauvorschau: nicht möglich'],
       ['rgba(255, 209, 102, 0.6)', 'Kopierbereich'],
       ['#ffffff', 'Weisser Rahmen: gewählt; weisser Kreis: Reichweite für Rohstoffe'],
-      ['#a0d2ff', 'Blau gestrichelter Kreis: Schutzbereich von Feuerwache, Jäger oder Polizeiwache, Reichweite von Kirche und Gaststätte (Wohlbefinden) und von Einrichtungen wie Arztpraxis und Schule'],
+      ['#a0d2ff', 'Blau gestrichelter Kreis: Schutzbereich von Feuerwache, Jäger oder Polizeiwache, Reichweite von Kirche, Gaststätte, Marktplatz, Badehaus und Friedhof (Wohlbefinden) und von Einrichtungen wie Arztpraxis und Schule'],
       ['#f07864', 'Rot gestrichelter Kreis: Betrieb stört Wohnhäuser in diesem Umkreis (weniger Wohlbefinden)'],
       ['rgba(196, 160, 110, 1)', 'Baustelle (Bretter mit Kreuz); Balken unten: braun = Material geliefert, grün = Bauzeit'],
       ['#9a6a3a', 'Karren auf dem Weg; heller Fleck = beladen'],

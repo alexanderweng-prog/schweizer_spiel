@@ -42,9 +42,9 @@ test('Fähranleger wird mit dem ersten Handwerkerhaus frei und bleibt frei', () 
   Object.assign(game.stock.test, { boards: 20, bricks: 20 });
   assert.match(canPlace(game, 'ferry_pier', 4, 2).reason, /Wohnhaus der Stufe Handwerker/);
   const house = build(game, 'house', 2, 4);
-  assert.deepEqual(checkTierUnlocks(game), []);
+  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), ['marketplace'], 'Marktplatz mit dem ersten Bauernhaus');
   house.tier = 'tier4';
-  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), ['ferry_pier', 'police_station']);
+  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id).sort(), ['bathhouse', 'cemetery', 'ferry_pier', 'police_station']);
   house.tier = 'tier1';
   assert.ok(canPlace(game, 'ferry_pier', 4, 2).ok, 'bleibt frei');
 });

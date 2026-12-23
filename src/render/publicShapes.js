@@ -1,4 +1,5 @@
-// Formen für Einrichtungen (Arztpraxis, Schule, Krankenhaus, Universität), Polizeiwache, die Papiermühle und die Salpetersiederei.
+// Formen für Einrichtungen (Arztpraxis, Schule, Krankenhaus, Universität), Polizeiwache, die Papiermühle, die Salpetersiederei
+// und die Einrichtungen fürs Wohlbefinden (Marktplatz, Badehaus, Friedhof).
 // Gleiche Aufrufweise wie in buildingShapes.js: (ctx, color, x, y, w, h, s, phase).
 import { circle, gableRoof, line, shade, yard } from './sprites.js';
 
@@ -140,5 +141,74 @@ export const PUBLIC_SHAPES = {
     ctx.lineWidth = Math.max(1, s * 0.04);
     for (let i = 0; i < 5; i++) line(ctx, '#3a3a3a', Math.max(1, s * 0.04), [[x + w * (0.1 + i * 0.08), y + h * 0.68], [x + w * (0.1 + i * 0.08), y + h * 0.92]]);
     line(ctx, '#3a3a3a', Math.max(1, s * 0.04), [[x + w * 0.08, y + h * 0.7], [x + w * 0.44, y + h * 0.7]]);
+  },
+  // Marktplatz: gepflasterter Platz mit Brunnen und bunten Ständen; ausgebaut (Warenhaus) ein grosser Bau mit Glasdach
+  marketplace(ctx, color, x, y, w, h, s, phase, level = 0) {
+    yard(ctx, '#c9bd9c', x, y, w, h, s);
+    if (level > 0) {
+      flatRoof(ctx, '#b0703a', x + w * 0.08, y + h * 0.08, w * 0.84, h * 0.7, s);
+      ctx.fillStyle = 'rgba(170,210,230,0.9)';
+      ctx.fillRect(x + w * 0.3, y + h * 0.2, w * 0.4, h * 0.46);
+      for (let i = 1; i < 4; i++) line(ctx, '#5a6a72', Math.max(1, s * 0.03), [[x + w * (0.3 + i * 0.1), y + h * 0.2], [x + w * (0.3 + i * 0.1), y + h * 0.66]]);
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = ['#c0392b', '#e0b52b', '#2e86c1', '#27ae60'][i];
+        ctx.fillRect(x + w * (0.12 + i * 0.2), y + h * 0.82, w * 0.14, h * 0.08);
+      }
+      return;
+    }
+    const stalls = ['#c0392b', '#e0b52b', '#2e86c1', '#27ae60'];
+    const spots = [[0.12, 0.12], [0.62, 0.12], [0.12, 0.62], [0.62, 0.62]];
+    spots.forEach(([fx, fy], i) => {
+      ctx.fillStyle = stalls[i];
+      ctx.fillRect(x + w * fx, y + h * fy, w * 0.26, h * 0.2);
+      for (let k = 0; k < 3; k++) {
+        ctx.fillStyle = k % 2 ? '#f5efe0' : stalls[i];
+        ctx.fillRect(x + w * (fx + k * 0.087), y + h * fy, w * 0.087, h * 0.07);
+      }
+      circle(ctx, x + w * (fx + 0.13), y + h * (fy + 0.15), s * 0.08, '#8a5a2a');
+    });
+    circle(ctx, x + w * 0.5, y + h * 0.5, s * 0.32, '#8a8a8a');
+    circle(ctx, x + w * 0.5, y + h * 0.5, s * 0.22, '#5aa9d6');
+  },
+
+  // Badehaus: Haus mit Becken (Wasser) und Schornstein; Dampf über dem Becken nur, wenn es arbeitet
+  bathhouse(ctx, color, x, y, w, h, s, phase) {
+    yard(ctx, GROUND, x, y, w, h, s);
+    gableRoof(ctx, '#8a5a3a', x + s * 0.1, y + s * 0.1, w - s * 0.2, h * 0.45);
+    ctx.fillStyle = '#4a4a4a';
+    ctx.fillRect(x + w * 0.75, y + h * 0.08, w * 0.08, h * 0.16);
+    const bx = x + w * 0.15;
+    const by = y + h * 0.6;
+    ctx.fillStyle = '#d8d0bc';
+    ctx.fillRect(bx, by, w * 0.7, h * 0.32);
+    ctx.fillStyle = color;
+    ctx.fillRect(bx + s * 0.06, by + s * 0.06, w * 0.7 - s * 0.12, h * 0.32 - s * 0.12);
+    if (phase > 0) {
+      for (let i = 0; i < 3; i++) {
+        const t = (phase + i / 3) % 1;
+        circle(ctx, bx + w * (0.15 + i * 0.2), by - t * s * 0.4, s * (0.08 + t * 0.08), `rgba(240,240,240,${0.5 * (1 - t)})`);
+      }
+    }
+  },
+
+  // Friedhof: Wiese mit Mauer, Grabsteinen in Reihen und einer kleinen Kapelle
+  cemetery(ctx, color, x, y, w, h, s) {
+    ctx.fillStyle = '#7f9a5e';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#9a9080';
+    ctx.lineWidth = Math.max(1, s * 0.08);
+    ctx.strokeRect(x, y, w, h);
+    gableRoof(ctx, '#a89a86', x + w * 0.06, y + h * 0.1, w * 0.26, h * 0.5);
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 4; c++) {
+        const gx = x + w * (0.42 + c * 0.14);
+        const gy = y + h * (0.16 + r * 0.28);
+        ctx.fillStyle = '#c8c4bc';
+        ctx.fillRect(gx, gy, w * 0.06, h * 0.12);
+        ctx.fillStyle = '#5e7a44';
+        ctx.fillRect(gx - w * 0.01, gy + h * 0.13, w * 0.08, h * 0.05);
+      }
+    }
+    circle(ctx, x + w * 0.18, y + h * 0.8, s * 0.2, '#3f6b35');
   },
 };

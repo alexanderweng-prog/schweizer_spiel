@@ -111,6 +111,7 @@ Jede Etappe soll für sich spielbar sein.
 ## 13. Offene Punkte
 
 - Genaue Bedürfnisse und Waren der höheren Bevölkerungsstufen.
-- Grafikstil (Pixel, Vektor, Isometrie).
+- ~~Grafikstil (Pixel, Vektor, Isometrie).~~ Entschieden 23.12.2026: Draufsicht, Vektor (Canvas-Formen), verfeinern.
+- Zeitalter nach der Industrialisierung: entschieden 23.12.2026, zwei weitere; Namen und Inhalte noch offen (mit Quellen).
 - Spielname.
 - Zuschnitt der Schweizer Karte (welche Täler und Pässe) und Recherche der Sprachregionen.

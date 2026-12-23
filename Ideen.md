@@ -30,7 +30,7 @@ Offene Frage: Wer zeichnet die Grafiken? Davon hängt die Wahl zwischen Pixel, V
 
 Am Anfang ist die Versorgung (v. a. Schnaps) hinderlich, später läuft die Wirtschaft von selbst und Geld wird zu leicht.
 Mögliche Wege: Verbrauch oder Unterhalt steigen mit Einwohnerzahl oder Zeitalter; eine eigene Einstellung «wird mit der Zeit schwerer»;
-Konkurrenten oder Ereignisse, die mit dem Wachstum zunehmen. Noch offen, welcher Weg gewünscht ist.
+Konkurrenten oder Ereignisse, die mit dem Wachstum zunehmen. Entschieden 23.12.2026 (Nutzer): leichterer Anfang (weniger Schnaps bis 100 Einwohner), umgesetzt. Das «Geld wird später zu leicht» ist damit nicht gelöst.
 
 ## Konkurrenten
 
@@ -94,7 +94,7 @@ Noch nicht programmieren. Erst gemeinsam besprechen. Die Grundlagen sollten aber
 | Ingenieure | Theater, Park, Gefängnis |
 
 Marktplatz mit Ausbaustufen (Wunsch Nutzer, 18.12.2026): Der Marktplatz wächst in späteren Zeitaltern zum grossen Warenhaus und später zum Supermarkt. Umsetzung wie die Ausbaustufen des Lagers (`levels` in data/buildings.json): jede Stufe mit eigenem Namen, Aussehen, grösserer Reichweite und mehr Wohlbefinden, bezahlt per Ausbau. Offen: welche Stufe in welchem Zeitalter, ob der Ausbau an das Zeitalter gebunden ist und ob auch andere Einrichtungen so mitwachsen (z. B. Badehaus → Hallenbad).
-Freischaltung mit der jeweiligen Stufe (wie beim Fähranleger) oder per Forschung; noch offen. Die Einrichtungen sind keine Pflicht für den Aufstieg, sie heben nur das Wohlbefinden. Werte, Waren und Reichweiten noch offen.
+Freischaltung: entschieden 23.12.2026 mit der jeweiligen Stufe (wie beim Fähranleger); einige brauchen Waren. Schritt 1 (Marktplatz, Badehaus, Friedhof) umgesetzt, Schritt 2 (Bordell, Bibliothek, Zirkus, Theater, Park, Gefängnis) offen. Die Einrichtungen sind keine Pflicht für den Aufstieg, sie heben nur das Wohlbefinden. Werte, Waren und Reichweiten noch offen.
 
 **Tourismus und öffentlicher Verkehr (Wunsch Nutzer, 18.12.2026, Planung)**
 - Tourismus: Attraktionen locken Gäste an, die Geld bringen. Die Einrichtungen für das Wohlbefinden zählen dazu (Pluspunkte). Zusätzlich ein Zoo: Touristenattraktion und hebt das Wohlbefinden der Einwohner. In der Schweiz die Skigebiete (siehe Etappe 7, Punkt 7).
@@ -330,8 +330,11 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 
 ### Wohlbefinden
+- Marktplatz: Der Supermarkt fehlt noch, er braucht ein späteres Zeitalter. Der Marktplatz ist mit dem ersten Bauernhaus frei, also praktisch ab Spielbeginn.
+- Konkurrenten bauen keine Einrichtungen fürs Wohlbefinden (Kirche, Gaststätte, Marktplatz, Badehaus, Friedhof).
+- Bordell, Bibliothek, Zirkus, Theater, Park und Gefängnis fehlen (Schritt 2).
+- Leichter Anfang: Die Versorgungsangabe im Gebäudefenster rechnet mit dem vollen Schnapsverbrauch; am Anfang reicht ein Betrieb also für mehr Bewohner, als angezeigt. Grenze (100 Einwohner) und Anteil (50 %) sind Platzhalter.
 - Kriegsschiffe kosten jetzt 4 Kanonen (Kanonengiesserei). Bis die Kette läuft, gibt es Kanonen nur beim Händler. Mengen Platzhalter, nicht im Probespiel geprüft.
-- Erst zwei Einrichtungen (Kirche, Gaststätte). Im Mittelalter gibt es nur die Kirche, die Gaststätte braucht Bier (Bürger).
 - ~~Bestehende Spielstände: Kirche und Gaststätte liessen sich nicht bauen, obwohl die Forschung schon erforscht war~~ (behoben: beim Laden werden Gebäude erforschter Forschungen freigeschaltet)
 - Bestehende Spielstände: Liegen Betriebe nahe an Wohnhäusern, sinken die Steuern sofort nach dem Laden. Es gibt keinen Übergang.
 - Mengen (5 % je Punkt, Grenzen, Auszug ab −6, Reichweiten) sind Platzhalter und nicht im Probespiel geprüft.

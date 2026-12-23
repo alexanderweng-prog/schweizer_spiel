@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { placeBuilding, startGame } from '../src/core/game.js';
+import { levelStatus, levelUp, placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { taxOf } from '../src/core/money.js';
-import { nuisanceOf, taxFactorOf, wellbeingOf } from '../src/core/wellbeing.js';
+import { nuisanceOf, taxFactorOf, wellbeingOf, wellbeingRadius } from '../src/core/wellbeing.js';
 import { loadData } from './helpers.js';
 import { makeWorld } from './testMap.js';
 
@@ -134,4 +134,32 @@ test('Tierhaltung stört, Ackerbau und Alp nicht', () => {
   assert.ok(nuisanceOf(game, 'pig_farm').value < 0);
   assert.ok(nuisanceOf(game, 'sheep_farm').value < 0);
   for (const id of ['wheat_farm', 'potato_farm', 'hop_farm', 'alp']) assert.equal(nuisanceOf(game, id), null, id);
+});
+
+test('Marktplatz hebt das Wohlbefinden; ausgebaut zum Warenhaus erst in der Industrialisierung und stärker', () => {
+  const { game, house } = town();
+  game.unlocked.push('marketplace');
+  const market = build(game, 'marketplace', 8, 5);
+  run(game, 2);
+  const base = data.buildingById.marketplace;
+  assert.equal(house.wellbeing, base.wellbeing.value);
+  assert.match(levelStatus(game, market).reason, /Industrialisierung/);
+  game.era = 'industrial';
+  Object.assign(game.stock.test, { windows: 10 });
+  assert.ok(levelUp(game, market).ok);
+  run(game, 2);
+  assert.equal(house.wellbeing, base.levels[0].wellbeing.value);
+  assert.equal(wellbeingRadius(game, 'marketplace', market), base.levels[0].wellbeing.radius);
+});
+
+test('Badehaus wirkt nur, solange es Holz hat', () => {
+  const { game, house } = town();
+  game.unlocked.push('bathhouse');
+  build(game, 'bathhouse', 8, 2);
+  game.stock.test.wood = 0;
+  run(game, 5);
+  assert.equal(house.wellbeing, 0);
+  game.stock.test.wood = 50;
+  run(game, 5);
+  assert.equal(house.wellbeing, data.buildingById.bathhouse.wellbeing.value);
 });

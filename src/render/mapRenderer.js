@@ -241,7 +241,7 @@ export function createMapRenderer(canvas, data) {
       if (near) range(b, near.radius);
       const guard = defenseRadius(data, b.type);
       if (guard) protection(b, guard);
-      const reach = wellbeingRadius(game, b.type);
+      const reach = wellbeingRadius(game, b.type, b);
       if (reach) protection(b, reach, !data.buildingById[b.type].wellbeing);
       const serves = serviceRadius(game, b.type);
       if (serves) protection(b, serves);
@@ -265,7 +265,7 @@ export function createMapRenderer(canvas, data) {
       const reach = wellbeingRadius(game, p.type);
       if (reach) {
         const harmful = !data.buildingById[p.type].wellbeing;
-        if (!harmful) for (const b of game.buildings) if (b.type === p.type) protection(b, reach);
+        if (!harmful) for (const b of game.buildings) if (b.type === p.type) protection(b, wellbeingRadius(game, b.type, b));
         protection(p, reach, harmful);
       }
       // Einrichtungen (Arztpraxis, Schule …): Reichweite der neuen und der bestehenden gleicher Art.

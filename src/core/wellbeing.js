@@ -4,6 +4,10 @@
 // Reichweite: von der Mitte der Quelle bis zum Rand des Hauses (wie bei Feuerwache und Jäger).
 import { distanceToRect } from './footprint.js';
 import { isIdle } from './money.js';
+import { levelOf } from './game.js';
+
+// Wirkung einer Einrichtung { radius, value }; eine Ausbaustufe (`levels`, z. B. Marktplatz) überschreibt sie.
+export const effectOf = (game, b) => levelOf(game, b)?.wellbeing ?? game.data.buildingById[b.type].wellbeing;
 
 const rulesOf = (game) => game.data.rules.wellbeing;
 export const wellbeingOn = (game) => !!rulesOf(game)?.enabled;
@@ -16,10 +20,10 @@ export function nuisanceOf(game, typeId, era = game.era) {
   return { radius: def.radius, value: def.byEra[era] ?? 0 };
 }
 
-// Reichweite, in der ein Gebäudetyp auf Wohnhäuser wirkt (für die Anzeige), sonst null.
-export function wellbeingRadius(game, typeId) {
+// Reichweite, in der ein Gebäudetyp auf Wohnhäuser wirkt (für die Anzeige), sonst null; mit Gebäude gilt dessen Ausbaustufe.
+export function wellbeingRadius(game, typeId, b = null) {
   const type = game.data.buildingById[typeId];
-  if (type?.wellbeing) return type.wellbeing.radius;
+  if (type?.wellbeing) return (b ? effectOf(game, b) : type.wellbeing).radius;
   return nuisanceOf(game, typeId)?.radius ?? null;
 }
 
@@ -41,8 +45,10 @@ export function wellbeingOf(game, house, sources = game.buildings) {
   for (const b of sources) {
     if (b.territoryId !== house.territoryId || !active(game, b)) continue;
     const type = game.data.buildingById[b.type];
-    if (type.wellbeing && inReach(b, house, type.wellbeing.radius)) {
-      parts[b.type] ??= { type: b.type, value: type.wellbeing.value, count: 1 };
+    if (type.wellbeing) {
+      // Je Typ zählt die stärkste Einrichtung in Reichweite (z. B. ein ausgebauter Marktplatz).
+      const effect = effectOf(game, b);
+      if (inReach(b, house, effect.radius) && !(parts[b.type]?.value >= effect.value)) parts[b.type] = { type: b.type, value: effect.value, count: 1 };
       continue;
     }
     const nuisance = nuisanceOf(game, b.type);
