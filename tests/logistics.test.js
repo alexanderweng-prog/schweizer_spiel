@@ -161,7 +161,7 @@ test('Lager lassen sich zweimal ausbauen und bekommen mehr Karren', () => {
   finishSites(game);
   run(game, 1);
   const carts = () => game.carts.filter((c) => c.home === wh.id).length;
-  assert.equal(carts(), 2);
+  assert.equal(carts(), 3);
   const base = storageCapacity(game, 'test');
   const stock = game.stock.test;
   stock.boards = 0;
@@ -173,11 +173,11 @@ test('Lager lassen sich zweimal ausbauen und bekommen mehr Karren', () => {
   assert.equal(levelName(game, wh), 'Grosses Lager');
   assert.equal(stock.boards, 14, 'Material bezahlt');
   run(game, 1);
-  assert.equal(carts(), 3);
+  assert.equal(carts(), 4);
   assert.equal(storageCapacity(game, 'test'), base + 25, 'mehr Lagerplatz');
   assert.ok(levelUp(game, wh).ok);
   run(game, 1);
-  assert.equal(carts(), 4);
+  assert.equal(carts(), 5);
   assert.equal(storageCapacity(game, 'test'), base + 50);
   assert.match(levelStatus(game, wh).reason, /Höchste Ausbaustufe/);
   const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);

@@ -247,8 +247,15 @@ test('Konkurrenten handeln mit dem Händler: Überschuss verkaufen, Knappes kauf
 test('Ereignisse treffen auch Konkurrenten; nach einem Brand baut er eine Feuerwache in die Nähe', () => {
   const game = createGame('rivals', data);
   run(game, 600);
-  const rival = game.rivals.find((r) => r.buildings.some((b) => b.tier));
-  const house = rival.buildings.find((b) => b.tier);
+  // Ein Haus mit Nachbargebäude in Sprungweite, damit der Brand überspringen kann.
+  const near = (a, b) => a !== b && !b.site && data.buildingById[b.type].category !== 'road' && b.type !== 'road' && !data.buildingById[b.type].warehouse
+    && Math.max(0, b.x - (a.x + a.w), a.x - (b.x + b.w), b.y - (a.y + a.h), a.y - (b.y + b.h)) <= data.eventById.fire.spread.distance;
+  // … und ausser Reichweite einer schon stehenden (vorsorglichen) Feuerwache, sonst wird er sofort gelöscht.
+  const guarded = (r, h) => r.buildings.some((b) => b.type === 'fire_station'
+    && Math.hypot(b.x + b.w / 2 - (h.x + h.w / 2), b.y + b.h / 2 - (h.y + h.h / 2)) <= data.eventById.fire.defense.radius + 3);
+  const fits = (r, h) => h.tier && !guarded(r, h) && r.buildings.some((b) => near(h, b));
+  const rival = game.rivals.find((r) => r.buildings.some((h) => fits(r, h)));
+  const house = rival.buildings.find((h) => fits(rival, h));
   const report = triggerEvent(rival, 'fire', { buildingId: house.id });
   assert.equal(report.kind, 'started');
   assert.equal(game.events.length, 0, 'nicht beim Spieler');

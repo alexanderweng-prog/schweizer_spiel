@@ -183,8 +183,8 @@ test('Leistung pro Minute: voll und jetzt', () => {
   stock(game).potatoes = 5;
   run(game, 1);
   const rate = productionRate(game, distillery);
-  assert.equal(rate.outputs.schnapps, 2); // 1 Schnaps je 30 s
-  assert.equal(rate.inputs.potatoes, 2);
+  assert.equal(rate.outputs.schnapps, 2.5); // 1 Schnaps je 24 s
+  assert.equal(rate.inputs.potatoes, 2.5);
   assert.equal(rate.factor, 1);
   distillery.paused = true;
   assert.equal(productionRate(game, distillery).factor, 0);

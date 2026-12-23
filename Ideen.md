@@ -266,6 +266,8 @@ Messläufe 23.12.2026 (6 Seeds × 150 min):
 - Nach Punkt 1 kaum Wirkung. Hauptursache war die neue Seuche: Sie sprang ohne Grenze, über 40 Ausbrüche liefen gleichzeitig, Steuern brachen ein, Konkurrenten gingen pleite (bis −19 000 Münzen). Behoben (je Ausbruch ein Sprung, danach 10 min Schutz): Einwohner der Heimat-Konkurrenten 6139 → 9909.
 - Weiter offen: Bauernhäuser oft nicht voll versorgt (Fisch, Schnaps); Ziegelmangel; viele Inseln ohne arbeitende Schule oder Arztpraxis (meist fehlt Geld); Arbeiterhäuser bleiben selten (2 in 12 Läufen).
 - Ein Konkurrent hob zu viele Häuser auf Arbeiter (320 Bauern fehlten, 187 Arbeiter ohne Arbeit). Rückbau über mehrere Stufen getestet und verworfen: half dort (+300 Einwohner), die Karibik-Konkurrenz verlor 11 % (Rückbau und Wiederaufstieg im Wechsel). Besser wäre, gar nicht erst zu weit aufzusteigen.
+- Wunsch Nutzer 23.12.2026 umgesetzt: Fischer, Kartoffelfeld und Brennerei 20 % schneller, Lager je ein Karren mehr. Messlauf: Heimat-Konkurrenten 9909 → 15 212 Einwohner, Casa Morena 11 769 → 14 526, Industrialisierung in 10 von 12 Läufen (vorher 8), Arbeiterhäuser 7 statt 2.
+- Aufstiegsbremse getestet und verworfen (kein Aufstieg, solange eine untere Stufe knapp ist oder die Zielstufe mehr als 40 Leute ohne Arbeit hat): mit den schnelleren Betrieben 7392 statt 15 212 Einwohner in der Heimat, Karibik −44 %. Häuser höherer Stufe fassen mehr Leute; der Verlust wiegt schwerer als der Bauernmangel.
 - Casa Morena hat viele Pflanzer und Kaufleute ohne Arbeitsplätze (z. B. 300 Pflanzer, Bedarf 0); Bananen fehlen.
 
 ## Probespielen und Abstimmung
