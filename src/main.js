@@ -872,10 +872,11 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') saveGame(true);
 });
 setInterval(() => game && saveGame(true), AUTOSAVE_SECONDS * 1000);
-window.addEventListener('resize', () => {
+// Nicht nur das Fenster: Auch eine umbrechende Kopfzeile ändert die Höhe der Karte.
+new ResizeObserver(() => {
   renderer.resize();
   dirty = true;
-});
+}).observe(canvas);
 
 // Spielschleife: feste Simulationsschritte, gezeichnet wird nur bei Änderungen.
 let lastFrame = performance.now();
