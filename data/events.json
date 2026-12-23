@@ -161,10 +161,6 @@
     "kill": 0.15,
     "taxFactor": 0.5,
     "workersFactor": 0,
-    "lessNear": {
-      "building": "bathhouse",
-      "factor": 0.3
-    },
     "defense": {
       "building": [
         "doctor",
@@ -176,6 +172,16 @@
     },
     "color": "rgba(90,140,40,0.55)",
     "defendedWord": "eingedämmt",
-    "note": "Kranke arbeiten nicht und zahlen halbe Steuern, beim Ausbruch sterben 15 %; springt auf Nachbarhäuser über; ein arbeitendes Badehaus in Reichweite senkt das Risiko. Werte Platzhalter"
+    "note": "Kranke arbeiten nicht und zahlen halbe Steuern, beim Ausbruch sterben 15 %; springt auf Nachbarhäuser über; ein arbeitendes Badehaus in Reichweite senkt das Risiko, ein arbeitendes Bordell verdoppelt es. Werte Platzhalter",
+    "near": [
+      {
+        "building": "bathhouse",
+        "factor": 0.3
+      },
+      {
+        "building": "brothel",
+        "factor": 2
+      }
+    ]
   }
 ]

@@ -8,7 +8,8 @@
 // `start` (Randale): Ausbruch nur bei Gebäuden mit diesen `flags` und Wohlbefinden unter `wellbeingBelow`; je Punkt
 // darunter steigt das Gewicht um `weightPerPoint`, schlechte Häuser werden eher getroffen. Überspringen gilt für `filter`.
 // `taxFactor` und `workersFactor` wirken auf betroffene Wohnhäuser, `kill` nimmt beim Ausbruch einen Anteil der Bewohner.
-// `lessNear` (Seuche): Häuser in Reichweite eines arbeitenden Gebäudes dieser Art werden mit `factor` seltener getroffen.
+// `near` (Seuche): Liste { building, factor }; Häuser in Reichweite (Wohlbefinden) eines arbeitenden Gebäudes dieser Art
+// werden mit `factor` mal so oft getroffen (Badehaus seltener, Bordell öfter).
 // `defense.working`: die Abwehr zählt nur, solange sie arbeitet (Arztpraxis mit Schnaps).
 import { deriveSeed, randomStep } from './rng.js';
 import { distanceToRect } from './footprint.js';
@@ -80,10 +81,10 @@ const working = (game, b) =>
 export function targetWeight(game, def, b) {
   let w = 1;
   if (def.start?.wellbeingBelow !== undefined) w *= 1 + (def.start.wellbeingBelow - (b.wellbeing || 0));
-  if (def.lessNear) {
-    const near = game.buildings.some((x) => x.type === def.lessNear.building && x.territoryId === b.territoryId && working(game, x)
+  for (const n of def.near || []) {
+    const near = game.buildings.some((x) => x.type === n.building && x.territoryId === b.territoryId && working(game, x)
       && distanceToRect(x.x + x.w / 2, x.y + x.h / 2, b.x, b.y, b.w, b.h) <= (typeOf(game, x).wellbeing?.radius ?? 0));
-    if (near) w *= def.lessNear.factor;
+    if (near) w *= n.factor;
   }
   return w;
 }

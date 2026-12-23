@@ -241,7 +241,7 @@ test('Seuche: Bewohner sterben, Kranke arbeiten nicht und zahlen weniger; Badeha
   delete bath.site;
   run(game, 2);
   assert.equal(bath.status, 'working');
-  assert.equal(targetWeight(game, plague, house), plague.lessNear.factor);
+  assert.equal(targetWeight(game, plague, house), plague.near.find((n) => n.building === 'bathhouse').factor);
   const doctor = build(game, 'doctor', 6, 5);
   delete doctor.site;
   run(game, 2);

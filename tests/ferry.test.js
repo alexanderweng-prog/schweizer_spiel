@@ -44,7 +44,9 @@ test('Fähranleger wird mit dem ersten Handwerkerhaus frei und bleibt frei', () 
   const house = build(game, 'house', 2, 4);
   assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), ['marketplace'], 'Marktplatz mit dem ersten Bauernhaus');
   house.tier = 'tier4';
-  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id).sort(), ['bathhouse', 'cemetery', 'ferry_pier', 'police_station']);
+  const fresh = checkTierUnlocks(game).map((t) => t.id);
+  for (const id of ['bathhouse', 'cemetery', 'ferry_pier', 'police_station', 'brothel']) assert.ok(fresh.includes(id), id);
+  assert.ok(!fresh.includes('theater'), 'Ingenieure-Einrichtungen noch nicht');
   house.tier = 'tier1';
   assert.ok(canPlace(game, 'ferry_pier', 4, 2).ok, 'bleibt frei');
 });

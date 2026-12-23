@@ -94,7 +94,7 @@ Noch nicht programmieren. Erst gemeinsam besprechen. Die Grundlagen sollten aber
 | Ingenieure | Theater, Park, Gefängnis |
 
 Marktplatz mit Ausbaustufen (Wunsch Nutzer, 18.12.2026): Der Marktplatz wächst in späteren Zeitaltern zum grossen Warenhaus und später zum Supermarkt. Umsetzung wie die Ausbaustufen des Lagers (`levels` in data/buildings.json): jede Stufe mit eigenem Namen, Aussehen, grösserer Reichweite und mehr Wohlbefinden, bezahlt per Ausbau. Offen: welche Stufe in welchem Zeitalter, ob der Ausbau an das Zeitalter gebunden ist und ob auch andere Einrichtungen so mitwachsen (z. B. Badehaus → Hallenbad).
-Freischaltung: entschieden 23.12.2026 mit der jeweiligen Stufe (wie beim Fähranleger); einige brauchen Waren. Schritt 1 (Marktplatz, Badehaus, Friedhof) umgesetzt, Schritt 2 (Bordell, Bibliothek, Zirkus, Theater, Park, Gefängnis) offen. Die Einrichtungen sind keine Pflicht für den Aufstieg, sie heben nur das Wohlbefinden. Werte, Waren und Reichweiten noch offen.
+Freischaltung: entschieden 23.12.2026 mit der jeweiligen Stufe (wie beim Fähranleger); einige brauchen Waren. Schritt 1 (Marktplatz, Badehaus, Friedhof) und Schritt 2 (Bordell, Bibliothek, Zirkus, Theater, Park, Gefängnis) umgesetzt. Die Einrichtungen sind keine Pflicht für den Aufstieg, sie heben nur das Wohlbefinden. Werte, Waren und Reichweiten noch offen.
 
 **Tourismus und öffentlicher Verkehr (Wunsch Nutzer, 18.12.2026, Planung)**
 - Tourismus: Attraktionen locken Gäste an, die Geld bringen. Die Einrichtungen für das Wohlbefinden zählen dazu (Pluspunkte). Zusätzlich ein Zoo: Touristenattraktion und hebt das Wohlbefinden der Einwohner. In der Schweiz die Skigebiete (siehe Etappe 7, Punkt 7).
@@ -252,6 +252,21 @@ Ausgangslage: Die Karte ist ein zufälliges Tal in einer grauen Fläche und sieh
 - Welche Waren und Ketten (Produktionsketten-PDF des Nutzers)?
 - ~~Piraten jetzt oder erst mit dem Krieg (Etappe 9)?~~ (entschieden: jetzt, mit Kriegsschiffen)
 
+## To-do (Wunsch Nutzer 23.12.2026, im Hintergrund weiterverfolgen)
+
+**Einrichtungen und Aufstieg (Vorschlag, vom Nutzer gutgeheissen, noch nicht umgesetzt; Einzelheiten vor dem Umbau klären):**
+- Mittelweg: Für den Aufstieg reicht je Einrichtung (Schule, Arztpraxis, Polizeiwache usw.) ein arbeitendes Gebäude irgendwo auf der Insel; die Reichweite zählt nur noch für die Bewohnerzahl bzw. das Wohlbefinden (Steuern, Randale, Seuche).
+- Variante des Nutzers: je Stufe höchstens eine Pflicht-Einrichtung für den Aufstieg (z. B. ab Bürgern die Schule), die übrigen nur mit Wirkung auf Bewohner und Wohlbefinden. Offen, welche Variante.
+- Reichweite von Arztpraxis und Schule erhöhen, etwa auf 16 bis 20 (wie Krankenhaus 16), damit man auf grossen Inseln nicht viele Kopien braucht. Werte offen.
+- Gilt sinngemäss auch für die Karibik (Schule, Universität, Polizeiwache dort).
+
+**Konkurrenten stärker machen (wichtig für einen späteren Krieg):**
+1. Die Regel oben hilft direkt: Die Konkurrenten scheitern heute an Arztpraxis und Schule in Reichweite (20–30 Bürgerhäuser ohne) und an Ziegeln.
+2. Startbonus je Schwierigkeit (mehr Geld, Baumaterial) für die Konkurrenten.
+3. Geplantes Stadtraster: Häuser kompakt um Einrichtungen herum bauen statt über die ganze Insel verteilen.
+4. Erst wenn nötig: günstigere Kosten für die KI auf höheren Schwierigkeiten (in vielen Aufbauspielen üblich, aber unschön).
+Reihenfolge-Vorschlag: zuerst 1, dann 2 und 3.
+
 ## Probespielen und Abstimmung
 
 Alle Mengen, Preise, Zeiten und Arbeitskräfte sind Platzhalter. Noch niemand hat bis zur Industrialisierung gespielt.
@@ -332,7 +347,10 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 ### Wohlbefinden
 - Marktplatz: Der Supermarkt fehlt noch, er braucht ein späteres Zeitalter. Der Marktplatz ist mit dem ersten Bauernhaus frei, also praktisch ab Spielbeginn.
 - Konkurrenten bauen keine Einrichtungen fürs Wohlbefinden (Kirche, Gaststätte, Marktplatz, Badehaus, Friedhof).
-- Bordell, Bibliothek, Zirkus, Theater, Park und Gefängnis fehlen (Schritt 2).
+- Die Nebenwirkung des Bordells (doppelte Seuchengefahr) habe ich gewählt; im Plan stand nur «mit Nebenwirkung (Krankheit, Unruhe)». Unruhe (Randale) wirkt noch nicht.
+- Kategorie «Wohlbefinden» ist mit 10 Gebäuden voll; das Gefängnis steht deshalb unter «Öffentlich».
+- Zirkus, Park und Gefängnis brauchen weder Waren noch Arbeitskräfte; Ingenieure arbeiten weiterhin nirgends (das Theater beschäftigt Handwerker).
+- Das Gefängnis hebt nur das Wohlbefinden; gegen Randale oder Diebstahl wirkt es nicht.
 - Leichter Anfang: Die Versorgungsangabe im Gebäudefenster rechnet mit dem vollen Schnapsverbrauch; am Anfang reicht ein Betrieb also für mehr Bewohner, als angezeigt. Grenze (100 Einwohner) und Anteil (50 %) sind Platzhalter.
 - Kriegsschiffe kosten jetzt 4 Kanonen (Kanonengiesserei). Bis die Kette läuft, gibt es Kanonen nur beim Händler. Mengen Platzhalter, nicht im Probespiel geprüft.
 - ~~Bestehende Spielstände: Kirche und Gaststätte liessen sich nicht bauen, obwohl die Forschung schon erforscht war~~ (behoben: beim Laden werden Gebäude erforschter Forschungen freigeschaltet)

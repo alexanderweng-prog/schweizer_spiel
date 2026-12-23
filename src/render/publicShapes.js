@@ -1,5 +1,5 @@
 // Formen für Einrichtungen (Arztpraxis, Schule, Krankenhaus, Universität), Polizeiwache, die Papiermühle, die Salpetersiederei
-// und die Einrichtungen fürs Wohlbefinden (Marktplatz, Badehaus, Friedhof).
+// und die Einrichtungen fürs Wohlbefinden (Marktplatz, Badehaus, Friedhof, Bordell, Bibliothek, Zirkus, Theater, Park, Gefängnis).
 // Gleiche Aufrufweise wie in buildingShapes.js: (ctx, color, x, y, w, h, s, phase).
 import { circle, gableRoof, line, shade, yard } from './sprites.js';
 
@@ -210,5 +210,85 @@ export const PUBLIC_SHAPES = {
       }
     }
     circle(ctx, x + w * 0.18, y + h * 0.8, s * 0.2, '#3f6b35');
+  },
+  // Bordell: Haus mit rotem Dach und roter Laterne vor der Tür
+  brothel(ctx, color, x, y, w, h, s) {
+    yard(ctx, GROUND, x, y, w, h, s);
+    gableRoof(ctx, color, x + s * 0.1, y + s * 0.1, w - s * 0.2, h * 0.58);
+    line(ctx, '#3a2a1a', Math.max(1, s * 0.04), [[x + w * 0.72, y + h * 0.95], [x + w * 0.72, y + h * 0.72]]);
+    circle(ctx, x + w * 0.72, y + h * 0.72, s * 0.14, '#ff3b3b');
+    circle(ctx, x + w * 0.72, y + h * 0.72, s * 0.07, '#ffd0d0');
+  },
+
+  // Bibliothek: Flachdach mit Oberlicht, aufgeschlagenes Buch im Hof
+  library(ctx, color, x, y, w, h, s) {
+    yard(ctx, GROUND, x, y, w, h, s);
+    flatRoof(ctx, color, x + w * 0.08, y + h * 0.08, w * 0.84, h * 0.55, s);
+    ctx.fillStyle = 'rgba(170,210,230,0.9)';
+    ctx.fillRect(x + w * 0.3, y + h * 0.22, w * 0.4, h * 0.2);
+    book(ctx, x + w * 0.5, y + h * 0.82, s * 0.28, s);
+  },
+
+  // Zirkus: rundes Zelt mit Streifen und Fahne
+  circus(ctx, color, x, y, w, h, s) {
+    yard(ctx, '#b8a77a', x, y, w, h, s);
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const r = Math.min(w, h) * 0.42;
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i % 2 ? '#f5efe0' : color;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, (i * Math.PI) / 4, ((i + 1) * Math.PI) / 4);
+      ctx.fill();
+    }
+    circle(ctx, cx, cy, s * 0.12, '#e0b52b');
+    line(ctx, '#3a3a3a', Math.max(1, s * 0.03), [[cx, cy], [cx, cy - r * 1.05]]);
+    ctx.fillStyle = '#2e86c1';
+    ctx.fillRect(cx, cy - r * 1.05, s * 0.22, s * 0.14);
+  },
+
+  // Theater: Säulenfront, rotes Dach, Masken im Vorplatz
+  theater(ctx, color, x, y, w, h, s) {
+    yard(ctx, GROUND, x, y, w, h, s);
+    gableRoof(ctx, color, x + w * 0.08, y + h * 0.08, w * 0.84, h * 0.5);
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = '#f2ead8';
+      ctx.fillRect(x + w * (0.14 + i * 0.16), y + h * 0.6, w * 0.06, h * 0.14);
+    }
+    circle(ctx, x + w * 0.4, y + h * 0.86, s * 0.14, '#f5efe0');
+    circle(ctx, x + w * 0.6, y + h * 0.86, s * 0.14, '#e0b52b');
+  },
+
+  // Park: Wiese mit Bäumen, Weg und Teich
+  park(ctx, color, x, y, w, h, s) {
+    ctx.fillStyle = '#7fb069';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#d9c9a3';
+    ctx.lineWidth = Math.max(1, s * 0.12);
+    ctx.beginPath();
+    ctx.moveTo(x, y + h * 0.7);
+    ctx.quadraticCurveTo(x + w * 0.5, y + h * 0.3, x + w, y + h * 0.6);
+    ctx.stroke();
+    circle(ctx, x + w * 0.7, y + h * 0.28, s * 0.35, '#5aa9d6');
+    for (const [fx, fy] of [[0.18, 0.2], [0.35, 0.15], [0.2, 0.45], [0.8, 0.85], [0.5, 0.85]]) {
+      circle(ctx, x + w * fx, y + h * fy, s * 0.24, color);
+      circle(ctx, x + w * fx - s * 0.06, y + h * fy - s * 0.06, s * 0.1, '#6fa05a');
+    }
+  },
+
+  // Gefängnis: graue Mauer mit Wachturm, Innenhof, Zellenbau
+  prison(ctx, color, x, y, w, h, s) {
+    ctx.fillStyle = '#8a8a8f';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#b5b2a8';
+    ctx.fillRect(x + s * 0.18, y + s * 0.18, w - s * 0.36, h - s * 0.36);
+    flatRoof(ctx, color, x + w * 0.3, y + h * 0.25, w * 0.6, h * 0.45, s);
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = '#2a2a2a';
+      ctx.fillRect(x + w * (0.35 + i * 0.11), y + h * 0.42, w * 0.04, h * 0.1);
+    }
+    ctx.fillStyle = '#4a4a50';
+    ctx.fillRect(x, y, s * 0.4, s * 0.4);
   },
 };
