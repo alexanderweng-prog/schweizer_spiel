@@ -47,8 +47,8 @@
   "maxRoad": 16,
   "grid": 5,
   "settle": {
-    "after": 900,
-    "interval": 600,
+    "after": 600,
+    "interval": 400,
     "maxIslands": {
       "medieval": 4,
       "early_modern": 6,
