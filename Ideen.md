@@ -258,7 +258,7 @@ Ausgangslage: Die Karte ist ein zufälliges Tal in einer grauen Fläche und sieh
 
 **Konkurrenten stärker machen (wichtig für einen späteren Krieg):**
 1. ~~Die Regel oben~~ (umgesetzt) hilft direkt: Die Konkurrenten scheitern heute an Arztpraxis und Schule in Reichweite (20–30 Bürgerhäuser ohne) und an Ziegeln.
-2. Startbonus je Schwierigkeit (mehr Geld, Baumaterial) für die Konkurrenten.
+2. ~~Startbonus je Schwierigkeit~~ (umgesetzt 25.12.2026, `rivals` in data/difficulties.json; Konkurrenten übernehmen nicht mehr Steuer- und Unterhaltsfaktor des Spielers). Werte Platzhalter, nicht gemessen ausser «Mittel» (unverändert).
 3. Geplantes Stadtraster: Häuser kompakt um Einrichtungen herum bauen statt über die ganze Insel verteilen.
 4. Erst wenn nötig: günstigere Kosten für die KI auf höheren Schwierigkeiten (in vielen Aufbauspielen üblich, aber unschön).
 Reihenfolge-Vorschlag: zuerst 1, dann 2 und 3.

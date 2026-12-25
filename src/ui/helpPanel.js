@@ -233,7 +233,8 @@ export function difficultyText(d) {
     `Steuern ${factor(d.taxFactor)}`,
     `Unterhalt ${factor(d.upkeepFactor)}`,
     `Startgeld ${factor(d.startCoinsFactor)}`,
-  ].join(' · ');
+    d.rivals && `Konkurrenten: Startgeld ${factor(d.rivals.startCoinsFactor)}, Startwaren ${factor(d.rivals.startGoodsFactor)}, Steuern ${factor(d.rivals.taxFactor)}, Unterhalt ${factor(d.rivals.upkeepFactor)}`,
+  ].filter(Boolean).join(' · ');
 }
 
 // Piraten, Gefechte und Treibgut: Werte aus den Daten.

@@ -12,7 +12,7 @@ export function loadData({ workers = false, logistics = false, economy = false, 
   );
   if (!workers) files.buildings = files.buildings.map(({ workers: _, residents: __, ...type }) => type);
   // Die Schwierigkeit verändert Steuern, Unterhalt und Startgeld nur mit { economy: true } (tests/money.test.js).
-  if (!economy) files.difficulties = files.difficulties.map(({ taxFactor: _, upkeepFactor: __, startCoinsFactor: ___, ...d }) => d);
+  if (!economy) files.difficulties = files.difficulties.map(({ taxFactor: _, upkeepFactor: __, startCoinsFactor: ___, rivals: ____, ...d }) => d);
   // Konkurrenten nur mit { rivals: true } (tests/rivals.test.js).
   if (!rivals) files.rivals = { ...files.rivals, list: [] };
   const data = indexData(files);

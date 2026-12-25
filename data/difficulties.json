@@ -7,7 +7,8 @@
     "upkeepFactor": 0.75,
     "startCoinsFactor": 2,
     "pirateInterval": null,
-    "maxPirates": 0
+    "maxPirates": 0,
+    "rivals": { "startCoinsFactor": 0.5, "startGoodsFactor": 1, "taxFactor": 1, "upkeepFactor": 1 }
   },
   {
     "id": "easy",
@@ -17,7 +18,8 @@
     "upkeepFactor": 0.9,
     "startCoinsFactor": 1.5,
     "pirateInterval": 900,
-    "maxPirates": 1
+    "maxPirates": 1,
+    "rivals": { "startCoinsFactor": 0.75, "startGoodsFactor": 1, "taxFactor": 1, "upkeepFactor": 1 }
   },
   {
     "id": "normal",
@@ -27,7 +29,8 @@
     "upkeepFactor": 1,
     "startCoinsFactor": 1,
     "pirateInterval": 600,
-    "maxPirates": 2
+    "maxPirates": 2,
+    "rivals": { "startCoinsFactor": 1, "startGoodsFactor": 1, "taxFactor": 1, "upkeepFactor": 1 }
   },
   {
     "id": "hard",
@@ -37,6 +40,7 @@
     "upkeepFactor": 1.15,
     "startCoinsFactor": 0.75,
     "pirateInterval": 360,
-    "maxPirates": 3
+    "maxPirates": 3,
+    "rivals": { "startCoinsFactor": 2, "startGoodsFactor": 2, "taxFactor": 1.1, "upkeepFactor": 0.9 }
   }
 ]

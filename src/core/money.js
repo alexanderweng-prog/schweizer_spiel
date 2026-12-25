@@ -20,8 +20,11 @@ export function upkeepShare(game, b) {
   return 1;
 }
 
-// Faktoren der Schwierigkeit (data/difficulties.json); fehlt einer, gilt 1.
-const difficulty = (game) => game.data.difficultyById[game.difficulty] || {};
+// Faktoren der Schwierigkeit (data/difficulties.json); fehlt einer, gilt 1. Konkurrenten haben eigene (`rivals`).
+const difficulty = (game) => {
+  const d = game.data.difficultyById[game.difficulty] || {};
+  return game.isRival ? d.rivals || {} : d;
+};
 
 // Unterhalt eines Gebäudes pro Minute, wie er gerade anfällt.
 export const upkeepOf = (game, b) =>

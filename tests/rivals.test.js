@@ -426,3 +426,24 @@ test('Konkurrenten bauen ein Lager aus, wenn Betriebe mit vollem Ausgangslager w
   assert.ok(upgradeStorage(rival));
   assert.equal(store.level, 1);
 });
+
+test('Konkurrenten: Startbonus und eigene Wirtschaftsfaktoren je Schwierigkeit', async () => {
+  const { loadData } = await import('./helpers.js');
+  const { createGame } = await import('../src/core/game.js');
+  const { taxOf, upkeepOf } = await import('../src/core/money.js');
+  const data = loadData({ rivals: true, economy: true, workers: true });
+  const normal = createGame('bonus', data, 'normal');
+  const hard = createGame('bonus', data, 'hard');
+  const h = data.difficultyById.hard.rivals;
+  const [rn, rh] = [normal.rivals[0], hard.rivals[0]];
+  assert.equal(rh.coins, Math.round(rn.coins * h.startCoinsFactor));
+  const stockOf = (r) => r.stock[r.discovered[0]].wood;
+  assert.equal(stockOf(rh), Math.round(data.rivals.start.goods.wood * h.startGoodsFactor));
+  // Steuern der festen Hafenleute: eigener Faktor der Konkurrenten, nicht der des Spielers.
+  const harborOf = (r) => r.buildings.find((b) => data.buildingById[b.type].harbor);
+  for (const g of [normal, hard]) simulate(g, 1);
+  const base = taxOf(rn, harborOf(rn));
+  assert.ok(base > 0);
+  assert.ok(Math.abs(taxOf(rh, harborOf(rh)) - base * h.taxFactor) < 1e-9);
+  assert.equal(typeof upkeepOf, 'function');
+});

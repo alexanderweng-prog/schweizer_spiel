@@ -32,6 +32,9 @@ export const allBuildings = (game) => (game.rivals?.length ? [...game.buildings,
 // Wem gehört ein Gebäude? Konkurrent oder null (Spieler).
 export const buildingOwner = (game, b) => rivalsOf(game).find((r) => r.buildings.includes(b)) || null;
 
+// Startbonus und Wirtschaftsfaktoren der Konkurrenten je Schwierigkeit (`rivals` in data/difficulties.json).
+const bonusOf = (game) => game.data.difficultyById[game.difficulty]?.rivals || {};
+
 // Neue Sicht für einen Konkurrenten.
 export function makeRival(game, def) {
   const data = game.data;
@@ -49,7 +52,7 @@ export function makeRival(game, def) {
     color: def.color,
     map: def.map,
     base: game,
-    coins: rulesOf(game).start.coins,
+    coins: Math.round(rulesOf(game).start.coins * (bonusOf(game).startCoinsFactor ?? 1)),
     buildings: [],
     unlocked: data.buildings.filter((t) => t.unlock?.research && researched.includes(t.unlock.research)).map((t) => t.id),
     researched,
@@ -127,7 +130,9 @@ export function initRivals(game) {
     const island = startIsland(game, def, taken);
     if (!island) continue;
     const rival = makeRival(game, def);
-    if (!foundIsland(rival, island, rulesOf(game).start.goods)) continue;
+    const goodsFactor = bonusOf(game).startGoodsFactor ?? 1;
+    const goods = Object.fromEntries(Object.entries(rulesOf(game).start.goods).map(([g, n]) => [g, Math.round(n * goodsFactor)]));
+    if (!foundIsland(rival, island, goods)) continue;
     taken.push(island);
     launchStartShips(rival);
     game.rivals.push(rival);
