@@ -572,11 +572,12 @@ export function trySettle(rival) {
   const pending = rival.ai.voyages.some((v) => v.settle);
   if (pending || own.length >= maxIslands(rival) || rival.time < rival.ai.nextSettle) return null;
   if (!rival.ai.crowded && !Object.keys(rival.ai.wants).length) return null;
-  const home = own[0];
-  const stock = rival.stock[home.id];
-  // Kosten müssen da sein; die Ladung (`carry`) nimmt er mit, soweit vorhanden.
+  // Kosten müssen da sein; die Ladung (`carry`) nimmt er mit, soweit vorhanden. Ausgangsinsel: die erste eigene Insel
+  // mit dem Material (ist die Hauptinsel voll, fehlt dort oft Holz).
   const cost = Object.fromEntries(Object.entries(s.cost).filter(([g]) => g !== 'coins'));
-  if (Object.keys(missingFor(rival, stock, cost)).length || rival.coins < (s.cost.coins || 0) + rulesOf(rival).coinReserve) return null;
+  const home = own.find((t) => !Object.keys(missingFor(rival, rival.stock[t.id], cost)).length);
+  if (!home || rival.coins < (s.cost.coins || 0) + rulesOf(rival).coinReserve) return null;
+  const stock = rival.stock[home.id];
   const carry = {};
   for (const [g, n] of Object.entries(s.carry)) carry[g] = Math.max(0, Math.min(n, Math.floor((stock[g] || 0) - (cost[g] || 0))));
   const goods = { ...cost };

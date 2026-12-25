@@ -111,6 +111,26 @@ test('Besiedlung: Fahrt zu einer freien Insel, bei Ankunft gehört sie dem Konku
   assert.ok(islandsOf(rival).includes(target));
 });
 
+test('Besiedlung: Fehlt der ersten Insel das Material, fährt er von einer anderen eigenen Insel los', () => {
+  const game = createGame('rivals', data);
+  const rival = game.rivals[0];
+  const [home] = islandsOf(rival);
+  Object.assign(game.stock[home.id], { wood: 100, fish: 50 });
+  rival.ai.crowded = true;
+  rival.ai.nextSettle = 0;
+  const first = trySettle(rival);
+  for (let t = 0; t < 1200 && first.owner !== rival.id; t++) simulate(game, 1);
+  assert.equal(first.owner, rival.id);
+  game.stock[home.id].wood = 0;
+  game.stock[first.id].wood = 50;
+  rival.coins = 2000;
+  rival.ai.crowded = true;
+  rival.ai.nextSettle = 0;
+  const second = trySettle(rival);
+  assert.ok(second, 'trotz leerer erster Insel');
+  assert.equal(rival.ai.voyages.find((v) => v.settle === second.id).from, first.id);
+});
+
 test('Spielstand: Konkurrenten, ihre Gebäude und Inseln bleiben erhalten', () => {
   const save = JSON.parse(JSON.stringify(serialize(played)));
   const loaded = deserialize(save, data);
