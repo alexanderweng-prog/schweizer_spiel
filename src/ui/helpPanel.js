@@ -408,7 +408,7 @@ const SECTIONS = {
       <h4>11. Ereignisse</h4>
       <p>Je nach Schwierigkeit kommen Sturm, Missernte, wilde Tiere und Brände. Ein Jäger in der Nähe schützt vor wilden Tieren,
       eine Feuerwache löscht Brände, auch einen schon laufenden, sobald sie fertig gebaut und verbunden ist. Ein Brand ohne Feuerwache greift nach einiger Zeit auf ein Nachbargebäude über (auch über einen Weg hinweg),
-      von dort auf das nächste. Beim Bauen und Anwählen von Feuerwache oder Jäger zeigt ein gestrichelter Kreis die Reichweite;
+      von dort auf das nächste. In den ersten ${Math.round((data.eventById.fire?.notBefore || 0) / 60)} Minuten eines Spiels brennt es nie: Zeit für die erste Feuerwache. Beim Bauen und Anwählen von Feuerwache oder Jäger zeigt ein gestrichelter Kreis die Reichweite;
       beim Bauen siehst du auch die Kreise der schon stehenden. Bei «Friedlich» gibt es keine Ereignisse.<br>
       <b>Diebstahl</b> (sobald es die Polizeiwache gibt): Diebe holen aus einem Lager oder Hafen einen Teil der Ware, von der die Insel am meisten hat
       (${Math.round((data.eventById.theft?.steal.share || 0) * 100)} %, höchstens ${data.eventById.theft?.steal.max}). Eine Polizeiwache in der Nähe des Lagers verhindert das.<br>

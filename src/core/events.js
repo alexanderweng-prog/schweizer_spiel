@@ -9,6 +9,8 @@
 // (Lücke höchstens `distance` Kacheln), solange es nicht gelöscht wird.
 // `start` (Randale): Ausbruch nur bei Gebäuden mit diesen `flags` und Wohlbefinden unter `wellbeingBelow`; je Punkt
 // darunter steigt das Gewicht um `weightPerPoint`, schlechte Häuser werden eher getroffen. Überspringen gilt für `filter`.
+// `notBefore`: so viele Sekunden nach Spielbeginn ist das Ereignis noch nicht möglich (Brand: Schonfrist, sonst kann
+// ein früher Brand eine junge Siedlung ganz vernichten).
 // `taxFactor` und `workersFactor` wirken auf betroffene Wohnhäuser, `kill` nimmt beim Ausbruch einen Anteil der Bewohner.
 // `near` (Seuche): Liste { building, factor }; Häuser in Reichweite (Wohlbefinden) eines arbeitenden Gebäudes dieser Art
 // werden mit `factor` mal so oft getroffen (Badehaus seltener, Bordell öfter).
@@ -101,6 +103,7 @@ function canStart(game, def, b) {
 
 // Mögliche Ziele eines Ereignistyps (Gebäude bzw. Gebiete mit passenden Gebäuden).
 function candidates(game, def) {
+  if (def.notBefore && game.time < def.notBefore) return [];
   // `requiresUnlocked` (eine Kennung oder eine Liste): Das Ereignis trifft nur Karten, auf denen eine dieser
   // Abwehren schon freigeschaltet ist und gebaut werden kann (Polizeiwache der Heimat bzw. der Karibik).
   const required = [].concat(def.requiresUnlocked || []).filter((id) => game.unlocked.includes(id));

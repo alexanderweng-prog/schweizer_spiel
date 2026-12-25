@@ -265,3 +265,14 @@ test('Seuche springt nur einmal über; ein genesenes Haus ist eine Zeit lang ges
   const saved = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
   assert.equal(saved.buildings.find((b) => b.id === houses[0].id).immune.plague, houses[0].immune.plague, 'Schutz wird gespeichert');
 });
+
+test('Brand: Schonfrist zu Spielbeginn (`notBefore`)', () => {
+  const game = richGame();
+  build(game, 'woodcutter', 3, 5);
+  const fire = data.eventById.fire;
+  assert.ok(fire.notBefore > 0);
+  game.time = fire.notBefore - 1;
+  assert.equal(triggerEvent(game, 'fire'), null, 'vor Ablauf der Schonfrist kein Brand');
+  game.time = fire.notBefore;
+  assert.equal(triggerEvent(game, 'fire')?.kind, 'started');
+});

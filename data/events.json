@@ -50,6 +50,7 @@
   },
   {
     "id": "fire",
+    "notBefore": 900,
     "name": "Brand",
     "target": "building",
     "weight": 2,
