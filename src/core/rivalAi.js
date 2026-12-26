@@ -127,7 +127,22 @@ export function coastGunWanted(rival, t) {
   const r = rulesOf(rival).coastGuns;
   if (!r || !piratesActive(rival.base) || rival.coins < r.richAbove) return null;
   if (onIsland(rival, t).filter((b) => isGun(typeOf(rival, b))).length >= r.perIsland) return null;
-  return rival.data.buildings.filter((type) => isGun(type) && usable(rival, t, type)).pop() || null;
+  // Das stärkste, für das das Material da ist; sonst das billigste (die Batterie braucht mehr Kanonen und Stahl).
+  const types = rival.data.buildings.filter((type) => isGun(type) && usable(rival, t, type));
+  const ready = types.filter((type) => !Object.keys(missingFor(rival, rival.stock[t.id], type.cost)).length);
+  return ready.pop() || types[0] || null;
+}
+
+// Wohin das nächste Geschütz soll: an die jüngste Stelle nahe der Insel (`coastGuns.spotRange`), an der Piraten ein
+// Schiff von ihm angegriffen haben und die noch kein Geschütz abdeckt; sonst an den Hafen (dort legen seine Schiffe an).
+export function gunSpot(rival, t) {
+  const reach = rulesOf(rival).coastGuns.spotRange ?? 20;
+  const guns = onIsland(rival, t).filter((b) => typeOf(rival, b).weapon);
+  const covered = (p) => guns.some((b) => Math.hypot(b.x + b.w / 2 - p.x, b.y + b.h / 2 - p.y) <= typeOf(rival, b).weapon.range);
+  const nearIsland = (p) => p.x > t.x - reach && p.x < t.x + t.width + reach && p.y > t.y - reach && p.y < t.y + t.height + reach;
+  const spot = [...(rival.ai.pirateSpots || [])].reverse().find((p) => nearIsland(p) && !covered(p));
+  if (spot) return { x: Math.floor(spot.x), y: Math.floor(spot.y), w: 1, h: 1 };
+  return onIsland(rival, t).find((b) => typeOf(rival, b).harbor);
 }
 
 // Munition der Geschütze (Hafen, Küstenkanone …) dieser Insel, solange Piraten unterwegs sind: kauft er beim Händler.
@@ -249,7 +264,7 @@ function wishes(rival, t) {
   }
   // 3d. Küstenschutz am Hafen, wenn Piraten unterwegs sind und die Kasse reicht.
   const gun = coastGunWanted(rival, t);
-  if (gun) push(gun, onIsland(rival, t).find((b) => typeOf(rival, b).harbor));
+  if (gun) push(gun, gunSpot(rival, t));
   // 4. Forschung: ein Forschungsbetrieb, sobald es etwas zu erforschen gibt.
   const researchable = rival.data.research.some((r) => !rulesOf(rival).skipResearch?.includes(r.id) && researchStatus(rival, r).state === 'available');
   // Je `research.perResidents` Einwohner ein weiterer Forschungsbetrieb, höchstens `research.max`.

@@ -224,7 +224,7 @@ test('Ein Pflanzer-Haus schaltet nur Karibik-Gebäude frei, keine der Heimatstuf
   const game = createGame('karibik', data);
   const house = game.buildings.find((b) => b.tier) || { tier: null };
   game.buildings.push({ ...house, id: 999, type: 'hut', tier: 'ctier2', residents: 10 });
-  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), ['ferry_pier_caribbean', 'cotton_weaving_caribbean', 'school_caribbean', 'coffee_roaster_caribbean', 'mahogany_sawmill_caribbean', 'charcoal_kiln_caribbean', 'saltpeter_works_caribbean', 'powder_mill_caribbean']);
+  assert.deepEqual(checkTierUnlocks(game).map((t) => t.id), ['ferry_pier_caribbean', 'coast_cannon_caribbean', 'cotton_weaving_caribbean', 'school_caribbean', 'coffee_roaster_caribbean', 'mahogany_sawmill_caribbean', 'charcoal_kiln_caribbean', 'saltpeter_works_caribbean', 'powder_mill_caribbean']);
   assert.ok(!game.unlocked.includes('ferry_pier'));
 });
 

@@ -228,3 +228,14 @@ test('Hafen und Küstenkanone schiessen mit Schwarzpulver aus dem Inselvorrat au
   fight(game, 6);
   assert.ok(far.hull < before, 'Kanone trifft weiter draussen');
 });
+
+test('Geschütze schiessen zuerst auf den Piraten, der ein Schiff jagt', () => {
+  const game = startGame(makeArchipelago(), data);
+  game.stock.test.gunpowder = 10;
+  const idle = pirateAt(game, 4, 0.5); // näher am Hafen
+  const hunter = pirateAt(game, 6.5, 0.5);
+  hunter.targetId = 999;
+  fight(game, 4);
+  assert.equal(idle.hull, data.transportById.pirate_ship.hull, 'der ruhige bleibt verschont');
+  assert.ok(hunter.hull < data.transportById.pirate_ship.hull);
+});

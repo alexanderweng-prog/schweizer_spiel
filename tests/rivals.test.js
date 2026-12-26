@@ -6,7 +6,7 @@ import { simulate } from '../src/core/economy.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { allBuildings, buildingOwner, islandsOf, ownerOf, rivalMarket, startOf } from '../src/core/rivals.js';
 import { cancelTreaty, isHostile, signTreaty, treatyOf, treatyStatus, updateTreaty } from '../src/core/treaty.js';
-import { ammoGoods, coastGunWanted, materials, rescue, researchGoals, tradeTrip, trySettle } from '../src/core/rivalAi.js';
+import { ammoGoods, coastGunWanted, gunSpot, materials, rescue, researchGoals, tradeTrip, trySettle } from '../src/core/rivalAi.js';
 import { exposedShips } from '../src/core/pirates.js';
 import { orderShips, wantsWarship } from '../src/core/rivalShips.js';
 import { addStop, assignTransport, canDockAt, createRoute, setOrder, setRouteActive } from '../src/core/route.js';
@@ -515,7 +515,28 @@ test('Konkurrenten bauen Küstenkanonen am Hafen, wenn Piraten unterwegs sind un
   assert.ok(materials(rival, home).includes('cannons'));
   assert.deepEqual(ammoGoods(rival, home), ['gunpowder'], 'Pulver für die Hafenkanone');
   rival.unlocked.push('coast_battery');
-  assert.equal(coastGunWanted(rival, home)?.id, 'coast_battery', 'das stärkste zuerst');
+  assert.equal(coastGunWanted(rival, home)?.id, 'coast_cannon', 'ohne Material das billigste');
+  Object.assign(rival.stock[home.id], { cannons: 5, steel: 10, boards: 20 });
+  assert.equal(coastGunWanted(rival, home)?.id, 'coast_battery', 'mit Material das stärkste');
   rival.coins = 100;
   assert.equal(coastGunWanted(rival, home), null, 'zu wenig Geld');
+});
+
+test('Konkurrenten setzen Geschütze dorthin, wo Piraten ihre Schiffe angegriffen haben; in der Karibik ab Pflanzern', () => {
+  const game = createGame('rivals', data);
+  const rival = game.rivals[0];
+  const home = islandsOf(rival)[0];
+  const harbor = rival.buildings.find((b) => data.buildingById[b.type].harbor);
+  assert.equal(gunSpot(rival, home), harbor, 'ohne Angriff an den Hafen');
+  rival.ai.pirateSpots = [{ x: home.x - 3, y: home.y + 10, at: 0 }];
+  assert.deepEqual(gunSpot(rival, home), { x: home.x - 3, y: home.y + 10, w: 1, h: 1 });
+  rival.ai.pirateSpots = [{ x: home.x - 200, y: home.y, at: 0 }];
+  assert.equal(gunSpot(rival, home), harbor, 'weit weg zählt nicht');
+  const morena = game.rivals.find((r) => r.map === 'caribbean');
+  const island = islandsOf(morena)[0];
+  morena.coins = 20000;
+  game.unlocked.push(data.rules.pirates.fromBuilding);
+  assert.equal(coastGunWanted(morena, island), null, 'vor den Pflanzern nicht');
+  morena.unlocked.push('coast_cannon_caribbean');
+  assert.equal(coastGunWanted(morena, island)?.id, 'coast_cannon_caribbean');
 });

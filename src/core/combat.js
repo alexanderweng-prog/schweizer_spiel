@@ -92,6 +92,15 @@ function fire(game, shooter, targets, dt, reports) {
   target.hull = hullOf(game, target) - weapon.damage;
   target.lastHitByPlayer = game.transports.includes(shooter);
   game.shots.push({ from: { x: shooter.x, y: shooter.y }, to: { x: target.x, y: target.y }, until: game.time + SHOT_SECONDS });
+  // Konkurrenten merken sich, wo ihre Schiffe angegriffen wurden (dort bauen sie Küstengeschütze, src/core/rivalAi.js).
+  if (game.pirates.includes(shooter)) {
+    const victim = (game.rivals || []).find((r) => r.transports.includes(target));
+    if (victim?.ai) {
+      const spots = (victim.ai.pirateSpots ||= []);
+      spots.push({ x: target.x, y: target.y, at: game.time });
+      if (spots.length > 20) spots.shift();
+    }
+  }
   if (game.pirates.includes(shooter) && game.transports.includes(target) && game.time >= (target.alertAt || 0)) {
     target.alertAt = game.time + rules(game).alertInterval;
     reports.push({ kind: 'attacked', transport: target, pirate: shooter });
@@ -107,6 +116,15 @@ export function landShotsLeft(owner, b) {
   return Math.floor(owner.stock[b.territoryId]?.[ammo.good] || 0) * ammo.shotsPerUnit + (b.shots || 0);
 }
 
+// Ziel eines Geschützes: zuerst Piraten, die gerade ein Schiff jagen, unter ihnen der am stärksten beschädigte
+// (so sinkt er schneller); sonst der nächste in Reichweite.
+function gunTarget(from, pirates, range) {
+  const inRange = pirates.filter((p) => Math.hypot(p.x - from.x, p.y - from.y) <= range);
+  if (!inRange.length) return null;
+  const rank = (p) => (p.targetId != null ? 0 : 1e6) + (p.hull ?? 1e5) + Math.hypot(p.x - from.x, p.y - from.y) * 0.01;
+  return inRange.reduce((best, p) => (rank(p) < rank(best) ? p : best));
+}
+
 function fireFromLand(game, owner, dt, reports) {
   const isPlayer = owner === game;
   for (const b of owner.buildings) {
@@ -115,7 +133,7 @@ function fireFromLand(game, owner, dt, reports) {
     b.reload = Math.max(0, (b.reload || 0) - dt);
     if (b.reload > 0) continue;
     const from = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
-    const target = nearestInRange(from, game.pirates, weapon.range);
+    const target = gunTarget(from, game.pirates, weapon.range);
     if (!target) continue;
     const ammo = weapon.ammo;
     if (ammo && !(b.shots > 0)) {

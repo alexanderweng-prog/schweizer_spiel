@@ -137,7 +137,8 @@
   "richBuilds": 3,
   "coastGuns": {
     "perIsland": 2,
-    "richAbove": 2000
+    "richAbove": 2000,
+    "spotRange": 20
   },
   "warships": {
     "type": "warship",
