@@ -26,6 +26,7 @@
       "name": "Casa Morena",
       "color": "#d4a017",
       "map": "caribbean",
+      "startAfter": "caribbean_voyage",
       "startResearched": [
         "bricks",
         "woodworking",

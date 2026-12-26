@@ -957,6 +957,7 @@ function rivalText({ kind, rival, territory, building, treaty }) {
   if (kind === 'treatyEnded') return `${TREATY_NAME[treaty]} mit ${rival.name} beendet: Das Ansehen ist zu tief`;
   if (kind === 'hostile') return `${rival.name} ist dir feindlich gesinnt: kein Handel, und er schnappt dir Inseln weg`;
   if (kind === 'peace') return `${rival.name} ist dir nicht mehr feindlich gesinnt`;
+  if (kind === 'started') return `${rival.name} hat sich auf ${game.discovered.includes(territory.id) ? territory.name : 'einer Insel'} niedergelassen und wird dein Konkurrent`;
   if (kind === 'burned') return `Bei ${rival.name} auf ${territory.name} ist ${data.buildingById[building.type].name} abgebrannt`;
   const where = game.discovered.includes(territory.id) ? territory.name : 'eine noch unbekannte Insel';
   if (kind === 'settled') {

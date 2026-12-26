@@ -467,3 +467,24 @@ test('Konkurrenten: Startbonus und eigene Wirtschaftsfaktoren je Schwierigkeit',
   assert.ok(Math.abs(taxOf(rh, harborOf(rh)) - base * h.taxFactor) < 1e-9);
   assert.equal(typeof upkeepOf, 'function');
 });
+
+test('Konkurrent der Karibik startet erst nach der Forschung «Fahrt in die Karibik» (`startAfter`)', () => {
+  const late = loadData({ rivals: true, rivalStart: true });
+  const def = late.rivals.list.find((d) => d.startAfter);
+  assert.ok(def, 'mindestens ein Konkurrent mit späterem Start');
+  const game = createGame('rivals', late);
+  assert.ok(!game.rivals.some((r) => r.id === def.id), 'zu Spielbeginn noch nicht da');
+  assert.equal(game.rivals.length, late.rivals.list.length - 1);
+  for (let t = 0; t < 30; t++) simulate(game, 1);
+  assert.ok(!game.rivals.some((r) => r.id === def.id), 'ohne Forschung kein Start');
+  game.researched.push(def.startAfter);
+  const { rivals: news } = simulate(game, 1);
+  const rival = game.rivals.find((r) => r.id === def.id);
+  assert.ok(rival, 'nach der Forschung gestartet');
+  assert.equal(islandsOf(rival)[0].map, def.map);
+  assert.ok(news.some((n) => n.kind === 'started' && n.rival === rival), 'Meldung');
+  assert.ok(rival.ai.nextSettle > game.time, 'Besiedlung zählt ab dem Start');
+  // Spielstand: der spät gestartete Konkurrent bleibt erhalten
+  const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), late, game.world);
+  assert.ok(loaded.rivals.some((r) => r.id === def.id));
+});

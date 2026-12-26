@@ -73,7 +73,7 @@ export function makeRival(game, def) {
     events: [],
     rngState: deriveSeed(game.seed, 'rivalEvents', def.id),
     nextEventAt: null,
-    ai: { nextThink: 0, nextSettle: rulesOf(game).settle.after, voyages: [], wants: {} },
+    ai: { nextThink: 0, nextSettle: (game.time || 0) + rulesOf(game).settle.after, voyages: [], wants: {} },
   });
   setDifficulty(rival, game.difficulty);
   return rival;
@@ -123,21 +123,37 @@ function startIsland(game, def, taken) {
 }
 
 // Konkurrenten zu Spielbeginn (oder beim Laden eines Spielstands ohne Konkurrenten).
+// Wer `startAfter` hat (Forschung des Spielers, z. B. «Fahrt in die Karibik»), beginnt erst danach (`startPendingRivals`).
 export function initRivals(game) {
   game.rivals = [];
-  const taken = [];
-  for (const def of rulesOf(game)?.list || []) {
-    const island = startIsland(game, def, taken);
-    if (!island) continue;
-    const rival = makeRival(game, def);
-    const goodsFactor = bonusOf(game).startGoodsFactor ?? 1;
-    const goods = Object.fromEntries(Object.entries(rulesOf(game).start.goods).map(([g, n]) => [g, Math.round(n * goodsFactor)]));
-    if (!foundIsland(rival, island, goods)) continue;
-    taken.push(island);
-    launchStartShips(rival);
-    game.rivals.push(rival);
-  }
+  startPendingRivals(game);
   return game.rivals;
+}
+
+// Startet alle Konkurrenten, die noch fehlen und deren Bedingung erfüllt ist. Gibt Meldungen zurück.
+export function startPendingRivals(game) {
+  const news = [];
+  game.rivals ??= [];
+  for (const def of rulesOf(game)?.list || []) {
+    if (game.rivals.some((r) => r.id === def.id)) continue;
+    if (def.startAfter && !game.researched.includes(def.startAfter)) continue;
+    const rival = startRival(game, def);
+    if (rival && game.time > 0) news.push({ kind: 'started', rival, territory: islandsOf(rival)[0] });
+  }
+  return news;
+}
+
+function startRival(game, def) {
+  const taken = game.rivals.map((r) => islandsOf(r)[0]).filter(Boolean);
+  const island = startIsland(game, def, taken);
+  if (!island) return null;
+  const rival = makeRival(game, def);
+  const goodsFactor = bonusOf(game).startGoodsFactor ?? 1;
+  const goods = Object.fromEntries(Object.entries(rulesOf(game).start.goods).map(([g, n]) => [g, Math.round(n * goodsFactor)]));
+  if (!foundIsland(rival, island, goods)) return null;
+  launchStartShips(rival);
+  game.rivals.push(rival);
+  return rival;
 }
 
 // Ankunft einer Fahrt: Besiedeln oder Waren abladen. Ist die Insel inzwischen vergeben, gehen Ladung und Münzen
@@ -216,7 +232,7 @@ function noteThreats(rival, reports) {
 
 // Ein Simulationsschritt aller Konkurrenten. Gibt Meldungen für die Oberfläche zurück.
 export function updateRivals(game, dt) {
-  const news = [];
+  const news = startPendingRivals(game);
   for (const [index, rival] of rivalsOf(game).entries()) {
     // Schiffe fahren in jedem Schritt (flüssige Darstellung), der Rest in gröberen Schritten.
     news.push(...updateRivalShips(game, rival, dt));
