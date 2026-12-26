@@ -422,14 +422,32 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       const ships = data.transports.filter(
         (t) => t.buildTime && (!t.unlock || eraIndex(data.researchById[t.unlock.research].era) <= eraIndex(game.era)),
       );
+      // Laufender Bau, Warteliste (bezahlt beim Bestellen, Abbrechen erstattet alles) und Bestellknöpfe.
+      const queue = b.queue || [];
+      const max = data.rules.shipyardQueue ?? 5;
       if (b.order) {
-        lines.push(`<p>Baut ${data.transportById[b.order.type].name}: ${percent(Math.floor(b.order.progress * 100) / 100)}</p>`);
-      } else {
+        lines.push(
+          `<p>Baut ${data.transportById[b.order.type].name}: ${percent(Math.floor(b.order.progress * 100) / 100)} ` +
+            '<button class="small" data-action="cancelOrder" data-index="-1" title="Abbrechen, Kosten zurück">✕</button></p>',
+        );
+        lines.push(`<p>Warteliste ${queue.length}/${max}${queue.length ? ':' : ''}</p>`);
+        if (queue.length) {
+          lines.push(
+            '<ol class="queue">' +
+              queue
+                .map((id, i) => `<li>${data.transportById[id].name} <button class="small" data-action="cancelOrder" data-index="${i}" title="Abbrechen, Kosten zurück">✕</button></li>`)
+                .join('') +
+              '</ol>',
+          );
+        }
+      }
+      if (!b.order || queue.length < max) {
+        const verb = b.order ? 'einreihen' : 'bauen';
         for (const t of ships) {
           const lock = transportLock(game, t);
           lines.push(
             `<button data-action="order" data-transport="${t.id}" ${lock ? `disabled title="${lock}"` : ''}>` +
-              `${t.name} bauen (Ladung ${t.capacity}, ${formatCost(data, t.cost)}, ${t.buildTime} s)${lock ? ` – ${lock}` : ''}</button>`,
+              `${t.name} ${verb} (Ladung ${t.capacity}, ${formatCost(data, t.cost)}, ${t.buildTime} s)${lock ? ` – ${lock}` : ''}</button>`,
           );
         }
       }

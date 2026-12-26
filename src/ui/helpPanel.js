@@ -377,7 +377,7 @@ const SECTIONS = {
       Neben den besonderen Inseln gibt es viele kleinere mit Wald, Acker, Fisch, Stein und zufälligen weiteren Vorkommen.
       Manche Vorkommen gibt es nur auf bestimmten Inseln
       (Gold auf der Waldinsel; Kupfer, Zink und Zement für die Ingenieure auf der Felseninsel). Der Händler (lila Feld) kauft und verkauft Waren; sein Vorrat je Ware ist begrenzt, und die Preise folgen dem Vorrat.
-      Weitere Schiffe baut die Werft: vom kleinen Handelsschiff bis zum Dampfschiff; grössere Schiffe werden mit der Forschung frei (Tabelle im Reiter Gebäude). Jedes Schiff hat einen Namen, den du im Schiffsfenster ändern kannst.</p>
+      Weitere Schiffe baut die Werft: vom kleinen Handelsschiff bis zum Dampfschiff; grössere Schiffe werden mit der Forschung frei (Tabelle im Reiter Gebäude). Während die Werft baut, kannst du bis zu ${data.rules.shipyardQueue} weitere Schiffe in die <b>Warteliste</b> stellen; bezahlt wird beim Bestellen, ✕ bricht einen Auftrag ab und erstattet alles (auch beim Abreissen der Werft). Jedes Schiff hat einen Namen, den du im Schiffsfenster ändern kannst.</p>
       <h4>9. Handelsrouten</h4>
       <p>Im Fenster «Handelsrouten» (U): «Neue Route», Halte hinzufügen (mindestens zwei), je Halt festlegen, welche Ware
       geladen («laden bis» Menge) oder entladen wird, Schiffe zuteilen und «Route starten». Eine Route kann mehrere Schiffe haben.

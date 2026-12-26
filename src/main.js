@@ -16,7 +16,7 @@ import {
   addStop, assignTransport, canDockAt, createRoute, deleteRoute, dockSpot, moveStop, removeStop, renameRoute, routeById, setOrder, setRouteActive,
 } from './core/route.js';
 import { readOrderForm } from './ui/routePanel.js';
-import { orderTransport } from './core/shipyard.js';
+import { cancelOrder, orderTransport } from './core/shipyard.js';
 import { homeTerritory, mapAt, mapById } from './core/world.js';
 import { lockedText, startResearch } from './core/progress.js';
 import { defenseRadius, setDifficulty } from './core/events.js';
@@ -794,6 +794,10 @@ const hud = createHud(data, {
     else if (ui.selectedTransport && action !== 'close') shipAction(ui.selectedTransport, action, button);
     else if (action === 'order') {
       const result = orderTransport(game, b, button.dataset.transport);
+      if (!result.ok) showMessage(result.reason);
+      else if (result.queued) showMessage(`In die Warteliste: ${data.transportById[button.dataset.transport].name}`);
+    } else if (action === 'cancelOrder') {
+      const result = cancelOrder(game, b, Number(button.dataset.index));
       if (!result.ok) showMessage(result.reason);
     } else if (action === 'pause') {
       setPaused(game, b, !b.paused);

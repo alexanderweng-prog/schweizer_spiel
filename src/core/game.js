@@ -361,6 +361,9 @@ export function demolish(game, x, y) {
       for (const [good, n] of Object.entries(buffer || {})) stock[good] = (stock[good] || 0) + Math.floor(n);
     }
   }
+  // Werft: bezahlte Aufträge (laufender Bau und Warteliste) gehen ganz zurück.
+  const orders = [building.order?.type, ...(building.queue || [])].filter(Boolean);
+  for (const id of orders) pay(game, game.stock[building.territoryId], game.data.transportById[id].cost, -1);
   return { ok: true };
 }
 
