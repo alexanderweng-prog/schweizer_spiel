@@ -41,6 +41,9 @@
     #building-info p, #building-info ul { margin: 4px 0; }
     #building-info button { margin-top: 6px; }
     #building-info { max-height: calc(100vh - 120px); overflow-y: auto; width: 300px; }
+    /* Am Markt (Händler, Tor, Konkurrent) hat die Tabelle mehr Spalten: breiter, sonst werden die Knöpfe abgeschnitten. */
+    #building-info:has(table.market) { width: 420px; max-width: calc(100vw - 40px); }
+    #building-info table.trade button { white-space: nowrap; }
     #building-info table.trade { border-collapse: collapse; width: 100%; font-size: 12px; }
     #building-info table.trade td, #building-info table.trade th { padding: 2px 3px; text-align: left; }
     #building-info table.trade button, #building-info button.small { margin: 0 2px 0 0; padding: 1px 5px; }

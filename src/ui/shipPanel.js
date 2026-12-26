@@ -60,7 +60,7 @@ function marketTable(transport, dock, goods, step) {
       '</td></tr>'
     );
   });
-  return `<table class="trade"><tr><th>Ware</th><th>Preis kaufen / verkaufen</th>${available ? '<th>Vorrat</th>' : ''}<th>Schiff</th><th></th></tr>${rows.join('')}</table>`;
+  return `<table class="trade market"><tr><th>Ware</th><th title="Preis kaufen / verkaufen">Kauf / Verk.</th>${available ? '<th>Vorrat</th>' : ''}<th>Schiff</th><th></th></tr>${rows.join('')}</table>`;
 }
 
 // Name ändern und Route zuteilen; die Route selbst bearbeitet man im Fenster «Handelsrouten» (U).

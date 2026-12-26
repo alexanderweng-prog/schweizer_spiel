@@ -437,6 +437,7 @@ Offene Schwächen, nach Bereich geordnet. Behobene Punkte werden gestrichen.
 - Schiffe sind doppelt so schnell (Boot 6, Handelsschiff 8 Kacheln/s). Quer über die Karte dauert es mit dem Boot noch etwa 1 Minute bei 1×. Ob das passt, zeigt erst das Probespielen.
 
 ### Bauleiste und Bedienung
+- ~~Schiffsfenster am Händler: Mit der Spalte «Vorrat» waren die Knöpfe «Kaufen» abgeschnitten~~ (behoben 26.12.2026: Fenster am Markt 420 px breit).
 - Die Kategorie «Werkstoffe» nähert sich der Grenze von 10 Gebäuden.
 - Die Kategorie «Rohstoffe» ist mit Kupfermine, Zinkmine und Zementgrube voll (10 Gebäude). Weitere Rohstoffbetriebe brauchen eine neue Kategorie.
 - Die Bauleiste hat jetzt 10 Kategorien (neu «Schweiz») und bricht in zwei Zeilen um. ~~Kategorien ohne baubares Gebäude (z. B. «Fabriken» im Mittelalter) werden trotzdem angezeigt.~~ (behoben: ausgeblendet, bis das Zeitalter erreicht ist)
