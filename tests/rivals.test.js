@@ -6,7 +6,7 @@ import { simulate } from '../src/core/economy.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { allBuildings, buildingOwner, islandsOf, ownerOf, rivalMarket, startOf } from '../src/core/rivals.js';
 import { cancelTreaty, isHostile, signTreaty, treatyOf, treatyStatus, updateTreaty } from '../src/core/treaty.js';
-import { rescue, researchGoals, tradeTrip, trySettle } from '../src/core/rivalAi.js';
+import { ammoGoods, coastGunWanted, materials, rescue, researchGoals, tradeTrip, trySettle } from '../src/core/rivalAi.js';
 import { exposedShips } from '../src/core/pirates.js';
 import { orderShips, wantsWarship } from '../src/core/rivalShips.js';
 import { addStop, assignTransport, canDockAt, createRoute, setOrder, setRouteActive } from '../src/core/route.js';
@@ -499,4 +499,23 @@ test('Startwaren und Startgeld lassen sich je Konkurrent überschreiben (Casa Mo
   for (const good of Object.keys(def.start.goods)) assert.ok(stock[good] > 0, good);
   assert.ok(stock.wood > game.stock[islandsOf(other)[0].id].wood);
   assert.ok(def.start.coins > data.rivals.start.coins);
+});
+
+test('Konkurrenten bauen Küstenkanonen am Hafen, wenn Piraten unterwegs sind und die Kasse reicht', () => {
+  const game = createGame('rivals', data);
+  const rival = game.rivals[0];
+  const home = islandsOf(rival)[0];
+  rival.coins = 20000;
+  rival.unlocked.push('coast_cannon');
+  assert.equal(coastGunWanted(rival, home), null, 'ohne Piraten keine');
+  assert.ok(!materials(rival, home).includes('cannons'), 'Kanonen sind dann kein Baumaterial');
+  assert.deepEqual(ammoGoods(rival, home), []);
+  game.unlocked.push(data.rules.pirates.fromBuilding);
+  assert.equal(coastGunWanted(rival, home)?.id, 'coast_cannon');
+  assert.ok(materials(rival, home).includes('cannons'));
+  assert.deepEqual(ammoGoods(rival, home), ['gunpowder'], 'Pulver für die Hafenkanone');
+  rival.unlocked.push('coast_battery');
+  assert.equal(coastGunWanted(rival, home)?.id, 'coast_battery', 'das stärkste zuerst');
+  rival.coins = 100;
+  assert.equal(coastGunWanted(rival, home), null, 'zu wenig Geld');
 });

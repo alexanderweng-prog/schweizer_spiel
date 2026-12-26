@@ -120,11 +120,29 @@ function inputsFor(rival, t, type, bal, depth = 0) {
   return type;
 }
 
+// Küstenschutz (Küstenkanone, Geschützbatterie): Sind Piraten unterwegs und ist die Kasse über `coastGuns.richAbove`,
+// will er auf jeder Insel bis `coastGuns.perIsland` Geschütze, das stärkste baubare zuerst. Gibt den Typ oder null.
+const isGun = (type) => type.weapon && !type.harbor;
+export function coastGunWanted(rival, t) {
+  const r = rulesOf(rival).coastGuns;
+  if (!r || !piratesActive(rival.base) || rival.coins < r.richAbove) return null;
+  if (onIsland(rival, t).filter((b) => isGun(typeOf(rival, b))).length >= r.perIsland) return null;
+  return rival.data.buildings.filter((type) => isGun(type) && usable(rival, t, type)).pop() || null;
+}
+
+// Munition der Geschütze (Hafen, Küstenkanone …) dieser Insel, solange Piraten unterwegs sind: kauft er beim Händler.
+export function ammoGoods(rival, t) {
+  if (!piratesActive(rival.base)) return [];
+  return [...new Set(onIsland(rival, t).map((b) => typeOf(rival, b).weapon?.ammo?.good).filter(Boolean))];
+}
+
 // Baumaterial: Waren in den Kosten der baubaren Gebäude und der möglichen Aufstiege dieser Insel.
+// Geschütze zählen nur, wenn er gerade eines will (sonst baute er Kanonengiessereien auf Vorrat).
 export function materials(rival, t) {
   const goods = new Set();
   const addCost = (cost) => Object.keys(cost || {}).forEach((g) => g !== 'coins' && goods.add(g));
-  for (const type of rival.data.buildings) if (usable(rival, t, type)) addCost(type.cost);
+  for (const type of rival.data.buildings) if (!isGun(type) && usable(rival, t, type)) addCost(type.cost);
+  addCost(coastGunWanted(rival, t)?.cost);
   for (const h of onIsland(rival, t)) {
     const up = h.tier && rival.data.tierById[h.tier].upgrade;
     if (up && (!up.research || rival.researched.includes(up.research))) addCost(up.cost);
@@ -229,6 +247,9 @@ function wishes(rival, t) {
       push(ids.map((id) => rival.data.buildingById[id]).find((type) => usable(rival, t, type)), houses[Math.floor(houses.length / 2)]);
     }
   }
+  // 3d. Küstenschutz am Hafen, wenn Piraten unterwegs sind und die Kasse reicht.
+  const gun = coastGunWanted(rival, t);
+  if (gun) push(gun, onIsland(rival, t).find((b) => typeOf(rival, b).harbor));
   // 4. Forschung: ein Forschungsbetrieb, sobald es etwas zu erforschen gibt.
   const researchable = rival.data.research.some((r) => !rulesOf(rival).skipResearch?.includes(r.id) && researchStatus(rival, r).state === 'available');
   // Je `research.perResidents` Einwohner ein weiterer Forschungsbetrieb, höchstens `research.max`.
@@ -671,7 +692,7 @@ export function tradeTrip(rival) {
     const buy = {};
     let budget = Math.max(0, (rival.coins - rulesOf(rival).coinReserve) * r.spendShare);
     room = capacity;
-    const wanted = [...new Set([...Object.keys(bal.used), ...materials(rival, t)])];
+    const wanted = [...new Set([...Object.keys(bal.used), ...materials(rival, t), ...ammoGoods(rival, t)])];
     // Zuerst fehlendes Baumaterial, dann was er gar nicht herstellt.
     const crit = critical(t);
     const rank = (g) => (crit.includes(g) ? 0 : bal.made[g] ? 2 : 1);

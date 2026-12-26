@@ -135,6 +135,10 @@
   "preventFrom": 6,
   "richAbove": 3000,
   "richBuilds": 3,
+  "coastGuns": {
+    "perIsland": 2,
+    "richAbove": 2000
+  },
   "warships": {
     "type": "warship",
     "max": 2,
