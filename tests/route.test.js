@@ -5,7 +5,7 @@ import { simulate } from '../src/core/economy.js';
 import { sendTransport } from '../src/core/transport.js';
 import { loadGood, setReserve } from '../src/core/trade.js';
 import { addStop, assignTransport, createRoute, deleteRoute, routeGoods, moveStop, removeStop, setOrder, setRouteActive } from '../src/core/route.js';
-import { cancelOrder, orderTransport } from '../src/core/shipyard.js';
+import { cancelOrder, orderTransport, waitingForMaterial } from '../src/core/shipyard.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { loadData } from './helpers.js';
 import { makeArchipelago } from './testMap.js';
@@ -101,7 +101,8 @@ test('Werft: ab 100 Einwohnern, baut ein Handelsschiff aus dem Inselvorrat', () 
   const shipyard = placeBuilding(game, 'shipyard', 4, 2).building;
   assert.ok(shipyard, 'Werft an der Küste neben dem Hafen');
   assert.ok(orderTransport(game, shipyard, 'merchant_ship').ok);
-  assert.equal(orderTransport(game, shipyard, 'merchant_ship').reason, 'Baumaterial fehlt', 'Warteliste nur mit Material');
+  assert.ok(orderTransport(game, shipyard, 'merchant_ship').queued, 'zweiter Auftrag in die Warteliste');
+  shipyard.queue = [];
   const { built } = run(game, 181);
   assert.equal(built.length, 1);
   assert.equal(game.transports.length, 2);
@@ -109,7 +110,7 @@ test('Werft: ab 100 Einwohnern, baut ein Handelsschiff aus dem Inselvorrat', () 
   assert.equal(game.tileAt(Math.floor(game.transports[1].x), Math.floor(game.transports[1].y)).terrain, 'sea');
 });
 
-test('Werft: Warteliste wird der Reihe nach gebaut, Abbrechen und Abreissen erstatten alles', () => {
+test('Werft: Warteliste wird der Reihe nach gebaut, bezahlt bei Baubeginn, wartet auf Material', () => {
   const game = startGame(makeArchipelago(), data);
   game.unlocked.push('shipyard');
   game.researched.push('shipbuilding');
@@ -117,32 +118,43 @@ test('Werft: Warteliste wird der Reihe nach gebaut, Abbrechen und Abreissen erst
   Object.assign(game.stock.test, { wood: 500, boards: 500 });
   const shipyard = placeBuilding(game, 'shipyard', 4, 2).building;
   const stock = game.stock.test;
+  const small = data.transportById.small_merchant.cost;
+  const big = data.transportById.merchant_ship.cost;
   assert.deepEqual(orderTransport(game, shipyard, 'small_merchant'), { ok: true, queued: false });
+  const paid = { coins: game.coins, wood: stock.wood };
   assert.deepEqual(orderTransport(game, shipyard, 'merchant_ship'), { ok: true, queued: true });
   assert.deepEqual(orderTransport(game, shipyard, 'small_merchant'), { ok: true, queued: true });
+  assert.deepEqual({ coins: game.coins, wood: stock.wood }, paid, 'Warteliste noch nicht bezahlt');
   assert.deepEqual(shipyard.queue, ['merchant_ship', 'small_merchant']);
-  const max = data.rules.shipyardQueue;
-  for (let i = 2; i < max; i++) orderTransport(game, shipyard, 'small_merchant');
+  for (let i = 2; i < data.rules.shipyardQueue; i++) orderTransport(game, shipyard, 'small_merchant');
   assert.match(orderTransport(game, shipyard, 'small_merchant').reason, /Warteliste voll/);
-  // Zweiten Platz abbrechen: Kosten zurück
-  const before = { coins: game.coins, wood: stock.wood };
+  shipyard.queue = ['merchant_ship', 'small_merchant'];
   assert.ok(cancelOrder(game, shipyard, 1).ok);
-  assert.equal(game.coins - before.coins, data.transportById.small_merchant.cost.coins);
-  assert.equal(stock.wood - before.wood, data.transportById.small_merchant.cost.wood);
-  shipyard.queue = ['merchant_ship'];
+  assert.equal(game.coins, paid.coins, 'Abbrechen in der Warteliste kostet und erstattet nichts');
+  // Nach dem ersten Schiff fehlt Material: die Werft wartet, dann beginnt sie und bezahlt
+  stock.boards = 0;
   const { built } = run(game, 121);
   assert.deepEqual(built.map((t) => t.type), ['small_merchant']);
-  assert.equal(shipyard.order.type, 'merchant_ship', 'nächster Auftrag beginnt sofort');
+  assert.equal(shipyard.order, null);
+  assert.ok(waitingForMaterial(shipyard));
+  stock.boards = 100;
+  run(game, 1);
+  assert.equal(shipyard.order.type, 'merchant_ship');
+  assert.equal(stock.boards, 100 - big.boards);
   assert.deepEqual(shipyard.queue, []);
-  // Spielstand behält die Warteliste
-  orderTransport(game, shipyard, 'small_merchant');
-  const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
-  assert.deepEqual(loaded.buildings.find((b) => b.id === shipyard.id).queue, ['small_merchant']);
-  // Abreissen erstattet laufenden Bau und Warteliste ganz
+  // Laufenden Bau abbrechen: Kosten zurück
   const coins = game.coins;
+  assert.ok(cancelOrder(game, shipyard, -1).ok);
+  assert.equal(game.coins - coins, big.coins);
+  // Spielstand behält die Warteliste; Abreissen erstattet nur den laufenden Bau
+  orderTransport(game, shipyard, 'small_merchant');
+  orderTransport(game, shipyard, 'merchant_ship');
+  const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
+  assert.deepEqual(loaded.buildings.find((b) => b.id === shipyard.id).queue, ['merchant_ship']);
+  const before = game.coins;
   assert.ok(demolish(game, 4, 2).ok);
-  const refund = data.transportById.merchant_ship.cost.coins + data.transportById.small_merchant.cost.coins;
-  assert.ok(game.coins - coins >= refund);
+  const shipyardRefund = Math.trunc(data.buildingById.shipyard.cost.coins * data.rules.refundShare);
+  assert.equal(game.coins - before, small.coins + shipyardRefund);
 });
 
 test('Werft ohne Baumaterial baut nicht', () => {

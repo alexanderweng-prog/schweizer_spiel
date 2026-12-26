@@ -1,7 +1,7 @@
 import { rivalsInfo } from './rivalsPanel.js';
 // Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
 import { effectOf, exodus, nuisanceOf, taxFactorOf, wellbeingOf, wellbeingOn } from '../core/wellbeing.js';
-import { buildingCount, cartsOf, immediateCost, levelName, levelStatus, onMap, storageCapacity, storageOf, territoryBlock } from '../core/game.js';
+import { buildingCount, cartsOf, immediateCost, levelName, levelStatus, missingFor, onMap, storageCapacity, storageOf, territoryBlock } from '../core/game.js';
 import { previousTier, upgradeStatus } from '../core/population.js';
 import { activeServices } from '../core/services.js';
 import { trendOf } from '../core/trend.js';
@@ -422,27 +422,22 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       const ships = data.transports.filter(
         (t) => t.buildTime && (!t.unlock || eraIndex(data.researchById[t.unlock.research].era) <= eraIndex(game.era)),
       );
-      // Laufender Bau, Warteliste (bezahlt beim Bestellen, Abbrechen erstattet alles) und Bestellknöpfe.
+      // Laufender Bau (bezahlt), Warteliste (bezahlt erst bei Baubeginn) und Bestellknöpfe.
       const queue = b.queue || [];
       const max = data.rules.shipyardQueue ?? 5;
+      const cancel = (i, title) => `<button class="small" data-action="cancelOrder" data-index="${i}" title="${title}">✕</button>`;
       if (b.order) {
-        lines.push(
-          `<p>Baut ${data.transportById[b.order.type].name}: ${percent(Math.floor(b.order.progress * 100) / 100)} ` +
-            '<button class="small" data-action="cancelOrder" data-index="-1" title="Abbrechen, Kosten zurück">✕</button></p>',
-        );
-        lines.push(`<p>Warteliste ${queue.length}/${max}${queue.length ? ':' : ''}</p>`);
-        if (queue.length) {
-          lines.push(
-            '<ol class="queue">' +
-              queue
-                .map((id, i) => `<li>${data.transportById[id].name} <button class="small" data-action="cancelOrder" data-index="${i}" title="Abbrechen, Kosten zurück">✕</button></li>`)
-                .join('') +
-              '</ol>',
-          );
-        }
+        lines.push(`<p>Baut ${data.transportById[b.order.type].name}: ${percent(Math.floor(b.order.progress * 100) / 100)} ${cancel(-1, 'Abbrechen, Kosten zurück')}</p>`);
+      } else if (queue.length) {
+        const missing = missingFor(game, game.stock[b.territoryId], data.transportById[queue[0]].cost);
+        lines.push(`<p class="warn">Wartet auf Material für ${data.transportById[queue[0]].name}: fehlt ${formatCost(data, missing)}</p>`);
       }
-      if (!b.order || queue.length < max) {
-        const verb = b.order ? 'einreihen' : 'bauen';
+      if (b.order || queue.length) {
+        lines.push(`<p>Warteliste ${queue.length}/${max}${queue.length ? ' (bezahlt wird bei Baubeginn):' : ''}</p>`);
+        if (queue.length) lines.push('<ol class="queue">' + queue.map((id, i) => `<li>${data.transportById[id].name} ${cancel(i, 'Aus der Warteliste nehmen')}</li>`).join('') + '</ol>');
+      }
+      if (queue.length < max) {
+        const verb = b.order || queue.length ? 'einreihen' : 'bauen';
         for (const t of ships) {
           const lock = transportLock(game, t);
           lines.push(

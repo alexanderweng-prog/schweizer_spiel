@@ -16,50 +16,62 @@ export function orderTransport(game, shipyard, typeId) {
   if (shipyard.site) return { ok: false, reason: 'Die Werft ist noch im Bau' };
   const queue = shipyard.queue || [];
   const max = game.data.rules.shipyardQueue ?? 5;
-  if (shipyard.order && queue.length >= max) return { ok: false, reason: `Warteliste voll (höchstens ${max})` };
-  if (!shipyard.connected) return { ok: false, reason: 'Keine Wegverbindung zu Hafen oder Lager' };
-  const stock = game.stock[shipyard.territoryId];
-  if (Object.keys(missingFor(game, stock, type.cost)).length) return { ok: false, reason: 'Baumaterial fehlt' };
-  // Bezahlt wird beim Bestellen, auch für die Warteliste; Abbrechen erstattet alles.
-  pay(game, stock, type.cost);
-  if (!shipyard.order) {
-    shipyard.order = { type: typeId, progress: 0 };
-    return { ok: true, queued: false };
+  // Baut die Werft schon (oder wartet ein Auftrag auf Material), kommt der neue in die Warteliste.
+  // Bezahlt wird erst bei Baubeginn.
+  if (shipyard.order || queue.length) {
+    if (queue.length >= max) return { ok: false, reason: `Warteliste voll (höchstens ${max})` };
+    shipyard.queue = [...queue, typeId];
+    return { ok: true, queued: true };
   }
-  shipyard.queue = [...queue, typeId];
-  return { ok: true, queued: true };
+  if (!shipyard.connected) return { ok: false, reason: 'Keine Wegverbindung zu Hafen oder Lager' };
+  if (!startOrder(game, shipyard, typeId)) return { ok: false, reason: 'Baumaterial fehlt' };
+  return { ok: true, queued: false };
 }
 
-// Bricht einen Auftrag ab: index -1 = der laufende Bau, sonst Platz in der Warteliste. Kosten zurück in den Vorrat.
+// Beginnt einen Bau, wenn das Material im Inselvorrat liegt, und bezahlt ihn.
+function startOrder(game, shipyard, typeId) {
+  const stock = game.stock[shipyard.territoryId];
+  const cost = game.data.transportById[typeId].cost;
+  if (Object.keys(missingFor(game, stock, cost)).length) return false;
+  pay(game, stock, cost);
+  shipyard.order = { type: typeId, progress: 0 };
+  return true;
+}
+
+// Bricht einen Auftrag ab: index -1 = der laufende Bau (Kosten zurück), sonst Platz in der Warteliste (noch nicht bezahlt).
 export function cancelOrder(game, shipyard, index) {
   const queue = shipyard.queue || [];
   const typeId = index < 0 ? shipyard.order?.type : queue[index];
   if (!typeId) return { ok: false, reason: 'Kein solcher Auftrag' };
-  pay(game, game.stock[shipyard.territoryId], game.data.transportById[typeId].cost, -1);
-  if (index < 0) shipyard.order = null;
-  else shipyard.queue = queue.filter((_, i) => i !== index);
-  startNext(shipyard);
+  if (index < 0) {
+    pay(game, game.stock[shipyard.territoryId], game.data.transportById[typeId].cost, -1);
+    shipyard.order = null;
+  } else shipyard.queue = queue.filter((_, i) => i !== index);
   return { ok: true };
 }
 
-// Nächsten Auftrag aus der Warteliste beginnen, wenn die Werft frei ist.
-function startNext(shipyard) {
-  if (shipyard.order || !shipyard.queue?.length) return;
-  const [next, ...rest] = shipyard.queue;
-  shipyard.order = { type: next, progress: 0 };
-  shipyard.queue = rest;
+// Wartet die Werft auf Material für den ersten Auftrag der Warteliste? (für die Anzeige)
+export function waitingForMaterial(shipyard) {
+  return !shipyard.order && !!shipyard.queue?.length;
+}
+
+// Nächsten Auftrag aus der Warteliste beginnen, sobald die Werft frei ist und das Material da ist.
+function startNext(game, shipyard) {
+  if (shipyard.order || !shipyard.queue?.length || shipyard.paused || shipyard.site || !shipyard.connected) return;
+  if (startOrder(game, shipyard, shipyard.queue[0])) shipyard.queue = shipyard.queue.slice(1);
 }
 
 // Gibt die fertig gebauten Transportmittel zurück.
 export function updateShipyards(game, dt) {
   const built = [];
   for (const b of game.buildings) {
+    startNext(game, b);
     if (!b.order || b.paused) continue;
     b.order.progress += dt / game.data.transportById[b.order.type].buildTime;
     if (b.order.progress >= 1) {
       built.push(addTransport(game, b.order.type, Math.floor(b.x + b.w / 2), Math.floor(b.y + b.h / 2)));
       b.order = null;
-      startNext(b);
+      startNext(game, b);
     }
   }
   return built;
