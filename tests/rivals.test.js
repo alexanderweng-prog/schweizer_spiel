@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { canPlace, createGame, placeBuilding, removeBuilding } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
 import { deserialize, serialize } from '../src/core/save.js';
-import { allBuildings, buildingOwner, islandsOf, ownerOf, rivalMarket } from '../src/core/rivals.js';
+import { allBuildings, buildingOwner, islandsOf, ownerOf, rivalMarket, startOf } from '../src/core/rivals.js';
 import { cancelTreaty, isHostile, signTreaty, treatyOf, treatyStatus, updateTreaty } from '../src/core/treaty.js';
 import { rescue, researchGoals, tradeTrip, trySettle } from '../src/core/rivalAi.js';
 import { exposedShips } from '../src/core/pirates.js';
@@ -39,7 +39,7 @@ test('Konkurrenten beginnen auf ihrer festen Startinsel, die ihnen gehört und a
     assert.equal(island.map, rival.map);
     assert.equal(ownerOf(game, island), rival);
     assert.ok(rival.buildings.some((b) => data.buildingById[b.type].harbor));
-    assert.equal(game.stock[island.id].wood, data.rivals.start.goods.wood);
+    assert.equal(game.stock[island.id].wood, startOf(game, data.rivals.list.find((d) => d.id === rival.id)).goods.wood);
   }
   const islands = game.rivals.map((r) => islandsOf(r)[0].id);
   assert.equal(new Set(islands).size, islands.length, 'jeder auf einer eigenen Insel');
@@ -487,4 +487,16 @@ test('Konkurrent der Karibik startet erst nach der Forschung «Fahrt in die Kari
   // Spielstand: der spät gestartete Konkurrent bleibt erhalten
   const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), late, game.world);
   assert.ok(loaded.rivals.some((r) => r.id === def.id));
+});
+
+test('Startwaren und Startgeld lassen sich je Konkurrent überschreiben (Casa Morena hat mehr)', () => {
+  const game = createGame('rivals', data);
+  const morena = game.rivals.find((r) => r.id === 'rival_morena');
+  const def = data.rivals.list.find((d) => d.id === morena.id);
+  const other = game.rivals.find((r) => !data.rivals.list.find((d) => d.id === r.id).start);
+  assert.equal(morena.coins / other.coins, def.start.coins / data.rivals.start.coins, 'Schwierigkeitsfaktor gilt für beide');
+  const stock = game.stock[islandsOf(morena)[0].id];
+  for (const good of Object.keys(def.start.goods)) assert.ok(stock[good] > 0, good);
+  assert.ok(stock.wood > game.stock[islandsOf(other)[0].id].wood);
+  assert.ok(def.start.coins > data.rivals.start.coins);
 });

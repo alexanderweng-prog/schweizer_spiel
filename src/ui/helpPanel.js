@@ -245,7 +245,7 @@ function rivalText(data) {
   const s = r.settle;
   const era = data.eraById[s.themedFromEra]?.name;
   const names = r.list.map((x) => `${x.name} (${x.map === 'home' ? 'Heimat' : 'Karibik'})`).join(', ');
-  return `<p>Mit dir wirtschaften ${r.list.length} Konkurrenten: ${names}. Jeder beginnt auf seiner eigenen Startinsel, weit weg von dir; sie ist so gross wie deine und hat alles für den Anfang (Wald, Ackerboden, Fisch, etwas Lehm, Eisen und Kohle, in der Karibik Zuckerrohr).${r.list.filter((d) => d.startAfter).map((d) => ` ${d.name} beginnt erst, wenn du «${data.researchById[d.startAfter].name}» erforscht hast.`).join('')}
+  return `<p>Mit dir wirtschaften ${r.list.length} Konkurrenten: ${names}. Jeder beginnt auf seiner eigenen Startinsel, weit weg von dir; sie ist so gross wie deine und hat alles für den Anfang (Wald, Ackerboden, Fisch, etwas Lehm, Eisen und Kohle, in der Karibik Zuckerrohr).${r.list.filter((d) => d.startAfter).map((d) => ` ${d.name} beginnt erst, wenn du «${data.researchById[d.startAfter].name}» erforscht hast${d.start ? `, dafür mit ${d.start.coins} Münzen und mehr Startwaren` : ''}.`).join('')}
       Sie rechnen nach denselben Regeln wie du: Häuser, Bedürfnisse, Arbeitskräfte, Karren, Forschung, Aufstieg, Unterhalt und Steuern.
       Auf ihren Inseln (Fahne in ihrer Farbe am Hafen, kleines Farbfeld an jedem Gebäude) kannst du nicht bauen. Ein Klick auf eines ihrer Gebäude oder Schiffe zeigt es im Fenster «Konkurrenten».<br>
       <b>Inseln:</b> Nach etwa ${Math.round(s.after / 60)} min besiedeln sie weitere Inseln (höchstens ${typeof s.maxIslands === "number" ? s.maxIslands : Object.values(s.maxIslands).join(" / ") + " je Zeitalter"}), wenn ihnen Platz oder ein Rohstoff fehlt.

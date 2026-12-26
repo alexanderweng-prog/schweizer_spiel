@@ -326,7 +326,7 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 - Meldungen überschreiben sich gegenseitig (nur die letzte ist sichtbar); bei Piraten werden Meldungen desselben Augenblicks zusammengefasst, sonst nicht.
 - ~~Konkurrent mit Inseln (Schritt 2 nach den Piraten, Wunsch Nutzer) ist noch nicht gebaut; Fragen siehe «Konkurrenten».~~ (behoben 22.12.2026, Schritt 1)
 ### Konkurrenten (Schritt 1, 22.12.2026)
-- Casa Morena startet seit 26.12.2026 erst nach der Forschung «Fahrt in die Karibik». Die bisherigen Messläufe (Einwohner nach 150 min) gelten für sie nicht mehr; ob sie danach schnell genug wächst, um dem Spieler in der Karibik Konkurrenz zu machen, ist nicht gemessen.
+- Casa Morena startet seit 26.12.2026 erst nach der Forschung «Fahrt in die Karibik». Die bisherigen Messläufe (Einwohner nach 150 min) gelten für sie nicht mehr; ob sie danach schnell genug wächst, um dem Spieler in der Karibik Konkurrenz zu machen, ist nicht gemessen. Seit 26.12.2026 hat sie dafür mehr Startgeld und Startwaren (3000 Münzen, 80 Holz, 40 Bretter, 15 Werkzeug, 30 Fisch); auch das ist ungemessen.
 - ~~Schiffe der Konkurrenten sind unsichtbar: Warenausgleich und Besiedlung reisen mit Fahrzeit, aber ohne Schiff auf der Karte; Piraten greifen sie nicht an.~~ (behoben 22.12.2026)
 - ~~Konkurrenten haben keine Kriegsschiffe, sie wehren sich nicht gegen Piraten.~~ (behoben 22.12.2026)
 - ~~Konkurrenten kaufen Schiffe fertig, ohne Werft.~~ (behoben 22.12.2026: Werft, Material und Bauzeit; Kanonen, Pulver, Kohle aus dem Vorrat.) Ihr Kriegsschiff verbraucht keine Kohle. Pulver können die Heimat-Konkurrenten nur beim Händler kaufen (Schwefel gibt es nur in der Karibik).

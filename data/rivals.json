@@ -27,6 +27,15 @@
       "color": "#d4a017",
       "map": "caribbean",
       "startAfter": "caribbean_voyage",
+      "start": {
+        "coins": 3000,
+        "goods": {
+          "wood": 80,
+          "boards": 40,
+          "tools": 15,
+          "fish": 30
+        }
+      },
       "startResearched": [
         "bricks",
         "woodworking",

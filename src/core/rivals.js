@@ -36,6 +36,9 @@ export const buildingOwner = (game, b) => rivalsOf(game).find((r) => r.buildings
 const bonusOf = (game) => game.data.difficultyById[game.difficulty]?.rivals || {};
 
 // Neue Sicht für einen Konkurrenten.
+// Startgeld und Startwaren: allgemein `start`, je Konkurrent überschreibbar (`start` am Eintrag in data/rivals.json).
+export const startOf = (game, def) => ({ ...rulesOf(game).start, ...def.start });
+
 export function makeRival(game, def) {
   const data = game.data;
   const rival = Object.create(game);
@@ -52,7 +55,7 @@ export function makeRival(game, def) {
     color: def.color,
     map: def.map,
     base: game,
-    coins: Math.round(rulesOf(game).start.coins * (bonusOf(game).startCoinsFactor ?? 1)),
+    coins: Math.round(startOf(game, def).coins * (bonusOf(game).startCoinsFactor ?? 1)),
     buildings: [],
     unlocked: data.buildings.filter((t) => t.unlock?.research && researched.includes(t.unlock.research)).map((t) => t.id),
     researched,
@@ -149,7 +152,7 @@ function startRival(game, def) {
   if (!island) return null;
   const rival = makeRival(game, def);
   const goodsFactor = bonusOf(game).startGoodsFactor ?? 1;
-  const goods = Object.fromEntries(Object.entries(rulesOf(game).start.goods).map(([g, n]) => [g, Math.round(n * goodsFactor)]));
+  const goods = Object.fromEntries(Object.entries(startOf(game, def).goods).map(([g, n]) => [g, Math.round(n * goodsFactor)]));
   if (!foundIsland(rival, island, goods)) return null;
   launchStartShips(rival);
   game.rivals.push(rival);
