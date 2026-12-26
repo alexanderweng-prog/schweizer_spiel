@@ -1,7 +1,7 @@
 import { rivalsInfo } from './rivalsPanel.js';
 // Bedienelemente als HTML: Kopfzeile, Bauleiste, Infofenster. Enthält keine Spielregeln.
 import { effectOf, exodus, nuisanceOf, taxFactorOf, wellbeingOf, wellbeingOn } from '../core/wellbeing.js';
-import { cartsOf, immediateCost, levelName, levelStatus, onMap, storageCapacity, storageOf, territoryBlock } from '../core/game.js';
+import { buildingCount, cartsOf, immediateCost, levelName, levelStatus, onMap, storageCapacity, storageOf, territoryBlock } from '../core/game.js';
 import { previousTier, upgradeStatus } from '../core/population.js';
 import { activeServices } from '../core/services.js';
 import { trendOf } from '../core/trend.js';
@@ -152,7 +152,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
       .map(
         (b) =>
           `<button data-tool="${b.id}" data-category="${b.category}" title="${formatCost(data, b.cost)}">` +
-          `<kbd></kbd> ${b.name}<small></small></button>`,
+          `<kbd></kbd><span>${b.name}</span><b class="count"></b><small></small></button>`,
       )
       .join('') +
     '</div>';
@@ -626,6 +626,13 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         small.textContent = locked
           ? lockedText(game, tool)
           : blocked || [(tool.size || [1, 1]).join('×'), tool.workers && workersText(data, tool, ui.mapId), formatCost(data, tool.cost)].filter(Boolean).join(' · ');
+      }
+      // Wie viele davon stehen schon auf der angezeigten Insel (in Klammern: im Bau)?
+      const count = button.querySelector('.count');
+      if (count) {
+        const n = tool && !tool.road && territoryId ? buildingCount(game, tool.id, territoryId) : null;
+        count.textContent = n && (n.built || n.sites) ? `${n.built}${n.sites ? ` (+${n.sites})` : ''}` : '';
+        count.title = n?.sites ? `${n.built} fertig, ${n.sites} im Bau auf dieser Insel` : n?.built ? `${n.built} auf dieser Insel` : '';
       }
       button.classList.toggle('active', ui.tool === button.dataset.tool);
       // Grau: das sofort Fällige fehlt (Münzen). Gestrichelt: Material fehlt, die Baustelle wartet dann auf Lieferung.

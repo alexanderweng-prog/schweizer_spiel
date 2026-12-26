@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildingAt, canPlace, createGame, demolish, placeBuilding, startGame } from '../src/core/game.js';
+import { buildingAt, buildingCount, canPlace, createGame, demolish, placeBuilding, startGame } from '../src/core/game.js';
 import { productionRate, simulate } from '../src/core/economy.js';
 import { loadData } from './helpers.js';
 import { makeWorld } from './testMap.js';
@@ -188,4 +188,15 @@ test('Leistung pro Minute: voll und jetzt', () => {
   assert.equal(rate.factor, 1);
   distillery.paused = true;
   assert.equal(productionRate(game, distillery).factor, 0);
+});
+
+test('Bauleiste: Anzahl der Gebäude eines Typs auf der Insel, fertig und im Bau', () => {
+  const game = newGame();
+  assert.deepEqual(buildingCount(game, 'harbor', 'test'), { built: 1, sites: 0 });
+  assert.deepEqual(buildingCount(game, 'woodcutter', 'test'), { built: 0, sites: 0 });
+  build(game, 'woodcutter', 4, 5);
+  game.buildings.at(-1).site = { needs: {} };
+  build(game, 'woodcutter', 6, 5);
+  assert.deepEqual(buildingCount(game, 'woodcutter', 'test'), { built: 1, sites: 1 });
+  assert.deepEqual(buildingCount(game, 'woodcutter', 'other'), { built: 0, sites: 0 });
 });

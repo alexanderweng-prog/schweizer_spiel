@@ -606,7 +606,7 @@ const SECTIONS = {
       'ihr Kürzel steht klein oben links. Drehende Flügel und Sägen zeigen: der Betrieb läuft.</p>' +
       group('Karte', map) +
       '<h4>Bauleiste</h4><p>Grau mit Begründung: auf der angezeigten Insel oder Karte nicht möglich (z. B. «Nicht auf dieser Karte», ' +
-      'fehlendes Vorkommen, schon ein Hafen). Grau mit Hinweis auf eine Forschung: noch nicht freigeschaltet. Gebäude späterer Zeitalter erscheinen erst, wenn das Zeitalter erreicht ist; Kategorien ohne solche Gebäude bleiben bis dahin ausgeblendet. Blass: zu wenig Münzen. Orange gestrichelt: Material fehlt, die Baustelle lässt sich trotzdem setzen und wartet auf die Lieferung.</p>' +
+      'fehlendes Vorkommen, schon ein Hafen). Grau mit Hinweis auf eine Forschung: noch nicht freigeschaltet. Gebäude späterer Zeitalter erscheinen erst, wenn das Zeitalter erreicht ist; Kategorien ohne solche Gebäude bleiben bis dahin ausgeblendet. Blass: zu wenig Münzen. Orange gestrichelt: Material fehlt, die Baustelle lässt sich trotzdem setzen und wartet auf die Lieferung. Zahl rechts: so viele stehen schon auf der angezeigten Insel, «(+2)» = zwei weitere im Bau.</p>' +
       panel +
       '<h4>Pfeile bei Waren</h4><p><span class="good">▲ +2,0/min</span> Vorrat steigt · <span class="bad">▼ -1,5/min</span> Vorrat fällt · → gleichbleibend · <span style="color:#f4a261">voll</span> Lager voll, Betriebe dieser Ware stehen</p>' +
       '<h4>Diagramme (Statistik)</h4><p>Linien: je Ware oder Stufe eine Farbe, Name am Linienende. Balken «Veränderung pro Minute»: ' +

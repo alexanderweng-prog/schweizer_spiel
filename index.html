@@ -29,8 +29,9 @@
     #build-bar .tabs button.active { background: #ffd166; }
     #build-bar .tabs small { opacity: 0.6; margin-left: auto; font-size: 11px; }
     #build-bar .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-    #build-bar .tools button { text-align: left; display: grid; grid-template-columns: 1.6em 1fr; column-gap: 4px; }
-    #build-bar .tools small { grid-column: 2; opacity: 0.75; font-size: 11px; }
+    #build-bar .tools button { text-align: left; display: grid; grid-template-columns: 1.6em 1fr auto; column-gap: 4px; }
+    #build-bar .tools small { grid-column: 2 / 4; opacity: 0.75; font-size: 11px; }
+    #build-bar .tools .count { font-size: 12px; opacity: 0.85; }
     #build-bar button[hidden] { display: none; }
     #build-bar button.unaffordable { opacity: 0.55; }
     #build-bar button.waits { outline: 1px dashed #f4a261; outline-offset: -2px; }

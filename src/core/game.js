@@ -379,3 +379,15 @@ export function setPaused(game, building, paused) {
   building.status = paused ? 'paused' : 'idle';
   return { ok: true };
 }
+
+// Anzahl eigener Gebäude eines Typs auf einem Gebiet: { built, sites } (fertig, im Bau). Für die Bauleiste.
+export function buildingCount(game, typeId, territoryId) {
+  let built = 0;
+  let sites = 0;
+  for (const b of game.buildings) {
+    if (b.type !== typeId || b.territoryId !== territoryId) continue;
+    if (b.site) sites++;
+    else built++;
+  }
+  return { built, sites };
+}
