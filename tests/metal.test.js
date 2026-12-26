@@ -33,7 +33,7 @@ test('Bergbau und Münzwesen gibt es erst in der Frühen Neuzeit', () => {
   game.researchPoints = 100;
   assert.equal(researchStatus(game, data.researchById.mining).reason, 'ab Frühe Neuzeit');
   game.era = 'early_modern';
-  assert.deepEqual(startResearch(game, 'mining').unlocked.map((t) => t.id), ['iron_mine', 'coal_mine', 'foundry', 'smithy', 'cannon_foundry', 'saltpeter_works', 'powder_mill']);
+  assert.deepEqual(startResearch(game, 'mining').unlocked.map((t) => t.id), ['iron_mine', 'coal_mine', 'foundry', 'smithy', 'coast_cannon', 'cannon_foundry', 'saltpeter_works', 'powder_mill']);
   assert.deepEqual(startResearch(game, 'coinage').unlocked.map((t) => t.id), ['gold_mine', 'mint', 'gold_smelter']);
 });
 

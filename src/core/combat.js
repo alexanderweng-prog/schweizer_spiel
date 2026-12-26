@@ -98,6 +98,44 @@ function fire(game, shooter, targets, dt, reports) {
   }
 }
 
+// Verteidigungsgebäude (`weapon` in data/buildings.json: Hafen, Küstenkanone, Geschützbatterie) schiessen von der Mitte
+// des Gebäudes auf Piraten in Reichweite. Munition kommt aus dem Inselvorrat; ohne Pulver schweigen sie.
+// Inseln selbst werden nicht angegriffen. Gilt auch für die Häfen der Konkurrenten (aus deren Vorrat).
+export function landShotsLeft(owner, b) {
+  const ammo = owner.data.buildingById[b.type].weapon?.ammo;
+  if (!ammo) return Infinity;
+  return Math.floor(owner.stock[b.territoryId]?.[ammo.good] || 0) * ammo.shotsPerUnit + (b.shots || 0);
+}
+
+function fireFromLand(game, owner, dt, reports) {
+  const isPlayer = owner === game;
+  for (const b of owner.buildings) {
+    const weapon = owner.data.buildingById[b.type].weapon;
+    if (!weapon || b.site || b.paused || b.connected === false) continue;
+    b.reload = Math.max(0, (b.reload || 0) - dt);
+    if (b.reload > 0) continue;
+    const from = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+    const target = nearestInRange(from, game.pirates, weapon.range);
+    if (!target) continue;
+    const ammo = weapon.ammo;
+    if (ammo && !(b.shots > 0)) {
+      const stock = owner.stock[b.territoryId];
+      if (!stock || (stock[ammo.good] || 0) < 1) continue;
+      stock[ammo.good] -= 1;
+      b.shots = ammo.shotsPerUnit;
+    }
+    if (ammo) b.shots -= 1;
+    b.reload = weapon.reload;
+    target.hull = hullOf(game, target) - weapon.damage;
+    target.lastHitByPlayer = isPlayer;
+    game.shots.push({ from, to: { x: target.x, y: target.y }, until: game.time + SHOT_SECONDS });
+    if (isPlayer && game.time >= (b.alertAt || 0)) {
+      b.alertAt = game.time + rules(game).alertInterval;
+      reports.push({ kind: 'coastFire', building: b, pirate: target });
+    }
+  }
+}
+
 function sinkWrecks(game, reports) {
   for (const t of [...game.transports]) {
     if (hullOf(game, t) > 0) continue;
@@ -172,6 +210,8 @@ export function updateCombat(game, dt) {
   for (const t of onSeaMap(game)) fire(game, t, game.pirates, dt, reports);
   // Kriegsschiffe der Konkurrenten schiessen ebenfalls auf Piraten.
   for (const rival of game.rivals || []) for (const t of rival.transports) if (t.guard) fire(game, t, game.pirates, dt, reports);
+  fireFromLand(game, game, dt, reports);
+  for (const rival of game.rivals || []) fireFromLand(game, rival, dt, reports);
   for (const p of game.pirates) fire(game, p, exposed, dt, reports);
   sinkWrecks(game, reports);
   repair(game, dt);

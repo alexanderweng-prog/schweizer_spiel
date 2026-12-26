@@ -122,6 +122,35 @@ export const PUBLIC_SHAPES = {
     }
   },
 
+  // Küstenkanone: runde Steinbrüstung, Kanonenrohr zur Mitte hin, Kugelstapel
+  coastCannon(ctx, color, x, y, w, h, s) {
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    circle(ctx, cx, cy, Math.min(w, h) * 0.46, '#9a948a');
+    circle(ctx, cx, cy, Math.min(w, h) * 0.34, '#c9bd9c');
+    line(ctx, '#2b2b2f', Math.max(2, s * 0.16), [[cx - w * 0.12, cy + h * 0.1], [cx + w * 0.34, cy - h * 0.22]]);
+    circle(ctx, cx - w * 0.14, cy + h * 0.12, s * 0.1, '#5a4030');
+    for (const [dx, dy] of [[-0.2, -0.18], [-0.1, -0.22], [-0.15, -0.1]]) circle(ctx, cx + w * dx, cy + h * dy, s * 0.05, '#2b2b2f');
+  },
+
+  // Geschützbatterie: eckige Schanze mit Zinnen, zwei Geschütze, Pulverkammer
+  coastBattery(ctx, color, x, y, w, h, s) {
+    ctx.fillStyle = '#8a8478';
+    ctx.fillRect(x + w * 0.04, y + h * 0.04, w * 0.92, h * 0.92);
+    ctx.fillStyle = '#b8ad90';
+    ctx.fillRect(x + w * 0.14, y + h * 0.14, w * 0.72, h * 0.72);
+    ctx.fillStyle = '#6e695f';
+    for (let i = 0; i < 4; i++) {
+      ctx.fillRect(x + w * (0.08 + i * 0.24), y + h * 0.02, w * 0.12, h * 0.08);
+      ctx.fillRect(x + w * (0.08 + i * 0.24), y + h * 0.9, w * 0.12, h * 0.08);
+    }
+    for (const fy of [0.35, 0.65]) {
+      line(ctx, '#2b2b2f', Math.max(2, s * 0.18), [[x + w * 0.3, y + h * fy], [x + w * 0.82, y + h * (fy - 0.08)]]);
+      circle(ctx, x + w * 0.3, y + h * fy, s * 0.14, '#4a4038');
+    }
+    flatRoof(ctx, color, x + w * 0.16, y + h * 0.42, w * 0.14, h * 0.16, s);
+  },
+
   // Polizeiwache: Haus mit dunkelblauem Dach, blaue Laterne mit Stern, Hof mit Gittertor
   policeStation(ctx, color, x, y, w, h, s) {
     yard(ctx, GROUND, x, y, w, h, s);

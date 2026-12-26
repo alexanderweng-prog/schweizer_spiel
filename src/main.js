@@ -971,7 +971,8 @@ function rivalText({ kind, rival, territory, building, treaty }) {
 }
 
 // Meldung zu Piraten und Seegefechten.
-function navalText({ kind, transport, pirate, goods, to, partly, route, rival }) {
+function navalText({ kind, transport, pirate, goods, to, partly, route, rival, building }) {
+  if (kind === 'coastFire') return `${data.buildingById[building.type].name} beschiesst ${pirate.name}`;
   if (kind === 'rivalHelped') return `${rival.name} dankt dir für die Hilfe gegen die Piraten (Ansehen steigt)`;
   if (kind === 'rivalSunk') return isExplored(game, transport.x, transport.y) ? `Piraten haben ${transport.name} von ${rival.name} versenkt. Die Ladung treibt im Meer.` : null;
   if (kind === 'supplying') return `${transport.name} fährt ${to === 'repair' ? 'zur Reparatur an die Werft' : 'zum Tanken'}`;

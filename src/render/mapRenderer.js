@@ -246,6 +246,8 @@ export function createMapRenderer(canvas, data) {
       if (reach) protection(b, reach, !data.buildingById[b.type].wellbeing);
       const serves = serviceRadius(game, b.type);
       if (serves) protection(b, serves);
+      const gun = data.buildingById[b.type].weapon;
+      if (gun) protection(b, gun.range, true);
     }
     const previewColor = (ok) => (ok ? 'rgba(80, 220, 120, 0.55)' : 'rgba(230, 57, 70, 0.55)');
     if (ui.area) {
@@ -258,6 +260,12 @@ export function createMapRenderer(canvas, data) {
       const p = ui.preview;
       rect(p.x, p.y, 0, previewColor(p.ok), p.w, p.h);
       if (p.radius) range(p, p.radius);
+      const gun = data.buildingById[p.type].weapon;
+      if (gun) {
+        // Geschütze: Reichweite der neuen und der bestehenden (auch des Hafens).
+        for (const b of game.buildings) { const w = data.buildingById[b.type].weapon; if (w) protection(b, w.range, true); }
+        protection(p, gun.range, true);
+      }
       if (p.defense) {
         // Bestehende Gebäude derselben Art zeigen, welche Bereiche schon geschützt sind.
         for (const b of game.buildings) if (b.type === p.type) protection(b, p.defense);

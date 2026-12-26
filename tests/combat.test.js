@@ -198,3 +198,33 @@ test('Kriegsschiff verschiesst Schwarzpulver; ohne Munition schweigen die Kanone
   assert.equal(warship.cargo.gunpowder || 0, 0, 'Pulver verbraucht');
   assert.ok(shotsLeft(game, warship) < ammo.shotsPerUnit);
 });
+
+test('Hafen und Küstenkanone schiessen mit Schwarzpulver aus dem Inselvorrat auf Piraten', () => {
+  const game = startGame(makeArchipelago(), data);
+  const pirate = pirateAt(game, 6.5, 0.5); // rund 4 Kacheln vom Hafen (Mitte 3,3)
+  const full = pirate.hull;
+  game.stock.test.gunpowder = 0;
+  fight(game, 10);
+  assert.equal(pirate.hull, full, 'ohne Pulver schweigt der Hafen');
+  game.stock.test.gunpowder = 2;
+  const reports = fight(game, 10);
+  assert.ok(pirate.hull < full, 'der Hafen trifft');
+  assert.ok(game.stock.test.gunpowder < 2, 'Pulver aus dem Vorrat');
+  assert.ok(reports.some((r) => r.kind === 'coastFire'));
+  assert.equal(pirate.lastHitByPlayer, true);
+  // Küstenkanone: höchstens 3 Felder vom Meer, Reichweite grösser als die des Hafens
+  game.unlocked.push('coast_cannon');
+  Object.assign(game.stock.test, { boards: 20, cannons: 2, gunpowder: 10 });
+  game.coins = 5000;
+  assert.match(placeBuilding(game, 'coast_cannon', 10, 6).reason, /höchstens 3 Felder vom Meer/);
+  placeBuilding(game, 'road', 4, 3);
+  const cannon = placeBuilding(game, 'coast_cannon', 5, 3).building;
+  assert.ok(cannon);
+  assert.ok(data.buildingById.coast_cannon.weapon.range > data.buildingById.harbor.weapon.range);
+  const far = pirateAt(game, 10, 1); // ausser Reichweite des Hafens (Mitte 3,3), in Reichweite der Kanone (5,5;3,5)
+  game.pirates = [far];
+  const before = far.hull;
+  simulate(game, 0);
+  fight(game, 6);
+  assert.ok(far.hull < before, 'Kanone trifft weiter draussen');
+});

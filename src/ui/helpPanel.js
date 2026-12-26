@@ -27,6 +27,8 @@ function requirements(data, b) {
   if (b.service) parts.push(`versorgt Wohnhäuser im Umkreis ${b.service.radius}`);
   if (b.onResource) parts.push(`auch auf ${b.onResource.map((id) => data.resourceById[id].name).join(', ')}`);
   if (b.nuisance) parts.push(`stört Wohnhäuser im Umkreis ${data.rules.wellbeing.nuisance[b.nuisance].radius}`);
+  if (b.weapon) parts.push(`beschiesst Piraten im Umkreis ${b.weapon.range}${b.weapon.ammo ? ` (${data.goodById[b.weapon.ammo.good].name})` : ''}`);
+  if (b.coastRange != null) parts.push(`höchstens ${b.coastRange} Felder vom Meer`);
   if (b.touchesTerrain) parts.push(`an ${data.terrainById[b.touchesTerrain].name}`);
   if (b.unlock?.research) parts.push(`Forschung «${data.researchById[b.unlock.research].name}»`);
   if (b.unlock?.tier) parts.push(`ein Wohnhaus der Stufe ${data.tierById[b.unlock.tier].name}`);
@@ -284,7 +286,9 @@ function pirateText(data) {
       Repariert wird der Rumpf nur an einer eigenen <b>Werft</b> (${c.repairPerSecond} je s; das Schiff muss dort liegen). Auch an der Werft greifen Piraten nicht an.<br>
       ${warships.map((t) => `Das <b>${t.name}</b> (Werft, Forschung «${data.researchById[t.unlock.research].name}») hat ${t.weapon.damage} Schaden alle ${t.weapon.reload} s, Reichweite ${t.weapon.range}`).join('; ')}.
       Kriegsschiffe schiessen von selbst auf Piraten in Reichweite. Kriegsschiff wählen und Rechtsklick auf ein Piratenschiff: Es verfolgt und greift an.
-      Versenkte Piraten lassen ihre Beute als Treibgut zurück. Inseln greifen Piraten (noch) nicht an.</p>
+      Versenkte Piraten lassen ihre Beute als Treibgut zurück. Inseln greifen Piraten (noch) nicht an.<br>
+      <b>Küstenschutz</b> (Kategorie Verteidigung): ${data.buildings.filter((b) => b.weapon).map((b) => `${b.name} (Reichweite ${b.weapon.range}, ${b.weapon.damage} Schaden alle ${b.weapon.reload} s${b.unlock?.research ? `, Forschung «${data.researchById[b.unlock.research].name}»` : ''})`).join('; ')}.
+      Sie schiessen von selbst auf Piraten in Reichweite (roter gestrichelter Kreis beim Bauen und Anwählen) und nehmen das Schwarzpulver aus dem Inselvorrat; ohne Pulver schweigen sie. Kanone und Batterie stehen höchstens ${data.buildings.find((b) => b.coastRange != null)?.coastRange} Felder vom Meer entfernt und brauchen eine Wegverbindung.</p>
       <p><b>Kohle:</b> Kriegsschiff und Dampfschiff verbrennen während der Fahrt Kohle aus der eigenen Ladung; ohne Kohle fahren sie langsamer.
       <b>Munition:</b> Kriegsschiffe verschiessen Schwarzpulver aus der eigenen Ladung; ohne Schwarzpulver schiessen sie nicht.
       Im eigenen Hafen oder an einer Anlegestelle laden sie Kohle und Schwarzpulver selbst aus dem Inselvorrat nach (bis zum Tank, der Mindestbestand bleibt).<br>
@@ -575,7 +579,7 @@ const SECTIONS = {
       ['rgba(255, 209, 102, 0.6)', 'Kopierbereich'],
       ['#ffffff', 'Weisser Rahmen: gewählt; weisser Kreis: Reichweite für Rohstoffe'],
       ['#a0d2ff', 'Blau gestrichelter Kreis: Schutzbereich von Feuerwache, Jäger oder Polizeiwache, Reichweite von Kirche, Gaststätte, Marktplatz, Badehaus und Friedhof (Wohlbefinden) und von Einrichtungen wie Arztpraxis und Schule'],
-      ['#f07864', 'Rot gestrichelter Kreis: Betrieb stört Wohnhäuser in diesem Umkreis (weniger Wohlbefinden)'],
+      ['#f07864', 'Rot gestrichelter Kreis: Betrieb stört Wohnhäuser in diesem Umkreis (weniger Wohlbefinden); bei Hafen, Küstenkanone und Geschützbatterie die Schussweite auf Piraten'],
       ['rgba(196, 160, 110, 1)', 'Baustelle (Bretter mit Kreuz); Balken unten: braun = Material geliefert, grün = Bauzeit'],
       ['#9a6a3a', 'Karren auf dem Weg; heller Fleck = beladen'],
       ['rgba(60, 70, 90, 0.9)', 'Dunkler Schleier: Sturm'],

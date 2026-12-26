@@ -354,6 +354,12 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     if (type.warehouse || type.dock) lines.push(reserveEditor(game, b.territoryId));
     if (type.dock) lines.push(`<p>${b.connected ? 'Schiffe können hier anlegen' : 'Schiffe legen erst mit Wegverbindung an'}</p>`);
     if (type.defends) lines.push(`<p>Schützt in der Nähe vor: ${type.defends}</p>`);
+    if (type.weapon) {
+      const ammo = type.weapon.ammo;
+      const powder = Math.floor(game.stock[b.territoryId]?.[ammo?.good] || 0);
+      lines.push(`<p>Beschiesst Piraten im Umkreis ${type.weapon.range} (Schaden ${type.weapon.damage}, alle ${type.weapon.reload} s)</p>`);
+      if (ammo) lines.push(`<p class="${powder ? '' : 'bad'}">Munition: ${data.goodById[ammo.good].name} aus dem Inselvorrat (${powder} da, 1 reicht für ${ammo.shotsPerUnit} Schuss)</p>`);
+    }
     lines.push(wellbeingEffect(game, b, type));
     if (type.service) {
       const users = data.tiers.filter((t) => t.services?.some((sv) => sv.buildings.includes(type.id))).map((t) => t.name);

@@ -202,6 +202,10 @@ export function canPlace(game, typeId, x, y, rotated = false, { free = false } =
   if (type.touchesTerrain && !tiles.some((tile) => tile.terrain === type.touchesTerrain)) {
     return { ok: false, reason: `${type.name} muss an ${game.data.terrainById[type.touchesTerrain].name} liegen` };
   }
+  // `coastRange`: höchstens so viele Kacheln vom Meer entfernt (Küstenkanone, Geschützbatterie).
+  if (type.coastRange != null && !nearSea(game, x, y, w, h, type.coastRange)) {
+    return { ok: false, reason: `${type.name} höchstens ${type.coastRange} Felder vom Meer entfernt` };
+  }
   if (tilesOf(x, y, w, h).some((t) => buildingAt(game, t.x, t.y))) return { ok: false, reason: 'Platz ist belegt' };
   if (type.harbor && hasHarbor(game, territory.id)) return { ok: false, reason: 'Pro Insel ist nur ein Hafen möglich' };
   const source = free ? { goods: {} } : materialSource(game, type, territory, { x, y, w, h });
@@ -392,4 +396,15 @@ export function buildingCount(game, typeId, territoryId) {
     else built++;
   }
   return { built, sites };
+}
+
+// Liegt Wasser höchstens `range` Kacheln neben dem Rechteck (auch schräg)?
+export function nearSea(game, x, y, w, h, range) {
+  for (let ty = y - range; ty < y + h + range; ty++) {
+    for (let tx = x - range; tx < x + w + range; tx++) {
+      const tile = game.tileAt(tx, ty);
+      if (tile && game.data.terrainById[tile.terrain]?.water) return true;
+    }
+  }
+  return false;
 }
