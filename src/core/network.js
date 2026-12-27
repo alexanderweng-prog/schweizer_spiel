@@ -56,7 +56,9 @@ export function refresh(game, roads) {
   const reached = reachableFromWarehouses(game);
   for (const b of game.buildings) {
     const type = typeOf(game, b);
-    if (type.road || (type.warehouse && !b.site)) {
+    // Bauten im Meer brauchen keinen Weg: verbunden, sobald die Insel einen Hafen hat.
+    if (type.offshore) b.connected = game.buildings.some((h) => h.territoryId === b.territoryId && typeOf(game, h).harbor);
+    else if (type.road || (type.warehouse && !b.site)) {
       b.connected = reached.has(tileKey(b.x, b.y));
     } else {
       b.connected = edgeTilesOf(b.x, b.y, b.w, b.h).some((t) => reached.has(tileKey(t.x, t.y)));

@@ -2,6 +2,7 @@
 import { fleetSpeed } from './squadron.js';
 import { findPath, nearestPassable } from './pathfinding.js';
 import { distanceToRect } from './footprint.js';
+import { tileKey } from './network.js';
 import { speedFactor } from './events.js';
 import { revealTerritory, updateFog } from './fog.js';
 import { isSeaMap, mapAt, mapById, worldExtent } from './world.js';
@@ -10,7 +11,8 @@ const PASSABLE_TERRAIN = { ship: ['sea'] };
 
 export function passableFor(game, kind) {
   const allowed = PASSABLE_TERRAIN[kind];
-  return (x, y) => allowed.includes(game.tileAt(x, y)?.terrain);
+  // Bauten im Meer (Geschützbatterie) versperren den Weg; geteilte Belegung, gilt auch für Konkurrenten.
+  return (x, y) => allowed.includes(game.tileAt(x, y)?.terrain) && !game.occupancy.has(tileKey(x, y));
 }
 
 const typeOf = (game, t) => game.data.transportById[t.type];

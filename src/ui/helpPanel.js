@@ -29,6 +29,7 @@ function requirements(data, b) {
   if (b.nuisance) parts.push(`stört Wohnhäuser im Umkreis ${data.rules.wellbeing.nuisance[b.nuisance].radius}`);
   if (b.weapon) parts.push(`beschiesst Piraten im Umkreis ${b.weapon.range}${b.weapon.ammo ? ` (${data.goodById[b.weapon.ammo.good].name})` : ''}`);
   if (b.coastRange != null) parts.push(`höchstens ${b.coastRange} Felder vom Meer`);
+  if (b.offshore != null) parts.push(`im Meer, höchstens ${b.offshore} Felder vom Land, ohne Weg`);
   if (b.touchesTerrain) parts.push(`an ${data.terrainById[b.touchesTerrain].name}`);
   if (b.unlock?.research) parts.push(`Forschung «${data.researchById[b.unlock.research].name}»`);
   if (b.unlock?.tier) parts.push(`ein Wohnhaus der Stufe ${data.tierById[b.unlock.tier].name}`);
@@ -288,7 +289,7 @@ function pirateText(data) {
       Kriegsschiffe schiessen von selbst auf Piraten in Reichweite. Kriegsschiff wählen und Rechtsklick auf ein Piratenschiff: Es verfolgt und greift an.
       Versenkte Piraten lassen ihre Beute als Treibgut zurück. Inseln greifen Piraten (noch) nicht an.<br>
       <b>Küstenschutz</b> (Kategorie Verteidigung): ${data.buildings.filter((b) => b.weapon).map((b) => `${b.name} (Reichweite ${b.weapon.range}, ${b.weapon.damage} Schaden alle ${b.weapon.reload} s${b.unlock?.research ? `, Forschung «${data.researchById[b.unlock.research].name}»` : ''})`).join('; ')}.
-      Sie schiessen von selbst auf Piraten in Reichweite, zuerst auf solche, die gerade ein Schiff jagen (roter gestrichelter Kreis beim Bauen und Anwählen) und nehmen das Schwarzpulver aus dem Inselvorrat; ohne Pulver schweigen sie. In der Karibik gibt es eine eigene Küstenkanone ab dem ersten Pflanzerhaus. Konkurrenten bauen sie auch, sobald Piraten unterwegs sind und sie genug Geld haben, bevorzugt dort, wo ihre Schiffe angegriffen wurden. Kanone und Batterie stehen höchstens ${data.buildings.find((b) => b.coastRange != null)?.coastRange} Felder vom Meer entfernt und brauchen eine Wegverbindung.</p>
+      Sie schiessen von selbst auf Piraten in Reichweite, zuerst auf solche, die gerade ein Schiff jagen (roter gestrichelter Kreis beim Bauen und Anwählen) und nehmen das Schwarzpulver aus dem Inselvorrat; ohne Pulver schweigen sie. In der Karibik gibt es eine eigene Küstenkanone ab dem ersten Pflanzerhaus. Konkurrenten bauen sie auch, sobald Piraten unterwegs sind und sie genug Geld haben, bevorzugt dort, wo ihre Schiffe angegriffen wurden. Die Küstenkanone steht an Land höchstens ${data.buildings.find((b) => b.coastRange != null)?.coastRange} Felder vom Meer entfernt und braucht eine Wegverbindung. Die Geschützbatterie steht im Meer, höchstens ${data.buildings.find((b) => b.offshore != null)?.offshore} Felder vom Land, braucht keinen Weg und ist sofort fertig (Material direkt aus dem Inselvorrat); sie darf nicht direkt vor Hafen, Anlegestelle oder Werft liegen, und Schiffe fahren um sie herum.</p>
       <p><b>Kohle:</b> Kriegsschiff und Dampfschiff verbrennen während der Fahrt Kohle aus der eigenen Ladung; ohne Kohle fahren sie langsamer.
       <b>Munition:</b> Kriegsschiffe verschiessen Schwarzpulver aus der eigenen Ladung; ohne Schwarzpulver schiessen sie nicht.
       Im eigenen Hafen oder an einer Anlegestelle laden sie Kohle und Schwarzpulver selbst aus dem Inselvorrat nach (bis zum Tank, der Mindestbestand bleibt).<br>

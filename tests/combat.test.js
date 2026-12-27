@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
-import { addTransport } from '../src/core/transport.js';
+import { addTransport, passableFor } from '../src/core/transport.js';
 import { spawnPirate, updatePirates } from '../src/core/pirates.js';
 import { chasePirate, hullOf, shotsLeft, updateCombat } from '../src/core/combat.js';
 import { setDifficulty } from '../src/core/events.js';
@@ -227,6 +227,25 @@ test('Hafen und Küstenkanone schiessen mit Schwarzpulver aus dem Inselvorrat au
   simulate(game, 0);
   fight(game, 6);
   assert.ok(far.hull < before, 'Kanone trifft weiter draussen');
+});
+
+test('Geschützbatterie steht im Meer, ohne Weg, und versperrt Schiffen den Weg', () => {
+  const game = startGame(makeArchipelago(), data);
+  game.transports = [];
+  game.unlocked.push('coast_battery');
+  Object.assign(game.stock.test, { boards: 20, steel: 10, cannons: 4, gunpowder: 10 });
+  game.coins = 5000;
+  assert.match(placeBuilding(game, 'coast_battery', 10, 5).reason, /nicht auf/, 'nicht an Land');
+  assert.match(placeBuilding(game, 'coast_battery', 2, 0).reason, /Zu nahe an Hafen/, 'nicht vor dem Hafen');
+  const battery = placeBuilding(game, 'coast_battery', 18, 5).building;
+  assert.ok(battery, 'im Meer neben der Küste');
+  assert.equal(battery.connected, true, 'verbunden ohne Weg, weil die Insel einen Hafen hat');
+  assert.equal(battery.site, undefined, 'sofort fertig');
+  assert.equal(passableFor(game, 'ship')(18, 5), false, 'Schiffe fahren aussen herum');
+  const pirate = pirateAt(game, 19.5, 9.5);
+  game.pirates = [pirate];
+  fight(game, 6);
+  assert.ok(pirate.hull < data.transportById.pirate_ship.hull, 'die Batterie trifft');
 });
 
 test('Geschütze schiessen zuerst auf den Piraten, der ein Schiff jagt', () => {

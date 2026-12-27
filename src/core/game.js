@@ -189,7 +189,7 @@ export function canPlace(game, typeId, x, y, rotated = false, { free = false } =
   const { w, h } = sizeOf(type, rotated);
   const tiles = tilesOf(x, y, w, h).map((t) => game.tileAt(t.x, t.y));
   if (tiles.some((tile) => !tile?.territory) || new Set(tiles.map((t) => t.territory)).size > 1) {
-    return { ok: false, reason: 'Nur auf Land möglich' };
+    return { ok: false, reason: type.offshore ? `${type.name} höchstens ${type.offshore} Felder vor einer Insel` : 'Nur auf Land möglich' };
   }
   const territory = tiles[0].territory;
   // Konkurrenten (src/core/rivals.js) bauen über ihre eigene Sicht mit `ownerId` auf ihren Inseln.
@@ -205,6 +205,22 @@ export function canPlace(game, typeId, x, y, rotated = false, { free = false } =
   // `coastRange`: höchstens so viele Kacheln vom Meer entfernt (Küstenkanone, Geschützbatterie).
   if (type.coastRange != null && !nearSea(game, x, y, w, h, type.coastRange)) {
     return { ok: false, reason: `${type.name} höchstens ${type.coastRange} Felder vom Meer entfernt` };
+  }
+  // `offshore`: im Meer, höchstens so viele Kacheln vom Land (Geschützbatterie); kein Schiff darf dort liegen.
+  if (type.offshore != null) {
+    if (!nearLand(game, x, y, w, h, type.offshore)) return { ok: false, reason: `${type.name} höchstens ${type.offshore} Felder vom Land entfernt` };
+    if (game.transports.some((t) => Math.floor(t.x) >= x && Math.floor(t.x) < x + w && Math.floor(t.y) >= y && Math.floor(t.y) < y + h)) {
+      return { ok: false, reason: 'Hier liegt ein Schiff' };
+    }
+    // Nicht direkt vor Hafen, Anlegestelle oder Werft, sonst kämen Schiffe nicht mehr hin.
+    const gap = game.data.rules.offshoreGap ?? 2;
+    const docks = (game.base || game).buildings.concat(...((game.base || game).rivals || []).map((r) => r.buildings));
+    const blocking = docks.find((b) => {
+      const t = game.data.buildingById[b.type];
+      if (!(t.harbor || t.dock || t.shipyard)) return false;
+      return x < b.x + b.w + gap && x + w + gap > b.x && y < b.y + b.h + gap && y + h + gap > b.y;
+    });
+    if (blocking) return { ok: false, reason: `Zu nahe an ${game.data.buildingById[blocking.type].name} (Schiffe müssen anlegen können)` };
   }
   if (tilesOf(x, y, w, h).some((t) => buildingAt(game, t.x, t.y))) return { ok: false, reason: 'Platz ist belegt' };
   if (type.harbor && hasHarbor(game, territory.id)) return { ok: false, reason: 'Pro Insel ist nur ein Hafen möglich' };
@@ -232,7 +248,8 @@ export function costAt(game, type, x, y, rotated = false) {
 }
 
 // Baustelle statt sofortigem Bau: mit Logistik, auf besiedelten Gebieten, nicht für Wege.
-const deliveredLater = (game, type, territoryId) => logisticsOn(game) && !type.road && hasHarbor(game, territoryId);
+// Bauten im Meer (`offshore`) erreichen keine Karren: Material sofort aus dem Inselvorrat, sofort fertig.
+const deliveredLater = (game, type, territoryId) => logisticsOn(game) && !type.road && !type.offshore && hasHarbor(game, territoryId);
 
 // Was beim Setzen sofort bezahlt wird (bei Baustellen nur die Münzen).
 export const immediateCost = (game, type, territoryId, cost = type.cost) =>
@@ -398,13 +415,15 @@ export function buildingCount(game, typeId, territoryId) {
   return { built, sites };
 }
 
-// Liegt Wasser höchstens `range` Kacheln neben dem Rechteck (auch schräg)?
-export function nearSea(game, x, y, w, h, range) {
+// Liegt Wasser (bzw. Land) höchstens `range` Kacheln neben dem Rechteck (auch schräg)?
+function nearTerrain(game, x, y, w, h, range, water) {
   for (let ty = y - range; ty < y + h + range; ty++) {
     for (let tx = x - range; tx < x + w + range; tx++) {
       const tile = game.tileAt(tx, ty);
-      if (tile && game.data.terrainById[tile.terrain]?.water) return true;
+      if (tile && !!game.data.terrainById[tile.terrain]?.water === water) return true;
     }
   }
   return false;
 }
+export const nearSea = (game, x, y, w, h, range) => nearTerrain(game, x, y, w, h, range, true);
+export const nearLand = (game, x, y, w, h, range) => nearTerrain(game, x, y, w, h, range, false);

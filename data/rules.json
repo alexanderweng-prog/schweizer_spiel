@@ -29,6 +29,7 @@
     "minBuildSeconds": 5,
     "idleRetry": 1
   },
+  "offshoreGap": 2,
   "pirates": {
     "fromBuilding": "cannon_foundry",
     "firstDelay": 300,

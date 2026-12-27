@@ -6,7 +6,7 @@ import { simulate } from '../src/core/economy.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { allBuildings, buildingOwner, islandsOf, ownerOf, rivalMarket, startOf } from '../src/core/rivals.js';
 import { cancelTreaty, isHostile, signTreaty, treatyOf, treatyStatus, updateTreaty } from '../src/core/treaty.js';
-import { ammoGoods, coastGunWanted, gunSpot, materials, rescue, researchGoals, tradeTrip, trySettle } from '../src/core/rivalAi.js';
+import { ammoGoods, coastGunWanted, findSpot, gunSpot, materials, rescue, researchGoals, tradeTrip, trySettle } from '../src/core/rivalAi.js';
 import { exposedShips } from '../src/core/pirates.js';
 import { orderShips, wantsWarship } from '../src/core/rivalShips.js';
 import { addStop, assignTransport, canDockAt, createRoute, setOrder, setRouteActive } from '../src/core/route.js';
@@ -518,6 +518,13 @@ test('Konkurrenten bauen Küstenkanonen am Hafen, wenn Piraten unterwegs sind un
   assert.equal(coastGunWanted(rival, home)?.id, 'coast_cannon', 'ohne Material das billigste');
   Object.assign(rival.stock[home.id], { cannons: 5, steel: 10, boards: 20 });
   assert.equal(coastGunWanted(rival, home)?.id, 'coast_battery', 'mit Material das stärkste');
+  // Die Batterie steht im Meer vor der Insel, ohne Weg.
+  const harbor = rival.buildings.find((b) => data.buildingById[b.type].harbor);
+  const spot = findSpot(rival, home, data.buildingById.coast_battery, harbor);
+  assert.ok(spot, 'Platz im Meer gefunden');
+  assert.equal(rival.tileAt(spot.x, spot.y).terrain, 'sea');
+  assert.deepEqual(spot.conn.path, []);
+  assert.ok(canPlace(rival, 'coast_battery', spot.x, spot.y, spot.rotated).ok);
   rival.coins = 100;
   assert.equal(coastGunWanted(rival, home), null, 'zu wenig Geld');
 });

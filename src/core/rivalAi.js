@@ -390,7 +390,7 @@ export function findSpot(rival, t, type, near) {
         const d = Math.hypot(x + w / 2 - focus.x, y + h / 2 - focus.y);
         // Häuser und Einrichtungen bevorzugt nahe der Mitte (Abstand zählt in der Wertung), aber auf der ganzen Insel möglich.
         if (!type.nearResource && !(type.tier || type.service || near) && d > 40) continue;
-        const conn = connection(rival, t, field, x, y, w, h);
+        const conn = type.offshore ? { cost: 0, path: [] } : connection(rival, t, field, x, y, w, h);
         if (!conn) continue;
         let score = conn.cost * 2 + d * (type.nearResource ? 0.1 : 0.5);
         if (type.nearResource) score += (1 - efficiencyAt(rival, type, { x, y, w, h })) * 40;
