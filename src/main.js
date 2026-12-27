@@ -10,6 +10,7 @@ import { blueprintCost, checkBlueprint, copyArea, placeBlueprint, rotateBlueprin
 import { createMapRenderer } from './render/mapRenderer.js';
 import { attachControls } from './input/controls.js';
 import { createHud, formatCost } from './ui/hud.js';
+import { watchLayout } from './ui/layout.js';
 import { renameTransport, sendTransport } from './core/transport.js';
 import { loadGood, setReserve, unloadGood } from './core/trade.js';
 import {
@@ -740,6 +741,7 @@ function overviewAction(action, value) {
   }
 }
 
+watchLayout();
 const hud = createHud(data, {
   onToggleRoutes: () => {
     ui.showRoutes = !ui.showRoutes;

@@ -43,7 +43,8 @@ function tradeTable(game, transport, dock, goods) {
     );
   });
   const title = dock.trader ? `<h4>Lager ${store.name}</h4>` : '';
-  return `${market}${title}<table class="trade"><tr><th>Ware</th><th>Lager</th><th>Schiff</th><th></th></tr>${rows.join('')}</table>`;
+  const cols = '<colgroup><col class="c-good"><col class="c-stock"><col class="c-num"><col class="c-act"></colgroup>';
+  return `${market}${title}<table class="trade store">${cols}<tr><th>Ware</th><th>Lager</th><th>Schiff</th><th></th></tr>${rows.join('')}</table>`;
 }
 
 function marketTable(transport, dock, goods, step) {
@@ -55,12 +56,14 @@ function marketTable(transport, dock, goods, step) {
     if (sells[g.id] === undefined && buys[g.id] === undefined && !onBoard) return '';
     return (
       `<tr><td>${g.name}</td><td>${sells[g.id] ?? '–'} / ${buys[g.id] ?? '–'}</td>${stockCell(g.id)}<td>${onBoard}</td><td>` +
-      (sells[g.id] !== undefined ? `<button data-action="load" data-good="${g.id}" data-amount="${step}">Kaufen ${step}</button>` : '') +
-      (buys[g.id] !== undefined && onBoard ? `<button data-action="unload" data-good="${g.id}" data-amount="${step}">Verkaufen ${step}</button>` : '') +
+      // Beide Knöpfe immer zeigen (sonst springt die Tabelle, sobald die Ware an Bord ist); was nicht geht, ist ausgegraut.
+      `<button data-action="load" data-good="${g.id}" data-amount="${step}"${sells[g.id] !== undefined ? '' : ' disabled'}>Kaufen ${step}</button>` +
+      `<button data-action="unload" data-good="${g.id}" data-amount="${step}"${buys[g.id] !== undefined && onBoard ? '' : ' disabled'}>Verkaufen ${step}</button>` +
       '</td></tr>'
     );
   });
-  return `<table class="trade market"><tr><th>Ware</th><th title="Preis kaufen / verkaufen">Kauf / Verk.</th>${available ? '<th>Vorrat</th>' : ''}<th>Schiff</th><th></th></tr>${rows.join('')}</table>`;
+  const cols = `<colgroup><col class="c-good"><col class="c-price">${available ? '<col class="c-num">' : ''}<col class="c-num"><col class="c-act"></colgroup>`;
+  return `<table class="trade market">${cols}<tr><th>Ware</th><th title="Preis kaufen / verkaufen">Kauf / Verk.</th>${available ? '<th>Vorrat</th>' : ''}<th>Schiff</th><th></th></tr>${rows.join('')}</table>`;
 }
 
 // Name ändern und Route zuteilen; die Route selbst bearbeitet man im Fenster «Handelsrouten» (U).
