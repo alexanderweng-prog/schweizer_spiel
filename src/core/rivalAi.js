@@ -667,6 +667,8 @@ function shipGoods(rival) {
         room -= n;
       }
       if (!Object.keys(goods).length || !canSail(rival, from)) continue;
+      // Ist eine Handelsfahrt fällig, bleibt das letzte freie Schiff dafür frei (sonst kauft er nie Kanonen, Pulver …).
+      if (tradeDue(rival) && merchantsIdle(rival) <= 1) return;
       pay(rival, rival.stock[from.id], goods);
       startVoyage(rival, { from: from.id, to: to.id, goods });
     }
@@ -675,12 +677,23 @@ function shipGoods(rival) {
 
 // Handel mit dem Händler der eigenen Karte (alle `trader.interval` s): Er verkauft, was sich stapelt, und kauft,
 // was knapp ist und er nicht (genug) selbst herstellt: Bedürfnisse (z. B. Rum), Baumaterial (z. B. Ziegel ohne Lehm).
+const critical = (rival, t) => materials(rival, t).filter((g) => (rival.stock[t.id][g] || 0) < 10);
+const merchantsIdle = (rival) => rival.transports.filter((s) => !s.guard && !s.job).length;
+
+// Ist eine Handelsfahrt fällig? Fehlt Baumaterial ganz, fährt er früher (nach `urgentAfter` s).
+// Läuft schon eine Handelsfahrt, gilt keine als fällig (der Warenausgleich darf dann alle übrigen Schiffe nutzen).
+export function tradeDue(rival) {
+  const r = rulesOf(rival).trader;
+  if (!r || rival.ai.voyages.some((v) => v.trade)) return false;
+  const urgent = islandsOf(rival).some((t) => critical(rival, t).length);
+  const waitUntil = urgent ? (rival.ai.nextTrade || 0) - r.interval / paceOf(rival) + (r.urgentAfter || 60) : rival.ai.nextTrade || 0;
+  return rival.time >= waitUntil;
+}
+
 export function tradeTrip(rival) {
   const r = rulesOf(rival).trader;
   if (!r) return;
-  // Fehlt Baumaterial ganz, fährt er früher (nach `urgentAfter` s) und kauft es zuerst.
-  const critical = (t) => materials(rival, t).filter((g) => (rival.stock[t.id][g] || 0) < 10);
-  const urgent = islandsOf(rival).some((t) => critical(t).length);
+  const urgent = islandsOf(rival).some((t) => critical(rival, t).length);
   const waitUntil = urgent ? (rival.ai.nextTrade || 0) - r.interval / paceOf(rival) + (r.urgentAfter || 60) : rival.ai.nextTrade || 0;
   if (rival.time < waitUntil) return;
   const trader = rival.world.territories.find((t) => t.trader && !t.offMap && t.map === rival.map && t.owner === 'trader');
@@ -709,7 +722,7 @@ export function tradeTrip(rival) {
     room = capacity;
     const wanted = [...new Set([...Object.keys(bal.used), ...materials(rival, t), ...ammoGoods(rival, t)])];
     // Zuerst fehlendes Baumaterial, dann was er gar nicht herstellt.
-    const crit = critical(t);
+    const crit = critical(rival, t);
     const rank = (g) => (crit.includes(g) ? 0 : bal.made[g] ? 2 : 1);
     wanted.sort((a, b) => rank(a) - rank(b));
     const market = traderMarket(rival, trader);
