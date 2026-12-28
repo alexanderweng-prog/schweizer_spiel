@@ -260,7 +260,7 @@ export function createMapRenderer(canvas, data) {
       const p = ui.preview;
       rect(p.x, p.y, 0, previewColor(p.ok), p.w, p.h);
       if (p.radius) range(p, p.radius);
-      const gun = data.buildingById[p.type].weapon;
+      const gun = data.buildingById[p.type]?.weapon; // Abreissen hat keinen Typ
       if (gun) {
         // Geschütze: Reichweite der neuen und der bestehenden (auch des Hafens).
         for (const b of game.buildings) { const w = data.buildingById[b.type].weapon; if (w) protection(b, w.range, true); }
