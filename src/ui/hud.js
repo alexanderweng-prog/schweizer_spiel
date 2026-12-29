@@ -384,7 +384,7 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         const w = workforceOf(game, b.territoryId)[type.workers.tier] || { available: 0, needed: 0 };
         const share = w.needed ? Math.min(1, w.available / w.needed) : w.available ? 1 : 0;
         lines.push(
-          `<p>Braucht ${workersText(data, type, game.world.territories.find((t) => t.id === b.territoryId)?.map)} · ${ferryPartners(game, b.territoryId).length ? 'Fährverbund' : 'Insel'}: ${w.available} vorhanden, ${w.needed} benötigt → ` +
+          `<p>Braucht ${workersText(data, type, game.world.territories.find((t) => t.id === b.territoryId)?.map)} · ${ferryPartners(game, b.territoryId).length ? 'Fährverbund' : 'Insel'}: ${Math.floor(w.available)} vorhanden${w.helped ? ` (davon ${Math.floor(w.helped)} aus höheren Stufen)` : ''}, ${w.needed} benötigt → ` +
             `<span class="${share >= 1 ? 'good' : 'bad'}">${percent(share)} Tempo</span></p>`,
         );
       }
@@ -571,8 +571,9 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     const staff = data.tiers
       .filter((t) => workforce[t.id])
       .map((t) => {
-        const { available, needed } = workforce[t.id];
-        return `<tr><td>${t.name}</td><td class="n ${available < needed ? 'bad' : ''}"><b>${available}</b>/${needed}</td></tr>`;
+        const { available, needed, helped, lent } = workforce[t.id];
+        const note = helped ? `+${Math.floor(helped)} von höheren Stufen` : lent ? `${Math.floor(lent)} helfen unten aus` : '';
+        return `<tr><td>${t.name}</td><td class="n ${available < needed ? 'bad' : ''}"><b>${Math.floor(available)}</b>/${needed}</td><td class="hint">${note}</td></tr>`;
       });
     const ferry = partners.length ? `<p class="hint">Fährverbund mit ${partners.map((t) => t.name).join(', ')}: Arbeitskräfte gemeinsam</p>` : '';
     const staffHtml = staff.length ? `<h3>Arbeitskräfte (vorhanden/benötigt)</h3>${ferry}<table>${staff.join('')}</table>` : '';

@@ -353,7 +353,7 @@ const SECTIONS = {
       ${wellbeingHelp(data)}
       <h4>4. Betriebe und Arbeitskräfte</h4>
       <p>Betriebe stellen Waren her und kosten Unterhalt (Münzen pro Minute). Sie brauchen Arbeitskräfte einer bestimmten Stufe
-      auf derselben Insel. Fehlen Leute, arbeiten alle Betriebe dieser Stufe langsamer. Rohstoffbetriebe brauchen ein Vorkommen
+      auf derselben Insel. Fehlen Leute, helfen freie Bewohner höherer Stufen derselben Kette aus (z. B. Bürger als Bauern, Pflanzer als Tagelöhner); fehlen dann immer noch Leute, arbeiten alle Betriebe dieser Stufe langsamer. Rohstoffbetriebe brauchen ein Vorkommen
       in Reichweite; die Vorschau zeigt den Kreis. Betriebe lassen sich stilllegen, dann kosten sie weniger Unterhalt.
       Ein Betrieb, der gerade steht (keine Eingangsware, keine Arbeitskräfte, volles Lager, kein Weg), zahlt nur ${Math.round(data.rules.idleUpkeepShare * 100)} % Unterhalt.
       Wofür das Geld ausgegeben wird, zeigt die Statistik (L) im Reiter «Münzen»: Steuern je Stufe, Münzen aus der Münzprägerei und Unterhalt je Gebäude.

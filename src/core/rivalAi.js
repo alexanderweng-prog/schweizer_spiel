@@ -74,11 +74,12 @@ function foreignDemand(rival, t) {
   return result;
 }
 
-// Arbeitskräfte je Stufe, auch für Baustellen schon mitgerechnet.
-function workers(rival, t) {
+// Arbeitskräfte je Stufe, auch für Baustellen schon mitgerechnet. `own` = ohne Aushilfe höherer Stufen
+// (für Hausbau und Aufstieg: die Aushilfe ist eine Überbrückung, die unterste Stufe soll trotzdem wachsen).
+function workers(rival, t, { own = false } = {}) {
   const wf = workforceOf(rival, t.id);
   const result = {};
-  for (const [tier, w] of Object.entries(wf)) result[tier] = { available: w.available, needed: w.needed };
+  for (const [tier, w] of Object.entries(wf)) result[tier] = { available: w.available - (own ? (w.helped || 0) - (w.lent || 0) : 0), needed: w.needed };
   // Baustellen und wegen Leutemangel stillgelegte Betriebe brauchen ihre Leute auch (sonst baut er sie nochmals).
   const held = new Set(rival.ai.held || []);
   for (const b of onIsland(rival, t)) {
@@ -202,7 +203,7 @@ function wishes(rival, t) {
     if (first === t) push(yardType);
   }
   // 1. Arbeitskräfte der untersten Stufe fehlen: Wohnhaus.
-  const wf = workers(rival, t);
+  const wf = workers(rival, t, { own: true });
   if (house) {
     const base = wf[house.tier] || { available: 0, needed: 0 };
     if (base.needed > base.available) push(house);
@@ -515,7 +516,7 @@ function tryUpgrade(rival) {
     const candidates = mine.filter((b) => b.tier && !b.site).map((h) => ({ h, c: covered(h) })).sort((a, b) => b.c - a.c).map((x) => x.h);
     for (const h of candidates) {
       if (!upgradeStatus(rival, h).ok) continue;
-      const wf = workers(rival, t)[h.tier];
+      const wf = workers(rival, t, { own: true })[h.tier];
       if (wf && wf.available - h.residents < wf.needed) continue;
       const next = rival.data.tierById[rival.data.tierById[h.tier].upgrade.to];
       const impossible = next.needs.filter((n) => !(bal.made[n.good] > 0) && !rival.data.buildings.some((type) => type.production?.outputs?.[n.good] && usable(rival, t, type)));

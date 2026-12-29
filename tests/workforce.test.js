@@ -66,6 +66,18 @@ test('Arbeitskräfte zählen je Stufe und Insel; stillgelegte Betriebe brauchen 
   assert.deepEqual(workforceOf(game, 'test'), { tier1: { available: 5, needed: 0 } });
 });
 
+test('freie Leute höherer Stufen füllen fehlende Arbeitskräfte tieferer Stufen auf', () => {
+  const { game, mill } = sawmillGame(2); // 2 Bauern, das Sägewerk braucht 6
+  const citizens = build(game, 'house', 5, 4);
+  Object.assign(citizens, { tier: 'tier2', residents: 3, connected: true });
+  assert.deepEqual(workforceOf(game, 'test').tier1, { available: 5, needed: 6, helped: 3 });
+  assert.deepEqual(workforceOf(game, 'test').tier2, { available: 0, needed: 0, lent: 3 });
+  // Regel abgeschaltet: keine Aushilfe.
+  game.data = { ...game.data, rules: { ...game.data.rules, workersHelpDown: false } };
+  assert.deepEqual(workforceOf(game, 'test').tier1, { available: 2, needed: 6 });
+  assert.ok(mill);
+});
+
 test('der Hafen bringt 10 Bauern mit: Arbeitskräfte und Steuern ohne Bedürfnisse', () => {
   const game = startGame(makeWorld(), data);
   const harbor = game.buildings[0];

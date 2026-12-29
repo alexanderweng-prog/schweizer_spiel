@@ -50,9 +50,44 @@ export function workforceOf(game, territoryId) {
     const workers = needsWorkers(game, b);
     if (workers) entry(localTier(game, workers.tier, b.territoryId)).needed += workers.count;
   }
+  if (game.data.rules.workersHelpDown !== false) helpDown(game.data, result);
   // Ersetzte Heimatstufe zeigt auf dieselbe Zahl, damit `workforce[type.workers.tier]` überall stimmt.
   for (const t of game.data.tiers) if (t.replaces && result[t.id]) result[t.replaces] ??= result[t.id];
   return result;
+}
+
+// Stufenketten in Aufstiegsreihenfolge (Heimat: Bauern → … → Ingenieure; Karibik: Tagelöhner → …).
+function chainsOf(data) {
+  const targets = new Set(data.tiers.map((t) => t.upgrade?.to).filter(Boolean));
+  return data.tiers.filter((t) => !targets.has(t.id)).map((start) => {
+    const chain = [];
+    for (let t = start; t && !chain.includes(t.id); t = data.tierById[t.upgrade?.to]) chain.push(t.id);
+    return chain;
+  });
+}
+
+// Höhere Stufen helfen aus (Entscheid Nutzer 29.12.2026): Fehlen einer Stufe Arbeitskräfte, füllen freie Leute
+// der nächsthöheren Stufen derselben Kette die Lücke. `helped` = erhalten, `lent` = abgegeben (nur zur Anzeige);
+// `available` ist danach die tatsächlich verfügbare Zahl.
+function helpDown(data, result) {
+  for (const chain of chainsOf(data)) {
+    chain.forEach((id, i) => {
+      const low = result[id];
+      if (!low) return;
+      for (const upper of chain.slice(i + 1)) {
+        const short = low.needed - low.available;
+        if (short <= 0) break;
+        const high = result[upper];
+        const spare = high ? high.available - high.needed : 0;
+        if (spare <= 0) continue;
+        const k = Math.min(short, spare);
+        low.available += k;
+        low.helped = (low.helped || 0) + k;
+        high.available -= k;
+        high.lent = (high.lent || 0) + k;
+      }
+    });
+  }
 }
 
 // Anteil 0..1, mit dem ein Betrieb wegen der Arbeitskräfte arbeitet.
