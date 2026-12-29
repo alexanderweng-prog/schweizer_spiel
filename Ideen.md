@@ -259,7 +259,7 @@ Ausgangslage: Die Karte ist ein zufälliges Tal in einer grauen Fläche und sieh
 **Konkurrenten stärker machen (wichtig für einen späteren Krieg):**
 1. ~~Die Regel oben~~ (umgesetzt) hilft direkt: Die Konkurrenten scheitern heute an Arztpraxis und Schule in Reichweite (20–30 Bürgerhäuser ohne) und an Ziegeln.
 2. ~~Startbonus je Schwierigkeit~~ (umgesetzt 25.12.2026, `rivals` in data/difficulties.json; Konkurrenten übernehmen nicht mehr Steuer- und Unterhaltsfaktor des Spielers). Werte Platzhalter, nicht gemessen ausser «Mittel» (unverändert).
-3. Geplantes Stadtraster: Häuser kompakt um Einrichtungen herum bauen statt über die ganze Insel verteilen.
+3. Geplantes Stadtraster: Häuser kompakt um Einrichtungen herum bauen statt über die ganze Insel verteilen. Getestet 29.12.2026 und verworfen (12 Spiele × 150 min, Vergleich 67 375 Einwohner aller Konkurrenten): Abzug in der Platzwahl für jedes Haus ausserhalb der Reichweite einer bestehenden Einrichtungsart; Gewicht 20: −5 % (Brandt −21 %); Gewicht 6: +4,8 %, aber nur in 5 von 12 Spielen besser (zwei Ausreisser +42 % und +52 %). Nicht übernommen.
 4. Erst wenn nötig: günstigere Kosten für die KI auf höheren Schwierigkeiten (in vielen Aufbauspielen üblich, aber unschön).
 Reihenfolge-Vorschlag: zuerst 1, dann 2 und 3.
 Messläufe 23.12.2026 (6 Seeds × 150 min):
@@ -279,7 +279,7 @@ Messläufe 23.12.2026 (6 Seeds × 150 min):
 - Messlauf 25.12.2026 nach der Brand-Schonfrist (12 Spiele, 150 min): alle Konkurrenten 57 325 → 61 123 Einwohner (+6,6 %); Brandt +12 %, Albrecht +2 %, Casa Morena +6 %. Casa Morena überlebt jetzt auch Spiel h (10 → 1852 Einwohner).
 - Bekannte Schwäche Messverfahren: Kleine Änderungen an der KI verschieben einzelne Spiele um ±20 bis 70 % (die Abläufe sind chaotisch). Mit 6 Spielen sind Unterschiede unter etwa 5 % nicht sicher. Für feinere Entscheide mehr Spiele messen (dauert länger).
 - Getestet und zurückgenommen (Wunsch Nutzer 23.12.2026): Tomatenfeld, Zuckerrohrfeld, Rumbrennerei mit Pflanzern. Messlauf: Pflanzer haben jetzt Arbeit (z. B. 376 Pflanzer, Bedarf 182 statt 0), aber Casa Morena wächst langsamer: 9991 statt 14 526 Einwohner (−31 %), nach 90 min eine Insel statt drei und kaum Geld (297 statt 4565 Münzen). Vermutung: Vorher brachten Zuckerrohr und Rum mit Tagelöhnern früh Geld; jetzt fehlt bis zu den ersten Pflanzern diese Einnahme, Schule und Papiermühle bleiben aus Geldmangel liegen. Nicht weiter untersucht.
-- Casa Morena hat viele Pflanzer und Kaufleute ohne Arbeitsplätze (z. B. 300 Pflanzer, Bedarf 0); Bananen fehlen.
+- Casa Morena hat viele Pflanzer und Kaufleute ohne Arbeitsplätze (z. B. 300 Pflanzer, Bedarf 0); Bananen fehlen. Messlauf 29.12.2026 (Seed a, 150 min): 612 Pflanzer und 440 Kaufleute ohne Arbeit, Tagelöhner fehlen (304/340); Bananen-, Tomaten- und Zuckerrohrbetriebe scheitern deshalb an «workers», Hütten-Baustellen warten auf Holz (Vorrat 0), auf vier von acht Inseln ist kein Platz für Holzfäller, der Freihafen hat nur rund 60 Holz (Nachschub etwa 6/min). Dabei 260 000 Münzen. Mögliche Abhilfe (Regelfrage an den Nutzer): Dürfen höhere Stufen Arbeitsplätze niedrigerer Stufen besetzen? Oder mehr Holz beim Händler bzw. Holz von der Heimat (Konkurrent ohne Verbindung dorthin).
 
 ## Mehrspieler online (Idee des Nutzers, 28.12.2026, Planung)
 
