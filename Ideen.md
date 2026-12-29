@@ -281,6 +281,34 @@ Messläufe 23.12.2026 (6 Seeds × 150 min):
 - Getestet und zurückgenommen (Wunsch Nutzer 23.12.2026): Tomatenfeld, Zuckerrohrfeld, Rumbrennerei mit Pflanzern. Messlauf: Pflanzer haben jetzt Arbeit (z. B. 376 Pflanzer, Bedarf 182 statt 0), aber Casa Morena wächst langsamer: 9991 statt 14 526 Einwohner (−31 %), nach 90 min eine Insel statt drei und kaum Geld (297 statt 4565 Münzen). Vermutung: Vorher brachten Zuckerrohr und Rum mit Tagelöhnern früh Geld; jetzt fehlt bis zu den ersten Pflanzern diese Einnahme, Schule und Papiermühle bleiben aus Geldmangel liegen. Nicht weiter untersucht.
 - Casa Morena hat viele Pflanzer und Kaufleute ohne Arbeitsplätze (z. B. 300 Pflanzer, Bedarf 0); Bananen fehlen.
 
+## Mehrspieler online (Idee des Nutzers, 28.12.2026, nur Planung, nicht entschieden)
+
+Ziel: online gegen andere Personen spielen. Steht nicht im Etappenplan des Spielkonzepts; Einordnung und Zeitpunkt entscheidet der Nutzer.
+
+Was schon passt:
+- Spiellogik läuft ohne Grafik, auch in Node (Tests), könnte also unverändert auf einem Server laufen.
+- Konkurrenten sind bereits gleichwertige Spieler in derselben Welt (eigene Kasse, Gebäude, Forschung, Inseln, Ereignisse; Sicht `Object.create(game)` mit `ownerId`). Ein Mensch wäre ein Konkurrent ohne KI.
+- Handel am Hafen, Ansehen und Verträge (src/core/treaty.js) lassen sich zwischen Menschen wiederverwenden.
+- Karte und Zufall kommen aus dem Seed; in src/core kein `Math.random` und keine Uhrzeit (geprüft 28.12.2026).
+
+Was fehlt:
+- Befehlsschicht: Die Oberfläche (src/main.js, rund 20 Stellen) ruft die Logik direkt auf. Neu: Befehle wie `{ player, kind: 'build', type, x, y }`, die an einer Stelle geprüft und ausgeführt werden.
+- Mehrere menschliche Spieler im Spielstand: Der Spieler ist heute das Spielobjekt selbst (Kasse, Nebel, Forschung, Ansehen). Daraus würden gleichwertige Spieler.
+- Server (Node, WebSocket) oder ein Gastgeber-Browser; Lobby, Beitreten, Verbindungsabbruch, Speichern.
+- Zeit: Pause und 2×/4× gehen nicht für einen allein (festes Tempo oder Abstimmung).
+- Die Claude-Seite ist statisch und kann keinen Spielserver betreiben; eigenes Hosting nötig, Kosten nicht bekannt.
+
+Möglicher Stufenplan (je Stufe für sich nutzbar):
+1. Befehlsschicht: alle Handlungen der Oberfläche als Befehle (src/core/commands.js), mit Tests. Nutzen auch ohne Mehrspieler (Wiederholung, Fehlersuche, Befehlsprotokoll).
+2. Spieler als Sicht: der menschliche Spieler wird wie ein Konkurrent eine Sicht mit `ownerId`; mehrere menschliche Spieler im Spielstand; Spielstand-Version erhöhen.
+3. Zwei Fenster auf einem Rechner: ein Fenster rechnet, das andere schickt Befehle (BroadcastChannel). Zum Testen ohne Server.
+4. Server in Node mit WebSocket: rechnet die Welt, prüft Befehle (kein Schummeln), schickt den Stand; einfache Lobby mit Spielcode.
+5. Feinschliff: Wiederverbinden, Speichern auf dem Server, Chat, Verträge und Handel zwischen Spielern, Tempo-Abstimmung.
+
+Offene Fragen an den Nutzer: Wie viele Spieler? Mit oder ohne KI-Konkurrenten? Gemeinsam (kooperativ) oder gegeneinander? Wo soll der Server laufen? Vor oder nach den restlichen Etappen?
+
+Bedenken: Grosser Umbau über mehrere Etappen; die Simulation mit drei KI-Konkurrenten ist schon rechenintensiv (Messlauf: 150 Spielminuten in einigen Minuten Rechenzeit), mehrere Spieler und Inseln brauchen mehr. Ein gleichzeitiges Rechnen auf allen Rechnern (nur Befehle austauschen) wäre empfindlich: kleinste Abweichungen lassen die Spiele auseinanderlaufen.
+
 ## Probespielen und Abstimmung
 
 Alle Mengen, Preise, Zeiten und Arbeitskräfte sind Platzhalter. Noch niemand hat bis zur Industrialisierung gespielt.
