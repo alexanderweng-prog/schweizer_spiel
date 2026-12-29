@@ -281,9 +281,11 @@ Messläufe 23.12.2026 (6 Seeds × 150 min):
 - Getestet und zurückgenommen (Wunsch Nutzer 23.12.2026): Tomatenfeld, Zuckerrohrfeld, Rumbrennerei mit Pflanzern. Messlauf: Pflanzer haben jetzt Arbeit (z. B. 376 Pflanzer, Bedarf 182 statt 0), aber Casa Morena wächst langsamer: 9991 statt 14 526 Einwohner (−31 %), nach 90 min eine Insel statt drei und kaum Geld (297 statt 4565 Münzen). Vermutung: Vorher brachten Zuckerrohr und Rum mit Tagelöhnern früh Geld; jetzt fehlt bis zu den ersten Pflanzern diese Einnahme, Schule und Papiermühle bleiben aus Geldmangel liegen. Nicht weiter untersucht.
 - Casa Morena hat viele Pflanzer und Kaufleute ohne Arbeitsplätze (z. B. 300 Pflanzer, Bedarf 0); Bananen fehlen.
 
-## Mehrspieler online (Idee des Nutzers, 28.12.2026, nur Planung, nicht entschieden)
+## Mehrspieler online (Idee des Nutzers, 28.12.2026, Planung)
 
-Ziel: online gegen andere Personen spielen. Steht nicht im Etappenplan des Spielkonzepts; Einordnung und Zeitpunkt entscheidet der Nutzer.
+Ziel: online gegen andere Personen spielen.
+
+Entscheide Nutzer 29.12.2026: 2–4 Spieler; im Mehrspielermodus keine KI-Konkurrenten; gegeneinander; der Server läuft auf dem PC eines Spielers (Node); umgesetzt wird es zum Schluss, nach allen anderen Etappen. Folge: Über das Internet (nicht nur im selben Netz) braucht der Server-PC eine Portweiterleitung im Router oder einen Tunneldienst; welcher, ist offen. Die Konkurrenten-Logik (Handel, Ansehen, Verträge, Sichten) bleibt die Grundlage für menschliche Gegner.
 
 Was schon passt:
 - Spiellogik läuft ohne Grafik, auch in Node (Tests), könnte also unverändert auf einem Server laufen.
@@ -305,7 +307,7 @@ Möglicher Stufenplan (je Stufe für sich nutzbar):
 4. Server in Node mit WebSocket: rechnet die Welt, prüft Befehle (kein Schummeln), schickt den Stand; einfache Lobby mit Spielcode.
 5. Feinschliff: Wiederverbinden, Speichern auf dem Server, Chat, Verträge und Handel zwischen Spielern, Tempo-Abstimmung.
 
-Offene Fragen an den Nutzer: Wie viele Spieler? Mit oder ohne KI-Konkurrenten? Gemeinsam (kooperativ) oder gegeneinander? Wo soll der Server laufen? Vor oder nach den restlichen Etappen?
+Noch offen: Ansehen und Verträge zwischen Menschen (gleiche Regeln wie mit der KI?), Startinseln für 3–4 Spieler (heute nur Spieler + 2 Heimat-Konkurrenten mit festen Startinseln), Spieltempo, Verhalten bei Verbindungsabbruch, Siegbedingung.
 
 Bedenken: Grosser Umbau über mehrere Etappen; die Simulation mit drei KI-Konkurrenten ist schon rechenintensiv (Messlauf: 150 Spielminuten in einigen Minuten Rechenzeit), mehrere Spieler und Inseln brauchen mehr. Ein gleichzeitiges Rechnen auf allen Rechnern (nur Befehle austauschen) wäre empfindlich: kleinste Abweichungen lassen die Spiele auseinanderlaufen.
 
