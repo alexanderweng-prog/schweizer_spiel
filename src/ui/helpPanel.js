@@ -254,7 +254,7 @@ function rivalText(data) {
       <b>Inseln:</b> Nach etwa ${Math.round(s.after / 60)} min besiedeln sie weitere Inseln (höchstens ${typeof s.maxIslands === "number" ? s.maxIslands : Object.values(s.maxIslands).join(" / ") + " je Zeitalter"}), wenn ihnen Platz oder ein Rohstoff fehlt.
       Zuerst nur Zufallsinseln; die besonderen Inseln (z. B. Erzinsel) erst, wenn du die ${era} erreicht hast. Wer zuerst dort ist, bekommt die Insel.
       Inseln mit seltenen Vorkommen (Lehm, Gold, Kupfer, Zink, Zement, Erz, Kohle, Schwefel …) ziehen sie besonders an; die Meldung nennt sie, wenn du die Insel kennst.
-      Die Meldung kommt, sobald sie angekommen sind.<br>
+      Die Meldung kommt, sobald sie angekommen sind.${Object.entries(r.colonies || {}).map(([map, c]) => ` Sobald du «${data.researchById[c.research].name}» erforscht hast, gründen die Konkurrenten der Heimat auch Kolonien in der Karibik (je höchstens ${c.max} Inseln, etwa alle ${Math.round(c.interval / 60)} min eine). Dort bauen sie Plantagen und schicken Rum, Zigarren und andere Karibik-Waren in die Heimat.`).join('')}<br>
       <b>Handel:</b> Liegt ein Schiff an ihrem Hafen (Insel entdeckt), kannst du im Schiffsfenster kaufen und verkaufen. Sie verkaufen, was sie übrig haben
       (je mehr, desto billiger), und kaufen, was sie brauchen und kaum haben (je knapper, desto teurer). Münzen und Waren gehen wirklich an sie.
       Ihr Hafen kann auch Halt einer Handelsroute sein: «laden bis» kauft dort (nur, wenn es nicht teurer ist als beim Händler), «entladen» verkauft. «zeigen» im Fenster springt zu ihrem Hafen.<br>

@@ -318,6 +318,7 @@ Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 
 ## Bekannte Schwächen
 
+- Kolonien der Konkurrenten (30.12.2026, Messlauf 8 Seeds × 150 min, Karibik ab Minute 40 frei): Brandt und Albrecht zusammen +43 % Einwohner (26276 statt 18392), fast alles in den Kolonien; in der Heimat gleich viele (18549 statt 18392). Casa Morena −6 % (Wettbewerb um Inseln). Schwächen: Einzelne Kolonien bleiben ohne Einwohner (z. B. Seed d: Albrecht 1 Insel, 0 Einwohner). Rum und Zigarren kommen in der Heimat kaum an (Vorrat meist 0); ob der Versand die Heimat-Bedürfnisse wirklich deckt, ist nicht gemessen. Fahrten zwischen den Karten reisen unsichtbar (keine Schiffe am Kartenrand), Piraten können sie nicht abfangen.
 - ~~Kriegsschiffe können eine Route nicht begleiten.~~ (behoben: Begleitschutz für ein Schiff, Patrouille)
 - Begleitschutz sucht jede Sekunde einen neuen Weg zum begleiteten Schiff; bei vielen Begleitschiffen auf grossen Karten kann das bremsen.
 - Mit gewähltem Kriegsschiff wird ein Rechtsklick nahe einem eigenen Schiff zum Begleitbefehl statt zum Fahrbefehl.

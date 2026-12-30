@@ -55,7 +55,7 @@ export function balance(rival, t) {
 function foreignDemand(rival, t) {
   const result = {};
   for (const o of islandsOf(rival)) {
-    if (o === t || o.map !== t.map) continue;
+    if (o === t) continue;
     const bal = balance(rival, o);
     for (const [good, used] of Object.entries(bal.used)) {
       const deficit = used - (bal.made[good] || 0);
@@ -64,7 +64,8 @@ function foreignDemand(rival, t) {
       const local = rival.data.buildings.some((type) => type.production?.outputs?.[good] && !type.tier && usable(rival, o, type) && !(rival.ai.noSpot?.[`${o.id}/${type.id}`] > rival.time - 300));
       if (!local) result[good] = (result[good] || 0) + deficit;
     }
-    // Baumaterial, das dort fehlt und nicht herzustellen ist (z. B. Holz ohne Wald): ein Grundbedarf.
+    // Baumaterial, das dort fehlt und nicht herzustellen ist (z. B. Holz ohne Wald): ein Grundbedarf (nur auf derselben Karte).
+    if (o.map !== t.map) continue;
     for (const good of materials(rival, o)) {
       if ((rival.stock[o.id][good] || 0) >= 25 || bal.made[good] > 0) continue;
       const local = rival.data.buildings.some((type) => type.production?.outputs?.[good] && !type.tier && usable(rival, o, type) && !(rival.ai.noSpot?.[`${o.id}/${type.id}`] > rival.time - 300));
@@ -605,7 +606,8 @@ export function maxIslands(rival) {
 // Bevorzugt Inseln mit einem Vorkommen, das ihm fehlt, sonst die nächste. Die Fahrt dauert nach Entfernung.
 export function trySettle(rival) {
   const s = rulesOf(rival).settle;
-  const own = islandsOf(rival);
+  // Kolonien auf anderen Karten zählen nicht mit (`tryColony`).
+  const own = islandsOf(rival).filter((t) => t.map === rival.map);
   const pending = rival.ai.voyages.some((v) => v.settle);
   if (pending || own.length >= maxIslands(rival) || rival.time < rival.ai.nextSettle) return null;
   if (!rival.ai.crowded && !Object.keys(rival.ai.wants).length) return null;
@@ -643,6 +645,55 @@ export function trySettle(rival) {
   rival.ai.crowded = false;
   rival.ai.wants = {};
   return target;
+}
+
+// Kolonien (Entscheid Nutzer 30.12.2026): Konkurrenten besiedeln auch eine andere Seekarte (Karibik), sobald der
+// Spieler sie freigeschaltet hat (`colonies` in data/rivals.json je Karte: `research`, `max`, `after`, `interval`,
+// `cost`, `carry`). Die Forschung dafür bekommen sie dann geschenkt; der Warenausgleich bringt Karibik-Waren
+// (Rum, Zigarren …) in die Heimat und Baumaterial in die Kolonie.
+export const colonyMaps = (rival) =>
+  Object.entries(rulesOf(rival).colonies || {}).filter(([map, c]) => map !== rival.map && rival.base.researched.includes(c.research));
+
+export function grantColonyResearch(rival) {
+  for (const [, c] of colonyMaps(rival)) {
+    if (rival.researched.includes(c.research)) continue;
+    rival.researched.push(c.research);
+    if (!rival.available.includes(c.research)) rival.available.push(c.research);
+    for (const type of rival.data.buildings) if (type.unlock?.research === c.research && !rival.unlocked.includes(type.id)) rival.unlocked.push(type.id);
+  }
+}
+
+export function tryColony(rival) {
+  for (const [map, c] of colonyMaps(rival)) {
+    rival.ai.nextColony ??= rival.time + (c.after || 0);
+    if (rival.time < rival.ai.nextColony) return null;
+    const own = islandsOf(rival);
+    const mapOf = (id) => rival.world.territories.find((t) => t.id === id)?.map;
+    if (own.filter((t) => t.map === map).length >= c.max) continue;
+    if (rival.ai.voyages.some((v) => v.settle && mapOf(v.settle) === map)) continue;
+    const cost = Object.fromEntries(Object.entries(c.cost).filter(([g]) => g !== 'coins'));
+    const home = own.find((t) => t.map === rival.map && !Object.keys(missingFor(rival, rival.stock[t.id], cost)).length);
+    if (!home || rival.coins < (c.cost.coins || 0) + rulesOf(rival).coinReserve || !canSail(rival)) continue;
+    const options = rival.world.territories.filter((t) => t.map === map && t.random && isFree(rival.base, t, rival));
+    if (!options.length) continue;
+    // Seltene Vorkommen (Zuckerrohr, Tabak, Kakao …) zuerst, sonst die nächste Insel.
+    const rare = rulesOf(rival).settle.rare || {};
+    const score = (t) => {
+      const res = countResources(t);
+      return travelTime(home, t, 1) / 10 - Object.entries(rare).reduce((sum, [id, v]) => sum + (res[id] ? v : 0), 0);
+    };
+    const target = options.sort((a, b) => score(a) - score(b))[0];
+    const stock = rival.stock[home.id];
+    const carry = {};
+    for (const [g, n] of Object.entries(c.carry || {})) carry[g] = Math.max(0, Math.min(n, Math.floor((stock[g] || 0) - (cost[g] || 0))));
+    const goods = { ...cost };
+    for (const [g, n] of Object.entries(carry)) goods[g] = (goods[g] || 0) + n;
+    pay(rival, stock, { ...goods, coins: c.cost.coins || 0 });
+    startVoyage(rival, { settle: target.id, from: home.id, goods: carry, coins: c.cost.coins || 0 });
+    rival.ai.nextColony = rival.time + c.interval;
+    return target;
+  }
+  return null;
 }
 
 // Warenausgleich zwischen den eigenen Inseln: Was eine Insel braucht (Verbrauch, Baumaterial) und kaum hat,
@@ -870,6 +921,8 @@ export function upgradeStorage(rival) {
 }
 
 export function think(rival) {
+  grantColonyResearch(rival);
+  tryColony(rival);
   rescue(rival);
   upgradeStorage(rival);
   tryResearch(rival);

@@ -56,6 +56,16 @@
   "resumeBelow": 40,
   "maxRoad": 16,
   "grid": 5,
+  "colonies": {
+    "caribbean": {
+      "research": "caribbean_voyage",
+      "max": 5,
+      "after": 300,
+      "interval": 600,
+      "cost": { "coins": 800, "wood": 20 },
+      "carry": { "wood": 40, "boards": 20, "tools": 10, "fish": 20 }
+    }
+  },
   "settle": {
     "after": 600,
     "interval": 400,

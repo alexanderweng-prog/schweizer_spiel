@@ -6,7 +6,7 @@ import { simulate } from '../src/core/economy.js';
 import { deserialize, serialize } from '../src/core/save.js';
 import { allBuildings, buildingOwner, islandsOf, ownerOf, rivalMarket, startOf } from '../src/core/rivals.js';
 import { cancelTreaty, isHostile, signTreaty, treatyOf, treatyStatus, updateTreaty } from '../src/core/treaty.js';
-import { ammoGoods, coastGunWanted, findSpot, gunSpot, materials, rescue, researchGoals, tradeTrip, trySettle } from '../src/core/rivalAi.js';
+import { ammoGoods, coastGunWanted, colonyMaps, findSpot, grantColonyResearch, tryColony, gunSpot, materials, rescue, researchGoals, tradeTrip, trySettle } from '../src/core/rivalAi.js';
 import { exposedShips } from '../src/core/pirates.js';
 import { orderShips, wantsWarship } from '../src/core/rivalShips.js';
 import { addStop, assignTransport, canDockAt, createRoute, setOrder, setRouteActive } from '../src/core/route.js';
@@ -487,6 +487,38 @@ test('Konkurrent der Karibik startet erst nach der Forschung «Fahrt in die Kari
   // Spielstand: der spät gestartete Konkurrent bleibt erhalten
   const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), late, game.world);
   assert.ok(loaded.rivals.some((r) => r.id === def.id));
+});
+
+test('Konkurrenten der Heimat besiedeln die Karibik erst, wenn der Spieler sie freigeschaltet hat (`colonies`)', () => {
+  const game = createGame('rivals', data);
+  const rival = game.rivals.find((r) => r.map === 'home');
+  const colony = data.rivals.colonies.caribbean;
+  const home = islandsOf(rival)[0];
+  Object.assign(rival.stock[home.id], { wood: 200, boards: 50, tools: 20, fish: 50 });
+  rival.coins = 5000;
+  rival.time = 99999; // Wartezeit vorbei
+  assert.equal(colonyMaps(rival).length, 0, 'vor der Forschung des Spielers keine Kolonie');
+  assert.equal(tryColony(rival), null);
+  game.researched.push(colony.research);
+  grantColonyResearch(rival);
+  assert.ok(rival.researched.includes(colony.research), 'Forschung geschenkt');
+  assert.ok(rival.unlocked.includes('hut'), 'Hütte frei');
+  rival.ai.nextColony = 0;
+  const target = tryColony(rival);
+  assert.equal(target?.map, 'caribbean', 'Kolonie in der Karibik');
+  const voyage = rival.ai.voyages.find((v) => v.settle === target.id);
+  assert.ok(voyage, 'Fahrt unterwegs');
+  assert.equal(tryColony(rival), null, 'nur eine Gründung zugleich');
+  // Kolonien zählen nicht zur Höchstzahl der Heimat
+  const before = islandsOf(rival).filter((t) => t.map === 'home').length;
+  assert.equal(before, 1);
+  // Ankunft: Hafen der Karibik auf der neuen Insel
+  voyage.at = 0;
+  delete voyage.shipId;
+  for (let t = 0; t < 20; t++) simulate(game, 1);
+  const own = islandsOf(rival).find((t) => t.id === target.id);
+  assert.ok(own, 'Insel gegründet');
+  assert.ok(rival.buildings.some((b) => b.territoryId === own.id && data.buildingById[b.type].harbor), 'Hafen gebaut');
 });
 
 test('Startwaren und Startgeld lassen sich je Konkurrent überschreiben (Casa Morena hat mehr)', () => {
