@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { placeBuilding, startGame } from '../src/core/game.js';
 import { simulate } from '../src/core/economy.js';
-import { addTransport, isMoving } from '../src/core/transport.js';
+import { addTransport, isMoving, sendTransport } from '../src/core/transport.js';
 import { addPatrolPoint, fuelSeconds, needsSupply, sendToShipyard, setAutoSupply, setEscort } from '../src/core/fleet.js';
 import { dockedAt, loadGood, usedSpace } from '../src/core/trade.js';
 import { loadData } from './helpers.js';
@@ -128,6 +128,28 @@ test('Selbstversorgung bei Kohlemangel: tankt im Hafen nach', () => {
   run(game, 90);
   assert.equal(warship.cargo.coal, data.transportById.warship.fuel.tank);
   assert.equal(warship.supplying, false);
+});
+
+test('Selbstversorgung fährt zum nächsten Hafen, der das Material hat (Mindestbestand zählt)', () => {
+  const game = startGame(makeArchipelago(), data);
+  const boat = game.transports[0];
+  const start = { x: Math.floor(boat.x), y: Math.floor(boat.y) };
+  loadGood(game, boat, 'wood', 10);
+  sendTransport(game, boat, 27, 0);
+  run(game, 60);
+  assert.ok(placeBuilding(game, 'harbor', 26, 3).ok, 'zweiter Hafen');
+  game.stock.test.coal = 20;
+  game.reserves.test = { coal: 20 }; // im Hafen der Startinsel nichts ladbar
+  game.stock.zweite.coal = 30;
+  const warship = addTransport(game, 'warship', start.x, start.y);
+  assert.ok(dockedAt(game, warship)?.building, 'liegt am Hafen ohne ladbare Kohle');
+  setAutoSupply(warship, true);
+  run(game, 1);
+  assert.equal(warship.supplying, 'fuel', 'fährt los statt zu warten');
+  run(game, 90);
+  assert.equal(dockedAt(game, warship)?.territory.id, 'zweite');
+  assert.equal(warship.cargo.coal, data.transportById.warship.fuel.tank);
+  assert.equal(game.stock.test.coal, 20, 'Startinsel unangetastet');
 });
 
 test('Ohne Werft keine Reparatur: Selbstversorgung fährt dann nur zum Tanken', () => {

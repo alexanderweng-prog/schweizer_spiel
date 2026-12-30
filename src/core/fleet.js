@@ -6,7 +6,7 @@ import { nearestPassable } from './pathfinding.js';
 import { mapAt } from './world.js';
 import { distanceToRect } from './footprint.js';
 import { isAway, isMoving, onSeaMap, passableFor, sendTransport } from './transport.js';
-import { dockedAt, loadGood } from './trade.js';
+import { dockedAt, loadGood, reserveOf } from './trade.js';
 import { dockPoints } from './game.js';
 import { dockSpot } from './route.js';
 import { followLeader } from './squadron.js';
@@ -126,14 +126,29 @@ export function sendToShipyard(game, t) {
   return { ok: true };
 }
 
-// Nächster eigener Hafen bzw. nächste Anlegestelle auf der Seekarte.
-function nearestHome(game, t) {
-  const territories = new Set(dockPoints(game).map((b) => b.territoryId));
-  return closest(game, t, [...territories].map((id) => dockSpot(game, id, 'ship', t)));
-}
-
 // Vorräte an Bord, die das Schiff selbst nachlädt: Brennstoff (`fuel`) und Munition (`weapon.ammo`), je mit `good` und `tank`.
 const supplies = (game, t) => [typeOf(game, t).fuel, typeOf(game, t).weapon?.ammo].filter(Boolean);
+
+// Was das Schiff gerade braucht: Brennstoff, wenn er knapp wird, Munition, wenn keine ganze Einheit mehr an Bord ist.
+const wanted = (game, t) => {
+  const goods = [];
+  if (needsFuel(game, t)) goods.push(typeOf(game, t).fuel.good);
+  if (needsAmmo(game, t)) goods.push(typeOf(game, t).weapon.ammo.good);
+  return goods;
+};
+
+// Ladbare Menge im Inselvorrat (über dem Mindestbestand).
+const spare = (game, territoryId, good) => (game.stock[territoryId]?.[good] || 0) - reserveOf(game, territoryId, good);
+const hasAny = (game, territoryId, goods) => goods.some((g) => spare(game, territoryId, g) >= 1);
+
+// Nächster eigener Hafen bzw. nächste Anlegestelle auf der Seekarte, deren Insel das Gebrauchte hat (Wunsch Nutzer):
+// zuerst eine Insel mit allem, sonst eine mit wenigstens einem davon; ohne Material nirgends: null.
+function nearestHome(game, t, goods, except = null) {
+  const territories = [...new Set(dockPoints(game).map((b) => b.territoryId))].filter((id) => id !== except);
+  const spots = (ids) => closest(game, t, ids.map((id) => dockSpot(game, id, 'ship', t)));
+  const all = territories.filter((id) => goods.every((g) => spare(game, id, g) >= 1));
+  return spots(all) || spots(territories.filter((id) => hasAny(game, id, goods)));
+}
 
 // Am eigenen Hafen: Brennstoff und Munition bis `tank` aus dem Inselvorrat nachladen (Mindestbestand gilt).
 function refuel(game, t) {
@@ -146,7 +161,7 @@ function refuel(game, t) {
 
 // Alles voll oder nichts mehr im Lager dieses Hafens.
 function tanked(game, t, dock) {
-  return supplies(game, t).every((s) => (t.cargo[s.good] || 0) >= s.tank || game.stock[dock.territory.id][s.good] < 1);
+  return supplies(game, t).every((s) => (t.cargo[s.good] || 0) >= s.tank || spare(game, dock.territory.id, s.good) < 1);
 }
 
 // Nächstes Versorgungsziel: zuerst Reparatur (Werft), dann Brennstoff (Hafen). { kind, spot } oder null.
@@ -155,8 +170,11 @@ function nextStop(game, t) {
     const spot = nearestShipyard(game, t);
     if (spot) return { kind: 'repair', spot };
   }
-  if ((needsFuel(game, t) || needsAmmo(game, t)) && !ownDock(game, t)) {
-    const spot = nearestHome(game, t);
+  const goods = wanted(game, t);
+  const dock = ownDock(game, t);
+  // Liegt es an einem eigenen Hafen, der etwas davon hat, lädt es hier; sonst zum nächsten Hafen mit dem Material.
+  if (goods.length && !(dock && hasAny(game, dock.territory.id, goods))) {
+    const spot = nearestHome(game, t, goods, dock?.territory.id);
     if (spot) return { kind: 'fuel', spot };
   }
   return null;

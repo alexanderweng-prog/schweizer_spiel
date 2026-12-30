@@ -295,7 +295,7 @@ function pirateText(data) {
       Im eigenen Hafen oder an einer Anlegestelle laden sie Kohle und Schwarzpulver selbst aus dem Inselvorrat nach (bis zum Tank, der Mindestbestand bleibt).<br>
       <b>Befehle im Schiffsfenster:</b> «Selbstversorgung» an: Bei Schaden unter ${Math.round(data.rules.supply.lowHullShare * 100)} % oder wenn die Kohle
       für weniger als ${data.rules.supply.lowFuelSeconds} s reicht oder kein Schwarzpulver mehr an Bord ist, fährt das Schiff selbst los: zur Reparatur an die nächste Werft, zum Tanken an den nächsten
-      Hafen oder die nächste Anlegestelle (beides nötig: zuerst Werft, dann Tanken). Danach nimmt es seine Aufgabe wieder auf (Route, Begleitschutz, Patrouille).
+      Hafen oder die nächste Anlegestelle, deren Insel Kohle bzw. Schwarzpulver über dem Mindestbestand hat (zuerst eine Insel mit allem, was fehlt; beides nötig: zuerst Werft, dann Tanken). Danach nimmt es seine Aufgabe wieder auf (Route, Begleitschutz, Patrouille).
       Ohne Werft gibt es keine Reparatur. «Zur Werft fahren» schickt jedes Schiff von Hand zur nächsten Werft; dort wird es repariert und bleibt liegen (Route und Befehle sind dann aufgehoben).<br>
       <b>Begleitschutz:</b> Kriegsschiff wählen, Rechtsklick auf ein eigenes Schiff: Es fährt mit ihm (blaue Linie).
       <b>Patrouille:</b> «Patrouille festlegen», dann mit Rechtsklick Punkte aufs Meer setzen (gelb gestrichelt); das Schiff fährt sie immer wieder ab. Erkennt ein Kriegsschiff auf Patrouille ein Piratenschiff (Sichtweite), greift es an und patrouilliert danach weiter.
