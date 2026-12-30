@@ -15,7 +15,9 @@
     label.button { padding: 3px 9px; cursor: pointer; border: 1px solid #567; border-radius: 4px; background: #e8edf2; color: #123; }
     button:disabled { opacity: 0.5; cursor: default; }
     button.active { background: #ffd166; border-color: #c90; }
-    #stats { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    /* Feste Grundbreite: Die Kopfzeile bricht nicht um, nur weil sich Zahlen ändern (sonst springt alles darunter). */
+    #stats { display: flex; flex-wrap: nowrap; gap: 4px 14px; flex: 1 1 560px; min-width: 0; overflow: hidden; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #goods-toggle { min-width: 5.5em; }
     #stats small { opacity: 0.8; }
     #speed { display: flex; gap: 4px; margin-left: auto; }
     main { flex: 1; position: relative; min-height: 0; }
@@ -47,10 +49,12 @@
     #building-info table.trade button { white-space: nowrap; }
     #building-info table.trade { border-collapse: collapse; width: 100%; font-size: 12px; table-layout: fixed; }
     /* Feste Spalten: Die Tabelle springt nicht, wenn Zahlen oder Knöpfe wechseln. */
-    #building-info table.trade col.c-good { width: 32%; }
-    #building-info table.trade col.c-price { width: 17%; }
-    #building-info table.trade col.c-stock { width: 22%; }
-    #building-info table.trade col.c-num { width: 11%; }
+    /* Feste Spalten, die Ware bekommt den Rest; die Knopfspalte hat Platz für «Kaufen 5» und «Verkaufen 5». */
+    #building-info table.trade col.c-price { width: 58px; }
+    #building-info table.trade col.c-stock { width: 72px; }
+    #building-info table.trade col.c-num { width: 40px; }
+    #building-info table.trade col.c-act { width: 156px; }
+    #building-info table.trade.store col.c-act { width: 76px; }
     #building-info table.trade td { font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #building-info table.trade button[disabled] { opacity: 0.35; }
     #building-info table.trade td, #building-info table.trade th { padding: 2px 3px; text-align: left; }

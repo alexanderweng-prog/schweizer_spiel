@@ -604,6 +604,9 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
         .filter((g) => HEADER_GOODS.includes(g.id))
         .map((g) => `<span>${g.name} <b>${Math.floor(stock[g.id])}</b>/${capacity} ${trendText(trend[g.id])}</span>`)
         .join('');
+    // Die Kopfzeile schneidet bei schmalem Fenster ab, statt umzubrechen: Maus darüber zeigt alles.
+    const statsEl = el('stats');
+    statsEl.title = statsEl.scrollWidth > statsEl.clientWidth ? [...statsEl.children].map((c) => c.textContent.trim()).join(' · ') : '';
 
     const goodsHtml = ui.showGoods ? goodsInfo(territory.name, stock, capacity, workforceOf(game, territoryId), trend, ferryPartners(game, territoryId), goodsBalance(game, territoryId)) : '';
     if (goodsHtml !== lastGoodsHtml) {
