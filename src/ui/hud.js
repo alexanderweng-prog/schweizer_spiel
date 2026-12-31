@@ -741,7 +741,8 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
     else if (ui.selected) html = buildingInfo(game, ui.selected);
     if (html !== lastInfoHtml) {
       // Gewählte Werte (z. B. Ware für den Mindestbestand) bleiben, solange dasselbe Fenster offen ist.
-      const owner = ui.shipGroup ? 'group' : ui.selectedTransport || ui.selected;
+      // Nach Kennung, nicht nach Objekt: Mit der Simulation im Worker kommt jeder Zustand als neues Objekt.
+      const owner = ui.shipGroup ? 'group' : ui.selectedTransport ? `ship ${ui.selectedTransport.id}` : ui.selected ? `building ${ui.selected.id}` : null;
       const fields = owner === lastInfoOwner ? saveFields(panel) : new Map();
       const scroll = panel.scrollTop;
       el('building-info').innerHTML = html;

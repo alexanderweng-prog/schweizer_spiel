@@ -1,40 +1,29 @@
 // Einstieg: lädt die Daten und verbindet Spiellogik, Darstellung und Eingabe.
 import { DATA_FILES, indexData } from './core/data.js';
-import { buildingAt, canPlace, createGame, demolish, levelUp, placeBuilding, setPaused, settleFrom } from './core/game.js';
-import { simulate } from './core/economy.js';
-import { downgradeHouse, previousTier, upgradeHouse, upgradeStatus } from './core/population.js';
+import { buildingAt, canPlace, createGame } from './core/game.js';
+import { createHost } from './sim/host.js';
+import { previousTier, upgradeStatus } from './core/population.js';
 import { deserialize, serialize } from './core/save.js';
 import { clampToWorld } from './core/camera.js';
 import { sizeOf } from './core/footprint.js';
-import { blueprintCost, checkBlueprint, copyArea, placeBlueprint, rotateBlueprint } from './core/blueprint.js';
+import { blueprintCost, checkBlueprint, copyArea, rotateBlueprint } from './core/blueprint.js';
 import { createMapRenderer } from './render/mapRenderer.js';
 import { attachControls } from './input/controls.js';
 import { createHud, formatCost } from './ui/hud.js';
 import { watchLayout } from './ui/layout.js';
-import { renameTransport, sendTransport } from './core/transport.js';
-import { loadGood, setReserve, unloadGood } from './core/trade.js';
-import {
-  addStop, assignTransport, canDockAt, createRoute, deleteRoute, dockSpot, moveStop, removeStop, renameRoute, routeById, setOrder, setRouteActive,
-} from './core/route.js';
+import { canDockAt, dockSpot, routeById } from './core/route.js';
 import { readOrderForm } from './ui/routePanel.js';
-import { cancelOrder, orderTransport } from './core/shipyard.js';
 import { homeTerritory, mapAt, mapById } from './core/world.js';
-import { lockedText, startResearch } from './core/progress.js';
-import { defenseRadius, setDifficulty } from './core/events.js';
+import { lockedText } from './core/progress.js';
+import { defenseRadius } from './core/events.js';
 import { isExplored, isVisible } from './core/fog.js';
-import { chasePirate } from './core/combat.js';
-import { declareWar, enemyShips, makePeace } from './core/war.js';
-import { addPatrolPoint, clearOrders, sendToShipyard, setAutoSupply, setEscort, stopPatrol } from './core/fleet.js';
-import { landTroops } from './core/conquest.js';
-import { chaseWithFleet, createFleet, dissolveFleet, joinFleet, leaveFleet, renameFleet, sendFleet, sendGroup } from './core/squadron.js';
+import { enemyShips } from './core/war.js';
 import { createHelpPanel, difficultyText } from './ui/helpPanel.js';
-import { atMapEdge, destination, isAway, startVoyage } from './core/voyage.js';
+import { atMapEdge, destination, isAway } from './core/voyage.js';
 import { chosenGoods } from './ui/statsPanel.js';
 import { buildingOwner, ownerOf } from './core/rivals.js';
 import { countResources } from './core/fairness.js';
-import { cancelTreaty, signTreaty } from './core/treaty.js';
 
-const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
 const MESSAGE_SECONDS = 4;
 const SAVE_KEY = 'aufbauspiel.spielstand';
 const AUTOSAVE_SECONDS = 30;
@@ -50,7 +39,8 @@ const entries = await Promise.all(
     Array.isArray(path) ? await Promise.all(path.map((p) => loadJson(`data/${p}`))) : await loadJson(`data/${path}`),
   ]),
 );
-const data = indexData(Object.fromEntries(entries));
+const rawData = Object.fromEntries(entries);
+const data = indexData(rawData);
 
 const canvas = document.getElementById('map');
 const seedInput = document.getElementById('seed');
@@ -71,11 +61,13 @@ let dirty = true;
 
 const randomSeed = () => Math.random().toString(36).slice(2, 8);
 
-function setGame(next) {
+// Neues oder geladenes Spiel: Die Oberfläche erzeugt es selbst (für die Welt), die Simulation (Worker) ebenso aus `init`.
+function setGame(next, init) {
   game = next;
+  host.start(game, init);
   Object.assign(ui, {
     tool: null, blueprint: null, area: null, selected: null, selectedTransport: null, shipGroup: null, preview: null, editRouteId: null,
-    territoryId: homeTerritory(game.world).id, mapId: game.world.regionId || 'home',
+    territoryId: homeTerritory(game.world).id, mapId: game.world.regionId || 'home', lostShown: false,
   });
   cameras = {};
   seedInput.value = game.seed;
@@ -89,7 +81,10 @@ function setGame(next) {
 }
 
 const difficultySelect = document.getElementById('difficulty');
-const newGame = (seed) => setGame(createGame(seed, data, difficultySelect.value || data.mode.difficulty));
+const newGame = (seed) => {
+  const difficulty = difficultySelect.value || data.mode.difficulty;
+  setGame(createGame(seed, data, difficulty), { kind: 'new', seed, difficulty });
+};
 
 function saveGame(quiet = false) {
   try {
@@ -123,7 +118,7 @@ function ask(text, yes, no) {
 
 function loadSave(save) {
   try {
-    setGame(deserialize(save, data));
+    setGame(deserialize(save, data), { kind: 'load', save });
     showMessage('Spielstand geladen');
     return true;
   } catch (error) {
@@ -289,16 +284,15 @@ function selectTool(tool) {
 
 function actOnTile(tile) {
   if (ui.tool === 'demolish') {
-    const result = demolish(game, tile.x, tile.y);
-    if (!result.ok) showMessage(result.reason);
+    actOr('demolish', { x: tile.x, y: tile.y });
   } else if (ui.tool === 'blueprint') {
     const area = placementAt(tile);
-    const result = placeBlueprint(game, ui.blueprint, area.x, area.y);
-    if (result.failed) showMessage(`${result.placed} gebaut, ${result.failed} nicht möglich: ${result.reason}`);
+    act('blueprint', { plan: ui.blueprint, x: area.x, y: area.y }).then((result) => {
+      if (result.failed) showMessage(`${result.placed} gebaut, ${result.failed} nicht möglich: ${result.reason}`);
+    });
   } else if (ui.tool) {
     const area = placementAt(tile);
-    const result = placeBuilding(game, ui.tool, area.x, area.y, ui.rotated);
-    if (!result.ok) showMessage(result.reason);
+    actOr('place', { type: ui.tool, x: area.x, y: area.y, rotated: ui.rotated });
   } else {
     ui.selectedTransport = transportAt(tile);
     ui.shipGroup = null;
@@ -396,40 +390,33 @@ function onRightClick(tile) {
   tile = { x: Math.min(mx + map.width - 1, Math.max(mx, tile.x)), y: Math.min(my + map.height - 1, Math.max(my, tile.y)) };
   if (t.routeId != null) {
     showMessage(`${t.name} fährt nicht mehr auf ${routeById(game, t.routeId).name}`);
-    assignTransport(game, t, null);
+    act('assignRoute', { id: t.id, routeId: null });
   }
   // Patrouillenpunkte setzen (Modus aus dem Schiffsfenster)
   if (ui.patrolShipId === t.id) {
-    const added = addPatrolPoint(game, t, tile);
-    showMessage(added.ok ? `${t.name}: Patrouillenpunkt ${added.count} gesetzt` : added.reason);
-    dirty = true;
+    act('patrolPoint', { id: t.id, x: tile.x, y: tile.y }).then((added) => showMessage(added.ok ? `${t.name}: Patrouillenpunkt ${added.count} gesetzt` : added.reason));
     return;
   }
   // Kriegsschiff: Rechtsklick auf ein eigenes Schiff gibt Begleitschutz.
   const own = data.transportById[t.type].weapon && transportAt(tile);
   if (own && own !== t) {
-    const escort = setEscort(game, t, own);
-    showMessage(escort.ok ? `${t.name} begleitet ${own.name}` : escort.reason);
-    dirty = true;
+    act('escort', { id: t.id, targetId: own.id }).then((escort) => showMessage(escort.ok ? `${t.name} begleitet ${own.name}` : escort.reason));
     return;
   }
   // Kriegsschiff: Rechtsklick auf ein Piratenschiff verfolgt es.
   const pirate = data.transportById[t.type].weapon && pirateAt(tile);
   if (pirate) {
-    const chase = t.fleetId != null ? chaseWithFleet(game, t, pirate) : chasePirate(game, t, pirate);
-    showMessage(chase.ok ? `${t.fleetId != null ? `${fleetName(t)} (${chase.count} Kriegsschiffe)` : t.name} verfolgt ${pirate.name}` : chase.reason);
-    dirty = true;
+    const fleet = t.fleetId != null ? fleetName(t) : null;
+    act('chase', { id: t.id, enemyId: pirate.id }).then((chase) =>
+      showMessage(chase.ok ? `${fleet ? `${fleet} (${chase.count} Kriegsschiffe)` : t.name} verfolgt ${pirate.name}` : chase.reason));
     return;
   }
-  clearOrders(t);
   // Nur ein Klick auf Land einer Insel führt zu deren Hafen bzw. Anlegestelle. Meerkacheln im Inselrechteck
   // (rund um die Küste) sind ein gewöhnliches Fahrziel: das Schiff fährt genau dorthin.
   const clicked = game.tileAt(tile.x, tile.y);
   const territory = clicked?.terrain !== 'sea' ? clicked?.territory : null;
   const target = (territory && canDockAt(game, territory.id) && dockSpot(game, territory.id, 'ship', t)) || tile;
-  const result = t.fleetId != null ? sendFleet(game, t, target.x, target.y) : sendTransport(game, t, target.x, target.y);
-  if (!result.ok) showMessage(result.reason);
-  dirty = true;
+  actOr('send', { id: t.id, x: target.x, y: target.y });
 }
 
 const fleetName = (t) => game.fleets.find((f) => f.id === t.fleetId)?.name || 'Flotte';
@@ -442,17 +429,14 @@ function groupRightClick(tile) {
   if (!ships.length) return showMessage('Keines der gewählten Schiffe ist auf dieser Seekarte');
   const pirate = pirateAt(tile);
   if (pirate) {
-    const shooters = ships.filter((t) => data.transportById[t.type].weapon);
-    shooters.forEach((t) => chasePirate(game, t, pirate));
-    showMessage(shooters.length ? `${shooters.length} Kriegsschiffe verfolgen ${pirate.name}` : 'Keine Kriegsschiffe gewählt');
+    act('chaseGroup', { ids: ships.map((t) => t.id), enemyId: pirate.id }).then((r) =>
+      showMessage(!r.ok ? r.reason : r.count ? `${r.count} Kriegsschiffe verfolgen ${pirate.name}` : 'Keine Kriegsschiffe gewählt'));
   } else {
     const clicked = game.tileAt(tile.x, tile.y);
     const territory = clicked?.terrain !== 'sea' ? clicked?.territory : null;
     const target = (territory && canDockAt(game, territory.id) && dockSpot(game, territory.id, 'ship', ships[0])) || tile;
-    const result = sendGroup(game, ships, target.x, target.y);
-    if (!result.ok) showMessage(result.reason);
+    actOr('sendGroup', { ids: ships.map((t) => t.id), x: target.x, y: target.y });
   }
-  dirty = true;
 }
 
 function cancel() {
@@ -533,87 +517,82 @@ function markers() {
 function shipAction(t, action, button) {
   const { good } = button.dataset;
   const amount = Number(button.dataset.amount);
-  let result = { ok: true };
+  const id = t.id;
+  const field = (selector) => button.parentElement.querySelector(selector).value;
+  const territoryName = (territoryId) => game.world.territories.find((x) => x.id === territoryId)?.name;
   if (action === 'settle') {
-    result = settleFrom(game, t);
-    if (result.ok) {
-      const name = game.world.territories.find((x) => x.id === result.building.territoryId).name;
-      showMessage(`Hafen auf ${name} gebaut. Jetzt Waren entladen und weiterbauen.`);
-    }
-  } else if (action === 'load') result = loadGood(game, t, good, amount, { useStore: button.dataset.store === '1' });
-  else if (action === 'unload') result = unloadGood(game, t, good, amount, { useStore: button.dataset.store === '1' });
-  else if (action === 'rename') result = renameTransport(t, button.parentElement.querySelector('.ship-name').value);
+    act('settle', { id }).then((result) => {
+      if (result.ok) showMessage(`Hafen auf ${territoryName(result.territoryId)} gebaut. Jetzt Waren entladen und weiterbauen.`);
+      else showMessage(result.reason);
+    });
+  } else if (action === 'load' || action === 'unload') actOr(action, { id, good, amount, useStore: button.dataset.store === '1' });
+  else if (action === 'rename') actOr('rename', { id, name: field('.ship-name') });
   else if (action === 'assign-route') {
-    const value = button.parentElement.querySelector('.ship-route').value;
-    result = assignTransport(game, t, value === '' ? null : Number(value));
+    const value = field('.ship-route');
+    actOr('assignRoute', { id, routeId: value === '' ? null : Number(value) });
   } else if (action === 'world') {
-    Object.assign(ui, { showWorld: true, worldShipId: t.id });
+    Object.assign(ui, { showWorld: true, worldShipId: id });
   } else if (action === 'voyage-home') {
-    result = voyage(t, null);
+    voyage(t, null).then((result) => result.ok || showMessage(result.reason));
   } else if (action === 'autoSupply') {
-    setAutoSupply(t, !t.autoSupply);
-    showMessage(`${t.name}: Selbstversorgung ${t.autoSupply ? 'an' : 'aus'}`);
+    const on = !t.autoSupply;
+    act('autoSupply', { id, on }).then(() => showMessage(`${t.name}: Selbstversorgung ${on ? 'an' : 'aus'}`));
   } else if (action === 'to-shipyard') {
-    result = sendToShipyard(game, t);
-    if (result.ok) {
+    act('toShipyard', { id }).then((result) => {
+      if (!result.ok) return showMessage(result.reason);
       ui.patrolShipId = null;
       showMessage(`${t.name} fährt zur Werft`);
-    }
+    });
   } else if (action === 'land') {
-    result = landTroops(game, game, t);
-    if (result.ok) showMessage(`${result.landed} Soldaten landen auf ${game.world.territories.find((x) => x.id === result.battle.territoryId).name}`);
+    act('land', { id }).then((result) => showMessage(result.ok ? `${result.landed} Soldaten landen auf ${territoryName(result.territoryId)}` : result.reason));
   } else if (action === 'escort-stop') {
-    t.escortId = null;
+    act('escortStop', { id });
   } else if (action === 'patrol-pick') {
-    ui.patrolShipId = ui.patrolShipId === t.id ? null : t.id;
+    ui.patrolShipId = ui.patrolShipId === id ? null : id;
     if (ui.patrolShipId) showMessage('Rechtsklick aufs Meer setzt Patrouillenpunkte. «Fertig» oder Esc beendet.');
   } else if (action === 'patrol-stop') {
-    stopPatrol(t);
+    act('patrolStop', { id });
     ui.patrolShipId = null;
   } else if (action === 'open-routes') {
     ui.showRoutes = true;
     ui.editRouteId = t.routeId ?? ui.editRouteId;
   } else if (action === 'fleet-new') {
-    result = createFleet(game, [t]);
-    if (result.ok) showMessage(`${result.fleet.name} gebildet. Weitere Schiffe treten im Schiffsfenster bei oder per Umschalt + Rahmen.`);
+    act('fleetNew', { ids: [id] }).then((result) =>
+      showMessage(result.ok ? `${result.name} gebildet. Weitere Schiffe treten im Schiffsfenster bei oder per Umschalt + Rahmen.` : result.reason));
   } else if (action === 'fleet-join') {
-    result = joinFleet(game, t, Number(button.parentElement.querySelector('.ship-fleet').value));
+    actOr('fleetJoin', { id, fleetId: Number(field('.ship-fleet')) });
   } else if (action === 'fleet-leave') {
-    leaveFleet(game, t);
+    act('fleetLeave', { id });
   } else if (action === 'fleet-dissolve') {
-    dissolveFleet(game, t.fleetId);
+    act('fleetDissolve', { fleetId: t.fleetId });
   } else if (action === 'fleet-rename') {
-    renameFleet(game, t.fleetId, button.parentElement.querySelector('.fleet-name').value);
+    actOr('fleetRename', { fleetId: t.fleetId, name: field('.fleet-name') });
   } else if (action === 'fleet-select') {
     Object.assign(ui, { shipGroup: game.transports.filter((m) => m.fleetId === t.fleetId).map((m) => m.id), selectedTransport: null });
   }
-  if (!result.ok) showMessage(result.reason);
 }
 
 // Knöpfe im Fenster für mehrere gewählte Schiffe.
 function groupAction(action, button) {
   const ships = groupShips();
   if (action === 'group-fleet') {
-    const result = createFleet(game, ships);
-    if (!result.ok) return showMessage(result.reason);
-    showMessage(`${result.fleet.name} gebildet (${ships.length} Schiffe). Rechtsklick gibt allen denselben Befehl.`);
-    Object.assign(ui, { shipGroup: null, selectedTransport: ships[0] });
+    act('fleetNew', { ids: ships.map((t) => t.id) }).then((result) => {
+      if (!result.ok) return showMessage(result.reason);
+      showMessage(`${result.name} gebildet (${ships.length} Schiffe). Rechtsklick gibt allen denselben Befehl.`);
+      Object.assign(ui, { shipGroup: null, selectedTransport: ships[0] });
+    });
   } else if (action === 'group-pick') {
     const t = game.transports.find((x) => x.id === Number(button.dataset.ship));
     Object.assign(ui, { shipGroup: null, selectedTransport: t || null });
   }
 }
 
-// Reise über den Kartenrand von Hand: nimmt das Schiff aus seiner Route.
+// Reise über den Kartenrand von Hand: nimmt das Schiff aus seiner Route (Befehl `voyage`, src/core/commands.js).
 function voyage(t, to) {
-  const route = t.routeId != null && routeById(game, t.routeId);
-  const result = startVoyage(game, t, to);
-  if (result.ok && route) {
-    assignTransport(game, t, null);
-    showMessage(`${t.name} fährt nicht mehr auf ${route.name}`);
-  }
-  dirty = true;
-  return result;
+  return act('voyage', { id: t.id, to }).then((result) => {
+    if (result.leftRoute) showMessage(`${t.name} fährt nicht mehr auf ${result.leftRoute}`);
+    return result;
+  });
 }
 
 // Fenster «Statistik»: Reiter, Insel, Waren im Liniendiagramm.
@@ -644,14 +623,13 @@ function worldAction(action, value) {
   } else if (action === 'go') {
     const t = game.transports.find((x) => x.id === ui.worldShipId);
     if (!t) return;
-    const result = voyage(t, value || null);
-    if (!result.ok) showMessage(result.reason);
-    else {
+    voyage(t, value || null).then((result) => {
+      if (!result.ok) return showMessage(result.reason);
       const target = destination(game, value || null);
       const where = !value ? 'aufs Meer der Heimat' : target.sea ? `in die ${target.name}` : `zum ${target.name}`;
-      showMessage(`${t.name} reist ${where} (${Math.ceil(t.voyage.left)} s)`);
+      showMessage(`${t.name} reist ${where} (${Math.ceil(result.left)} s)`);
       Object.assign(ui, { showWorld: false, worldShipId: null });
-    }
+    });
   }
   dirty = true;
 }
@@ -689,33 +667,31 @@ function checkMapEdge() {
 function routeAction(action, button) {
   const route = routeById(game, ui.editRouteId);
   const { good, stop, ship } = button.dataset;
-  let result = { ok: true };
-  if (action === 'close') ui.showRoutes = false;
-  else if (action === 'new') ui.editRouteId = createRoute(game).id;
-  else if (action === 'edit') {
+  const field = (selector) => button.parentElement.querySelector(selector).value;
+  dirty = true;
+  if (action === 'close') return (ui.showRoutes = false);
+  if (action === 'new') return act('routeNew').then((result) => (ui.editRouteId = result.id));
+  if (action === 'edit') {
     const id = Number(button.dataset.route);
-    ui.editRouteId = ui.editRouteId === id ? null : id;
-  } else if (!route) return;
-  else if (action === 'rename') result = renameRoute(route, button.parentElement.querySelector('.route-name').value);
-  else if (action === 'add-stop') result = addStop(game, route, button.parentElement.querySelector('.stop-territory').value);
-  else if (action === 'remove-stop') removeStop(game, route, Number(stop));
-  else if (action === 'move-up' || action === 'move-down') result = moveStop(game, route, Number(stop), action === 'move-up' ? -1 : 1);
-  else if (action === 'remove-order') setOrder(route, Number(stop), good, null);
+    return (ui.editRouteId = ui.editRouteId === id ? null : id);
+  }
+  if (!route) return;
+  const routeId = route.id;
+  if (action === 'rename') actOr('routeRename', { routeId, name: field('.route-name') });
+  else if (action === 'add-stop') actOr('routeAddStop', { routeId, territoryId: field('.stop-territory') });
+  else if (action === 'remove-stop') act('routeRemoveStop', { routeId, index: Number(stop) });
+  else if (action === 'move-up' || action === 'move-down') actOr('routeMove', { routeId, index: Number(stop), dir: action === 'move-up' ? -1 : 1 });
+  else if (action === 'remove-order') act('routeOrder', { routeId, index: Number(stop), good, order: null });
   else if (action === 'add-order') {
     const form = readOrderForm(button);
-    setOrder(route, form.stopIndex, form.good, form.order);
-  } else if (action === 'assign') {
-    const t = game.transports.find((x) => x.id === Number(button.parentElement.querySelector('.assign-ship').value));
-    if (t) result = assignTransport(game, t, route.id);
-  } else if (action === 'unassign') {
-    assignTransport(game, game.transports.find((x) => x.id === Number(ship)), null);
-  } else if (action === 'toggle') result = setRouteActive(route, !route.active);
+    act('routeOrder', { routeId, index: form.stopIndex, good: form.good, order: form.order });
+  } else if (action === 'assign') actOr('assignRoute', { id: Number(field('.assign-ship')), routeId });
+  else if (action === 'unassign') act('assignRoute', { id: Number(ship), routeId: null });
+  else if (action === 'toggle') actOr('routeActive', { routeId, active: !route.active });
   else if (action === 'delete') {
-    deleteRoute(game, route);
+    act('routeDelete', { routeId });
     ui.editRouteId = null;
   }
-  if (!result.ok) showMessage(result.reason);
-  dirty = true;
 }
 
 // Kamera auf ein Gebäude setzen (auch auf der anderen Karte) und es auswählen.
@@ -760,22 +736,19 @@ const hud = createHud(data, {
     if (action === 'toggle') ui.showRivals = !ui.showRivals;
     else if (action === 'treaty' || action === 'cancel') {
       const rival = game.rivals.find((r) => r.id === id);
-      const result = action === 'treaty' ? signTreaty(game, rival, kind) : cancelTreaty(game, rival);
-      if (!result.ok) return showMessage(result.reason);
-      showMessage(action === 'treaty' ? `${TREATY_NAME[kind]} mit ${rival.name} geschlossen` : `Vertrag mit ${rival.name} gekündigt (Ansehen sinkt)`);
+      act(action === 'treaty' ? 'treaty' : 'cancelTreaty', { rivalId: id, kind }).then((result) => {
+        if (!result.ok) return showMessage(result.reason);
+        showMessage(action === 'treaty' ? `${TREATY_NAME[kind]} mit ${rival.name} geschlossen` : `Vertrag mit ${rival.name} gekündigt (Ansehen sinkt)`);
+      });
     } else if (action === 'war' || action === 'peace') {
       const rival = game.rivals.find((r) => r.id === id);
       if (action === 'war') {
         ask(`${rival.name} den Krieg erklären? Alle Verträge enden, es gibt keinen Handel mehr, und ihre Kriegsschiffe greifen deine Schiffe an.`, 'Krieg erklären', 'Abbrechen').then((yes) => {
-          if (!yes) return;
-          const result = declareWar(game, rival);
-          showMessage(result.ok ? `Krieg mit ${rival.name}!` : result.reason);
-          dirty = true;
+          if (yes) act('war', { rivalId: id }).then((result) => showMessage(result.ok ? `Krieg mit ${rival.name}!` : result.reason));
         });
         return;
       }
-      const result = makePeace(game, rival);
-      showMessage(result.ok ? `Frieden mit ${rival.name} geschlossen` : result.reason);
+      act('peace', { rivalId: id }).then((result) => showMessage(result.ok ? `Frieden mit ${rival.name} geschlossen` : result.reason));
     }
     else if (action === 'show') {
       // Zum Hafen des Konkurrenten auf einer entdeckten Insel springen (der Reihe nach).
@@ -797,13 +770,13 @@ const hud = createHud(data, {
     ui.showResearch = !ui.showResearch;
   },
   onResearch: (id) => {
-    const result = startResearch(game, id);
-    if (!result.ok) return showMessage(result.reason);
-    const parts = [`Erforscht: ${data.researchById[id].name}`];
-    if (result.unlocked.length) parts.push(`neu baubar: ${result.unlocked.map((t) => t.name).join(', ')}`);
-    if (result.era) parts.push(`neues Zeitalter: ${result.era.name}`);
-    showMessage(parts.join(' · '));
-    dirty = true;
+    act('research', { id }).then((result) => {
+      if (!result.ok) return showMessage(result.reason);
+      const parts = [`Erforscht: ${data.researchById[id].name}`];
+      if (result.unlocked?.length) parts.push(`neu baubar: ${result.unlocked.join(', ')}`);
+      if (result.era) parts.push(`neues Zeitalter: ${result.era}`);
+      showMessage(parts.join(' · '));
+    });
   },
   onSpeed: (speed) => {
     ui.paused = speed === 0;
@@ -814,39 +787,36 @@ const hud = createHud(data, {
     if (ui.shipGroup && action !== 'close') groupAction(action, button);
     else if (ui.selectedTransport && action !== 'close') shipAction(ui.selectedTransport, action, button);
     else if (action === 'order') {
-      const result = orderTransport(game, b, button.dataset.transport);
-      if (!result.ok) showMessage(result.reason);
-      else if (result.queued) showMessage(`In die Warteliste: ${data.transportById[button.dataset.transport].name}`);
+      const transport = button.dataset.transport;
+      act('order', { id: b.id, transport }).then((result) => {
+        if (!result.ok) showMessage(result.reason);
+        else if (result.queued) showMessage(`In die Warteliste: ${data.transportById[transport].name}`);
+      });
     } else if (action === 'cancelOrder') {
-      const result = cancelOrder(game, b, Number(button.dataset.index));
-      if (!result.ok) showMessage(result.reason);
+      actOr('cancelOrder', { id: b.id, index: Number(button.dataset.index) });
     } else if (action === 'pause') {
-      setPaused(game, b, !b.paused);
+      actOr('pause', { id: b.id, paused: !b.paused });
     } else if (action === 'upgrade') {
-      const result = upgradeHouse(game, b);
-      if (!result.ok) showMessage(result.reason);
+      actOr('upgrade', { id: b.id });
     } else if (action === 'chain') {
       if (!help.showChain(data.buildingById[b.type].name)) showMessage('Keine Kette mit diesem Gebäude gefunden');
     } else if (action === 'levelUp') {
-      const result = levelUp(game, b);
-      showMessage(result.ok ? `Ausgebaut zu ${result.level.name}` : result.reason);
+      act('levelUp', { id: b.id }).then((result) => showMessage(result.ok ? `Ausgebaut zu ${result.level}` : result.reason));
     } else if (action === 'downgrade') {
       const name = previousTier(game, b)?.name;
       ask(`Haus zu ${name} zurückbauen? Das Baumaterial des Aufstiegs gibt es nicht zurück.`, 'Zurückbauen', 'Abbrechen').then((yes) => {
-        if (!yes) return;
-        const result = downgradeHouse(game, b);
-        showMessage(result.ok ? `Zurückgebaut zu ${name}` : result.reason);
-        dirty = true;
+        if (yes) act('downgrade', { id: b.id }).then((result) => showMessage(result.ok ? `Zurückgebaut zu ${name}` : result.reason));
       });
     } else if (action === 'demolish') {
-      const result = demolish(game, b.x, b.y);
-      if (result.ok) ui.selected = null;
-      else showMessage(result.reason);
+      act('demolish', { x: b.x, y: b.y }).then((result) => {
+        if (result.ok) ui.selected = null;
+        else showMessage(result.reason);
+      });
     } else if (action === 'set-reserve') {
       const form = button.parentElement;
-      setReserve(game, b.territoryId, form.querySelector('.reserve-good').value, form.querySelector('.reserve-amount').value);
+      act('reserve', { territoryId: b.territoryId, good: form.querySelector('.reserve-good').value, amount: form.querySelector('.reserve-amount').value });
     } else if (action === 'remove-reserve') {
-      setReserve(game, b.territoryId, button.dataset.good, 0);
+      act('reserve', { territoryId: b.territoryId, good: button.dataset.good, amount: 0 });
     } else if (action === 'close') {
       ui.selected = ui.selectedTransport = null;
       ui.shipGroup = null;
@@ -920,51 +890,86 @@ window.addEventListener('resize', () => {
   dirty = true;
 });
 
-// Spielschleife: feste Simulationsschritte, gezeichnet wird nur bei Änderungen.
-let lastFrame = performance.now();
-let pending = 0;
+// Befehle an die Simulation (src/core/commands.js); das Ergebnis kommt als Promise, die Änderung mit dem nächsten Zustand.
+const act = (name, args) =>
+  host.command(name, args).then((result) => {
+    dirty = true;
+    return result;
+  });
+// Wie act, meldet aber einen Fehlschlag.
+const actOr = (name, args) =>
+  act(name, args).then((result) => {
+    if (!result.ok) showMessage(result.reason);
+    return result;
+  });
+
+// Nach einem neuen Zustand sind die Objekte neu: Auswahl über die Kennung wiederfinden.
+function reselect() {
+  if (ui.selected && !game.buildings.includes(ui.selected)) ui.selected = game.buildings.find((b) => b.id === ui.selected.id) || null;
+  if (ui.selectedTransport && !game.transports.includes(ui.selectedTransport)) {
+    ui.selectedTransport = game.transports.find((t) => t.id === ui.selectedTransport.id) || null;
+  }
+  if (ui.shipGroup) {
+    const ids = ui.shipGroup.filter((id) => game.transports.some((t) => t.id === id));
+    ui.shipGroup = ids.length ? ids : null;
+  }
+}
+
+// Neuer Zustand aus der Simulation mit den Meldungen seit dem letzten.
+function onState(next, { available, unlocked, discovered, built, events, arrived, naval, rivals }) {
+  game = next;
+  reselect();
+  for (const news of rivals) {
+    const text = rivalText(news);
+    if (text) showMessage(text);
+  }
+  // Mehrere Meldungen im selben Schritt (z. B. versenkt und Treibgut aufgenommen) zusammen zeigen.
+  const navalTexts = naval.map(navalText).filter(Boolean);
+  if (navalTexts.length) showMessage(navalTexts.join(' · '));
+  for (const { transport, to } of arrived) {
+    edgeAsked.add(transport.id); // angekommen am Rand: erst wieder fragen, wenn es den Rand verlassen hat
+    const target = destination(game, to);
+    const where = !to ? 'zurück auf dem Meer der Heimat' : target.sea ? `in der ${target.name} (M wechselt die Karte)` : `am ${target.name}`;
+    showMessage(`${transport.name} ist ${where} angekommen`);
+  }
+  for (const report of events) {
+    const text = eventText(report);
+    if (text) showMessage(text);
+  }
+  if (unlocked.length) showMessage(`Freigeschaltet: ${unlocked.map((t) => t.name).join(', ')}`);
+  if (available.length) showMessage(`Neue Forschung möglich: ${available.map((r) => r.name).join(', ')} (T)`);
+  if (discovered.length) {
+    const elsewhere = discovered.some((t) => mapOf(t) !== ui.mapId);
+    showMessage(`Neues Gebiet entdeckt: ${discovered.map((t) => t.name).join(', ')}${elsewhere ? ' · Taste M wechselt die Karte' : ''}`);
+  }
+  if (built.length) showMessage(`Fertig gebaut: ${built.map((t) => data.transportById[t.type].name).join(', ')}`);
+  // Letzte Insel verloren (src/core/conquest.js): Spiel anhalten.
+  if (game.lost && !ui.lostShown) {
+    ui.lostShown = true;
+    ui.paused = true;
+    showMessage('Du hast deine letzte Insel verloren. Das Spiel ist verloren. Lade einen Spielstand oder starte eine neue Karte.');
+  }
+  dirty = true;
+}
+
+// Tempo und Pause an die Simulation; im Hintergrund (Tab nicht sichtbar) hält sie an wie bisher.
+let sentSpeed = null;
+function syncSpeed() {
+  const paused = ui.paused || document.visibilityState === 'hidden';
+  const key = `${ui.speed}/${paused}`;
+  if (key === sentSpeed) return;
+  sentSpeed = key;
+  host.setSpeed(ui.speed, paused);
+}
+document.addEventListener('visibilitychange', syncSpeed);
+
+// Bildschleife: Die Simulation läuft im Worker (src/sim/); gezeichnet wird nur bei Änderungen.
 let lastHud = 0;
 function frame(now) {
-  const elapsed = Math.min(0.25, (now - lastFrame) / 1000);
-  lastFrame = now;
-  if (!ui.paused) pending += elapsed * ui.speed;
-  while (pending >= STEP) {
-    const { available, unlocked, discovered, built, events, arrived, naval, rivals } = simulate(game, STEP);
-    for (const news of rivals) showMessage(rivalText(news));
-    // Mehrere Meldungen im selben Schritt (z. B. versenkt und Treibgut aufgenommen) zusammen zeigen.
-    const navalTexts = naval.map(navalText).filter(Boolean);
-    if (navalTexts.length) showMessage(navalTexts.join(' · '));
-    // Letzte Insel verloren (src/core/conquest.js): Spiel anhalten.
-    if (game.lost && !ui.lostShown) {
-      ui.lostShown = true;
-      ui.paused = true;
-      pending = 0;
-      showMessage('Du hast deine letzte Insel verloren. Das Spiel ist verloren. Lade einen Spielstand oder starte eine neue Karte.');
-      break;
-    }
-    if (ui.selectedTransport && !game.transports.includes(ui.selectedTransport)) ui.selectedTransport = null;
-    if (ui.shipGroup) ui.shipGroup = groupShips().length ? groupShips().map((t) => t.id) : null;
-    for (const { transport, to } of arrived) {
-      edgeAsked.add(transport.id); // angekommen am Rand: erst wieder fragen, wenn es den Rand verlassen hat
-      const target = destination(game, to);
-      const where = !to ? 'zurück auf dem Meer der Heimat' : target.sea ? `in der ${target.name} (M wechselt die Karte)` : `am ${target.name}`;
-      showMessage(`${transport.name} ist ${where} angekommen`);
-    }
-    for (const report of events) {
-      const text = eventText(report);
-      if (text) showMessage(text);
-    }
-    if (unlocked.length) showMessage(`Freigeschaltet: ${unlocked.map((t) => t.name).join(', ')}`);
-    if (available.length) showMessage(`Neue Forschung möglich: ${available.map((r) => r.name).join(', ')} (T)`);
-    if (discovered.length) {
-      const elsewhere = discovered.some((t) => mapOf(t) !== ui.mapId);
-      showMessage(`Neues Gebiet entdeckt: ${discovered.map((t) => t.name).join(', ')}${elsewhere ? ' · Taste M wechselt die Karte' : ''}`);
-    }
-    if (built.length) showMessage(`Fertig gebaut: ${built.map((t) => data.transportById[t.type].name).join(', ')}`);
-    pending -= STEP;
-    dirty = true;
-  }
+  syncSpeed();
+  host.tick(now); // nur ohne Worker: Simulation hier rechnen
   if (dirty) {
+    reselect();
     if (ui.tool) updatePreview();
     renderer.draw(game, camera, { ...ui, map: viewedMap(), markers: markers() });
     dirty = false;
@@ -1055,10 +1060,18 @@ document.getElementById('server-hint').remove();
 difficultySelect.innerHTML = data.difficulties.map((d) => `<option value="${d.id}" title="${difficultyText(d)}">${d.name}</option>`).join('');
 difficultySelect.value = data.mode.difficulty;
 difficultySelect.addEventListener('change', () => {
-  setDifficulty(game, difficultySelect.value);
-  showMessage(`Schwierigkeit: ${data.difficultyById[game.difficulty].name}`);
+  const id = difficultySelect.value;
+  act('difficulty', { id }).then(() => showMessage(`Schwierigkeit: ${data.difficultyById[id].name}`));
 });
 const help = createHelpPanel(data, document.getElementById('legend-panel'));
 renderer.resize();
+const host = await createHost(rawData, {
+  onState,
+  onError: (text) => showMessage(`Fehler in der Simulation: ${text}`),
+  local: new URLSearchParams(location.search).get('worker') === '0',
+});
 await startup();
+if (host.mode === 'local' && new URLSearchParams(location.search).get('worker') !== '0') {
+  showMessage('Die Simulation läuft ohne Web Worker (hier nicht verfügbar): Bei grossen Spielständen kann es ruckeln');
+}
 requestAnimationFrame(frame);

@@ -19,7 +19,7 @@ const MARKER = { notConnected: '#e63946', idle: '#f4a261', ready: '#ffd166', pau
 export function createMapRenderer(canvas, data) {
   const ctx = canvas.getContext('2d');
   const fogImage = document.createElement('canvas');
-  const headings = new WeakMap(); // letzte Fahrtrichtung je Schiff (nur Darstellung)
+  const headings = new Map(); // letzte Fahrtrichtung je Schiff (Kennung; nur Darstellung, Objekte kommen je Zustand neu)
   const terrainColor = Object.fromEntries(data.terrain.map((t) => [t.id, t.color]));
   const resourceColor = Object.fromEntries(data.resources.map((r) => [r.id, r.color]));
   const resourceLook = Object.fromEntries(data.resources.map((r) => [r.id, r.look]));
@@ -404,8 +404,8 @@ export function createMapRenderer(canvas, data) {
         // Grösse nach Ladung: Boot 20 → 1,4 Kacheln, grosses Handelsschiff 140 → 2,6 Kacheln
         const length = Math.max(10, zoom * (1.2 + Math.min(1.4, type.capacity / 100)));
         const next = t.path[0];
-        if (next) headings.set(t, Math.atan2(next.y + 0.5 - t.y, next.x + 0.5 - t.x));
-        drawShip(ctx, sailColor.get(t) || type.color || '#f1e3c6', sx(t.x), sy(t.y), length, headings.get(t) || 0, !!next, t === selected || inGroup(t));
+        if (next) headings.set(t.id, Math.atan2(next.y + 0.5 - t.y, next.x + 0.5 - t.x));
+        drawShip(ctx, sailColor.get(t) || type.color || '#f1e3c6', sx(t.x), sy(t.y), length, headings.get(t.id) || 0, !!next, t === selected || inGroup(t));
         // Rumpfbalken bei Schaden, rot umrandet bei Piraten
         if (t.hull != null && t.hull < type.hull) {
           const w = Math.max(16, length);
