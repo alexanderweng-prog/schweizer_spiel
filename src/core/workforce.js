@@ -34,8 +34,14 @@ export const ferryPartners = (game, territoryId) =>
 export const tierOnMap = (data, tierId, mapId) =>
   (mapId && data.tiers.find((t) => t.map === mapId && t.replaces === tierId)?.id) || tierId;
 
-export const localTier = (game, tierId, territoryId) =>
-  tierOnMap(game.data, tierId, game.world.territories.find((t) => t.id === territoryId)?.map);
+// Karte je Gebiet einmal je Welt nachschlagen (wird für jedes Gebäude gebraucht).
+const MAP_OF = new WeakMap();
+const mapOfTerritory = (world, territoryId) => {
+  let m = MAP_OF.get(world);
+  if (!m || m.size !== world.territories.length) MAP_OF.set(world, (m = new Map(world.territories.map((t) => [t.id, t.map]))));
+  return m.get(territoryId);
+};
+export const localTier = (game, tierId, territoryId) => tierOnMap(game.data, tierId, mapOfTerritory(game.world, territoryId));
 
 // { [stufe]: { available, needed } } für ein Gebiet (bzw. seinen Fährverbund). Nur verbundene Häuser stellen Leute.
 export function workforceOf(game, territoryId) {

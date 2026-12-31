@@ -522,9 +522,10 @@ function tryUpgrade(rival) {
         && Math.hypot(b.x + b.w / 2 - (h.x + h.w / 2), b.y + b.h / 2 - (h.y + h.h / 2)) <= rival.data.buildingById[b.type].service.radius)).length;
     };
     const candidates = mine.filter((b) => b.tier && !b.site).map((h) => ({ h, c: covered(h) })).sort((a, b) => b.c - a.c).map((x) => x.h);
+    let staff = null; // ändert sich erst mit einem Aufstieg (danach endet die Suche), also einmal je Insel rechnen
     for (const h of candidates) {
       if (!upgradeStatus(rival, h).ok) continue;
-      const wf = workers(rival, t, { own: true })[h.tier];
+      const wf = (staff ??= workers(rival, t, { own: true }))[h.tier];
       if (wf && wf.available - h.residents < wf.needed) continue;
       const next = rival.data.tierById[rival.data.tierById[h.tier].upgrade.to];
       const impossible = next.needs.filter((n) => !(bal.made[n.good] > 0) && !rival.data.buildings.some((type) => type.production?.outputs?.[n.good] && usable(rival, t, type)));

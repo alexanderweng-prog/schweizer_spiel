@@ -9,10 +9,26 @@ import { isSeaMap, mapAt, mapById, worldExtent } from './world.js';
 
 const PASSABLE_TERRAIN = { ship: ['sea'] };
 
+// Gelände ändert sich nicht: einmal je Welt und Art eine Maske der befahrbaren Kacheln (1 Byte je Kachel) anlegen,
+// statt bei jedem Schritt der Wegsuche das Gebiet zu suchen (das machte lange Schiffswege langsam).
+const MASKS = new WeakMap();
+function maskFor(game, kind) {
+  let masks = MASKS.get(game.world);
+  if (!masks) MASKS.set(game.world, (masks = {}));
+  if (!masks[kind]) {
+    const { width, height } = worldExtent(game.world);
+    const allowed = PASSABLE_TERRAIN[kind];
+    const mask = new Uint8Array(width * height);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (allowed.includes(game.tileAt(x, y)?.terrain)) mask[y * width + x] = 1;
+    masks[kind] = { mask, width, height };
+  }
+  return masks[kind];
+}
+
 export function passableFor(game, kind) {
-  const allowed = PASSABLE_TERRAIN[kind];
+  const { mask, width, height } = maskFor(game, kind);
   // Bauten im Meer (Geschützbatterie) versperren den Weg; geteilte Belegung, gilt auch für Konkurrenten.
-  return (x, y) => allowed.includes(game.tileAt(x, y)?.terrain) && !game.occupancy.has(tileKey(x, y));
+  return (x, y) => x >= 0 && y >= 0 && x < width && y < height && mask[y * width + x] === 1 && !game.occupancy.has(tileKey(x, y));
 }
 
 const typeOf = (game, t) => game.data.transportById[t.type];

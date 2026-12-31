@@ -122,9 +122,13 @@ export function route(game, from, to) {
 }
 
 // Nur die Länge (ohne Wegpunkte): wird sehr oft gebraucht, wenn Karren ihre nächste Aufgabe suchen.
+// Das Ergebnis wird je Ziel bei der Suche gemerkt (gilt so lange wie sie, bis sich das Wegnetz ändert).
 function distance(game, from, to) {
   if (from === to) return 0;
-  const { dist } = searchFrom(game, from);
+  const search = searchFrom(game, from);
+  const known = (search.lengths ??= new Map()).get(to.id);
+  if (known !== undefined) return known;
+  const { dist } = search;
   let best = Infinity;
   let touching = false;
   forEachEdge(to, (x, y) => {
@@ -133,7 +137,9 @@ function distance(game, from, to) {
     const d = dist.get(key);
     if (d !== undefined && d < best) best = d;
   });
-  return touching ? 1 : best + 1;
+  const length = touching ? 1 : best + 1;
+  search.lengths.set(to.id, length);
+  return length;
 }
 
 // Randkacheln eines Gebäudes ohne Zwischenliste.

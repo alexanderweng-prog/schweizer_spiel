@@ -36,6 +36,8 @@ const pathTo = (rival, ship, spot) => {
   if (!spot) return null;
   const from = { x: Math.floor(ship.x), y: Math.floor(ship.y) };
   if (from.x === spot.x && from.y === spot.y) return [];
+  // Zwischen zwei Karten gibt es keinen Seeweg; ohne diese Prüfung durchsucht die Wegsuche das ganze Meer (Ruckeln).
+  if (mapAt(rival.world, from.x, from.y) !== mapAt(rival.world, spot.x, spot.y)) return null;
   if (!PATH_MEMO.has(rival.world)) PATH_MEMO.set(rival.world, new Map());
   const memo = PATH_MEMO.get(rival.world);
   const key = `${from.x},${from.y}>${spot.x},${spot.y}`;
