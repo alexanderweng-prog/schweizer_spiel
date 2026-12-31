@@ -263,6 +263,10 @@ function rivalText(data) {
       <b>Verträge</b> (Fenster «Konkurrenten»): Handelsvertrag ab Ansehen ${r.treaties.trade.minReputation} für ${r.treaties.trade.cost} Münzen: ${Math.round(r.treaties.trade.priceBonus * 100)} % bessere Preise, Handel auch bei tiefem Ansehen (er endet erst unter ${r.treaties.trade.cancelBelow}).
       Bündnis ab ${r.treaties.alliance.minReputation} für ${r.treaties.alliance.cost} Münzen: Ihre Kriegsschiffe schützen auch deine Schiffe (endet unter ${r.treaties.alliance.keepAbove}, der Handelsvertrag bleibt).
       Kündigen kostet ${r.treaties.cancelPenalty} Ansehen. Ohne Vertrag und unter ${r.treaties.hostileBelow} Ansehen herrscht <b>Feindschaft</b>: kein Handel, und sie besiedeln bevorzugt Inseln, die du kennst.<br>
+      ${r.war ? `<b>Krieg</b> (Fenster «Konkurrenten»): «Krieg erklären» beendet alle Verträge und kostet ${r.war.declarePenalty} Ansehen. Hält eine Feindschaft ${Math.round(r.war.declareAfter / 60)} min an, erklärt der Konkurrent dir den Krieg.
+      Im Krieg gibt es keinen Handel mit ihm; seine Schiffe sind rot umrandet. Deine Kriegsschiffe und Küstengeschütze schiessen von selbst auf seine Schiffe, seine auf deine; seine Kriegsschiffe jagen deine Schiffe in der Nähe seiner Inseln und Schiffe.
+      Kriegsschiff wählen und Rechtsklick auf ein feindliches Schiff: Es verfolgt und greift an (wie bei Piraten). Frieden kaufst du frühestens nach ${Math.round(r.war.minDuration / 60)} min für ${r.war.peaceCost} Münzen; danach gilt ${Math.round(r.war.truce / 60)} min Waffenruhe.
+      Häfen und Inseln greift im Krieg noch niemand an (folgt: Angriff auf Küstengebäude, dann Kaserne, Soldaten, Landung und Eroberung).<br>` : ''}
       <b>Schiffe:</b> Waren zwischen ihren Inseln und Siedler fahren mit eigenen Schiffen (Segel in ihrer Farbe; Maus darüber zeigt die Ladung).
       Ein Konkurrent hat höchstens ${r.ships.max} Handelsschiffe; neue baut er wie du in einer Werft, mit Material und Bauzeit.
       Brände, Stürme, Diebe und wilde Tiere treffen sie wie dich; danach bauen sie die passende Abwehr.
@@ -570,6 +574,7 @@ const SECTIONS = {
       ['#a32020', 'Kriegsschiff: rotes Segel'],
       ['#2e6fbf', 'Schiff eines Konkurrenten: Segel in seiner Farbe'],
       ['#1a1a1a', 'Piratenschiff: schwarzes Segel mit rotem Kreis'],
+      ['#e63946', 'Roter Kreis um ein Schiff eines Konkurrenten: Krieg mit ihm'],
       ['#5cc46a', 'Balken über einem Schiff: Rumpf (grün, orange, rot), nur bei Schaden'],
       ['#8b5a2b', 'Braune Kisten im Meer: Treibgut, ein Schiff in der Nähe nimmt es auf'],
       ['#ffe696', 'Helle Linie mit Feuer: Kanonenschuss'],
@@ -626,7 +631,7 @@ const SECTIONS = {
       <tr><td>Rechts ziehen, WASD</td><td>Karte verschieben</td></tr>
       <tr><td>Mausrad, + / −</td><td>zoomen</td></tr>
       <tr><td>Rechtsklick, Esc</td><td>abbrechen; bei gewähltem Schiff: dorthin fahren (nimmt es aus seiner Route)</td></tr>
-      <tr><td>Rechtsklick auf Piratenschiff</td><td>gewähltes Kriegsschiff verfolgt und greift an (mit seiner Flotte)</td></tr>
+      <tr><td>Rechtsklick auf Piratenschiff oder feindliches Schiff (Krieg)</td><td>gewähltes Kriegsschiff verfolgt und greift an (mit seiner Flotte)</td></tr>
       <tr><td>Umschalt + Ziehen</td><td>Rahmen: alle eigenen Schiffe darin wählen (dann Rechtsklick für alle, «Als Flotte zusammenlegen»)</td></tr>
       <tr><td>Rechtsklick auf eigenes Schiff</td><td>gewähltes Kriegsschiff gibt Begleitschutz</td></tr>
       <tr><td>Rechtsklick bei «Patrouille festlegen»</td><td>setzt den nächsten Patrouillenpunkt (Esc beendet das Setzen)</td></tr>

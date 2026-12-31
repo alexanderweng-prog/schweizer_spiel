@@ -8,6 +8,7 @@ import { addBuilding, findFreeSpot, hasHarbor, onMap, storageCapacity } from './
 import { runSettlements } from './economy.js';
 import { traderMarket, traderTrade } from './market.js';
 import { isHostile, treatyBonus, treatyOf, updateTreaty } from './treaty.js';
+import { updateWar } from './war.js';
 import { checkResearch, checkTierUnlocks } from './progress.js';
 import { refresh } from './network.js';
 import { createRng, deriveSeed } from './rng.js';
@@ -16,7 +17,7 @@ import { setDifficulty, updateEvents } from './events.js';
 import { balance, materials, think } from './rivalAi.js';
 import { finishShips, launchStartShips, updateRivalShips } from './rivalShips.js';
 
-const OWN_FIELDS = ['coins', 'unlocked', 'researched', 'era', 'researchPoints', 'available', 'discovered', 'carts', 'transports', 'reserves', 'reputation', 'ai', 'events', 'rngState', 'nextEventAt', 'treaty'];
+const OWN_FIELDS = ['coins', 'unlocked', 'researched', 'era', 'researchPoints', 'available', 'discovered', 'carts', 'transports', 'reserves', 'reputation', 'ai', 'events', 'rngState', 'nextEventAt', 'treaty', 'war', 'truceUntil'];
 const BUILDING_FIELDS = ['id', 'type', 'x', 'y', 'rotated', 'working', 'progress', 'status', 'paused', 'tier', 'residents', 'growTimer', 'satisfaction', 'site', 'input', 'output', 'level', 'immune'];
 
 export const rulesOf = (game) => game.data.rivals;
@@ -257,6 +258,7 @@ export function updateRivals(game, dt) {
     }
     news.push(...updateReputation(game, rival, span));
     news.push(...updateTreaty(game, rival));
+    news.push(...updateWar(game, rival, isHostile(game, rival)));
     checkResearch(rival);
     checkTierUnlocks(rival);
     news.push(...arrivals(rival));

@@ -203,12 +203,14 @@ export function createHud(data, { onSelectTool, onAction, onSpeed, onResearch, o
   el('stats-toggle').addEventListener('click', () => onStats('toggle'));
   el('rivals-toggle').addEventListener('click', () => onRivals());
   el('rivals').addEventListener('pointerdown', (e) => {
-    const button = e.target.closest('[data-rivals-close], [data-rivals-show], [data-rivals-treaty], [data-rivals-cancel]');
+    const button = e.target.closest('[data-rivals-close], [data-rivals-show], [data-rivals-treaty], [data-rivals-cancel], [data-rivals-war], [data-rivals-peace]');
     if (!button) return;
     e.preventDefault();
     if (button.dataset.rivalsShow) onRivals('show', button.dataset.rivalsShow);
     else if (button.dataset.rivalsTreaty) onRivals('treaty', ...button.dataset.rivalsTreaty.split(':'));
     else if (button.dataset.rivalsCancel) onRivals('cancel', button.dataset.rivalsCancel);
+    else if (button.dataset.rivalsWar) onRivals('war', button.dataset.rivalsWar);
+    else if (button.dataset.rivalsPeace) onRivals('peace', button.dataset.rivalsPeace);
     else onRivals('toggle');
   });
   el('statistics').addEventListener('pointerdown', (e) => {

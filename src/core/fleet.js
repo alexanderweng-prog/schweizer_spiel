@@ -10,6 +10,7 @@ import { dockedAt, loadGood, reserveOf } from './trade.js';
 import { dockPoints } from './game.js';
 import { dockSpot } from './route.js';
 import { followLeader } from './squadron.js';
+import { enemyShips } from './war.js';
 
 const typeOf = (game, t) => game.data.transportById[t.type];
 const rules = (game) => game.data.rules.supply;
@@ -225,7 +226,7 @@ function engage(game, t, reports) {
   const sight = typeOf(game, t).sight;
   const here = mapAt(game.world, Math.floor(t.x), Math.floor(t.y));
   let best = null;
-  for (const p of game.pirates) {
+  for (const p of enemyShips(game)) {
     const d = Math.hypot(p.x - t.x, p.y - t.y);
     if (d <= sight && mapAt(game.world, Math.floor(p.x), Math.floor(p.y)) === here && (!best || d < best.d)) best = { p, d };
   }

@@ -11,7 +11,8 @@ import { rulesOf } from './rivals.js';
 const rules = (game) => rulesOf(game).treaties;
 
 export const treatyOf = (rival) => rival.treaty || null;
-export const isHostile = (game, rival) => !!rules(game) && !treatyOf(rival) && rival.reputation < rules(game).hostileBelow;
+// Im Krieg (src/core/war.js) ist er immer feindlich.
+export const isHostile = (game, rival) => !!rival.war || (!!rules(game) && !treatyOf(rival) && rival.reputation < rules(game).hostileBelow);
 export const isAllied = (rival) => treatyOf(rival) === 'alliance';
 
 // Kann der Spieler den Vertrag `kind` jetzt schliessen? { ok, reason, cost }.
@@ -58,7 +59,8 @@ export function updateTreaty(game, rival) {
   const hostile = isHostile(game, rival);
   if (hostile !== !!rival.ai.hostile) {
     rival.ai.hostile = hostile;
-    news.push({ kind: hostile ? 'hostile' : 'peace', rival });
+    // Beginn eines Kriegs meldet src/core/war.js bzw. die Oberfläche, nicht als Feindschaft.
+    if (!(hostile && rival.war)) news.push({ kind: hostile ? 'hostile' : 'peace', rival });
   }
   return news;
 }

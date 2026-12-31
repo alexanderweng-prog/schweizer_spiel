@@ -350,7 +350,14 @@ export function createMapRenderer(canvas, data) {
       const pirates = game.pirates.filter((p) => isExplored(game, p.x, p.y));
       // Schiffe der Konkurrenten (Segel in ihrer Farbe), ebenfalls nur in erkundeten Gebieten
       const sailColor = new Map();
-      for (const r of game.rivals || []) for (const s of r.transports) if (isExplored(game, s.x, s.y)) sailColor.set(s, r.color);
+      const atWar = new Set();
+      for (const r of game.rivals || []) {
+        for (const s of r.transports) {
+          if (!isExplored(game, s.x, s.y)) continue;
+          sailColor.set(s, r.color);
+          if (r.war) atWar.add(s); // im Krieg rot umrandet wie Piraten (src/core/war.js)
+        }
+      }
       for (const t of [...game.transports, ...pirates, ...sailColor.keys()]) {
         if (t.away || t.voyage) continue; // ausserhalb der Karte
         const type = data.transportById[t.type];
@@ -370,7 +377,7 @@ export function createMapRenderer(canvas, data) {
           ctx.fillStyle = share > 0.5 ? '#5cc46a' : share > 0.25 ? '#f4a261' : '#e63946';
           ctx.fillRect(x0, y0, w * share, 4);
         }
-        if (type.enemy) {
+        if (type.enemy || atWar.has(t)) {
           ctx.strokeStyle = '#e63946';
           ctx.lineWidth = 2;
           ctx.beginPath();

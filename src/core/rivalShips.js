@@ -13,6 +13,7 @@ import { mapAt, worldExtent } from './world.js';
 import { missingFor } from './game.js';
 import { orderTransport, transportLock, updateShipyards } from './shipyard.js';
 import { isAllied } from './treaty.js';
+import { atWar, enemiesOfRival } from './war.js';
 import { arrive, islandsOf, rulesOf, rivalsOf, tradeAtTrader, travelTime } from './rivals.js';
 
 const shipRules = (rival) => rulesOf(rival).ships || { types: ['small_merchant'], start: 1, max: 3 };
@@ -239,9 +240,12 @@ function guard(game, rival, ship) {
   ];
   let target = null;
   let best = Infinity;
-  for (const p of game.pirates) {
+  // Im Krieg jagt es auch Schiffe des Spielers, die seinen Schiffen oder Häfen nahe kommen oder ihm selbst bis `huntRange`.
+  const hunt = atWar(rival) ? rulesOf(rival).war?.huntRange || 0 : 0;
+  for (const p of enemiesOfRival(game, rival)) {
     if (mapAt(rival.world, Math.floor(p.x), Math.floor(p.y)) !== map) continue;
-    if (!watched.some((w) => Math.hypot(w.x - p.x, w.y - p.y) <= r.range)) continue;
+    const own = Math.hypot(p.x - ship.x, p.y - ship.y) <= hunt && !game.pirates.includes(p);
+    if (!own && !watched.some((w) => Math.hypot(w.x - p.x, w.y - p.y) <= r.range)) continue;
     const d = Math.hypot(p.x - ship.x, p.y - ship.y);
     if (d < best) [target, best] = [p, d];
   }

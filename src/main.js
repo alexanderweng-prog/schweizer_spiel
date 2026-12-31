@@ -23,6 +23,7 @@ import { lockedText, startResearch } from './core/progress.js';
 import { defenseRadius, setDifficulty } from './core/events.js';
 import { isExplored, isVisible } from './core/fog.js';
 import { chasePirate } from './core/combat.js';
+import { declareWar, enemyShips, makePeace } from './core/war.js';
 import { addPatrolPoint, clearOrders, sendToShipyard, setAutoSupply, setEscort, stopPatrol } from './core/fleet.js';
 import { chaseWithFleet, createFleet, dissolveFleet, joinFleet, leaveFleet, renameFleet, sendFleet, sendGroup } from './core/squadron.js';
 import { createHelpPanel, difficultyText } from './ui/helpPanel.js';
@@ -344,8 +345,9 @@ function onArea(from, to, done) {
 
 // Transportmittel unter dem Mauszeiger (Klick auf die Kachel oder direkt daneben).
 // Sichtbares Piratenschiff nahe einer Kachel.
+// Im Krieg zählen auch die Schiffe des Gegners (src/core/war.js): Rechtsklick eines Kriegsschiffs greift sie an.
 function pirateAt(tile) {
-  return game.pirates.find((p) => isExplored(game, p.x, p.y) && Math.hypot(p.x - (tile.x + 0.5), p.y - (tile.y + 0.5)) < 1.5) || null;
+  return enemyShips(game).find((p) => isExplored(game, p.x, p.y) && Math.hypot(p.x - (tile.x + 0.5), p.y - (tile.y + 0.5)) < 1.5) || null;
 }
 
 // Schiff eines Konkurrenten unter der Maus (nur in erkundeten Gebieten): { rival, ship } oder null.
@@ -757,6 +759,19 @@ const hud = createHud(data, {
       const result = action === 'treaty' ? signTreaty(game, rival, kind) : cancelTreaty(game, rival);
       if (!result.ok) return showMessage(result.reason);
       showMessage(action === 'treaty' ? `${TREATY_NAME[kind]} mit ${rival.name} geschlossen` : `Vertrag mit ${rival.name} gekündigt (Ansehen sinkt)`);
+    } else if (action === 'war' || action === 'peace') {
+      const rival = game.rivals.find((r) => r.id === id);
+      if (action === 'war') {
+        ask(`${rival.name} den Krieg erklären? Alle Verträge enden, es gibt keinen Handel mehr, und ihre Kriegsschiffe greifen deine Schiffe an.`, 'Krieg erklären', 'Abbrechen').then((yes) => {
+          if (!yes) return;
+          const result = declareWar(game, rival);
+          showMessage(result.ok ? `Krieg mit ${rival.name}!` : result.reason);
+          dirty = true;
+        });
+        return;
+      }
+      const result = makePeace(game, rival);
+      showMessage(result.ok ? `Frieden mit ${rival.name} geschlossen` : result.reason);
     }
     else if (action === 'show') {
       // Zum Hafen des Konkurrenten auf einer entdeckten Insel springen (der Reihe nach).
@@ -957,6 +972,7 @@ const TREATY_NAME = { trade: 'Handelsvertrag', alliance: 'Bündnis' };
 
 function rivalText({ kind, rival, territory, building, treaty }) {
   if (kind === 'treatyEnded') return `${TREATY_NAME[treaty]} mit ${rival.name} beendet: Das Ansehen ist zu tief`;
+  if (kind === 'warDeclared') return `${rival.name} erklärt dir den Krieg! Seine Kriegsschiffe greifen deine Schiffe an. Frieden im Fenster «Konkurrenten» (Taste O).`;
   if (kind === 'hostile') return `${rival.name} ist dir feindlich gesinnt: kein Handel, und er schnappt dir Inseln weg`;
   if (kind === 'peace') return `${rival.name} ist dir nicht mehr feindlich gesinnt`;
   if (kind === 'started') return `${rival.name} hat sich auf ${game.discovered.includes(territory.id) ? territory.name : 'einer Insel'} niedergelassen und wird dein Konkurrent`;
@@ -973,16 +989,17 @@ function rivalText({ kind, rival, territory, building, treaty }) {
 }
 
 // Meldung zu Piraten und Seegefechten.
-function navalText({ kind, transport, pirate, goods, to, partly, route, rival, building }) {
+function navalText({ kind, transport, pirate, goods, to, partly, route, rival, building, byPlayer }) {
   if (kind === 'coastFire') return `${data.buildingById[building.type].name} beschiesst ${pirate.name}`;
   if (kind === 'rivalHelped') return `${rival.name} dankt dir für die Hilfe gegen die Piraten (Ansehen steigt)`;
+  if (kind === 'rivalSunk' && byPlayer) return `${transport.name} von ${rival.name} versenkt! Die Ladung treibt im Meer.`;
   if (kind === 'rivalSunk') return isExplored(game, transport.x, transport.y) ? `Piraten haben ${transport.name} von ${rival.name} versenkt. Die Ladung treibt im Meer.` : null;
   if (kind === 'supplying') return `${transport.name} fährt ${to === 'repair' ? 'zur Reparatur an die Werft' : 'zum Tanken'}`;
   if (kind === 'supplied') return partly ? `${transport.name} fährt weiter, ist aber nicht ganz versorgt (keine Werft oder keine Kohle im Lager)` : `${transport.name} ist versorgt und fährt weiter`;
   if (kind === 'sighted') return `${pirate.name} gesichtet (von ${transport.name})! Kriegsschiffe schützen, im Hafen sind Schiffe sicher.`;
   if (kind === 'left') return `${pirate.name} ist abgezogen`;
   if (kind === 'engaging') return `${transport.name} (Patrouille) greift ${pirate.name} an`;
-  if (kind === 'attacked') return `${transport.name} wird von Piraten angegriffen!`;
+  if (kind === 'attacked') return rival ? `${transport.name} wird von ${pirate.name} (${rival.name}) angegriffen!` : `${transport.name} wird von Piraten angegriffen!`;
   if (kind === 'sunk') return `${transport.name} ist gesunken. Die Ladung treibt im Meer.${route ? ` Das Schiff ist aus der Route «${route.name}» genommen.` : ''}`;
   if (kind === 'pirateSunk') return `${pirate.name} versenkt! Die Beute treibt im Meer.`;
   if (kind === 'collected') return `${transport.name} hat Treibgut aufgenommen: ${Object.entries(goods).map(([id, n]) => `${n} ${data.goodById[id].name}`).join(', ')}`;

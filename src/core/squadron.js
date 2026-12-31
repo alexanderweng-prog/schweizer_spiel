@@ -8,6 +8,7 @@ import { nearestPassable } from './pathfinding.js';
 import { passableFor } from './transport.js';
 import { assignTransport } from './route.js';
 import { chasePirate } from './combat.js';
+import { enemyById } from './war.js';
 import { clearOrders } from './fleet.js';
 
 const typeOf = (game, t) => game.data.transportById[t.type];
@@ -133,9 +134,9 @@ export function updateSquadrons(game) {
   game.fleets = game.fleets.filter((f) => fleetShips(game, f.id).length);
   for (const fleet of game.fleets) {
     const ships = fleetShips(game, fleet.id).filter((t) => !isAway(t));
-    const hunter = ships.find((t) => t.chaseId != null && game.pirates.some((p) => p.id === t.chaseId));
+    const hunter = ships.find((t) => t.chaseId != null && enemyById(game, t.chaseId));
     if (!hunter) continue;
-    const pirate = game.pirates.find((p) => p.id === hunter.chaseId);
+    const pirate = enemyById(game, hunter.chaseId);
     for (const t of ships) {
       if (t === hunter || t.chaseId != null || t.supplying || !typeOf(game, t).weapon) continue;
       if (mapOfShip(game, t) !== mapOfShip(game, hunter)) continue;

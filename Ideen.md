@@ -316,8 +316,17 @@ Bedenken: Grosser Umbau über mehrere Etappen; die Simulation mit drei KI-Konkur
 Alle Mengen, Preise, Zeiten und Arbeitskräfte sind Platzhalter. Noch niemand hat bis zur Industrialisierung gespielt.
 Ein Durchgang mit Notizen, wo es hakt oder zu lange dauert, wäre wertvoll.
 
+## Krieg (Entscheide Nutzer 31.12.2026)
+
+Spieler gegen Konkurrenten (nicht untereinander). Beginn: Erklärung des Spielers oder des Konkurrenten bei anhaltender Feindschaft; Frieden kostet Münzen. Angreifbar: Schiffe und Inseln (Eroberung). Mit Landtruppen.
+
+- Schritt 1 (umgesetzt 31.12.2026): Kriegszustand, Erklärung, Frieden, Waffenruhe, Seekrieg zwischen Schiffen und Küstengeschützen, Meldungen, Fenster «Konkurrenten».
+- Schritt 2 (offen): Kriegsschiffe greifen Häfen und Küstengebäude an (Gebäude bekommen Lebenspunkte, Hafenkanone zerstörbar, Blockade: zerstörter Hafen lädt nicht).
+- Schritt 3 (offen): Kaserne bildet Soldaten aus (Waren, Arbeitskräfte), Schiffe laden Soldaten, Landung an einer feindlichen Insel ohne Hafenkanone, Kampf auf der Insel, Eroberung: Insel samt Gebäuden geht an den Sieger. Vor dem Bau nachfragen: Kosten der Soldaten, was mit Bewohnern und Vorrat geschieht, ob Konkurrenten ihrerseits Inseln des Spielers erobern.
+
 ## Bekannte Schwächen
 
+- Krieg Schritt 1 (31.12.2026): Werte (Strafe, Dauer, Friedenspreis, Jagdweite) Platzhalter, nicht im Spiel erprobt. Konkurrenten bauen im Krieg Kriegsschiffe erst ab `warships.richAbove` Münzen und mit der Forschung; ohne Kriegsschiff wehren sie sich nur mit Hafenkanone und Küstengeschützen. Konkurrenten bieten nie selbst Frieden an. Ihre Handelsschiffe fahren im Krieg weiter wie bisher (kein Ausweichen, kein Geleit). Fahrten zwischen den Karten (Kolonien) sind unsichtbar und darum nicht angreifbar. Der Spieler kann ihre Inseln noch nicht angreifen (Schritt 2/3).
 - Nach einem erfolgreichen Bau zeigt die Infozeile sofort «Platz ist belegt», weil die Maus auf dem neuen Gebäude steht (Vorschau des Werkzeugs). Wirkt wie ein Fehlschlag (gemeldet beim Wegbau im Gebirge, 31.12.2026; dort fehlten in Wahrheit Holz oder Münzen: Weg im Gebirge 5 Münzen + 1 Holz je Feld).
 - Kolonien der Konkurrenten (30.12.2026, Messlauf 8 Seeds × 150 min, Karibik ab Minute 40 frei): Brandt und Albrecht zusammen +43 % Einwohner (26276 statt 18392), fast alles in den Kolonien; in der Heimat gleich viele (18549 statt 18392). Casa Morena −6 % (Wettbewerb um Inseln). Schwächen: Einzelne Kolonien bleiben ohne Einwohner (z. B. Seed d: Albrecht 1 Insel, 0 Einwohner). Rum und Zigarren kommen in der Heimat kaum an (Vorrat meist 0); ob der Versand die Heimat-Bedürfnisse wirklich deckt, ist nicht gemessen. Fahrten zwischen den Karten reisen unsichtbar (keine Schiffe am Kartenrand), Piraten können sie nicht abfangen.
 - ~~Kriegsschiffe können eine Route nicht begleiten.~~ (behoben: Begleitschutz für ein Schiff, Patrouille)

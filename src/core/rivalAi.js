@@ -14,6 +14,10 @@ import { countResources } from './fairness.js';
 import { isFree, islandsOf, paceOf, rulesOf, travelTime } from './rivals.js';
 import { canSail, freeCapacity, orderShips, shipGoods as shipNeeds, shipyardsOf, startVoyage, wantsMerchant } from './rivalShips.js';
 import { piratesActive } from './pirates.js';
+import { atWar } from './war.js';
+
+// Bedrohung zur See: Piraten aktiv oder Krieg mit dem Spieler (dann Kriegsschiffe und Geschütze).
+const threatened = (rival) => piratesActive(rival.base) || atWar(rival);
 import { traderMarket } from './market.js';
 import { isHostile } from './treaty.js';
 
@@ -127,7 +131,7 @@ function inputsFor(rival, t, type, bal, depth = 0) {
 const isGun = (type) => type.weapon && !type.harbor;
 export function coastGunWanted(rival, t) {
   const r = rulesOf(rival).coastGuns;
-  if (!r || !piratesActive(rival.base) || rival.coins < r.richAbove) return null;
+  if (!r || !threatened(rival) || rival.coins < r.richAbove) return null;
   if (onIsland(rival, t).filter((b) => isGun(typeOf(rival, b))).length >= r.perIsland) return null;
   // Das stärkste, für das das Material da ist; sonst das billigste (die Batterie braucht mehr Kanonen und Stahl).
   const types = rival.data.buildings.filter((type) => isGun(type) && usable(rival, t, type));
@@ -149,7 +153,7 @@ export function gunSpot(rival, t) {
 
 // Munition der Geschütze (Hafen, Küstenkanone …) dieser Insel, solange Piraten unterwegs sind: kauft er beim Händler.
 export function ammoGoods(rival, t) {
-  if (!piratesActive(rival.base)) return [];
+  if (!threatened(rival)) return [];
   return [...new Set(onIsland(rival, t).map((b) => typeOf(rival, b).weapon?.ammo?.good).filter(Boolean))];
 }
 
@@ -165,7 +169,7 @@ export function materials(rival, t) {
     if (up && (!up.research || rival.researched.includes(up.research))) addCost(up.cost);
   }
   // Insel mit Werft: auch Schiffsbaumaterial, Kanonen, Pulver, Kohle (wenn er Schiffe will).
-  if (shipyardsOf(rival).some((b) => b.territoryId === t.id)) for (const g of shipNeeds(rival, piratesActive(rival.base))) goods.add(g);
+  if (shipyardsOf(rival).some((b) => b.territoryId === t.id)) for (const g of shipNeeds(rival, threatened(rival))) goods.add(g);
   return [...goods];
 }
 
@@ -931,7 +935,7 @@ export function think(rival) {
   balanceOutput(rival);
   shipGoods(rival);
   tradeTrip(rival);
-  orderShips(rival, piratesActive(rival.base));
+  orderShips(rival, threatened(rival));
   // Viel Geld übrig: mehrere Bauten je Denkschritt (sonst häuft sich die Kasse an).
   const rich = rival.coins > (rulesOf(rival).richAbove || Infinity);
   let builds = rich ? rulesOf(rival).richBuilds || 1 : 1;

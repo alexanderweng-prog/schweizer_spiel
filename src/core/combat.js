@@ -7,6 +7,7 @@ import { onSeaMap, sendTransport } from './transport.js';
 import { exposedShips } from './pirates.js';
 import { shipyardNear } from './fleet.js';
 import { loseShip } from './rivalShips.js';
+import { enemiesOfRival, enemyById, enemyShips } from './war.js';
 
 const typeOf = (game, t) => game.data.transportById[t.type];
 const rules = (game) => game.data.rules.combat;
@@ -33,7 +34,7 @@ function dropFlotsam(game, ship) {
   game.flotsam.push({ id: game.nextId++, x: ship.x, y: ship.y, goods, until: game.time + rules(game).flotsamSeconds });
 }
 
-// Kriegsschiff verfolgt ein Piratenschiff (Befehl per Rechtsklick). Gibt false zurück, wenn das Ziel fehlt.
+// Kriegsschiff verfolgt ein Piratenschiff oder ein Schiff eines Konkurrenten im Krieg (Befehl per Rechtsklick).
 export function chasePirate(game, transport, pirate) {
   if (!typeOf(game, transport).weapon) return { ok: false, reason: `${transport.name} hat keine Kanonen` };
   transport.chaseId = pirate.id;
@@ -45,7 +46,7 @@ export function chasePirate(game, transport, pirate) {
 function updateChases(game) {
   for (const t of game.transports) {
     if (t.chaseId == null || t.supplying) continue;
-    const pirate = game.pirates.find((p) => p.id === t.chaseId);
+    const pirate = enemyById(game, t.chaseId);
     if (!pirate) {
       t.chaseId = null;
       continue;
@@ -101,9 +102,10 @@ function fire(game, shooter, targets, dt, reports) {
       if (spots.length > 20) spots.shift();
     }
   }
-  if (game.pirates.includes(shooter) && game.transports.includes(target) && game.time >= (target.alertAt || 0)) {
+  if (!game.transports.includes(shooter) && game.transports.includes(target) && game.time >= (target.alertAt || 0)) {
     target.alertAt = game.time + rules(game).alertInterval;
-    reports.push({ kind: 'attacked', transport: target, pirate: shooter });
+    const rival = (game.rivals || []).find((r) => r.transports.includes(shooter)) || null;
+    reports.push({ kind: 'attacked', transport: target, pirate: shooter, rival });
   }
 }
 
@@ -125,6 +127,7 @@ function gunTarget(from, pirates, range) {
   return inRange.reduce((best, p) => (rank(p) < rank(best) ? p : best));
 }
 
+// Ziele: Piraten, im Krieg auch die Schiffe der anderen Seite.
 function fireFromLand(game, owner, dt, reports) {
   const isPlayer = owner === game;
   for (const b of owner.buildings) {
@@ -133,7 +136,7 @@ function fireFromLand(game, owner, dt, reports) {
     b.reload = Math.max(0, (b.reload || 0) - dt);
     if (b.reload > 0) continue;
     const from = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
-    const target = gunTarget(from, game.pirates, weapon.range);
+    const target = gunTarget(from, isPlayer ? enemyShips(game) : enemiesOfRival(game, owner), weapon.range);
     if (!target) continue;
     const ammo = weapon.ammo;
     if (ammo && !(b.shots > 0)) {
@@ -172,7 +175,7 @@ function sinkWrecks(game, reports) {
       dropFlotsam(game, t);
       loseShip(rival, t);
       for (const p of game.pirates) if (p.targetId === t.id) p.targetId = null;
-      reports.push({ kind: 'rivalSunk', transport: t, rival });
+      reports.push({ kind: 'rivalSunk', transport: t, rival, byPlayer: !!t.lastHitByPlayer });
     }
   }
   for (const p of [...game.pirates]) {
@@ -225,9 +228,11 @@ export function updateCombat(game, dt) {
   game.shots = game.shots.filter((s) => s.until > game.time);
   updateChases(game);
   const exposed = exposedShips(game);
-  for (const t of onSeaMap(game)) fire(game, t, game.pirates, dt, reports);
-  // Kriegsschiffe der Konkurrenten schiessen ebenfalls auf Piraten.
-  for (const rival of game.rivals || []) for (const t of rival.transports) if (t.guard) fire(game, t, game.pirates, dt, reports);
+  // Gegner: Piraten, im Krieg (src/core/war.js) auch die Schiffe der anderen Seite.
+  const enemies = enemyShips(game);
+  for (const t of onSeaMap(game)) fire(game, t, enemies, dt, reports);
+  // Kriegsschiffe der Konkurrenten schiessen auf Piraten und im Krieg auf die Schiffe des Spielers.
+  for (const rival of game.rivals || []) for (const t of rival.transports) if (t.guard) fire(game, t, enemiesOfRival(game, rival), dt, reports);
   fireFromLand(game, game, dt, reports);
   for (const rival of game.rivals || []) fireFromLand(game, rival, dt, reports);
   for (const p of game.pirates) fire(game, p, exposed, dt, reports);

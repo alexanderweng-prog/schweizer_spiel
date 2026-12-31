@@ -2,6 +2,7 @@
 // Inseln, die der Spieler noch nicht entdeckt hat, erscheinen als «unbekannte Insel».
 import { islandsOf, reputationText, rivalById } from '../core/rivals.js';
 import { isHostile, treatyOf, treatyStatus } from '../core/treaty.js';
+import { atWar, peaceStatus, warStatus } from '../core/war.js';
 import { STATUS_TEXT } from './hud.js';
 import { mapById } from '../core/world.js';
 
@@ -38,6 +39,14 @@ export function rivalsInfo(game, focus = null) {
 // Vertrag: Stand und Knöpfe (grau mit Grund, wenn es noch nicht geht).
 function treatyCell(game, rival) {
   if (!game.data.rivals.treaties) return '–';
+  if (atWar(rival)) {
+    const p = peaceStatus(game, rival);
+    const by = rival.war.by === 'rival' ? 'von ihm erklärt' : 'von dir erklärt';
+    let html = `<div class="war"><b>Krieg</b> (${by}, seit ${Math.floor((game.time - rival.war.since) / 60)} min)</div>`;
+    html += `<button class="small" data-rivals-peace="${rival.id}"${p.ok ? '' : ` disabled title="${p.reason}"`}>Frieden (${p.cost} Münzen)</button>`;
+    if (!p.ok) html += `<div class="hint">${p.reason}</div>`;
+    return html;
+  }
   const t = treatyOf(rival);
   const state = t === 'alliance' ? 'Bündnis' : t === 'trade' ? 'Handelsvertrag' : isHostile(game, rival) ? 'Feindschaft' : 'kein Vertrag';
   const next = t === 'alliance' ? null : t === 'trade' ? 'alliance' : 'trade';
@@ -49,6 +58,11 @@ function treatyCell(game, rival) {
     if (!s.ok) html += `<div class="hint">${s.reason}</div>`;
   }
   if (t) html += ` <button class="small" data-rivals-cancel="${rival.id}">kündigen</button>`;
+  if (game.data.rivals.war) {
+    const w = warStatus(game, rival);
+    html += ` <button class="small danger" data-rivals-war="${rival.id}"${w.ok ? '' : ` disabled title="${w.reason}"`}>Krieg erklären</button>`;
+    if (!w.ok) html += `<div class="hint">${w.reason}</div>`;
+  }
   return html;
 }
 
@@ -56,7 +70,15 @@ function treatyHelp(game) {
   const r = game.data.rivals.treaties;
   if (!r) return '';
   return `<p>Handelsvertrag ab Ansehen ${r.trade.minReputation}: ${Math.round(r.trade.priceBonus * 100)} % bessere Preise, Handel auch bei tiefem Ansehen. ` +
-    `Bündnis ab ${r.alliance.minReputation}: Ihre Kriegsschiffe schützen auch deine Schiffe. Ohne Vertrag und unter ${r.hostileBelow} Ansehen herrscht Feindschaft.</p>`;
+    `Bündnis ab ${r.alliance.minReputation}: Ihre Kriegsschiffe schützen auch deine Schiffe. Ohne Vertrag und unter ${r.hostileBelow} Ansehen herrscht Feindschaft.</p>` +
+    warHelp(game);
+}
+
+function warHelp(game) {
+  const w = game.data.rivals.war;
+  if (!w) return '';
+  return `<p><b>Krieg:</b> Erklärst du ihn, enden alle Verträge und das Ansehen sinkt um ${w.declarePenalty}. Hält die Feindschaft ${Math.round(w.declareAfter / 60)} min an, erklärt er ihn dir. ` +
+    `Im Krieg gibt es keinen Handel; Kriegsschiffe und Küstengeschütze beider Seiten schiessen auf die Schiffe der anderen. Frieden kostet ${w.peaceCost} Münzen, frühestens nach ${Math.round(w.minDuration / 60)} min; danach ${Math.round(w.truce / 60)} min Waffenruhe.</p>`;
 }
 
 const goodsText = (game, goods) =>
