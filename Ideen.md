@@ -322,7 +322,11 @@ Spieler gegen Konkurrenten (nicht untereinander). Beginn: Erklärung des Spieler
 
 - Schritt 1 (umgesetzt 31.12.2026): Kriegszustand, Erklärung, Frieden, Waffenruhe, Seekrieg zwischen Schiffen und Küstengeschützen, Meldungen, Fenster «Konkurrenten».
 - Schritt 2 (umgesetzt 31.12.2026): Kriegsschiffe beschiessen Gebäude in Schussweite (Geschütze, dann Hafen); bei 0 Lebenspunkten beschädigt (steht still, nichts zerstört), Reparatur von selbst nach 30 s ohne Treffer; Konkurrenten überfallen Inseln des Spielers.
-- Schritt 3 (offen): Kaserne bildet Soldaten aus (Waren, Arbeitskräfte), Schiffe laden Soldaten, Landung an einer feindlichen Insel ohne Hafenkanone, Kampf auf der Insel, Eroberung: Insel samt Gebäuden geht an den Sieger. Vor dem Bau nachfragen: Kosten der Soldaten, was mit Bewohnern und Vorrat geschieht, ob Konkurrenten ihrerseits Inseln des Spielers erobern.
+- Schritt 3 (offen, Entscheide Nutzer 31.12.2026):
+  - Soldaten: Kaserne (ab Frühe Neuzeit) bildet Trupps aus, mit Arbeitskräften der Bürger; je Trupp Münzen, Werkzeug und Schwarzpulver, dazu Unterhalt je Trupp.
+  - Landung: Schiff mit Soldaten an die Küste einer feindlichen Insel, deren Hafen beschädigt ist; Kampf automatisch gegen die Verteidiger (Soldaten der Insel und die festen Hafenleute); wer übrig bleibt, gewinnt.
+  - Eroberung: alles geht an den Sieger (Gebäude, Bewohner, Vorrat); Häuser behalten ihre Stufe, Betriebe ohne die Forschung des Siegers werden stillgelegt.
+  - Beide Seiten erobern, auch Startinseln. Verliert der Spieler alle Inseln, ist das Spiel verloren.
 
 ## Bekannte Schwächen
 
