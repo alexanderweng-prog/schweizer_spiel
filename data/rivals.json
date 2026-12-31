@@ -43,8 +43,7 @@
         "shipbuilding",
         "early_modern",
         "caribbean_voyage"
-      ],
-      "maxIslands": 10
+      ]
     }
   ],
   "skipResearch": [
@@ -59,7 +58,7 @@
   "colonies": {
     "caribbean": {
       "research": "caribbean_voyage",
-      "max": 5,
+      
       "after": 300,
       "interval": 600,
       "cost": { "coins": 800, "wood": 20 },
@@ -69,11 +68,6 @@
   "settle": {
     "after": 600,
     "interval": 400,
-    "maxIslands": {
-      "medieval": 4,
-      "early_modern": 6,
-      "industrial": 8
-    },
     "cost": {
       "coins": 300,
       "wood": 10

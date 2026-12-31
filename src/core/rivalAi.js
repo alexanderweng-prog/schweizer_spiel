@@ -592,11 +592,13 @@ function tryResearch(rival) {
 }
 
 // Höchstzahl Inseln: Zahl oder je Zeitalter des Konkurrenten ({ medieval: 4, … }, späteres Zeitalter erbt).
+// Ohne Angabe keine Grenze (Wunsch Nutzer 31.12.2026: Grenze für die Konkurrenten aufgehoben).
 export function maxIslands(rival) {
   // Eigene Höchstzahl am Konkurrenten (z. B. Karibik: dort forscht er nicht, das Zeitalter bleibt).
   const own = rulesOf(rival).list.find((r) => r.id === rival.id)?.maxIslands;
   if (own) return own;
   const m = rulesOf(rival).settle.maxIslands;
+  if (m == null) return Infinity;
   if (typeof m === 'number') return m;
   let n = 0;
   for (const era of rival.data.eras) {
@@ -673,7 +675,7 @@ export function tryColony(rival) {
     if (rival.time < rival.ai.nextColony) return null;
     const own = islandsOf(rival);
     const mapOf = (id) => rival.world.territories.find((t) => t.id === id)?.map;
-    if (own.filter((t) => t.map === map).length >= c.max) continue;
+    if (own.filter((t) => t.map === map).length >= (c.max ?? Infinity)) continue;
     if (rival.ai.voyages.some((v) => v.settle && mapOf(v.settle) === map)) continue;
     const cost = Object.fromEntries(Object.entries(c.cost).filter(([g]) => g !== 'coins'));
     const home = own.find((t) => t.map === rival.map && !Object.keys(missingFor(rival, rival.stock[t.id], cost)).length);
