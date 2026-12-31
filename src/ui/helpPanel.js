@@ -266,7 +266,11 @@ function rivalText(data) {
       ${r.war ? `<b>Krieg</b> (Fenster «Konkurrenten»): «Krieg erklären» beendet alle Verträge und kostet ${r.war.declarePenalty} Ansehen. Hält eine Feindschaft ${Math.round(r.war.declareAfter / 60)} min an, erklärt der Konkurrent dir den Krieg.
       Im Krieg gibt es keinen Handel mit ihm; seine Schiffe sind rot umrandet. Deine Kriegsschiffe und Küstengeschütze schiessen von selbst auf seine Schiffe, seine auf deine; seine Kriegsschiffe jagen deine Schiffe in der Nähe seiner Inseln und Schiffe.
       Kriegsschiff wählen und Rechtsklick auf ein feindliches Schiff: Es verfolgt und greift an (wie bei Piraten). Frieden kaufst du frühestens nach ${Math.round(r.war.minDuration / 60)} min für ${r.war.peaceCost} Münzen; danach gilt ${Math.round(r.war.truce / 60)} min Waffenruhe.
-      Häfen und Inseln greift im Krieg noch niemand an (folgt: Angriff auf Küstengebäude, dann Kaserne, Soldaten, Landung und Eroberung).<br>` : ''}
+      <b>Angriff auf Inseln:</b> Ist kein feindliches Schiff in Reichweite, beschiessen Kriegsschiffe Gebäude der Gegenseite in Schussweite, zuerst Geschütze, dann den Hafen, sonst das nächste. Fahr dein Kriegsschiff dazu einfach vor seine Insel.
+      Seine Kriegsschiffe überfallen ebenso deine Geschütze und Häfen bis etwa ${r.war.siege.raidRange} Felder von ihrem Heimathafen (mit wenig Rumpf oder ohne Pulver kehren sie um).
+      Ein Gebäude ohne Lebenspunkte ist <b>beschädigt</b> (dunkel mit rotem Kreuz): Es steht still, ein Wohnhaus zahlt keine Steuern und stellt keine Arbeitskräfte, ein Geschütz schweigt, Hafen und Anlegestelle laden nicht, eine Werft repariert nicht. Zerstört wird nichts.
+      ${r.war.siege.repairDelay} s nach dem letzten Treffer repariert es sich von selbst (${r.war.siege.repairPerSecond} Lebenspunkt je Sekunde, kostenlos); beschädigt bleibt es, bis es ganz repariert ist. Lebenspunkte: Hafen ${data.buildingById.harbor.hitPoints}, Küstenkanone ${data.buildingById.coast_cannon.hitPoints}, Geschützbatterie ${data.buildingById.coast_battery.hitPoints}, sonst ${r.war.siege.base} + ${r.war.siege.perTile} je Feld.
+      Eroberung mit Soldaten folgt (Kaserne, Landung).<br>` : ''}
       <b>Schiffe:</b> Waren zwischen ihren Inseln und Siedler fahren mit eigenen Schiffen (Segel in ihrer Farbe; Maus darüber zeigt die Ladung).
       Ein Konkurrent hat höchstens ${r.ships.max} Handelsschiffe; neue baut er wie du in einer Werft, mit Material und Bauzeit.
       Brände, Stürme, Diebe und wilde Tiere treffen sie wie dich; danach bauen sie die passende Abwehr.
@@ -575,6 +579,7 @@ const SECTIONS = {
       ['#2e6fbf', 'Schiff eines Konkurrenten: Segel in seiner Farbe'],
       ['#1a1a1a', 'Piratenschiff: schwarzes Segel mit rotem Kreis'],
       ['#e63946', 'Roter Kreis um ein Schiff eines Konkurrenten: Krieg mit ihm'],
+      ['#e63946', 'Rotes Kreuz auf dunklem Gebäude: im Krieg beschädigt, steht still bis zur Reparatur; Balken darüber: Lebenspunkte'],
       ['#5cc46a', 'Balken über einem Schiff: Rumpf (grün, orange, rot), nur bei Schaden'],
       ['#8b5a2b', 'Braune Kisten im Meer: Treibgut, ein Schiff in der Nähe nimmt es auf'],
       ['#ffe696', 'Helle Linie mit Feuer: Kanonenschuss'],

@@ -138,6 +138,7 @@ export function dockPoints(game, territoryId = null) {
   return game.buildings.filter((b) => {
     if (territoryId && b.territoryId !== territoryId) return false;
     const type = game.data.buildingById[b.type];
+    if (b.wrecked) return false; // im Krieg beschädigt: lädt nicht (src/core/siege.js)
     return type.harbor || (type.dock && b.connected && !b.site);
   });
 }

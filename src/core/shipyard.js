@@ -66,7 +66,7 @@ export function updateShipyards(game, dt) {
   const built = [];
   for (const b of game.buildings) {
     startNext(game, b);
-    if (!b.order || b.paused) continue;
+    if (!b.order || b.paused || b.wrecked) continue;
     b.order.progress += dt / game.data.transportById[b.order.type].buildTime;
     if (b.order.progress >= 1) {
       built.push(addTransport(game, b.order.type, Math.floor(b.x + b.w / 2), Math.floor(b.y + b.h / 2)));

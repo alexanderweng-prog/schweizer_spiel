@@ -170,7 +170,8 @@
     "peaceCost": 2000,
     "peaceReputation": 30,
     "truce": 1200,
-    "huntRange": 18
+    "huntRange": 18,
+    "siege": {"base": 40, "perTile": 15, "repairDelay": 30, "repairPerSecond": 1, "raidRange": 250, "raidHull": 0.5}
   },
   "treaties": {
     "trade": {

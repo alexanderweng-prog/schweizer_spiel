@@ -1,5 +1,6 @@
 // Übersicht: Probleme eines Gebäudes und Gebäude je Insel mit Effizienz.
 // Reine Logik, die Darstellung steht in src/ui/hud.js und src/ui/overviewPanel.js.
+import { hitPointsOf } from './siege.js';
 import { activeServices } from './services.js';
 import { storageCapacity } from './game.js';
 import { productionRate } from './economy.js';
@@ -42,6 +43,9 @@ export function problemsOf(game, b, workforce = workforceOf(game, b.territoryId)
     return result;
   }
 
+  // Krieg (src/core/siege.js): beschädigt steht es still, repariert sich aber von selbst.
+  if (b.wrecked) add('bad', 'wrecked', 'Im Krieg beschädigt: steht still, bis es von selbst repariert ist');
+  else if (b.damage) add('warn', 'damaged', `Im Krieg beschossen (${Math.round(hitPointsOf(game, b) - b.damage)} von ${hitPointsOf(game, b)} Lebenspunkten): repariert sich, sobald der Beschuss aufhört`);
   if (needsRoad && !b.connected) add('bad', 'notConnected', 'Keine Wegverbindung zu Hafen oder Lager');
   if (type.ferry && b.connected && !b.site && ferryGroup(game, b.territoryId).length < 2) {
     add('warn', 'ferryAlone', 'Noch keine andere Insel hat einen Fähranleger');

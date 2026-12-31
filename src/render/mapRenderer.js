@@ -1,4 +1,5 @@
 // Zeichnet Weltkarte, Gebäude und Bauvorschau auf ein Canvas. Enthält keine Spielregeln.
+import { hitPointsOf } from '../core/siege.js';
 import { buildingAt } from '../core/game.js';
 import { defenseRadius } from '../core/events.js';
 import { wellbeingRadius } from '../core/wellbeing.js';
@@ -199,6 +200,28 @@ export function createMapRenderer(canvas, data) {
       const evColor = data.eventById[marker]?.color;
       if (evColor) rect(b.x, b.y, 0, evColor, b.w, b.h);
       if (marker) rect(b.x + b.w - 0.42, b.y + 0.08, 0, MARKER[marker] || evColor, 0.34, 0.34);
+      // Krieg (src/core/siege.js): beschädigt = dunkler Schleier mit rotem Kreuz; beschossen = Lebensbalken.
+      if (b.wrecked) {
+        rect(b.x, b.y, 0, 'rgba(20, 15, 10, 0.55)', b.w, b.h);
+        ctx.strokeStyle = '#e63946';
+        ctx.lineWidth = Math.max(1.5, zoom * 0.12);
+        ctx.beginPath();
+        ctx.moveTo(sx(b.x + 0.2), sy(b.y + 0.2));
+        ctx.lineTo(sx(b.x + b.w - 0.2), sy(b.y + b.h - 0.2));
+        ctx.moveTo(sx(b.x + b.w - 0.2), sy(b.y + 0.2));
+        ctx.lineTo(sx(b.x + 0.2), sy(b.y + b.h - 0.2));
+        ctx.stroke();
+      }
+      if (b.damage) {
+        const share = Math.max(0, 1 - b.damage / hitPointsOf(game, b));
+        const w = Math.max(16, b.w * zoom);
+        const x0 = sx(b.x + b.w / 2) - w / 2;
+        const y0 = sy(b.y) - 7;
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(x0 - 1, y0 - 1, w + 2, 6);
+        ctx.fillStyle = share > 0.5 ? '#5cc46a' : share > 0.25 ? '#f4a261' : '#e63946';
+        ctx.fillRect(x0, y0, w * share, 4);
+      }
     }
 
     // Gebietsweite Ereignisse (Sturm, Missernte) als Schleier über dem Gebiet

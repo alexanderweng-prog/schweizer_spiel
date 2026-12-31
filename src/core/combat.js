@@ -8,6 +8,7 @@ import { exposedShips } from './pirates.js';
 import { shipyardNear } from './fleet.js';
 import { loseShip } from './rivalShips.js';
 import { enemiesOfRival, enemyById, enemyShips } from './war.js';
+import { buildingTarget, hitBuilding, updateSiege } from './siege.js';
 
 const typeOf = (game, t) => game.data.transportById[t.type];
 const rules = (game) => game.data.rules.combat;
@@ -81,14 +82,20 @@ function takeShot(shooter, weapon) {
   return true;
 }
 
-// Ein Schuss pro Nachladezeit auf den nächsten Gegner in Reichweite.
-function fire(game, shooter, targets, dt, reports) {
+// Ein Schuss pro Nachladezeit auf den nächsten Gegner in Reichweite. Ohne Schiff in Reichweite beschiessen
+// Kriegsschiffe (`owner` = Spieler oder Konkurrent) im Krieg Gebäude der Gegenseite (src/core/siege.js).
+function fire(game, shooter, targets, dt, reports, owner = null) {
   const weapon = typeOf(game, shooter).weapon;
   if (!weapon) return;
   shooter.reload = Math.max(0, (shooter.reload || 0) - dt);
   if (shooter.reload > 0) return;
   const target = nearestInRange(shooter, targets, weapon.range);
-  if (!target || !takeShot(shooter, weapon)) return;
+  if (!target) {
+    const site = owner && buildingTarget(game, owner, shooter, weapon.range);
+    if (site && takeShot(shooter, weapon)) shell(game, shooter, site, weapon, reports);
+    return;
+  }
+  if (!takeShot(shooter, weapon)) return;
   shooter.reload = weapon.reload;
   target.hull = hullOf(game, target) - weapon.damage;
   target.lastHitByPlayer = game.transports.includes(shooter);
@@ -106,6 +113,19 @@ function fire(game, shooter, targets, dt, reports) {
     target.alertAt = game.time + rules(game).alertInterval;
     const rival = (game.rivals || []).find((r) => r.transports.includes(shooter)) || null;
     reports.push({ kind: 'attacked', transport: target, pirate: shooter, rival });
+  }
+}
+
+// Schuss eines Schiffs auf ein Gebäude.
+function shell(game, shooter, { owner, b }, weapon, reports) {
+  shooter.reload = weapon.reload;
+  game.shots.push({ from: { x: shooter.x, y: shooter.y }, to: { x: b.x + b.w / 2, y: b.y + b.h / 2 }, until: game.time + SHOT_SECONDS });
+  const news = hitBuilding(game, owner, b, weapon.damage);
+  if (news) reports.push(news);
+  // Eigene Insel unter Beschuss: Meldung höchstens alle `alertInterval` s je Gebäude.
+  if (owner === game && !news && game.time >= (b.alertAt || 0)) {
+    b.alertAt = game.time + rules(game).alertInterval;
+    reports.push({ kind: 'buildingAttacked', building: b, rival: (game.rivals || []).find((r) => r.transports.includes(shooter)) || null });
   }
 }
 
@@ -132,7 +152,7 @@ function fireFromLand(game, owner, dt, reports) {
   const isPlayer = owner === game;
   for (const b of owner.buildings) {
     const weapon = owner.data.buildingById[b.type].weapon;
-    if (!weapon || b.site || b.paused || b.connected === false) continue;
+    if (!weapon || b.site || b.paused || b.wrecked || b.connected === false) continue;
     b.reload = Math.max(0, (b.reload || 0) - dt);
     if (b.reload > 0) continue;
     const from = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
@@ -230,14 +250,15 @@ export function updateCombat(game, dt) {
   const exposed = exposedShips(game);
   // Gegner: Piraten, im Krieg (src/core/war.js) auch die Schiffe der anderen Seite.
   const enemies = enemyShips(game);
-  for (const t of onSeaMap(game)) fire(game, t, enemies, dt, reports);
+  for (const t of onSeaMap(game)) fire(game, t, enemies, dt, reports, game);
   // Kriegsschiffe der Konkurrenten schiessen auf Piraten und im Krieg auf die Schiffe des Spielers.
-  for (const rival of game.rivals || []) for (const t of rival.transports) if (t.guard) fire(game, t, enemiesOfRival(game, rival), dt, reports);
+  for (const rival of game.rivals || []) for (const t of rival.transports) if (t.guard) fire(game, t, enemiesOfRival(game, rival), dt, reports, rival);
   fireFromLand(game, game, dt, reports);
   for (const rival of game.rivals || []) fireFromLand(game, rival, dt, reports);
   for (const p of game.pirates) fire(game, p, exposed, dt, reports);
   sinkWrecks(game, reports);
   repair(game, dt);
+  reports.push(...updateSiege(game, dt));
   collectFlotsam(game, reports);
   return reports;
 }

@@ -991,6 +991,12 @@ function rivalText({ kind, rival, territory, building, treaty }) {
 // Meldung zu Piraten und Seegefechten.
 function navalText({ kind, transport, pirate, goods, to, partly, route, rival, building, byPlayer }) {
   if (kind === 'coastFire') return `${data.buildingById[building.type].name} beschiesst ${pirate.name}`;
+  // Krieg Schritt 2 (src/core/siege.js)
+  const place = building && game.world.territories.find((t) => t.id === building.territoryId)?.name;
+  if (kind === 'buildingAttacked') return `${data.buildingById[building.type].name} auf ${place} wird${rival ? ` von ${rival.name}` : ''} beschossen!`;
+  if (kind === 'buildingWrecked') return `${data.buildingById[building.type].name} auf ${place} ist beschädigt und steht still, bis es repariert ist`;
+  if (kind === 'buildingRepaired') return `${data.buildingById[building.type].name} auf ${place} ist repariert`;
+  if (kind === 'rivalBuildingWrecked') return `${data.buildingById[building.type].name} von ${rival.name} auf ${place} beschädigt`;
   if (kind === 'rivalHelped') return `${rival.name} dankt dir für die Hilfe gegen die Piraten (Ansehen steigt)`;
   if (kind === 'rivalSunk' && byPlayer) return `${transport.name} von ${rival.name} versenkt! Die Ladung treibt im Meer.`;
   if (kind === 'rivalSunk') return isExplored(game, transport.x, transport.y) ? `Piraten haben ${transport.name} von ${rival.name} versenkt. Die Ladung treibt im Meer.` : null;

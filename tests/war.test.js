@@ -10,6 +10,9 @@ import { nearestPassable } from '../src/core/pathfinding.js';
 import { passableFor } from '../src/core/transport.js';
 import { atWar, declareWar, enemiesOfRival, enemyShips, makePeace, peaceStatus, updateWar, warStatus } from '../src/core/war.js';
 import { chasePirate } from '../src/core/combat.js';
+import { buildingTarget, hitBuilding, hitPointsOf } from '../src/core/siege.js';
+import { dockedAt } from '../src/core/trade.js';
+import { productionFactor } from '../src/core/events.js';
 import { loadData } from './helpers.js';
 
 const data = loadData({ rivals: true });
@@ -110,4 +113,87 @@ test('Krieg bleibt im Spielstand erhalten', () => {
   assert.ok(atWar(again));
   assert.equal(again.war.by, 'player');
   assert.ok(!atWar(loaded.rivals.find((r) => r.id !== rival.id)));
+});
+
+// Krieg Schritt 2: Gebäude beschiessen (src/core/siege.js).
+test('Im Krieg beschiesst ein Kriegsschiff den Hafen des Konkurrenten: beschädigt kein Handel, danach Reparatur von selbst', () => {
+  const game = createGame('siege', data);
+  const rival = game.rivals[0];
+  const home = islandsOf(rival)[0];
+  const harbor = rival.buildings.find((b) => data.buildingById[b.type].harbor);
+  rival.transports.length = 0; // keine Schiffe, die zuerst beschossen würden
+  rival.stock[home.id].gunpowder = 0; // Hafenkanone schweigt
+  const spot = seaNear(game, rival);
+  const warship = addTransport(game, 'warship', spot.x, spot.y);
+  warship.cargo = { gunpowder: 20, coal: 10 };
+  simulate(game, 10);
+  assert.equal(harbor.damage, undefined, 'im Frieden kein Beschuss');
+  declareWar(game, rival);
+  simulate(game, 4);
+  assert.ok(harbor.damage > 0, 'Hafen getroffen');
+  assert.ok(!harbor.wrecked);
+  harbor.damage = hitPointsOf(game, harbor) - 1;
+  for (let t = 0; t < 10 && !harbor.wrecked; t++) simulate(game, 1);
+  assert.ok(harbor.wrecked, 'beschädigt');
+  assert.ok(rivalMarket(game, rival, home), 'Markt besteht');
+  // Beschädigter Hafen ist kein Markt mehr, Betriebe und Häuser stehen still.
+  game.transports.splice(game.transports.indexOf(warship), 1);
+  const merchant = addTransport(game, 'small_merchant', spot.x, spot.y);
+  assert.equal(dockedAt(game, merchant)?.rival, undefined, 'am beschädigten Hafen kein Handel');
+  assert.equal(productionFactor(game, harbor), 0);
+  // Reparatur: erst nach `repairDelay` ohne Treffer, dann `repairPerSecond`.
+  const s = w.siege;
+  simulate(game, s.repairDelay - 2);
+  assert.ok(harbor.wrecked);
+  for (let t = 0; t < hitPointsOf(game, harbor) / s.repairPerSecond + 10 && harbor.wrecked; t++) simulate(game, 1);
+  assert.ok(!harbor.wrecked && !harbor.damage, 'repariert');
+  assert.ok(dockedAt(game, merchant)?.rival, 'wieder ein Markt');
+});
+
+test('Ziele: zuerst Geschütze, dann Hafen; beschädigtes Geschütz schweigt; Spielstand behält den Schaden', () => {
+  const game = createGame('siege', data);
+  const rival = game.rivals[0];
+  declareWar(game, rival);
+  const harbor = rival.buildings.find((b) => data.buildingById[b.type].harbor);
+  const ship = { x: harbor.x + 0.5, y: harbor.y + 0.5 };
+  assert.equal(buildingTarget(game, game, ship, 4).b, harbor);
+  const gun = { id: game.nextId++, type: 'coast_cannon', x: harbor.x + 2, y: harbor.y, w: 1, h: 1, territoryId: harbor.territoryId, connected: true };
+  rival.buildings.push(gun);
+  assert.equal(buildingTarget(game, game, ship, 4).b, gun, 'Geschütz zuerst');
+  assert.equal(buildingTarget(game, rival, ship, 4), null, 'eigene Gebäude nicht');
+  const news = hitBuilding(game, rival, gun, 999);
+  assert.equal(news.kind, 'rivalBuildingWrecked');
+  assert.equal(buildingTarget(game, game, ship, 4).b, harbor, 'beschädigte nicht mehr');
+  const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
+  const again = loaded.rivals.find((r) => r.id === rival.id).buildings.find((b) => b.id === gun.id);
+  assert.ok(again.wrecked);
+  assert.equal(again.damage, hitPointsOf(game, gun));
+});
+
+test('Im Krieg fährt ein Kriegsschiff des Konkurrenten zur Insel des Spielers und beschiesst den Hafen', () => {
+  const game = createGame('siege', data);
+  const rival = game.rivals[0];
+  const home = islandsOf(rival)[0];
+  const range = w.siege.raidRange;
+  w.siege.raidRange = 10000; // Startinseln liegen weit auseinander
+  try {
+    const spot = seaNear(game, rival);
+    rival.transports.push({ id: game.nextId++, type: 'warship', name: 'Wache', x: spot.x + 0.5, y: spot.y + 0.5, path: [], cargo: { gunpowder: 6, coal: 10 }, guard: { home: home.id, targetId: null, at: 0 } });
+    const harbor = game.buildings.find((b) => data.buildingById[b.type].harbor);
+    game.stock[harbor.territoryId].gunpowder = 0;
+    let hit = false;
+    for (let t = 0; t < 900 && !hit; t += 5) {
+      simulate(game, 5);
+      hit = harbor.damage > 0 || !!harbor.wrecked;
+    }
+    assert.equal(hit, false, 'im Frieden kein Überfall');
+    declareWar(game, rival);
+    for (let t = 0; t < 900 && !hit; t += 5) {
+      simulate(game, 5);
+      hit = harbor.damage > 0 || !!harbor.wrecked;
+    }
+    assert.ok(hit, 'Hafen des Spielers beschossen');
+  } finally {
+    w.siege.raidRange = range;
+  }
 });

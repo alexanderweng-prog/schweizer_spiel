@@ -226,6 +226,37 @@ function resupply(rival, ship) {
   }
 }
 
+// Überfall im Krieg: Wasserkachel vor dem nächsten unbeschädigten Geschütz oder Hafen des Spielers auf derselben
+// Karte, höchstens `siege.raidRange` Kacheln vom Heimathafen des Schiffs. Nicht mit wenig Rumpf (`raidHull`) oder
+// ohne Pulver; dann kehrt es zum Hafen zurück (Nachfüllen, Reparatur).
+function raidSpot(game, rival, ship) {
+  const r = rulesOf(rival).war?.siege;
+  if (!r || !atWar(rival)) return null;
+  const type = rival.data.transportById[ship.type];
+  if ((ship.hull ?? type.hull) < type.hull * r.raidHull) return null;
+  const ammo = type.weapon?.ammo;
+  if (ammo && (ship.cargo[ammo.good] || 0) < 1 && !(ship.shots > 0)) return null;
+  const map = mapAt(rival.world, Math.floor(ship.x), Math.floor(ship.y));
+  const home = harborOf(rival, territoryById(rival, ship.guard.home) || islandsOf(rival)[0]);
+  if (!home) return null;
+  const cached = ship.guard.raid && game.buildings.find((b) => b.id === ship.guard.raid.buildingId);
+  if (cached && !cached.wrecked) return ship.guard.raid;
+  let best = null;
+  let bestDistance = Infinity;
+  for (const b of game.buildings) {
+    const t = game.data.buildingById[b.type];
+    if (!(t.harbor || t.weapon) || b.site || b.wrecked) continue;
+    if (mapAt(rival.world, b.x, b.y) !== map || Math.hypot(b.x - home.x, b.y - home.y) > r.raidRange) continue;
+    const d = Math.hypot(b.x - ship.x, b.y - ship.y);
+    if (d < bestDistance) [best, bestDistance] = [b, d];
+  }
+  ship.guard.raid = null;
+  if (!best) return null;
+  const spot = nearestPassable(passableFor(rival, 'ship'), Math.floor(best.x + best.w / 2), Math.floor(best.y + best.h / 2), 6);
+  if (spot) ship.guard.raid = { buildingId: best.id, x: spot.x, y: spot.y };
+  return ship.guard.raid;
+}
+
 // Wache: Pirat in der Nähe eigener Schiffe oder Häfen verfolgen, sonst zurück zum Hafen und nachfüllen.
 function guard(game, rival, ship) {
   const r = warRules(rival);
@@ -258,6 +289,14 @@ function guard(game, rival, ship) {
       const path = findPath(width, height, passableFor(rival, 'ship'), { x: Math.floor(ship.x), y: Math.floor(ship.y) }, { x: Math.floor(target.x), y: Math.floor(target.y) });
       if (path) ship.path = path;
     }
+    return;
+  }
+  // Im Krieg (src/core/siege.js): Überfall auf Geschütze und Hafen der nächsten Insel des Spielers.
+  const raid = raidSpot(game, rival, ship);
+  if (raid) {
+    if (Math.hypot(ship.x - (raid.x + 0.5), ship.y - (raid.y + 0.5)) > 1) {
+      if (!ship.path.length) ship.path = pathTo(rival, ship, raid) || [];
+    } else ship.path = [];
     return;
   }
   const spot = dockSpot(rival, territoryById(rival, ship.guard.home) || islandsOf(rival)[0]);

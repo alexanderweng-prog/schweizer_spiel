@@ -62,6 +62,7 @@ export const eventsFor = (game, building) => game.events.filter((ev) => affects(
 
 // Faktor für die Produktion: 1 = ungestört, 0 = steht still.
 export function productionFactor(game, building) {
+  if (building.wrecked) return 0; // im Krieg beschädigt (src/core/siege.js)
   return eventsFor(game, building).reduce((f, ev) => f * (eventDef(game, ev).productionFactor ?? 1), 1);
 }
 
@@ -184,7 +185,7 @@ function weightedPick(game, options, weightOf) {
 
 // Wirkung laufender Ereignisse auf ein Wohnhaus: Faktor auf Steuern bzw. Arbeitskräfte (1 = ungestört).
 export const houseFactor = (game, building, field) =>
-  game.events?.length ? eventsFor(game, building).reduce((f, ev) => f * (eventDef(game, ev)[field] ?? 1), 1) : 1;
+  building.wrecked ? 0 : game.events?.length ? eventsFor(game, building).reduce((f, ev) => f * (eventDef(game, ev)[field] ?? 1), 1) : 1;
 
 // Seuche: beim Ausbruch zieht ein Anteil der Bewohner aus (stirbt), mindestens einer bleibt.
 function kill(game, def, ev) {

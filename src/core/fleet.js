@@ -87,7 +87,7 @@ export const needsAmmo = (game, t) => {
 export const needsSupply = (game, t) => needsRepair(game, t) || needsFuel(game, t) || needsAmmo(game, t);
 
 // Fertige, nicht stillgelegte Werften (dort wird repariert).
-const shipyards = (game) => game.buildings.filter((b) => game.data.buildingById[b.type].shipyard && !b.site && !b.paused);
+const shipyards = (game) => game.buildings.filter((b) => game.data.buildingById[b.type].shipyard && !b.site && !b.paused && !b.wrecked);
 
 // Werft, an der das Schiff gerade liegt (stehend in Anlegeweite), sonst null.
 export function shipyardNear(game, t) {
