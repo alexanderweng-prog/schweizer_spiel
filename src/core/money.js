@@ -38,7 +38,20 @@ export function taxOf(game, b) {
     * (b.tier ? houseFactor(game, b, 'taxFactor') : 1);
 }
 
-// { income: { stufe: n }, expenses: { gebäudetyp: n }, net } pro Minute.
+// Unterhalt der Soldaten pro Minute (`war.troops.upkeep` je Soldat in den Vorräten der eigenen Inseln und an Bord).
+export function soldiersOf(game) {
+  const own = new Set(game.buildings.filter((b) => game.data.buildingById[b.type].harbor).map((b) => b.territoryId));
+  let n = 0;
+  for (const id of own) n += Math.floor(game.stock[id]?.soldiers || 0);
+  for (const t of game.transports || []) n += Math.floor(t.cargo?.soldiers || 0);
+  return n;
+}
+export const troopUpkeep = (game) => {
+  const r = game.data.rivals?.war?.troops;
+  return r && game.data.goodById.soldiers ? soldiersOf(game) * r.upkeep : 0;
+};
+
+// { income: { stufe: n }, expenses: { gebäudetyp: n }, net } pro Minute. Soldaten zählen unter der Kaserne.
 export function moneyFlow(game) {
   const income = {};
   const expenses = {};
@@ -57,6 +70,8 @@ export function moneyFlow(game) {
       if (rate.factor) minted[b.type] = (minted[b.type] || 0) + rate.coins * rate.factor;
     }
   }
+  const troops = troopUpkeep(game);
+  if (troops && game.data.buildingById.barracks) expenses.barracks = (expenses.barracks || 0) + troops;
   const sum = (o) => Object.values(o).reduce((a, n) => a + n, 0);
   return { income, minted, expenses, net: sum(income) + sum(minted) - sum(expenses) };
 }

@@ -271,6 +271,9 @@ function wishes(rival, t) {
   // 3d. Küstenschutz am Hafen, wenn Piraten unterwegs sind und die Kasse reicht.
   const gun = coastGunWanted(rival, t);
   if (gun) push(gun, gunSpot(rival, t));
+  // 3e. Krieg (src/core/conquest.js): eine Kaserne auf der ersten Insel (dort holen seine Kriegsschiffe Soldaten).
+  const barracks = rival.data.buildings.find((type) => type.production?.outputs?.soldiers && usable(rival, t, type));
+  if (barracks && atWar(rival) && islandsOf(rival)[0] === t && !onIsland(rival, t).some((b) => b.type === barracks.id)) push(inputsFor(rival, t, barracks, bal));
   // 4. Forschung: ein Forschungsbetrieb, sobald es etwas zu erforschen gibt.
   const researchable = rival.data.research.some((r) => !rulesOf(rival).skipResearch?.includes(r.id) && researchStatus(rival, r).state === 'available');
   // Je `research.perResidents` Einwohner ein weiterer Forschungsbetrieb, höchstens `research.max`.

@@ -16,7 +16,7 @@ import { workforceFactor, workforceOf } from './workforce.js';
 import { logisticsOn, outputCapacity, updateCarts, updateSites } from './logistics.js';
 import { refresh } from './network.js';
 import { updateVoyages } from './voyage.js';
-import { upkeepOf } from './money.js';
+import { troopUpkeep, upkeepOf } from './money.js';
 import { recordStats } from './stats.js';
 import { updateRivals } from './rivals.js';
 
@@ -40,11 +40,13 @@ function runProduction(game, building, production, dt, workforce) {
       building.status = logistics ? 'outputFull' : 'storageFull';
       return;
     }
-    if (!hasAll(stock, inputs)) {
+    // `coinCost`: Münzen je Arbeitsgang (Kaserne), bezahlt bei Beginn.
+    if (!hasAll(stock, inputs) || game.coins < (production.coinCost || 0)) {
       building.status = 'noInputs';
       return;
     }
     for (const [id, n] of Object.entries(inputs)) stock[id] -= n;
+    game.coins -= production.coinCost || 0;
     building.working = true;
   }
   const staffed = workforceFactor(workforce, game.data.buildingById[building.type]);
@@ -90,6 +92,7 @@ export function productionRate(game, building, workforce = workforceOf(game, bui
 // Unterhalt, Produktion, Baustellen, Karren und Wohnhäuser eines Besitzers (Spieler oder Konkurrent, src/core/rivals.js).
 export function runSettlements(game, dt) {
   const workforce = {};
+  game.coins -= (troopUpkeep(game) * dt) / 60; // Unterhalt der Soldaten (src/core/conquest.js)
   for (const b of game.buildings) {
     const type = game.data.buildingById[b.type];
     if (b.site) continue; // Baustellen kosten nichts und arbeiten nicht

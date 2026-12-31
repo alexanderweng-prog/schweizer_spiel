@@ -14,6 +14,7 @@ import { missingFor } from './game.js';
 import { orderTransport, transportLock, updateShipyards } from './shipyard.js';
 import { isAllied } from './treaty.js';
 import { atWar, enemiesOfRival } from './war.js';
+import { landTroops } from './conquest.js';
 import { arrive, islandsOf, rulesOf, rivalsOf, tradeAtTrader, travelTime } from './rivals.js';
 
 const shipRules = (rival) => rulesOf(rival).ships || { types: ['small_merchant'], start: 1, max: 3 };
@@ -217,6 +218,15 @@ function resupply(rival, ship) {
   const type = rival.data.transportById[ship.type];
   const stock = rival.stock[ship.guard.home];
   if (!stock) return;
+  // Im Krieg Soldaten mitnehmen (bis `troops.carry`, `keepHome` bleiben zur Verteidigung).
+  const troops = rulesOf(rival).war?.troops;
+  if (troops && atWar(rival)) {
+    const n = Math.min(troops.carry - Math.floor(ship.cargo.soldiers || 0), Math.floor((stock.soldiers || 0) - troops.keepHome));
+    if (n > 0) {
+      stock.soldiers -= n;
+      ship.cargo.soldiers = (ship.cargo.soldiers || 0) + n;
+    }
+  }
   for (const need of [type.weapon?.ammo, type.fuel]) {
     if (!need) continue;
     const n = Math.min(need.tank - Math.floor(ship.cargo[need.good] || 0), Math.floor(stock[need.good] || 0));
@@ -239,15 +249,19 @@ function raidSpot(game, rival, ship) {
   const map = mapAt(rival.world, Math.floor(ship.x), Math.floor(ship.y));
   const home = harborOf(rival, territoryById(rival, ship.guard.home) || islandsOf(rival)[0]);
   if (!home) return null;
+  // Mit genug Soldaten an Bord ist ein beschädigter Hafen das Ziel (Landung, src/core/conquest.js).
+  const troops = rulesOf(rival).war?.troops;
+  const landing = troops && (ship.cargo.soldiers || 0) >= troops.minLanding;
+  const wanted = (b) => (landing && b.wrecked && game.data.buildingById[b.type].harbor) || !b.wrecked;
   const cached = ship.guard.raid && game.buildings.find((b) => b.id === ship.guard.raid.buildingId);
-  if (cached && !cached.wrecked) return ship.guard.raid;
+  if (cached && wanted(cached)) return ship.guard.raid;
   let best = null;
   let bestDistance = Infinity;
   for (const b of game.buildings) {
     const t = game.data.buildingById[b.type];
-    if (!(t.harbor || t.weapon) || b.site || b.wrecked) continue;
+    if (!(t.harbor || t.weapon) || b.site || !wanted(b)) continue;
     if (mapAt(rival.world, b.x, b.y) !== map || Math.hypot(b.x - home.x, b.y - home.y) > r.raidRange) continue;
-    const d = Math.hypot(b.x - ship.x, b.y - ship.y);
+    const d = Math.hypot(b.x - ship.x, b.y - ship.y) - (landing && b.wrecked ? 1e5 : 0);
     if (d < bestDistance) [best, bestDistance] = [b, d];
   }
   ship.guard.raid = null;
@@ -296,7 +310,10 @@ function guard(game, rival, ship) {
   if (raid) {
     if (Math.hypot(ship.x - (raid.x + 0.5), ship.y - (raid.y + 0.5)) > 1) {
       if (!ship.path.length) ship.path = pathTo(rival, ship, raid) || [];
-    } else ship.path = [];
+    } else {
+      ship.path = [];
+      if (landTroops(game, rival, ship).ok) ship.guard.raid = null; // Soldaten an Land
+    }
     return;
   }
   const spot = dockSpot(rival, territoryById(rival, ship.guard.home) || islandsOf(rival)[0]);

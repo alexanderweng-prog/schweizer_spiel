@@ -1,5 +1,6 @@
 // Infofenster für ein Transportmittel: Ladung, Handel am Anlegeplatz, Handelsroute.
 import { shotsLeft } from '../core/combat.js';
+import { landingStatus } from '../core/conquest.js';
 import { isMoving } from '../core/transport.js';
 import { dockedAt, reserveOf, tankOf, usedSpace } from '../core/trade.js';
 import { routeById } from '../core/route.js';
@@ -152,6 +153,11 @@ function ordersSection(game, transport, type, ui) {
       ' <small>bei Schaden selbst zur Werft, bei Kohlemangel zu Hafen oder Anlegestelle, danach weiter</small>',
     '<button class="small" data-action="to-shipyard">Zur Werft fahren</button> <small>dort wird repariert; hebt Route und Befehle auf</small>',
   ];
+  // Krieg (src/core/conquest.js): Soldaten an Land setzen, wenn der Hafen davor beschädigt ist.
+  if ((transport.cargo.soldiers || 0) >= 1) {
+    const landing = landingStatus(game, game, transport);
+    lines.push(`<button data-action="land" ${landing.ok ? '' : 'disabled'}>${Math.floor(transport.cargo.soldiers)} Soldaten landen</button> <small>${landing.ok ? `greift ${esc(landing.territory.name)} an` : esc(landing.reason)}</small>`);
+  }
   if (type.weapon) {
     const escorted = transport.escortId != null && game.transports.find((t) => t.id === transport.escortId);
     if (escorted) lines.push(`Begleitet <b>${esc(escorted.name)}</b> <button class="small" data-action="escort-stop">beenden</button>`);

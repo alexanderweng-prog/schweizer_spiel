@@ -13,6 +13,10 @@ import { chasePirate } from '../src/core/combat.js';
 import { buildingTarget, hitBuilding, hitPointsOf } from '../src/core/siege.js';
 import { dockedAt } from '../src/core/trade.js';
 import { productionFactor } from '../src/core/events.js';
+import { landTroops, landingStatus, updateBattles } from '../src/core/conquest.js';
+import { moneyFlow, soldiersOf, troopUpkeep } from '../src/core/money.js';
+import { addBuilding } from '../src/core/game.js';
+import { runSettlements } from '../src/core/economy.js';
 import { loadData } from './helpers.js';
 
 const data = loadData({ rivals: true });
@@ -195,5 +199,126 @@ test('Im Krieg fährt ein Kriegsschiff des Konkurrenten zur Insel des Spielers u
     assert.ok(hit, 'Hafen des Spielers beschossen');
   } finally {
     w.siege.raidRange = range;
+  }
+});
+
+// Krieg Schritt 3: Soldaten, Landung, Eroberung (src/core/conquest.js).
+const troops = w.troops;
+const harborOf = (owner) => owner.buildings.find((b) => data.buildingById[b.type].harbor);
+
+test('Kaserne bildet Soldaten aus (Werkzeug, Pulver, Münzen); Soldaten kosten Unterhalt', () => {
+  const game = createGame('troops', data);
+  const harbor = harborOf(game);
+  const stock = game.stock[harbor.territoryId];
+  const p = data.buildingById.barracks.production;
+  Object.assign(stock, { tools: 5, gunpowder: 5 });
+  game.unlocked.push('barracks');
+  const b = addBuilding(game, 'barracks', harbor.x, harbor.y + 30); // Lage egal: ohne Logistik arbeitet er aus dem Vorrat
+  b.connected = true;
+  game.coins = 1000;
+  runSettlements(game, 1);
+  assert.equal(stock.tools, 4);
+  assert.equal(game.coins < 1000 - p.coinCost + 1, true, 'Münzen je Soldat');
+  for (let t = 0; t < p.time; t++) runSettlements(game, 1);
+  assert.ok(stock.soldiers >= 1, 'Soldat ausgebildet');
+  assert.equal(soldiersOf(game), Math.floor(stock.soldiers));
+  assert.equal(troopUpkeep(game), soldiersOf(game) * troops.upkeep);
+  assert.ok(moneyFlow(game).expenses.barracks > 0);
+});
+
+test('Landung nur am beschädigten Hafen im Krieg; Sieg erobert die Insel samt Gebäuden und Vorrat, Konkurrent ohne Insel scheidet aus', () => {
+  const game = createGame('troops', data);
+  const rival = game.rivals[0];
+  const home = islandsOf(rival)[0];
+  const harbor = harborOf(rival);
+  const count = rival.buildings.filter((b) => b.territoryId === home.id).length;
+  rival.stock[home.id].fish = 77;
+  rival.stock[home.id].soldiers = 2;
+  const spot = seaNear(game, rival);
+  const ship = addTransport(game, 'merchant_ship', spot.x, spot.y);
+  ship.cargo = { soldiers: 20 };
+  assert.equal(landingStatus(game, game, ship).ok, false, 'im Frieden nicht');
+  declareWar(game, rival);
+  assert.match(landingStatus(game, game, ship).reason, /beschädigt/);
+  hitBuilding(game, rival, harbor, 9999);
+  const landing = landTroops(game, game, ship);
+  assert.ok(landing.ok);
+  assert.equal(landing.landed, 20);
+  assert.equal(ship.cargo.soldiers, undefined);
+  let news = [];
+  for (let t = 0; t < 120 && game.battles.length; t++) news.push(...updateBattles((game.time += 1, game), 1));
+  assert.equal(game.battles.length, 0, 'Kampf entschieden');
+  assert.ok(news.some((n) => n.kind === 'islandConquered'));
+  assert.ok(game.buildings.includes(harbor), 'Hafen gehört dem Spieler');
+  assert.equal(game.buildings.filter((b) => b.territoryId === home.id).length, count, 'alle Gebäude');
+  assert.equal(home.owner, null);
+  assert.equal(game.stock[home.id].fish, 77, 'Vorrat bleibt');
+  assert.ok(game.stock[home.id].soldiers >= 1, 'Überlebende bleiben als Besatzung');
+  if (!islandsOf(rival).length) {
+    assert.ok(news.some((n) => n.kind === 'rivalDefeated'));
+    assert.ok(!game.rivals.includes(rival), 'ausgeschieden');
+  }
+  // Spielstand
+  const loaded = deserialize(JSON.parse(JSON.stringify(serialize(game))), data, game.world);
+  assert.ok(loaded.buildings.some((b) => b.id === harbor.id));
+});
+
+test('Zu wenige Soldaten: Landung scheitert, Verteidiger behalten die Insel', () => {
+  const game = createGame('troops', data);
+  const rival = game.rivals[0];
+  const home = islandsOf(rival)[0];
+  rival.stock[home.id].soldiers = 10;
+  declareWar(game, rival);
+  hitBuilding(game, rival, harborOf(rival), 9999);
+  const spot = seaNear(game, rival);
+  const ship = addTransport(game, 'merchant_ship', spot.x, spot.y);
+  ship.cargo = { soldiers: 3 };
+  assert.ok(landTroops(game, game, ship).ok);
+  const news = [];
+  for (let t = 0; t < 120 && game.battles.length; t++) news.push(...updateBattles((game.time += 1, game), 1));
+  assert.ok(news.some((n) => n.kind === 'landingFailed'));
+  assert.ok(rival.buildings.includes(harborOf(rival)));
+  assert.ok(game.stock[home.id].soldiers < 10, 'Verluste auch beim Verteidiger');
+});
+
+test('Konkurrent erobert die letzte Insel des Spielers: Spiel verloren', () => {
+  const game = createGame('troops', data);
+  const rival = game.rivals[0];
+  declareWar(game, rival);
+  const harbor = harborOf(game);
+  hitBuilding(game, game, harbor, 9999);
+  const spot = nearestPassable(passableFor(game, 'ship'), harbor.x + 1, harbor.y + 1, 14);
+  const ship = { id: game.nextId++, type: 'warship', name: 'Wache', x: spot.x + 0.5, y: spot.y + 0.5, path: [], cargo: { soldiers: 30 }, guard: { home: islandsOf(rival)[0].id, targetId: null, at: 0 } };
+  rival.transports.push(ship);
+  assert.ok(landTroops(game, rival, ship).ok);
+  const news = [];
+  for (let t = 0; t < 120 && game.battles.length; t++) news.push(...updateBattles((game.time += 1, game), 1));
+  assert.ok(news.some((n) => n.kind === 'islandLost'));
+  assert.ok(rival.buildings.includes(harbor));
+  assert.ok(islandsOf(rival).some((t) => t.id === harbor.territoryId));
+  assert.ok(game.lost && news.some((n) => n.kind === 'gameLost'));
+});
+
+test('KI: Kriegsschiff mit Soldaten fährt zum beschädigten Hafen des Spielers und landet', () => {
+  const game = createGame('troops', data);
+  const rival = game.rivals[0];
+  const home = islandsOf(rival)[0];
+  const saved = { range: w.siege.raidRange, delay: w.siege.repairDelay };
+  Object.assign(w.siege, { raidRange: 10000, repairDelay: 1e9 });
+  try {
+    declareWar(game, rival);
+    const harbor = harborOf(game);
+    hitBuilding(game, game, harbor, 9999);
+    const spot = seaNear(game, rival);
+    rival.transports.push({ id: game.nextId++, type: 'warship', name: 'Wache', x: spot.x + 0.5, y: spot.y + 0.5, path: [], cargo: { gunpowder: 6, coal: 10 }, guard: { home: home.id, targetId: null, at: 0 } });
+    rival.stock[home.id].soldiers = troops.keepHome + troops.carry;
+    let landed = false;
+    for (let t = 0; t < 900 && !landed; t += 5) {
+      simulate(game, 5);
+      landed = game.battles.some((b) => b.attacker === rival.id) || rival.buildings.includes(harbor);
+    }
+    assert.ok(landed, 'Landung');
+  } finally {
+    Object.assign(w.siege, { raidRange: saved.range, repairDelay: saved.delay });
   }
 });

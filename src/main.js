@@ -25,6 +25,7 @@ import { isExplored, isVisible } from './core/fog.js';
 import { chasePirate } from './core/combat.js';
 import { declareWar, enemyShips, makePeace } from './core/war.js';
 import { addPatrolPoint, clearOrders, sendToShipyard, setAutoSupply, setEscort, stopPatrol } from './core/fleet.js';
+import { landTroops } from './core/conquest.js';
 import { chaseWithFleet, createFleet, dissolveFleet, joinFleet, leaveFleet, renameFleet, sendFleet, sendGroup } from './core/squadron.js';
 import { createHelpPanel, difficultyText } from './ui/helpPanel.js';
 import { atMapEdge, destination, isAway, startVoyage } from './core/voyage.js';
@@ -558,6 +559,9 @@ function shipAction(t, action, button) {
       ui.patrolShipId = null;
       showMessage(`${t.name} fährt zur Werft`);
     }
+  } else if (action === 'land') {
+    result = landTroops(game, game, t);
+    if (result.ok) showMessage(`${result.landed} Soldaten landen auf ${game.world.territories.find((x) => x.id === result.battle.territoryId).name}`);
   } else if (action === 'escort-stop') {
     t.escortId = null;
   } else if (action === 'patrol-pick') {
@@ -930,6 +934,14 @@ function frame(now) {
     // Mehrere Meldungen im selben Schritt (z. B. versenkt und Treibgut aufgenommen) zusammen zeigen.
     const navalTexts = naval.map(navalText).filter(Boolean);
     if (navalTexts.length) showMessage(navalTexts.join(' · '));
+    // Letzte Insel verloren (src/core/conquest.js): Spiel anhalten.
+    if (game.lost && !ui.lostShown) {
+      ui.lostShown = true;
+      ui.paused = true;
+      pending = 0;
+      showMessage('Du hast deine letzte Insel verloren. Das Spiel ist verloren. Lade einen Spielstand oder starte eine neue Karte.');
+      break;
+    }
     if (ui.selectedTransport && !game.transports.includes(ui.selectedTransport)) ui.selectedTransport = null;
     if (ui.shipGroup) ui.shipGroup = groupShips().length ? groupShips().map((t) => t.id) : null;
     for (const { transport, to } of arrived) {
@@ -989,13 +1001,20 @@ function rivalText({ kind, rival, territory, building, treaty }) {
 }
 
 // Meldung zu Piraten und Seegefechten.
-function navalText({ kind, transport, pirate, goods, to, partly, route, rival, building, byPlayer }) {
+function navalText({ kind, transport, pirate, goods, to, partly, route, rival, building, byPlayer, territory }) {
   if (kind === 'coastFire') return `${data.buildingById[building.type].name} beschiesst ${pirate.name}`;
   // Krieg Schritt 2 (src/core/siege.js)
   const place = building && game.world.territories.find((t) => t.id === building.territoryId)?.name;
   if (kind === 'buildingAttacked') return `${data.buildingById[building.type].name} auf ${place} wird${rival ? ` von ${rival.name}` : ''} beschossen!`;
   if (kind === 'buildingWrecked') return `${data.buildingById[building.type].name} auf ${place} ist beschädigt und steht still, bis es repariert ist`;
   if (kind === 'buildingRepaired') return `${data.buildingById[building.type].name} auf ${place} ist repariert`;
+  // Krieg Schritt 3 (src/core/conquest.js)
+  if (kind === 'islandConquered') return `${territory.name} erobert! Gebäude, Bewohner und Vorrat gehören jetzt dir.`;
+  if (kind === 'islandLost') return `${rival.name} hat ${territory.name} erobert!`;
+  if (kind === 'landingFailed') return `Deine Landung auf ${territory.name} ist gescheitert`;
+  if (kind === 'landingRepelled') return `Landung von ${rival.name} auf ${territory.name} abgewehrt`;
+  if (kind === 'rivalDefeated') return `${rival.name} hat seine letzte Insel verloren und scheidet aus`;
+  if (kind === 'gameLost') return 'Du hast deine letzte Insel verloren. Das Spiel ist verloren.';
   if (kind === 'rivalBuildingWrecked') return `${data.buildingById[building.type].name} von ${rival.name} auf ${place} beschädigt`;
   if (kind === 'rivalHelped') return `${rival.name} dankt dir für die Hilfe gegen die Piraten (Ansehen steigt)`;
   if (kind === 'rivalSunk' && byPlayer) return `${transport.name} von ${rival.name} versenkt! Die Ladung treibt im Meer.`;

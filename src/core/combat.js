@@ -9,6 +9,7 @@ import { shipyardNear } from './fleet.js';
 import { loseShip } from './rivalShips.js';
 import { enemiesOfRival, enemyById, enemyShips } from './war.js';
 import { buildingTarget, hitBuilding, updateSiege } from './siege.js';
+import { updateBattles } from './conquest.js';
 
 const typeOf = (game, t) => game.data.transportById[t.type];
 const rules = (game) => game.data.rules.combat;
@@ -259,6 +260,7 @@ export function updateCombat(game, dt) {
   sinkWrecks(game, reports);
   repair(game, dt);
   reports.push(...updateSiege(game, dt));
+  reports.push(...updateBattles(game, dt));
   collectFlotsam(game, reports);
   return reports;
 }

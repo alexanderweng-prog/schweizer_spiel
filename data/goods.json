@@ -61,6 +61,7 @@
   {"id": "furniture", "name": "Möbel"},
   {"id": "jewelry", "name": "Schmuck"},
   {"id": "gunpowder", "name": "Schwarzpulver"},
+  {"id": "soldiers", "name": "Soldaten"},
   {"id": "saltpeter", "name": "Salpeter"},
   {"id": "paper", "name": "Papier"}
 ]

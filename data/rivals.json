@@ -165,7 +165,8 @@
     "peaceReputation": 30,
     "truce": 1200,
     "huntRange": 18,
-    "siege": {"base": 40, "perTile": 15, "repairDelay": 30, "repairPerSecond": 1, "raidRange": 250, "raidHull": 0.5}
+    "siege": {"base": 40, "perTile": 15, "repairDelay": 30, "repairPerSecond": 1, "raidRange": 250, "raidHull": 0.5},
+    "troops": {"upkeep": 1, "harborGuard": 3, "round": 5, "kill": 0.25, "defenseBonus": 1.25, "landRange": 4, "carry": 12, "keepHome": 4, "minLanding": 6}
   },
   "treaties": {
     "trade": {

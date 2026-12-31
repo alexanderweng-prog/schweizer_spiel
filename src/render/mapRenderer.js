@@ -1,5 +1,6 @@
 // Zeichnet Weltkarte, Gebäude und Bauvorschau auf ein Canvas. Enthält keine Spielregeln.
 import { hitPointsOf } from '../core/siege.js';
+import { defendersOf } from '../core/conquest.js';
 import { buildingAt } from '../core/game.js';
 import { defenseRadius } from '../core/events.js';
 import { wellbeingRadius } from '../core/wellbeing.js';
@@ -223,6 +224,22 @@ export function createMapRenderer(canvas, data) {
         ctx.fillRect(x0, y0, w * share, 4);
       }
     }
+
+    // Kämpfe auf Inseln (src/core/conquest.js): Angreifer gegen Verteidiger über dem Hafen.
+    for (const battle of game.battles || []) {
+      const harbor = owners.flatMap((o) => o.buildings).find((b) => b.territoryId === battle.territoryId && data.buildingById[b.type].harbor);
+      if (!harbor) continue;
+      const text = `⚔ ${Math.ceil(battle.attackers)} : ${Math.ceil(defendersOf(game, battle))}`;
+      ctx.font = `bold ${Math.max(11, Math.round(zoom * 0.8))}px system-ui, sans-serif`;
+      const x = sx(harbor.x + harbor.w / 2);
+      const y = sy(harbor.y) - Math.max(14, zoom);
+      const w = ctx.measureText(text).width + 10;
+      ctx.fillStyle = 'rgba(120, 20, 20, 0.85)';
+      ctx.fillRect(x - w / 2, y - 9, w, 18);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(text, x, y);
+    }
+    ctx.font = `bold ${Math.round(zoom * 0.9)}px system-ui, sans-serif`;
 
     // Gebietsweite Ereignisse (Sturm, Missernte) als Schleier über dem Gebiet
     for (const ev of game.events) {

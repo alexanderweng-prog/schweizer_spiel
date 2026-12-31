@@ -270,7 +270,11 @@ function rivalText(data) {
       Seine Kriegsschiffe überfallen ebenso deine Geschütze und Häfen bis etwa ${r.war.siege.raidRange} Felder von ihrem Heimathafen (mit wenig Rumpf oder ohne Pulver kehren sie um).
       Ein Gebäude ohne Lebenspunkte ist <b>beschädigt</b> (dunkel mit rotem Kreuz): Es steht still, ein Wohnhaus zahlt keine Steuern und stellt keine Arbeitskräfte, ein Geschütz schweigt, Hafen und Anlegestelle laden nicht, eine Werft repariert nicht. Zerstört wird nichts.
       ${r.war.siege.repairDelay} s nach dem letzten Treffer repariert es sich von selbst (${r.war.siege.repairPerSecond} Lebenspunkt je Sekunde, kostenlos); beschädigt bleibt es, bis es ganz repariert ist. Lebenspunkte: Hafen ${data.buildingById.harbor.hitPoints}, Küstenkanone ${data.buildingById.coast_cannon.hitPoints}, Geschützbatterie ${data.buildingById.coast_battery.hitPoints}, sonst ${r.war.siege.base} + ${r.war.siege.perTile} je Feld.
-      Eroberung mit Soldaten folgt (Kaserne, Landung).<br>` : ''}
+      <b>Eroberung:</b> Die Kaserne (Kategorie Verteidigung, Frühe Neuzeit, ${data.buildingById.barracks.workers.count} Bürger) bildet Soldaten aus: je Soldat ${data.buildingById.barracks.production.coinCost} Münzen, 1 Werkzeug und 1 Schwarzpulver in ${data.buildingById.barracks.production.time} s. Jeder Soldat kostet ${r.war.troops.upkeep} Münze Unterhalt pro Minute (im Vorrat und an Bord; in der Statistik unter «Kaserne»).
+      Soldaten lädst du wie eine Ware aufs Schiff. Liegt das Schiff vor einem beschädigten Hafen des Gegners (höchstens ${r.war.troops.landRange} Felder), setzt «Soldaten landen» im Schiffsfenster alle an Land.
+      Dann kämpfen sie von selbst alle ${r.war.troops.round} s gegen die Verteidiger: die Soldaten im Vorrat der Insel und die Hafenwache (${r.war.troops.harborGuard}); Verteidiger kämpfen etwas stärker. Über dem Hafen steht «⚔ Angreifer : Verteidiger». Weitere Landungen verstärken.
+      Gewinnen die Angreifer, gehört die Insel dem Sieger: Gebäude, Bewohner und Vorrat; Betriebe, die du noch nicht freigeschaltet hast, sind stillgelegt. Die Überlebenden bleiben als Besatzung im Vorrat. Halte darum Soldaten auf deinen Inseln.
+      Die Konkurrenten bauen im Krieg ebenfalls eine Kaserne, nehmen Soldaten aufs Kriegsschiff und landen an deinen beschädigten Häfen. Ein Konkurrent ohne Insel scheidet aus; verlierst du deine letzte Insel, ist das Spiel verloren.<br>` : ''}
       <b>Schiffe:</b> Waren zwischen ihren Inseln und Siedler fahren mit eigenen Schiffen (Segel in ihrer Farbe; Maus darüber zeigt die Ladung).
       Ein Konkurrent hat höchstens ${r.ships.max} Handelsschiffe; neue baut er wie du in einer Werft, mit Material und Bauzeit.
       Brände, Stürme, Diebe und wilde Tiere treffen sie wie dich; danach bauen sie die passende Abwehr.
@@ -580,6 +584,7 @@ const SECTIONS = {
       ['#1a1a1a', 'Piratenschiff: schwarzes Segel mit rotem Kreis'],
       ['#e63946', 'Roter Kreis um ein Schiff eines Konkurrenten: Krieg mit ihm'],
       ['#e63946', 'Rotes Kreuz auf dunklem Gebäude: im Krieg beschädigt, steht still bis zur Reparatur; Balken darüber: Lebenspunkte'],
+      ['#781414', '«⚔ 12 : 5» über einem Hafen: Kampf um die Insel (Angreifer : Verteidiger)'],
       ['#5cc46a', 'Balken über einem Schiff: Rumpf (grün, orange, rot), nur bei Schaden'],
       ['#8b5a2b', 'Braune Kisten im Meer: Treibgut, ein Schiff in der Nähe nimmt es auf'],
       ['#ffe696', 'Helle Linie mit Feuer: Kanonenschuss'],
