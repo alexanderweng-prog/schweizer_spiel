@@ -957,7 +957,7 @@ export function think(rival) {
       const goods = Object.keys(wish.type.cost).filter((g) => g !== 'coins');
       if (goods.some((g) => saving.has(g))) continue;
       if (wish.type.cost.coins && rival.coins - wish.type.cost.coins < keep) continue;
-      if (build(rival, t, wish, moneyFlow(rival))) {
+      if (build(rival, t, wish, flow)) { // ein misslungener Bau ändert nichts: dieselbe Geldrechnung gilt weiter
         if (--builds <= 0) return [];
         break; // nächste Insel (die Wünsche dieser Insel haben sich geändert)
       }

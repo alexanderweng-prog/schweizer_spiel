@@ -10,16 +10,26 @@ const needsWorkers = (game, b) => {
 
 // Fähren: Hat ein Gebiet einen fertigen, verbundenen Fähranleger (`ferry` in data/buildings.json),
 // bildet es mit allen anderen solchen Gebieten derselben Karte einen Verbund mit gemeinsamen Arbeitskräften.
-const hasFerry = (game, territoryId) =>
-  game.buildings.some((b) => b.territoryId === territoryId && b.connected && !b.site && game.data.buildingById[b.type].ferry);
+// Gebiete mit Fähre, einmal je Schritt und Gebäudeliste (vorher suchte jede Abfrage alle Gebäude ab).
+const FERRIES = new WeakMap();
+function ferryTerritories(game) {
+  let cache = FERRIES.get(game.buildings);
+  if (!cache || cache.time !== game.time || cache.count !== game.buildings.length) {
+    const ids = new Set();
+    for (const b of game.buildings) if (b.connected && !b.site && game.data.buildingById[b.type].ferry) ids.add(b.territoryId);
+    cache = { time: game.time, count: game.buildings.length, ids };
+    FERRIES.set(game.buildings, cache);
+  }
+  return cache.ids;
+}
+const hasFerry = (game, territoryId) => ferryTerritories(game).has(territoryId);
 
 // Gebiete, deren Arbeitskräfte zusammengezählt werden (ohne Fähre nur das Gebiet selbst).
 export function ferryGroup(game, territoryId) {
   if (!hasFerry(game, territoryId)) return [territoryId];
   const mapOf = (id) => game.world.territories.find((t) => t.id === id)?.map;
   const map = mapOf(territoryId);
-  const ids = new Set(game.buildings.map((b) => b.territoryId));
-  return [...ids].filter((id) => mapOf(id) === map && hasFerry(game, id));
+  return [...ferryTerritories(game)].filter((id) => mapOf(id) === map);
 }
 
 // Die anderen Gebiete im Fährverbund (leer ohne Fähre).

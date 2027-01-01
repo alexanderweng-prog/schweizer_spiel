@@ -58,7 +58,32 @@ function affects(game, ev, building) {
   return ev.buildingId ? ev.buildingId === building.id : ev.territoryId === building.territoryId;
 }
 
-export const eventsFor = (game, building) => game.events.filter((ev) => affects(game, ev, building));
+// Laufende Ereignisse nach Gebäude und Gebiet sortiert, damit nicht jedes Gebäude alle Ereignisse durchsucht
+// (bei tausenden Häusern und vielen Ereignissen war das die grösste Rechenlast). Neue Ereignisse werden angehängt,
+// beendete entfernt, indem `game.events` neu zugewiesen wird: Liste und Länge zeigen also jede Änderung an.
+const EVENT_INDEX = new WeakMap();
+function eventIndex(events) {
+  let index = EVENT_INDEX.get(events);
+  if (index?.count === events.length) return index;
+  index = { count: events.length, byBuilding: new Map(), byTerritory: new Map() };
+  events.forEach((ev, i) => {
+    const [map, key] = ev.buildingId ? [index.byBuilding, ev.buildingId] : [index.byTerritory, ev.territoryId];
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push([i, ev]);
+  });
+  EVENT_INDEX.set(events, index);
+  return index;
+}
+
+export function eventsFor(game, building) {
+  if (!game.events?.length) return [];
+  const index = eventIndex(game.events);
+  const own = index.byBuilding.get(building.id);
+  const area = index.byTerritory.get(building.territoryId);
+  if (!own && !area) return [];
+  const candidates = own && area ? [...own, ...area].sort((a, b) => a[0] - b[0]) : own || area;
+  return candidates.map(([, ev]) => ev).filter((ev) => affects(game, ev, building));
+}
 
 // Faktor für die Produktion: 1 = ungestört, 0 = steht still.
 export function productionFactor(game, building) {
@@ -128,10 +153,26 @@ function candidates(game, def) {
 const defenders = (def) => [].concat(def.defense?.building || []);
 
 // Steht ein verbundenes Abwehrgebäude in Reichweite des Ziels?
+// Gebäude je Typ, einmal je Schritt (nur Abwehrgebäude werden gesucht; vorher durchsuchte jedes Ereignis alle Gebäude).
+const BY_TYPE = new WeakMap();
+function buildingsOfTypes(game, types) {
+  let cache = BY_TYPE.get(game.buildings);
+  if (!cache || cache.time !== game.time || cache.count !== game.buildings.length) {
+    cache = { time: game.time, count: game.buildings.length, byType: new Map() };
+    for (const b of game.buildings) {
+      if (!cache.byType.has(b.type)) cache.byType.set(b.type, []);
+      cache.byType.get(b.type).push(b);
+    }
+    BY_TYPE.set(game.buildings, cache);
+  }
+  return types.flatMap((t) => cache.byType.get(t) || []);
+}
+
 function defended(game, def, target) {
   if (!def.defense || !target.buildingId) return false;
   const b = buildingById(game, target.buildingId);
-  return game.buildings.some(
+  if (!b) return false;
+  return buildingsOfTypes(game, defenders(def)).some(
     (d) =>
       defenders(def).includes(d.type) &&
       d.connected &&

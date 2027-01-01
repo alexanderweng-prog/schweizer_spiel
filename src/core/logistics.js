@@ -217,7 +217,7 @@ function assignJob(game, cart, home, state) {
   const cap = rules(game).cartCapacity;
   const stock = game.stock[cart.territoryId];
   // Wege haben weder Bedarf noch Waren: nicht mitzählen (spart viele Wegsuchen).
-  const local = game.buildings.filter((b) => b.territoryId === cart.territoryId && b !== home && !typeOf(game, b).road);
+  const local = (state.local.get(cart.territoryId) || []).filter((b) => b !== home);
   const producers = local.filter((b) => !b.site && b.output && Object.values(b.output).some((n) => n > 0));
   const near = (list) =>
     list
@@ -254,7 +254,8 @@ function assignJob(game, cart, home, state) {
   }
 
   // 2. Volle Ausgangslager ins Lager holen, solange dort Platz ist.
-  const capacity = storageCapacity(game, cart.territoryId);
+  if (!state.capacity.has(cart.territoryId)) state.capacity.set(cart.territoryId, storageCapacity(game, cart.territoryId));
+  const capacity = state.capacity.get(cart.territoryId);
   for (const { b: p } of near(producers)) {
     const type = typeOf(game, p);
     for (const [good, made] of Object.entries(type.production?.outputs || {})) {
@@ -280,7 +281,21 @@ function give(cart, state, legs) {
   return true;
 }
 
-const byId = (game, id) => game.buildings.find((b) => b.id === id) || null;
+// Gebäude nach Kennung: Jeder Karren braucht das mehrmals je Schritt, die Suche durch alle Gebäude war bei tausenden
+// zu langsam. Verzeichnis je Gebäudeliste; ein Treffer wird über die Belegung geprüft (abgerissen = nicht mehr belegt).
+const ID_INDEX = new WeakMap();
+function byId(game, id) {
+  const fresh = () => {
+    const map = new Map(game.buildings.map((b) => [b.id, b]));
+    ID_INDEX.set(game.buildings, map);
+    return map;
+  };
+  const valid = (b) => b && (game.occupancy.get(tileKey(b.x, b.y)) === b || game.buildings.includes(b));
+  const hit = (ID_INDEX.get(game.buildings) || fresh()).get(id);
+  if (valid(hit)) return hit;
+  const again = fresh().get(id);
+  return valid(again) ? again : null;
+}
 
 // Ankunft: Laden beim Betrieb oder Abladen (Baustelle, Eingangslager, eigenes Lager = Inselvorrat).
 function arrive(game, cart, leg) {
@@ -306,6 +321,14 @@ function arrive(game, cart, leg) {
 export function updateCarts(game, dt) {
   ensureCarts(game);
   const state = pending(game);
+  // Je Aufruf: Gebäude je Gebiet (ohne Wege, die weder Bedarf noch Waren haben) und Lagerkapazität.
+  state.local = new Map();
+  for (const b of game.buildings) {
+    if (typeOf(game, b).road) continue;
+    if (!state.local.has(b.territoryId)) state.local.set(b.territoryId, []);
+    state.local.get(b.territoryId).push(b);
+  }
+  state.capacity = new Map();
   const speed = rules(game).cartSpeed;
   for (const cart of game.carts) {
     const home = byId(game, cart.home);
