@@ -17,7 +17,7 @@
 // `defense.working`: die Abwehr zählt nur, solange sie arbeitet (Arztpraxis mit Schnaps).
 import { deriveSeed, randomStep } from './rng.js';
 import { distanceToRect } from './footprint.js';
-import { onMap, removeBuilding } from './game.js';
+import { buildingsOfTypes, onMap, removeBuilding } from './game.js';
 import { wellbeingOn } from './wellbeing.js';
 
 function random(game) {
@@ -153,21 +153,6 @@ function candidates(game, def) {
 const defenders = (def) => [].concat(def.defense?.building || []);
 
 // Steht ein verbundenes Abwehrgebäude in Reichweite des Ziels?
-// Gebäude je Typ, einmal je Schritt (nur Abwehrgebäude werden gesucht; vorher durchsuchte jedes Ereignis alle Gebäude).
-const BY_TYPE = new WeakMap();
-function buildingsOfTypes(game, types) {
-  let cache = BY_TYPE.get(game.buildings);
-  if (!cache || cache.time !== game.time || cache.count !== game.buildings.length) {
-    cache = { time: game.time, count: game.buildings.length, byType: new Map() };
-    for (const b of game.buildings) {
-      if (!cache.byType.has(b.type)) cache.byType.set(b.type, []);
-      cache.byType.get(b.type).push(b);
-    }
-    BY_TYPE.set(game.buildings, cache);
-  }
-  return types.flatMap((t) => cache.byType.get(t) || []);
-}
-
 function defended(game, def, target) {
   if (!def.defense || !target.buildingId) return false;
   const b = buildingById(game, target.buildingId);

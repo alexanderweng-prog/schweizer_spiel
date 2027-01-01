@@ -46,7 +46,7 @@ export function dockedAt(game, transport) {
   }
   // Hafen eines Konkurrenten (src/core/rivals.js): Markt mit Preisen nach seinem Vorrat.
   for (const rival of game.rivals || []) {
-    for (const b of rival.buildings) {
+    for (const b of dockPoints(rival)) {
       if (!game.data.buildingById[b.type].harbor || b.wrecked || !game.discovered.includes(b.territoryId)) continue;
       if (distanceToRect(px, py, b.x, b.y, b.w, b.h) > range) continue;
       const territory = game.world.territories.find((t) => t.id === b.territoryId);

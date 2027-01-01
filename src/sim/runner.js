@@ -5,9 +5,11 @@ import { runCommand } from '../core/commands.js';
 import { emptyReports, mergeReports } from '../core/snapshot.js';
 
 export const STEP = 0.25; // Sekunden Spielzeit pro Simulationsschritt
-const MAX_ELAPSED = 0.25; // nach einer langen Pause nicht alles auf einmal nachholen
-
-export function createRunner() {
+// Nach einer langen Pause nicht alles auf einmal nachholen. Im Hauptthread höchstens 0,25 s (sonst steht das Bild);
+// im Worker 1 s: Dort dauert ein Schritt mit Planung der Konkurrenten bei grossen Spielständen 0,3–0,5 s, mit 0,25 s
+// ging diese Zeit jedes Mal verloren (Spiel lief mit etwa 0,7× statt 1×, Spielstand des Nutzers 1.1.2027).
+// Kommt die Rechnung gar nicht nach, bleibt höchstens `maxBehind` s Spielzeit offen (kein Stau ohne Ende).
+export function createRunner({ maxElapsed = 0.25, maxBehind = 0 } = {}) {
   let game = null;
   let speed = 1;
   let paused = false;
@@ -41,10 +43,10 @@ export function createRunner() {
     // Rechnet die fälligen Schritte; `now` in Millisekunden.
     tick(now) {
       if (!game) return;
-      const elapsed = last == null ? 0 : Math.min(MAX_ELAPSED, (now - last) / 1000);
+      const elapsed = last == null ? 0 : Math.min(maxElapsed, (now - last) / 1000);
       last = now;
       // Letzte Insel verloren (src/core/conquest.js): Spiel hält an.
-      if (!paused && !game.lost) pending += elapsed * speed;
+      if (!paused && !game.lost) pending = Math.min(pending + elapsed * speed, Math.max(maxBehind, speed * maxElapsed) + STEP);
       while (pending >= STEP) {
         mergeReports(reports, simulate(game, STEP));
         pending -= STEP;

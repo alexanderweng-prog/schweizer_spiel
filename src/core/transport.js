@@ -70,11 +70,29 @@ export function sendTransport(game, transport, x, y) {
   if (!goal) return { ok: false, reason: 'Dort kann das Schiff nicht hinfahren' };
   const here = mapAt(game.world, Math.floor(transport.x), Math.floor(transport.y));
   if (here !== mapAt(game.world, goal.x, goal.y)) return { ok: false, reason: 'Das Ziel liegt auf einer anderen Seekarte (Reise über den Kartenrand)' };
-  const { width, height } = worldExtent(game.world);
-  const path = findPath(width, height, passable, tileOf(transport), goal);
+  const path = cachedPath(game, passable, typeOf(game, transport).kind, tileOf(transport), goal);
   if (!path) return { ok: false, reason: 'Kein Seeweg dorthin' };
   transport.path = path;
   return { ok: true };
+}
+
+// Seewege merken (nicht gespeichert): Routen und Patrouillen fahren immer wieder zwischen denselben Stellen, die
+// Wegsuche auf der grossen Karte war bei vielen Schiffen teuer. Ein gemerkter Weg gilt nur, solange jede Kachel
+// noch befahrbar ist (Geschützbatterien im Meer sperren Kacheln); Fehlschläge werden nicht gemerkt.
+const PATHS = new WeakMap();
+const PATHS_MAX = 4000;
+function cachedPath(game, passable, kind, start, goal) {
+  if (!PATHS.has(game.world)) PATHS.set(game.world, new Map());
+  const memo = PATHS.get(game.world);
+  const key = `${kind}:${start.x},${start.y}>${goal.x},${goal.y}`;
+  const known = memo.get(key);
+  if (known && known.every((p) => passable(p.x, p.y))) return known.map((p) => ({ ...p }));
+  const { width, height } = worldExtent(game.world);
+  const path = findPath(width, height, passable, start, goal);
+  if (!path) return null;
+  if (memo.size >= PATHS_MAX) memo.clear();
+  memo.set(key, path.map((p) => ({ ...p })));
+  return path;
 }
 
 // Unterwegs: auf einem Fahrweg oder auf einer Reise über den Kartenrand (src/core/voyage.js).

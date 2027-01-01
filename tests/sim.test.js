@@ -110,3 +110,14 @@ test('Schleife: Schritte nach der Zeit, Tempo, Pause, verlorenes Spiel', () => {
   assert.ok(runner.command('rename', { id: t.id, name: 'Test' }).ok);
   assert.equal(t.name, 'Test');
 });
+
+test('Schleife im Worker: lange Schritte gehen nicht verloren, aber höchstens 2 s Rückstand', () => {
+  const game = createGame('sim2', loadData());
+  const runner = createRunner({ maxElapsed: 1, maxBehind: 2 });
+  runner.use(game);
+  runner.tick(0);
+  runner.tick(600); // ein Schritt dauerte 0,6 s: alles nachholen
+  assert.equal(game.time, STEP * 2);
+  runner.tick(60000); // lange Pause: höchstens 1 s
+  assert.equal(game.time, STEP * 2 + 1);
+});

@@ -8,7 +8,7 @@ import { encodeReports, takeSnapshot } from '../core/snapshot.js';
 import { createRunner } from './runner.js';
 
 const TICK_MS = 10;
-const runner = createRunner();
+const runner = createRunner({ maxElapsed: 1, maxBehind: 2 });
 let data = null;
 let gen = 0;
 let waiting = false; // Abbild unterwegs, Oberfläche hat es noch nicht verarbeitet

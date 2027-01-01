@@ -1,9 +1,13 @@
 // Abbild des Spielzustands für die Oberfläche, wenn die Simulation in einem Web Worker läuft (src/sim/).
 // Die Welt und die Daten gehen nicht mit: Die Oberfläche erzeugt die Welt selbst aus dem Seed. Ebenso bleiben
 // Zwischenspeicher weg. Was sich an der Welt ändert (Besitzer der Gebiete), geht als eigene Liste mit.
-// Alles wird in einer einzigen Nachricht verschickt, so bleiben Verweise erhalten (Belegung → Gebäude, Meldung → Schiff).
+// Alles wird in einer einzigen Nachricht verschickt, so bleiben Verweise erhalten (Meldung → Schiff).
+// Die Belegung (Kachel → Gebäude) geht nicht mit, sie entsteht aus den Gebäuden neu: Bei grossen Spielständen
+// war sie drei Viertel der Kopierzeit (29 von 38 ms je Abbild).
 
-const SKIP_GAME = new Set(['world', 'data', 'tileAt', 'rivals', 'pathCache']);
+import { tileKey } from './network.js';
+
+const SKIP_GAME = new Set(['world', 'data', 'tileAt', 'rivals', 'pathCache', 'occupancy']);
 const SKIP_RIVAL = new Set(['base', 'pathCache']);
 
 const ownFields = (obj, skip) => {
@@ -23,7 +27,10 @@ export function takeSnapshot(game) {
 // Baut aus dem (kopierten) Abbild wieder ein Spiel: Welt und Daten kommen vom eigenen Spiel `base`.
 // Konkurrenten werden wieder Sichten auf das Spiel (wie in makeRival, src/core/rivals.js).
 export function applySnapshot(base, snap) {
-  const game = Object.assign(snap.game, { world: base.world, data: base.data, tileAt: base.tileAt });
+  const game = Object.assign(snap.game, { world: base.world, data: base.data, tileAt: base.tileAt, occupancy: new Map() });
+  for (const b of [game.buildings, ...(snap.rivals || []).map((r) => r.buildings)].flat()) {
+    for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) game.occupancy.set(tileKey(x, y), b);
+  }
   base.world.territories.forEach((t, i) => {
     t.owner = snap.owners[i];
   });

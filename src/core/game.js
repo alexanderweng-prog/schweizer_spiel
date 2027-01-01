@@ -135,8 +135,31 @@ export const hasHarbor = (game, territoryId) =>
   game.buildings.some((b) => b.territoryId === territoryId && game.data.buildingById[b.type].harbor);
 
 // Wo Schiffe anlegen: Häfen und Anlegestellen mit Wegverbindung (optional nur eines Gebiets).
+// Gebäude nach Typ, je Gebäudeliste einmal je Spielzeit neu (Schiffe fragen das jeden Schritt, bei tausenden Gebäuden
+// war das Durchsuchen aller Gebäude teuer). Gleiche Reihenfolge wie `game.buildings`. Wird im selben Schritt ein
+// Gebäude ersetzt (Länge gleich), prüft `stillThere` über die Belegung, ob es noch steht.
+const BY_TYPE = new WeakMap();
+export function buildingsOfTypes(game, types) {
+  let cache = BY_TYPE.get(game.buildings);
+  if (!cache || cache.time !== game.time || cache.count !== game.buildings.length) {
+    cache = { time: game.time, count: game.buildings.length, combos: new Map() };
+    BY_TYPE.set(game.buildings, cache);
+  }
+  const key = types.join(',');
+  if (!cache.combos.has(key)) {
+    const wanted = new Set(types);
+    cache.combos.set(key, game.buildings.filter((b) => wanted.has(b.type)));
+  }
+  return cache.combos.get(key).filter((b) => game.occupancy.get(tileKey(b.x, b.y)) === b);
+}
+const DOCK_TYPES = new WeakMap();
+const dockTypes = (data) => {
+  if (!DOCK_TYPES.has(data)) DOCK_TYPES.set(data, data.buildings.filter((t) => t.harbor || t.dock).map((t) => t.id));
+  return DOCK_TYPES.get(data);
+};
+
 export function dockPoints(game, territoryId = null) {
-  return game.buildings.filter((b) => {
+  return buildingsOfTypes(game, dockTypes(game.data)).filter((b) => {
     if (territoryId && b.territoryId !== territoryId) return false;
     const type = game.data.buildingById[b.type];
     if (b.wrecked) return false; // im Krieg beschädigt: lädt nicht (src/core/siege.js)
