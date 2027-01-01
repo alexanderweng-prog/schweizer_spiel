@@ -287,6 +287,24 @@ test('Ereignisse treffen auch Konkurrenten; nach einem Brand baut er eine Feuerw
   assert.ok(Math.hypot(station.x - house.x, station.y - house.y) <= data.eventById.fire.defense.radius + 2, 'in der Nähe des Brandes');
 });
 
+test('Nach Randale baut der Konkurrent eine Polizeiwache in die Nähe, auch mit Schulden', () => {
+  const game = createGame('rivals', data);
+  run(game, 600);
+  const rival = game.rivals.find((r) => islandsOf(r)[0]?.map !== 'caribbean');
+  const [island] = islandsOf(rival);
+  if (!rival.unlocked.includes('police_station')) rival.unlocked.push('police_station');
+  game.stock[island.id].wood = 50;
+  game.stock[island.id].bricks = 50;
+  const house = rival.buildings.find((h) => h.tier && h.territoryId === island.id);
+  assert.equal(triggerEvent(rival, 'riot', { buildingId: house.id }).kind, 'started');
+  rival.coins = -5000; // Randale kostet Steuern; ohne Abwehr käme er nie aus den Schulden
+  run(game, 300);
+  assert.ok(rival.ai.threats?.some((x) => x.type === 'riot') || rival.buildings.some((b) => b.type === 'police_station'), 'Randale gemerkt');
+  const station = rival.buildings.find((b) => b.type === 'police_station');
+  assert.ok(station, 'Polizeiwache gebaut');
+  assert.ok(Math.hypot(station.x - house.x, station.y - house.y) <= data.eventById.riot.defense.radius + 2, 'in der Nähe der Randale');
+});
+
 test('Handelsroute mit Halt am Hafen eines Konkurrenten: dort kaufen, zu Hause entladen', () => {
   const game = createGame('rivals', data);
   const rival = game.rivals[0];

@@ -136,6 +136,7 @@
       "radius": 14,
       "duration": 10
     },
+    "rivalDefense": true,
     "color": "rgba(120,40,140,0.55)",
     "defendedWord": "beendet",
     "note": "Nur Häuser mit Wohlbefinden unter -2 lösen sie aus, je schlechter desto häufiger; Betriebe stehen still, Häuser zahlen keine Steuern; springt über. Werte Platzhalter"

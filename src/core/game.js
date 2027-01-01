@@ -184,8 +184,9 @@ function describeMissing(game, missing) {
 
 // Prüft, ob gebaut werden darf. (x, y) ist die linke obere Ecke.
 // free: Platzierung beim Spielaufbau (ohne Kosten und ohne Besiedlungsregel).
+// debt: Münzen dürfen ins Minus gehen (nur die KI, für dringende Abwehr in src/core/rivalAi.js).
 // Ergebnis: { ok, reason, efficiency, goods }.
-export function canPlace(game, typeId, x, y, rotated = false, { free = false } = {}) {
+export function canPlace(game, typeId, x, y, rotated = false, { free = false, debt = false } = {}) {
   const type = game.data.buildingById[typeId];
   if (!isUnlocked(game, type)) return { ok: false, reason: `${type.name}: ${lockedText(game, type)}` };
   const { w, h } = sizeOf(type, rotated);
@@ -231,6 +232,7 @@ export function canPlace(game, typeId, x, y, rotated = false, { free = false } =
   // Mit Logistik bringen Karren das Material zur Baustelle; sofort bezahlt werden nur die Münzen.
   const cost = immediateCost(game, type, territory.id, costAt(game, type, x, y, rotated));
   const missing = free ? {} : missingFor(game, source.goods, cost);
+  if (debt) delete missing.coins;
   if (Object.keys(missing).length) return { ok: false, reason: `Es fehlen ${describeMissing(game, missing)}` };
   const efficiency = efficiencyAt(game, type, { x, y, w, h });
   if (efficiency === 0) return { ok: false, reason: 'Kein passender Rohstoff in Reichweite', efficiency };
@@ -347,8 +349,8 @@ export function openGate(game, gate) {
   return valley;
 }
 
-export function placeBuilding(game, typeId, x, y, rotated = false) {
-  const check = canPlace(game, typeId, x, y, rotated);
+export function placeBuilding(game, typeId, x, y, rotated = false, { debt = false } = {}) {
+  const check = canPlace(game, typeId, x, y, rotated, { debt });
   if (!check.ok) return check;
   const type = game.data.buildingById[typeId];
   const later = deliveredLater(game, type, game.tileAt(x, y).territory.id);

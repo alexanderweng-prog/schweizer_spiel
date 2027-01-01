@@ -178,7 +178,8 @@ function wishes(rival, t) {
   const list = [];
   // Was gerade schon im Bau ist, wird nicht doppelt gewünscht (sonst stapeln sich Baustellen, bevor sie wirken).
   const sites = new Set(onIsland(rival, t).filter((b) => b.site).map((b) => b.type));
-  const push = (type, near = null) => type && !sites.has(type.id) && !list.some((w) => w.type === type && w.near === near) && list.push({ type, near });
+  const push = (type, near = null, urgent = false) =>
+    type && !sites.has(type.id) && !list.some((w) => w.type === type && w.near === near) && list.push({ type, near, ...(urgent && { urgent }) });
   const houses = onIsland(rival, t).filter((b) => b.tier);
   const house = houseType(rival, t);
   const bal = balance(rival, t);
@@ -247,9 +248,9 @@ function wishes(rival, t) {
     if (threat.territoryId !== t.id) continue;
     const def = rival.data.eventById[threat.type];
     const ids = [].concat(def?.defense?.building || []);
-    // Nur gegen Ereignisse, die etwas zerstören oder stehlen; höchstens `maxDefense` je Art und Insel.
+    // Nur gegen Ereignisse, die etwas zerstören oder stehlen oder mit `rivalDefense` (Randale); höchstens `maxDefense` je Art und Insel.
     const count = onIsland(rival, t).filter((b) => ids.includes(b.type)).length;
-    if (!(def?.destroys || def?.steal) || count >= (rulesOf(rival).maxDefense || 3)) {
+    if (!(def?.destroys || def?.steal || def?.rivalDefense) || count >= (rulesOf(rival).maxDefense || 3)) {
       rival.ai.threats.splice(rival.ai.threats.indexOf(threat), 1);
       continue;
     }
@@ -258,7 +259,9 @@ function wishes(rival, t) {
       rival.ai.threats.splice(rival.ai.threats.indexOf(threat), 1);
       continue;
     }
-    push(ids.map((id) => rival.data.buildingById[id]).find((type) => usable(rival, t, type)), threat);
+    // Abwehr gegen Ereignisse mit `rivalDefense` (Randale) auch bei leerer Kasse: Sie legt Steuern und Betriebe lahm,
+    // ohne Abwehr käme er nie mehr aus den Schulden.
+    push(ids.map((id) => rival.data.buildingById[id]).find((type) => usable(rival, t, type)), threat, !!def.rivalDefense);
   }
   // 3c. Vorsorge: ab `preventFrom` Häusern eine Abwehr gegen zerstörende Ereignisse (Feuerwache) mitten in die Häuser.
   if (houses.length >= (rulesOf(rival).preventFrom || 12)) {
@@ -383,7 +386,7 @@ const centerOf = (b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
 
 // Bester Bauplatz für einen Typ: nahe am Wegnetz, Häuser und Einrichtungen nahe der Mitte bzw. dem Ziel,
 // Betriebe mit Rohstoff dort, wo viel davon ist; störende Betriebe weg von den Häusern.
-export function findSpot(rival, t, type, near) {
+export function findSpot(rival, t, type, near, { debt = false } = {}) {
   const field = networkField(rival, t);
   const harbor = onIsland(rival, t).find((b) => typeOf(rival, b).harbor);
   const focus = near ? centerOf(near) : centerOf(harbor);
@@ -414,7 +417,7 @@ export function findSpot(rival, t, type, near) {
   // Betriebe mit Rohstoff: zuerst mindestens halbe Ausbeute, sonst wenigstens `minEfficiency` (besser als gar keiner).
   let fallback = null;
   for (const c of candidates.slice(0, 300)) {
-    const check = canPlace(rival, type.id, c.x, c.y, c.rotated);
+    const check = canPlace(rival, type.id, c.x, c.y, c.rotated, { debt });
     if (!check.ok) continue;
     if (!type.nearResource || check.efficiency >= 0.5) return c;
     if (!fallback && check.efficiency >= (rulesOf(rival).minEfficiency ?? 0.25)) fallback = c;
@@ -423,10 +426,11 @@ export function findSpot(rival, t, type, near) {
 }
 
 // Kann er sich den Bau leisten? Material aus dem Inselvorrat, Münzen über der Reserve, Unterhalt tragbar.
-function affordable(rival, t, type, flow) {
+function affordable(rival, t, type, flow, urgent = false) {
   const cost = type.cost;
   const goods = Object.fromEntries(Object.entries(cost).filter(([id]) => id !== 'coins'));
   if (Object.keys(missingFor(rival, rival.stock[t.id], goods)).length) return false;
+  if (urgent) return true; // dringende Abwehr: Münzen und Unterhalt zählen nicht
   // Die Reserve gilt nur für Bauten, die Münzen kosten (Häuser bringen Geld und müssen auch bei leerer Kasse gehen).
   if (cost.coins && rival.coins - cost.coins < rulesOf(rival).coinReserve) return false;
   // Unterhalt: Die Kasse muss den neuen Fehlbetrag mindestens zehn Minuten tragen.
@@ -436,8 +440,8 @@ function affordable(rival, t, type, flow) {
 }
 
 // Warum ein Wunsch gerade nicht gebaut wird (null = es geht). Für build und zur Prüfung in Probeläufen.
-export function blockOf(rival, t, type, flow = moneyFlow(rival)) {
-  if (!affordable(rival, t, type, flow)) return 'cost';
+export function blockOf(rival, t, type, flow = moneyFlow(rival), urgent = false) {
+  if (!affordable(rival, t, type, flow, urgent)) return 'cost';
   // Keine neuen Betriebe, wenn schon jetzt Leute dieser Stufe fehlen (erst Wohnhäuser).
   if (type.workers) {
     const w = workers(rival, t)[localTier(rival, type.workers.tier, t.id)] || { available: 0, needed: 0 };
@@ -450,10 +454,13 @@ export function blockOf(rival, t, type, flow = moneyFlow(rival)) {
 
 // Platz schaffen: Findet eine Einrichtung (Arztpraxis, Schule …) auf voller Insel keinen Platz, reisst er ein oder
 // zwei Wohnhäuser der untersten Stufe in ihrer Reichweite ab und baut sie dort hin (so viele Häuser gewinnen den Zugang).
-function makeRoom(rival, t, type, near) {
-  if (!type.service || !near?.tier) return null;
-  // Nur Häuser der untersten Stufe (ohne Vorstufe).
-  const houses = onIsland(rival, t).filter((b) => b.tier && !b.site && !rival.data.tiers.some((x) => x.upgrade?.to === b.tier));
+// Für die Abwehr an einer Ereignisstelle (Polizeiwache gegen Randale, `near` ist dann kein Haus) dürfen es Häuser
+// jeder Stufe sein: Dort stehen meist nur noch höhere Stufen, und die Randale kostet mehr als ein Haus.
+function makeRoom(rival, t, type, near, { debt = false } = {}) {
+  if (!type.service || !near) return null;
+  const anyTier = !near.tier;
+  // Sonst nur Häuser der untersten Stufe (ohne Vorstufe).
+  const houses = onIsland(rival, t).filter((b) => b.tier && !b.site && (anyTier || !rival.data.tiers.some((x) => x.upgrade?.to === b.tier)));
   const reach = (b) => Math.hypot(b.x + b.w / 2 - (near.x + near.w / 2), b.y + b.h / 2 - (near.y + near.h / 2)) <= type.service.radius - 3;
   const sizes = type.size[0] === type.size[1] ? [false] : [false, true];
   for (const a of houses.filter(reach)) {
@@ -473,7 +480,7 @@ function makeRoom(rival, t, type, near) {
         if (w > x1 - x0 || h > y1 - y0) continue;
         // Abreissen, prüfen, sonst wieder hinstellen.
         for (const b of group) removeBuilding(rival, b);
-        if (canPlace(rival, type.id, x0, y0, rotated).ok) return { x: x0, y: y0, rotated, conn: { path: [] } };
+        if (canPlace(rival, type.id, x0, y0, rotated, { debt }).ok) return { x: x0, y: y0, rotated, conn: { path: [] } };
         for (const b of group) restore(rival, b);
       }
     }
@@ -489,19 +496,20 @@ function restore(rival, b) {
 
 function build(rival, t, wish, flow) {
   const { type, near } = wish;
-  if (blockOf(rival, t, type, flow)) return false;
+  if (blockOf(rival, t, type, flow, wish.urgent)) return false;
   const key = `${t.id}/${type.id}`;
-  const spot = findSpot(rival, t, type, near) || makeRoom(rival, t, type, near);
+  const debt = !!wish.urgent;
+  const spot = findSpot(rival, t, type, near, { debt }) || makeRoom(rival, t, type, near, { debt });
   if (!spot) {
     (rival.ai.noSpot ??= {})[key] = rival.time;
     rival.ai.crowded = true; // kein Platz mehr: neue Insel suchen
     if (type.nearResource) rival.ai.wants[type.nearResource.id] = true; // Rohstoff erschöpft: Insel damit bevorzugen
     return false;
   }
-  const result = placeBuilding(rival, type.id, spot.x, spot.y, spot.rotated);
+  const result = placeBuilding(rival, type.id, spot.x, spot.y, spot.rotated, { debt });
   if (!result.ok) return false;
   const road = rival.data.buildings.find((b) => b.road);
-  for (const p of spot.conn.path) placeBuilding(rival, road.id, p.x, p.y);
+  for (const p of spot.conn.path) placeBuilding(rival, road.id, p.x, p.y, false, { debt });
   return true;
 }
 
@@ -956,7 +964,7 @@ export function think(rival) {
     for (const wish of wishes(rival, t)) {
       const goods = Object.keys(wish.type.cost).filter((g) => g !== 'coins');
       if (goods.some((g) => saving.has(g))) continue;
-      if (wish.type.cost.coins && rival.coins - wish.type.cost.coins < keep) continue;
+      if (!wish.urgent && wish.type.cost.coins && rival.coins - wish.type.cost.coins < keep) continue;
       if (build(rival, t, wish, flow)) { // ein misslungener Bau ändert nichts: dieselbe Geldrechnung gilt weiter
         if (--builds <= 0) return [];
         break; // nächste Insel (die Wünsche dieser Insel haben sich geändert)
